@@ -1,0 +1,314 @@
+/* ===== Lõi: dữ liệu, lưu trữ, SRS kiểu Anki, phát âm, tiện ích ===== */
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MIN = 60e3, DAY = 864e5;
+
+const DEFAULT_SETTINGS = {
+  newPerDay: 20, revPerDay: 200, dayStartHour: 4, eveningHour: 17,
+  faces: {
+    kv: { front: ['word'], back: ['image', 'word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
+    vk: { front: ['image', 'vi'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] }
+  },
+  dir: 'kv', hideExVi: false, autoplay: true, voice: '', rate: 0.9, autoImg: true, u: 0
+};
+
+let ST = null;           // toàn bộ dữ liệu
+const listeners = [];
+
+/* ---------- IndexedDB ---------- */
+const IDB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('tuvung', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  get(k) { return new Promise((res, rej) => { const t = this.db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); },
+  set(k, v) { return new Promise((res, rej) => { const t = this.db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+};
+
+let saveTimer = null;
+function save(opts = {}) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try { await IDB.set('state', ST); } catch (e) { console.error(e); try { localStorage.setItem('tuvung-state', JSON.stringify(ST)); } catch (_) { } }
+  }, 250);
+  if (!opts.noSync && window.Sync) Sync.schedule();
+}
+function touch(o) { o.u = Date.now(); return o; }
+
+async function loadState() {
+  try { await IDB.open(); ST = await IDB.get('state'); } catch (e) { console.warn('IDB', e); }
+  if (!ST) { try { ST = JSON.parse(localStorage.getItem('tuvung-state')); } catch (_) { } }
+  if (!ST) {
+    ST = { v: 1, decks: {}, words: {}, daily: {}, settings: { ...DEFAULT_SETTINGS } };
+    if (self.SEED_DECKS) for (const d of self.SEED_DECKS) addDeck(d.name, d.words, true);
+    save({ noSync: true });
+  }
+  ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
+  ST.settings.faces = Object.assign({}, DEFAULT_SETTINGS.faces, ST.settings.faces);
+  ST.daily = ST.daily || {};
+}
+
+/* ---------- Bộ từ (mỗi ngày một bộ) ---------- */
+function deckNum(name) { const m = String(name).match(/(\d+)/); return m ? +m[1] : 0; }
+function decksSorted() {
+  return Object.values(ST.decks).filter(d => !d.del).sort((a, b) => (deckNum(b.name) - deckNum(a.name)) || (b.created - a.created));
+}
+function wordsOf(deckId) {
+  return Object.values(ST.words).filter(w => !w.del && w.deck === deckId).sort((a, b) => a.idx - b.idx);
+}
+function allWords() { return Object.values(ST.words).filter(w => !w.del && ST.decks[w.deck] && !ST.decks[w.deck].del); }
+function newSrs() { return { state: 'new', due: 0, ivl: 0, ease: 2.5, step: 0, reps: 0, lapses: 0, first: 0, last: 0 }; }
+function makeWord(deckId, r, idx) {
+  return touch({
+    id: uid('w'), deck: deckId, idx, word: r.word || '', form: r.form || '', vi: r.vi || '', zh: r.zh || '', en: r.en || '',
+    ex: (r.ex || []).map(e => ({ ko: e.ko || '', vi: e.vi || '' })), compounds: r.compounds || '', topik: r.topik || guessTopik(r.word),
+    topikGuess: !r.topik, image: r.image || '', emoji: r.emoji || '', imgq: r.imgq || r.en || '', note: '', wrong: 0, srs: newSrs()
+  });
+}
+function addDeck(name, rows, quiet) {
+  const d = touch({ id: uid('d'), name, created: Date.now() });
+  ST.decks[d.id] = d;
+  rows.forEach((r, i) => { const w = makeWord(d.id, r, i); ST.words[w.id] = w; });
+  if (!quiet) save();
+  return d;
+}
+// Cập nhật bộ đã có: giữ tiến độ của từ trùng, thêm từ mới
+function mergeDeck(deckId, rows) {
+  const old = wordsOf(deckId); const byWord = {};
+  old.forEach(w => byWord[w.word] = w);
+  let added = 0, updated = 0;
+  rows.forEach((r, i) => {
+    const w = byWord[r.word];
+    if (w) {
+      Object.assign(w, { form: r.form || w.form, vi: r.vi || w.vi, zh: r.zh || w.zh, en: r.en || w.en, ex: r.ex.length ? r.ex : w.ex, compounds: r.compounds || w.compounds, topik: r.topik || w.topik, image: r.image || w.image, idx: i });
+      touch(w); updated++;
+    } else { const nw = makeWord(deckId, r, i); ST.words[nw.id] = nw; added++; }
+  });
+  touch(ST.decks[deckId]); save();
+  return { added, updated };
+}
+
+function guessTopik(word) {
+  const L = self.TOPIK_LEX || {};
+  if (!word) return 0;
+  const w = word.replace(/\(.*?\)/g, '').replace(/^[-~]|^[A-Z]-/i, '').trim();
+  const cands = [w, w.split(' ').pop(), w.replace(/\s+/g, ''), w.replace(/[?.!]$/, '')];
+  for (const c of cands) if (L[c]) return Math.min(6, Math.max(1, L[c]));
+  if (/하다$/.test(w) && w.length >= 4) return 3;
+  return 0;
+}
+
+/* ---------- Ngày học (bắt đầu lúc 4 giờ sáng như Anki) ---------- */
+function dayStart(ts = Date.now()) {
+  const h = ST.settings.dayStartHour;
+  const d = new Date(ts - h * 3600e3); d.setHours(0, 0, 0, 0);
+  return d.getTime() + h * 3600e3;
+}
+function dayKey(ts = Date.now()) { const d = new Date(dayStart(ts)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function today() { const k = dayKey(); return ST.daily[k] || (ST.daily[k] = { n: 0, r: 0, t: 0, ok: 0 }); }
+function isEvening() { return new Date().getHours() >= ST.settings.eveningHour || new Date().getHours() < ST.settings.dayStartHour; }
+
+/* ---------- SRS kiểu Anki ---------- */
+const STEPS = [1, 10];         // phút
+function status(w) {
+  const s = w.srs;
+  if (s.state === 'new') return 'new';
+  if (s.state === 'review' && s.ivl >= 21) return 'done';
+  return 'lrn';
+}
+const STATUS_TXT = { new: 'Mới', lrn: 'Đang học', done: 'Đã thuộc' };
+function fuzz(ivl) { if (ivl < 3) return ivl; const f = Math.max(1, Math.round(ivl * 0.05)); return ivl + Math.round((Math.random() * 2 - 1) * f); }
+
+// Trả về lịch mới (không thay đổi thẻ) — dùng cả để hiện nhãn trên nút
+function schedule(s, g, now = Date.now()) {
+  const n = { ...s };
+  const learning = s.state === 'new' || s.state === 'learning';
+  if (g === 1) {                       // Lại → ôn như từ mới
+    if (s.state === 'review') { n.lapses = (s.lapses || 0) + 1; n.ease = Math.max(1.3, s.ease - 0.2); }
+    n.state = 'learning'; n.step = 0; n.ivl = 0; n.due = now + STEPS[0] * MIN;
+  } else if (learning) {
+    const step = s.state === 'new' ? 0 : s.step;
+    if (g === 2) { n.state = 'learning'; n.step = step; n.due = now + (step === 0 ? Math.round((STEPS[0] + STEPS[1]) / 2) : STEPS[step]) * MIN; }
+    else if (g === 3) {
+      if (step + 1 >= STEPS.length) { n.state = 'review'; n.ivl = 1; n.due = dayStart(now) + DAY; }
+      else { n.state = 'learning'; n.step = step + 1; n.due = now + STEPS[step + 1] * MIN; }
+    } else { n.state = 'review'; n.ivl = 4; n.due = dayStart(now) + 4 * DAY; }
+  } else {                              // đang ôn
+    let ivl;
+    if (g === 2) { ivl = Math.max(s.ivl + 1, s.ivl * 1.2); n.ease = Math.max(1.3, s.ease - 0.15); }
+    else if (g === 3) ivl = Math.max(s.ivl + 1, s.ivl * s.ease);
+    else { ivl = Math.max(s.ivl + 2, s.ivl * s.ease * 1.3); n.ease = s.ease + 0.15; }
+    n.ivl = Math.min(3650, fuzz(Math.round(ivl)));
+    n.due = dayStart(now) + n.ivl * DAY;
+  }
+  return n;
+}
+function fmtIvl(s, n, now = Date.now()) {
+  const ms = n.due - now;
+  if (n.state === 'learning' || ms < DAY / 2) { const m = Math.max(1, Math.round(ms / MIN)); return m < 60 ? m + ' phút' : Math.round(m / 60) + ' giờ'; }
+  const d = n.ivl;
+  if (d < 30) return d + ' ngày';
+  if (d < 365) return (Math.round(d / 3) / 10).toFixed(1).replace('.0', '') + ' tháng';
+  return (d / 365).toFixed(1).replace('.0', '') + ' năm';
+}
+function answer(w, g) {
+  const now = Date.now(), wasNew = w.srs.state === 'new';
+  const prev = JSON.parse(JSON.stringify(w.srs));
+  w.srs = schedule(w.srs, g, now);
+  w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now;
+  if (!w.srs.first) w.srs.first = now;
+  const t = today(); t.t++; if (g > 1) t.ok++;
+  if (wasNew) t.n++; else if (prev.state === 'review') t.r++;
+  touch(w); save();
+  return prev;
+}
+function counts(words) {
+  const now = Date.now(); const c = { new: 0, lrn: 0, rev: 0, total: words.length, done: 0, learning: 0 };
+  for (const w of words) {
+    const s = w.srs, st = status(w);
+    if (st === 'done') c.done++; else if (st === 'lrn') c.learning++;
+    if (s.state === 'new') c.new++;
+    else if (s.state === 'learning' && s.due <= now + 20 * MIN) c.lrn++;
+    else if (s.state === 'review' && s.due <= now) c.rev++;
+  }
+  return c;
+}
+function limitsLeft() {
+  const t = today();
+  return { n: Math.max(0, ST.settings.newPerDay - t.n), r: Math.max(0, ST.settings.revPerDay - t.r) };
+}
+function firstToday(w) { return w.srs.first && w.srs.first >= dayStart(); }
+
+/* ---------- Phát âm tiếng Hàn ---------- */
+const TTS = {
+  voices: [],
+  load() {
+    if (!('speechSynthesis' in window)) return;
+    const f = () => { this.voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); };
+    f(); speechSynthesis.onvoiceschanged = f;
+  },
+  pick(skip) {
+    const vs = this.voices.filter(v => v.name !== skip);
+    return vs.find(v => v.name === ST.settings.voice) || vs.find(v => /yuna|유나/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs.find(v => /premium|enhanced/i.test(v.name)) || vs[0] || null;
+  },
+  speak(text, rate) {
+    if (!('speechSynthesis' in window) || !text) return;
+    text = String(text).replace(/\(.*?\)/g, '').replace(/^[-~]|[A-Z]-/g, '').replace(/[.?!…~"“”]/g, ' ').trim();
+    speechSynthesis.cancel();
+    const go = (voice, retry) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; if (voice) u.voice = voice; u.rate = rate || ST.settings.rate;
+      let started = false; u.onstart = () => started = true;
+      speechSynthesis.speak(u);
+      if (retry) setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); go(this.pick(voice && voice.name), false); } }, 1500);
+    };
+    go(this.pick(), this.voices.length > 1);
+  }
+};
+
+/* ---------- Ảnh minh hoạ tự tìm ---------- */
+const IMG = {
+  async search(q, n = 12) {
+    q = (q || '').split(/[;,(]/)[0].trim();
+    if (!q) return [];
+    const out = [];
+    try {
+      const r = await fetch('https://api.openverse.org/v1/images/?page_size=' + n + '&mature=false&q=' + encodeURIComponent(q));
+      if (r.ok) { const j = await r.json(); for (const x of j.results || []) out.push(x.thumbnail || x.url); }
+    } catch (e) { console.warn('openverse', e); }
+    if (out.length < 3) {
+      try {
+        const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=' + n + '&prop=imageinfo&iiprop=url&iiurlwidth=400&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap'));
+        const j = await r.json();
+        for (const p of Object.values((j.query || {}).pages || {})) if (p.imageinfo) out.push(p.imageinfo[0].thumburl || p.imageinfo[0].url);
+      } catch (e) { console.warn('commons', e); }
+    }
+    return out.filter(Boolean);
+  },
+  async auto(w) {
+    if (w.image || w.imgTried || !ST.settings.autoImg || !navigator.onLine) return false;
+    w.imgTried = true;
+    let q = w.imgq || w.en;
+    if (!q) q = await translate(w.word, 'en').catch(() => '');
+    if (!q) return false;
+    const list = await this.search(q, 4);
+    if (list[0]) { w.image = list[0]; w.imgAuto = true; touch(w); save(); return true; }
+    save({ noSync: true });
+    return false;
+  },
+  // Ảnh từ máy: thu nhỏ còn ~360px để đồng bộ nhẹ
+  fromFile(file) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 360 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = rej; img.src = fr.result;
+      };
+      fr.onerror = rej; fr.readAsDataURL(file);
+    });
+  }
+};
+
+async function translate(text, tl, sl = 'ko') {
+  const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + sl + '&tl=' + tl + '&dt=t&q=' + encodeURIComponent(text));
+  if (!r.ok) throw new Error('translate ' + r.status);
+  const j = await r.json();
+  return (j[0] || []).map(x => x[0]).join('').trim();
+}
+
+/* ---------- Tô đậm từ trong câu ví dụ ---------- */
+function stemOf(word) {
+  let w = String(word).replace(/\(.*?\)/g, '').replace(/^[A-Z]-|^[-~]/i, '').replace(/[?.!]/g, '').trim();
+  w = w.split(' ').length > 1 ? w : w;
+  return w.replace(/다$/, '').replace(/하$/, '하');
+}
+function findInSentence(sentence, word) {
+  const parts = String(word).replace(/\(.*?\)/g, '').trim().split(/\s+/);
+  const tries = [stemOf(word), ...parts.map(stemOf)];
+  for (const t of tries) {
+    for (let len = t.length; len >= Math.max(1, Math.min(t.length, t.length - 1)); len--) {
+      const sub = t.slice(0, len); if (!sub || /^[\s-]+$/.test(sub)) continue;
+      const i = sentence.indexOf(sub);
+      if (i >= 0) return { i, len: sub.length };
+    }
+  }
+  return null;
+}
+function highlight(sentence, word) {
+  const f = findInSentence(sentence, word);
+  if (!f) return esc(sentence);
+  return esc(sentence.slice(0, f.i)) + '<mark>' + esc(sentence.slice(f.i, f.i + f.len)) + '</mark>' + esc(sentence.slice(f.i + f.len));
+}
+function blankSentence(sentence, word) {
+  const f = findInSentence(sentence, word);
+  if (!f) return null;
+  let a = f.i, b = f.i + f.len;
+  while (a > 0 && sentence[a - 1] !== ' ') a--;
+  while (b < sentence.length && sentence[b] !== ' ' && !/[.?!,]/.test(sentence[b])) b++;
+  return { text: sentence.slice(0, a) + '＿＿＿' + sentence.slice(b), answer: sentence.slice(a, b) };
+}
+
+function toast(msg, ms = 2200) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+function download(name, text, type = 'text/plain') {
+  const b = new Blob([text], { type: type + ';charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}

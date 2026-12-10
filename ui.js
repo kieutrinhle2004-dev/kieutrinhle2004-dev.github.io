@@ -1,0 +1,394 @@
+/* ===== Giao diện: điều hướng, trang chủ, trang bộ từ, flashcard ===== */
+'use strict';
+const app = () => $('#app');
+let cleanup = null;
+
+function route() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  if (Modal.isOpen()) { Modal.onClose = null; Modal.close(); }
+  window.speechSynthesis && speechSynthesis.cancel();
+  const h = location.hash.replace(/^#\/?/, '');
+  const [page, a, b] = h.split('/').map(decodeURIComponent);
+  const tab = { '': 'home', deck: 'home', study: 'home', practice: 'practice', play: 'practice', library: 'library', settings: 'settings' }[page || ''] || 'home';
+  $$('nav.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  const R = { '': Home, deck: () => DeckPage(a), study: () => Study(a), practice: () => Practice(a), play: () => Play(a, b), library: Library, settings: Settings };
+  (R[page || ''] || Home)();
+  document.body.classList.toggle('studying', page === 'study' || page === 'play');
+}
+const go = h => { location.hash = h; };
+
+function topBar(title, back, right = '') {
+  return `<header class="top">${back ? `<button class="back" onclick="${back === true ? 'history.back()' : `go('${back}')`}">‹</button>` : ''}<h1>${title}</h1>${right}</header>`;
+}
+
+/* ---------- Trang chủ ---------- */
+function Home() {
+  const words = allWords(); const c = counts(words); const L = limitsLeft();
+  const newToday = Math.min(c.new, L.n), revToday = Math.min(c.rev, L.r);
+  const t = today(); const eve = isEvening();
+  const morning = words.filter(firstToday).length;
+  const hour = new Date().getHours();
+  const hello = hour < 11 ? 'Chào buổi sáng ☀️' : hour < 17 ? 'Chào buổi chiều 🌤️' : 'Chào buổi tối 🌙';
+  const plan = eve ? 'Buổi tối: ôn lại 15 phút, ưu tiên từ học sáng nay.' : 'Buổi sáng: 30 phút học từ mới và ôn từ đến hạn.';
+  const streak = calcStreak();
+  app().innerHTML = `
+    ${topBar('Từ vựng của Trinh', false, `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button>`)}
+    <div class="hero">
+      <h2>${hello}</h2>
+      <div class="muted small">${plan}${streak > 1 ? ` · 🔥 ${streak} ngày liên tiếp` : ''}</div>
+      <div class="stats">
+        <div class="stat new"><b>${newToday}</b><span>Từ mới</span></div>
+        <div class="stat lrn"><b>${c.lrn}</b><span>Đang học</span></div>
+        <div class="stat rev"><b>${revToday}</b><span>Cần ôn</span></div>
+      </div>
+      ${eve && morning ? `<button class="btn primary block" onclick="go('study/evening')">🌙 Ôn tối (${morning} từ sáng nay + từ đến hạn)</button>
+        <div class="row" style="margin-top:8px"><button class="btn block grow" onclick="go('play/quiz/morning')">✏️ Bài tập từ sáng nay</button><button class="btn block grow" onclick="go('play/match/morning')">🧩 Nối từ</button></div>`
+      : `<button class="btn primary block" onclick="go('study/all')" ${newToday + revToday + c.lrn ? '' : 'disabled'}>${newToday + revToday + c.lrn ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>`}
+      <div class="small muted center" style="margin-top:8px">Hôm nay đã học ${t.n} từ mới · ôn ${t.r} từ</div>
+    </div>
+    <div class="section-t"><h3>Các ngày học</h3><span class="small muted">${decksSorted().length} ngày · ${words.length} từ</span></div>
+    <div class="decks">${decksSorted().map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt.</div>`}</div>
+    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt (mỗi file là một ngày)</button></div>`;
+}
+function deckCard(d) {
+  const ws = wordsOf(d.id); const c = counts(ws);
+  const due = c.rev + c.lrn; const total = ws.length || 1;
+  const em = ws.map(w => w.emoji).filter(Boolean).slice(0, 4).join('');
+  return `<button class="deck" onclick="go('deck/${d.id}')">
+    ${due ? `<span class="due">${due} cần ôn</span>` : c.new === ws.length ? `<span class="due" style="background:var(--bluebg);color:#5d87b8">mới</span>` : ''}
+    <span class="dname">${esc(d.name)}</span>
+    <span class="dsub">${ws.length} từ · ${c.done} đã thuộc</span>
+    <span class="demo">${em || '📘'}</span>
+    <div class="bar"><i class="g" style="width:${c.done / total * 100}%"></i><i class="a" style="width:${c.learning / total * 100}%"></i></div>
+  </button>`;
+}
+function calcStreak() {
+  let n = 0, ts = Date.now();
+  for (let i = 0; i < 400; i++) {
+    const d = ST.daily[dayKey(ts)];
+    if (d && d.t > 0) n++; else if (i > 0) break;
+    ts -= DAY;
+  }
+  return n;
+}
+
+/* ---------- Trang một ngày ---------- */
+function DeckPage(id) {
+  const d = ST.decks[id]; if (!d) return go('');
+  const ws = wordsOf(id); const c = counts(ws);
+  app().innerHTML = `
+    ${topBar(esc(d.name), '', `<button class="iconbtn" onclick="deckMenu('${id}')">⋯</button>`)}
+    <div class="row wrap small" style="gap:6px">
+      <span class="chip new">${c.new} mới</span><span class="chip lrn">${c.learning} đang học</span><span class="chip done">${c.done} đã thuộc</span>
+      ${c.rev + c.lrn ? `<span class="chip tp">${c.rev + c.lrn} cần ôn hôm nay</span>` : ''}
+    </div>
+    <div class="modes">
+      <button class="mode" onclick="go('study/${id}')"><span class="i">🎴</span>Flashcard</button>
+      <button class="mode" onclick="go('play/quiz/deck:${id}')"><span class="i">✏️</span>Luyện tập</button>
+      <button class="mode" onclick="go('play/match/deck:${id}')"><span class="i">🧩</span>Nối từ</button>
+      <button class="mode" onclick="go('play/trans/deck:${id}')"><span class="i">💬</span>Dịch câu</button>
+    </div>
+    <div class="section-t"><h3>${ws.length} từ vựng</h3><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button></div>
+    <div class="wlist">${ws.map(wordRow).join('')}</div>`;
+}
+function wordRow(w) {
+  const st = status(w);
+  const pic = w.image ? `<img src="${esc(w.image)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(w.emoji || '📘')}'))">` : esc(w.emoji || '📘');
+  return `<button class="witem" onclick="WordView.open('${w.id}')">
+    <span class="em">${pic}</span>
+    <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${esc(w.vi)}</div></span>
+    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+      <span class="chip ${st}">${STATUS_TXT[st]}</span>${w.topik ? `<span class="chip tp">TOPIK ${w.topik}</span>` : ''}
+    </span></button>`;
+}
+function deckMenu(id) {
+  const d = ST.decks[id];
+  Modal.open(`<h3>${esc(d.name)}</h3>
+    <div class="field"><label>Tên ngày</label><input class="inp" id="dn" value="${esc(d.name)}"></div>
+    <button class="btn block" onclick="renameDeck('${id}')">Lưu tên</button><hr class="sep">
+    <button class="btn block ghost" onclick="Importer.pick('${id}')">📥 Nhập thêm/cập nhật từ file txt</button><div style="height:8px"></div>
+    <button class="btn block ghost" onclick="exportDeck('${id}')">📤 Xuất ngày này ra file txt</button><div style="height:8px"></div>
+    <button class="btn block ghost" onclick="resetDeck('${id}')">↺ Học lại từ đầu (xoá tiến độ)</button><div style="height:8px"></div>
+    <button class="btn block ghost" style="color:#c35f5f" onclick="delDeck('${id}')">🗑 Xoá ngày này</button>`);
+}
+function renameDeck(id) { const v = $('#dn').value.trim(); if (v) { ST.decks[id].name = v; touch(ST.decks[id]); save(); } Modal.close(); route(); }
+function resetDeck(id) { if (!confirm('Xoá tiến độ học của ngày này?')) return; wordsOf(id).forEach(w => { w.srs = newSrs(); touch(w); }); save(); Modal.close(); route(); }
+function delDeck(id) {
+  if (!confirm('Xoá ngày này cùng toàn bộ từ trong đó?')) return;
+  touch(ST.decks[id]).del = true; wordsOf(id).forEach(w => touch(w).del = true);
+  Object.values(ST.words).forEach(w => { if (w.deck === id) { w.del = true; touch(w); } });
+  save(); Modal.close(); go('');
+}
+function deckToTxt(ws) {
+  const cl = s => String(s || '').replace(/[\t\r\n]+/g, ' ');
+  return ws.map(w => [w.word + (w.form ? ` (${w.form})` : ''), [w.vi, w.zh, w.en].filter(Boolean).join(' -- '),
+  ...[0, 1, 2].map(i => w.ex[i] ? `${w.ex[i].ko} – ${w.ex[i].vi}` : ''), w.compounds, w.topik || '', /^data:/.test(w.image) ? '' : w.image].map(cl).join('\t')).join('\n');
+}
+function exportDeck(id) { download(ST.decks[id].name + '.txt', deckToTxt(wordsOf(id))); }
+
+/* ---------- Hiển thị một mặt thẻ ---------- */
+const FIELD_NAMES = { word: 'Từ tiếng Hàn', image: 'Hình ảnh', vi: 'Nghĩa tiếng Việt', zh: 'Nghĩa tiếng Trung', en: 'Nghĩa tiếng Anh', ex: 'Câu ví dụ', compounds: 'Từ ghép, cụm từ', topik: 'Cấp TOPIK' };
+function picHtml(w) {
+  return `<div class="pic" data-pic="${w.id}">${w.image ? `<img src="${esc(w.image)}" alt="" onerror="this.parentNode.textContent='${esc(w.emoji || '🖼️')}'">` : esc(w.emoji || '🖼️')}</div>`;
+}
+function renderFace(w, fields, opts = {}) {
+  const parts = [];
+  const set = new Set(fields);
+  if (set.has('image')) parts.push(picHtml(w));
+  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}`);
+  if (set.has('vi') && w.vi) parts.push(`<div class="vi">${esc(w.vi)}</div>`);
+  if (set.has('zh') && w.zh) parts.push(`<div class="zh">${esc(w.zh)}</div>`);
+  if (set.has('en') && w.en) parts.push(`<div class="en">${esc(w.en)}</div>`);
+  if (set.has('topik') && w.topik) parts.push(`<span class="chip tp">TOPIK ${w.topik}${w.topikGuess ? ' (gợi ý)' : ''}</span>`);
+  if (set.has('ex') && w.ex.length) parts.push(exHtml(w));
+  if (set.has('compounds') && w.compounds) parts.push(`<div class="comp"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>`);
+  return `<div class="mid">${parts.join('')}</div>`;
+}
+function exHtml(w) {
+  const hid = ST.settings.hideExVi;
+  return `<div class="exs">${w.ex.map(e => `<div class="ex"><div class="row" style="align-items:flex-start"><div class="k ko grow">${highlight(e.ko, w.word)}</div><button class="say" style="width:28px;height:28px;font-size:13px" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div>
+    ${e.vi ? `<div class="v ${hid ? 'hid' : ''}" onclick="event.stopPropagation();this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}</div>`).join('')}</div>`;
+}
+
+/* ---------- Flashcard SRS ---------- */
+function buildQueue(scope) {
+  let words;
+  const evening = scope === 'evening';
+  if (scope === 'all' || evening) words = allWords();
+  else words = wordsOf(scope);
+  const now = Date.now(); const L = limitsLeft();
+  const deckOrder = {}; decksSorted().reverse().forEach((d, i) => deckOrder[d.id] = i);
+  const learn = words.filter(w => w.srs.state === 'learning');
+  let rev = words.filter(w => w.srs.state === 'review' && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due);
+  if (evening) rev.sort((a, b) => firstToday(b) - firstToday(a));
+  rev = rev.slice(0, L.r);
+  const nw = words.filter(w => w.srs.state === 'new').sort((a, b) => (deckOrder[a.deck] - deckOrder[b.deck]) || a.idx - b.idx).slice(0, evening ? 0 : L.n);
+  // Buổi tối: ôn thêm các từ học sáng nay (không làm thay đổi lịch, trừ khi bấm "Lại")
+  const cram = evening ? shuffle(words.filter(w => firstToday(w) && w.srs.state === 'review' && w.srs.due > now)) : [];
+  return { learn, rev, nw, cram };
+}
+
+function Study(scope) {
+  if (scope && scope.startsWith('browse:')) return Browse(scope.slice(7));
+  const deck = ST.decks[scope];
+  const title = scope === 'all' ? 'Học hôm nay' : scope === 'evening' ? 'Ôn tối' : deck ? esc(deck.name) : 'Flashcard';
+  const back = deck ? 'deck/' + scope : '';
+  let Q = buildQueue(scope);
+  let cur = null, curKind = '', flipped = false, history = [], extraNew = 0;
+  const dir = () => ST.settings.dir;
+
+  function next() {
+    const now = Date.now();
+    Q.learn.sort((a, b) => a.srs.due - b.srs.due);
+    const dueLearn = Q.learn.filter(w => w.srs.due <= now);
+    let pick = null, kind = '';
+    if (dueLearn.length) { pick = dueLearn[0]; kind = 'learn'; }
+    else if (Q.rev.length && (!Q.nw.length || Q.rev.length >= Q.nw.length * 1.5 || Math.random() < .6)) { pick = Q.rev[0]; kind = 'rev'; }
+    else if (Q.nw.length) { pick = Q.nw[0]; kind = 'new'; }
+    else if (Q.rev.length) { pick = Q.rev[0]; kind = 'rev'; }
+    else if (Q.cram.length) { pick = Q.cram[0]; kind = 'cram'; }
+    else if (Q.learn.length && Q.learn[0].srs.due - now < 20 * MIN) { pick = Q.learn[0]; kind = 'learn'; }
+    cur = pick; curKind = kind; flipped = false;
+    render();
+  }
+  function cntHtml() {
+    const now = Date.now();
+    return `<span class="n" title="Mới">${Q.nw.length}</span><span class="l" title="Đang học">${Q.learn.filter(w => w.srs.due - now < 20 * MIN).length}</span><span class="r" title="Ôn">${Q.rev.length + Q.cram.length}</span>`;
+  }
+  function render() {
+    const F = ST.settings.faces[dir()];
+    if (!cur) {
+      const left = Q.learn.length ? `<p class="muted">Còn ${Q.learn.length} từ đang học sẽ đến lượt sau ít phút nữa.</p>` : '';
+      app().innerHTML = `${topBar(title, back)}<div class="card done-box"><div class="big">🌸</div><h2>Xong phần hôm nay rồi!</h2>${left}
+        <p class="muted">Hôm nay: ${today().n} từ mới · ${today().r} lượt ôn</p>
+        <div class="row wrap" style="justify-content:center;gap:8px">
+          ${!['all', 'evening'].includes(scope) ? `<button class="btn" onclick="Study.more()">＋ Học thêm 10 từ mới</button><button class="btn ghost" onclick="go('study/browse:${scope}')">👀 Lật xem tự do</button>` : ''}
+          <button class="btn ghost" onclick="go('play/quiz/${scope === 'evening' ? 'morning' : scope === 'all' ? 'today' : 'deck:' + scope}')">✏️ Làm bài tập</button>
+        </div></div>`;
+      return;
+    }
+    const w = cur;
+    const opts = [1, 2, 3, 4].map(g => curKind === 'cram' && g > 1 ? 'giữ lịch' : fmtIvl(w.srs, schedule(w.srs, g)));
+    app().innerHTML = `
+      <div class="study-top">
+        <button class="back" style="font-size:24px;color:var(--pink2)" onclick="go('${back}')">‹</button>
+        <div class="grow"><b>${title}</b> ${curKind === 'new' ? '<span class="chip new">từ mới</span>' : curKind === 'cram' ? '<span class="chip lrn">ôn từ sáng nay</span>' : ''}</div>
+        <div class="cnt">${cntHtml()}</div>
+        <button class="iconbtn" title="Đảo chiều thẻ" onclick="Study.flipDir()">⇄</button>
+        <button class="iconbtn" title="Sửa thẻ" onclick="WordEdit.open('${w.id}', ()=>Study.rerender())">✎</button>
+        ${history.length ? `<button class="iconbtn" title="Hoàn tác" onclick="Study.undo()">↶</button>` : ''}
+      </div>
+      <div class="scene"><div class="fc ${flipped ? 'flip' : ''}" id="fc" onclick="Study.flip()">
+        <div class="face front">${renderFace(w, F.front)}<div class="hint">Chạm để lật thẻ</div></div>
+        <div class="face back">${renderFace(w, F.back)}</div>
+      </div></div>
+      <div id="act">${flipped ? gradesHtml(opts) : `<button class="btn primary block showbtn" onclick="Study.flip()">Xem đáp án</button>`}</div>`;
+    if (!flipped && ST.settings.autoplay && F.front.includes('word')) TTS.speak(w.word);
+    IMG.auto(w).then(ok => { if (ok && cur === w) $$(`[data-pic="${w.id}"]`).forEach(el => el.outerHTML = picHtml(w)); });
+  }
+  function gradesHtml(o) {
+    const L = ['Lại', 'Khó', 'Được', 'Dễ'];
+    return `<div class="grades">${L.map((t, i) => `<button class="grade g${i + 1}" onclick="Study.grade(${i + 1})">${t}<small>${o[i]}</small></button>`).join('')}</div>`;
+  }
+  Study.flip = () => {
+    if (!cur) return;
+    flipped = !flipped;
+    $('#fc').classList.toggle('flip', flipped);
+    const o = [1, 2, 3, 4].map(g => curKind === 'cram' && g > 1 ? 'giữ lịch' : fmtIvl(cur.srs, schedule(cur.srs, g)));
+    $('#act').innerHTML = flipped ? gradesHtml(o) : `<button class="btn primary block showbtn" onclick="Study.flip()">Xem đáp án</button>`;
+    const F = ST.settings.faces[dir()];
+    if (flipped && ST.settings.autoplay && F.back.includes('word') && !F.front.includes('word')) TTS.speak(cur.word);
+  };
+  Study.grade = g => {
+    if (!cur || !flipped) return;
+    const w = cur;
+    const snap = { w, srs: JSON.parse(JSON.stringify(w.srs)), Q: { learn: [...Q.learn], rev: [...Q.rev], nw: [...Q.nw], cram: [...Q.cram] }, day: { ...today() } };
+    const rm = arr => { const i = arr.indexOf(w); if (i >= 0) arr.splice(i, 1); };
+    rm(Q.learn); rm(Q.rev); rm(Q.nw); rm(Q.cram);
+    if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; w.srs.last = Date.now(); touch(w); save(); }
+    else answer(w, g);
+    if (w.srs.state === 'learning') Q.learn.push(w);
+    history.push(snap); if (history.length > 20) history.shift();
+    next();
+  };
+  Study.undo = () => {
+    const s = history.pop(); if (!s) return;
+    s.w.srs = s.srs; touch(s.w); Q = s.Q; ST.daily[dayKey()] = s.day; save();
+    cur = s.w; flipped = true; curKind = s.w.srs.state === 'new' ? 'new' : 'rev'; render();
+  };
+  Study.flipDir = () => { ST.settings.dir = dir() === 'kv' ? 'vk' : 'kv'; touch(ST.settings); save(); flipped = false; render(); toast(dir() === 'kv' ? 'Chiều thẻ: Hàn → Việt' : 'Chiều thẻ: Việt → Hàn'); };
+  Study.rerender = () => render();
+  Study.more = () => {
+    extraNew += 10;
+    const t = today(); t.n = Math.max(0, t.n - 10);   // nới giới hạn từ mới hôm nay thêm 10
+    save(); Q = buildQueue(scope); next();
+  };
+  const key = e => {
+    if (Modal.isOpen()) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipped ? Study.grade(3) : Study.flip(); }
+    else if (flipped && /^[1-4]$/.test(e.key)) Study.grade(+e.key);
+  };
+  document.addEventListener('keydown', key);
+  cleanup = () => document.removeEventListener('keydown', key);
+  next();
+}
+
+/* ---------- Lật xem tự do (không chấm điểm) ---------- */
+function Browse(deckId) {
+  const ws = deckId === 'all' ? allWords() : wordsOf(deckId);
+  let i = 0, flipped = false;
+  const back = ST.decks[deckId] ? 'deck/' + deckId : '';
+  function render() {
+    const w = ws[i]; if (!w) return go(back);
+    const F = ST.settings.faces[ST.settings.dir];
+    app().innerHTML = `<div class="study-top"><button class="back" style="font-size:24px;color:var(--pink2)" onclick="go('${back}')">‹</button>
+      <div class="grow"><b>Lật xem</b> <span class="muted small">${i + 1}/${ws.length}</span></div>
+      <button class="iconbtn" onclick="Browse.shuf()" title="Xáo trộn">🔀</button>
+      <button class="iconbtn" onclick="WordEdit.open('${w.id}', ()=>Browse.r())">✎</button></div>
+      <div class="progress"><i style="width:${(i + 1) / ws.length * 100}%"></i></div>
+      <div class="scene"><div class="fc ${flipped ? 'flip' : ''}" id="fc" onclick="Browse.flip()">
+        <div class="face front">${renderFace(w, F.front)}<div class="hint">Chạm để lật · vuốt hoặc dùng nút để chuyển</div></div>
+        <div class="face back">${renderFace(w, F.back)}</div></div></div>
+      <div class="row"><button class="btn block grow" onclick="Browse.go(-1)" ${i ? '' : 'disabled'}>‹ Trước</button><button class="btn primary block grow" onclick="Browse.go(1)">${i < ws.length - 1 ? 'Tiếp ›' : 'Xong'}</button></div>`;
+    if (!flipped && ST.settings.autoplay && F.front.includes('word')) TTS.speak(w.word);
+    IMG.auto(w).then(ok => { if (ok && ws[i] === w) $$(`[data-pic="${w.id}"]`).forEach(el => el.outerHTML = picHtml(w)); });
+    swipe($('#fc'), d => Browse.go(d));
+  }
+  Browse.flip = () => { flipped = !flipped; $('#fc').classList.toggle('flip', flipped); };
+  Browse.go = d => { i += d; if (i < 0) i = 0; flipped = false; render(); };
+  Browse.shuf = () => { const s = shuffle(ws); ws.splice(0, ws.length, ...s); i = 0; render(); };
+  Browse.r = render;
+  render();
+}
+function swipe(el, cb) {
+  let x0 = null;
+  el.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) cb(dx < 0 ? 1 : -1); x0 = null; });
+}
+
+/* ---------- Hộp thoại ---------- */
+const Modal = {
+  open(html, onClose) {
+    this.close();
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal">${html}</div>`;
+    bg.addEventListener('click', e => { if (e.target === bg) this.close(); });
+    document.body.appendChild(bg); this.onClose = onClose;
+    return bg.firstChild;
+  },
+  close() { const m = $('.modal-bg'); if (m) { m.remove(); const f = this.onClose; this.onClose = null; f && f(); } },
+  isOpen() { return !!$('.modal-bg'); }
+};
+
+/* ---------- Xem chi tiết một từ ---------- */
+const WordView = {
+  open(id) {
+    const w = ST.words[id]; if (!w) return;
+    const st = status(w), s = w.srs;
+    const next = s.state === 'new' ? 'Chưa học' : s.due <= Date.now() ? 'Đến hạn ôn' : new Date(s.due).toLocaleDateString('vi-VN');
+    Modal.open(`<div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['image', 'word', 'vi', 'zh', 'en', 'topik'])}</div>
+      ${w.ex.length ? exHtml(w) : ''}
+      ${w.compounds ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>` : ''}
+      ${w.note ? `<p class="small">📝 ${esc(w.note)}</p>` : ''}
+      <p class="small muted center">${STATUS_TXT[st]} · Lần ôn tới: ${next}${s.lapses ? ` · quên ${s.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''} · ${esc(ST.decks[w.deck]?.name || '')}</p>
+      <div class="row"><button class="btn block grow" onclick="WordEdit.open('${id}')">✎ Sửa thẻ</button><button class="btn ghost block grow" onclick="Modal.close()">Đóng</button></div>`);
+  }
+};
+
+/* ---------- Sửa thẻ ---------- */
+const WordEdit = {
+  open(id, after) {
+    const w = ST.words[id]; if (!w) return;
+    this.w = w; this.after = after; this.image = w.image;
+    const ex = [0, 1, 2].map(i => w.ex[i] || { ko: '', vi: '' });
+    Modal.open(`<h3>Sửa thẻ</h3>
+      <div class="row"><div class="field grow"><label>Từ tiếng Hàn</label><input class="inp ko" id="e_word" value="${esc(w.word)}"></div>
+      <div class="field" style="width:34%"><label>Dạng chia / ghi chú</label><input class="inp ko" id="e_form" value="${esc(w.form)}"></div></div>
+      <div class="field"><label>Nghĩa tiếng Việt</label><input class="inp" id="e_vi" value="${esc(w.vi)}"></div>
+      <div class="row"><div class="field grow"><label>Nghĩa tiếng Trung</label><input class="inp" id="e_zh" value="${esc(w.zh)}"></div>
+      <div class="field grow"><label>Nghĩa tiếng Anh</label><input class="inp" id="e_en" value="${esc(w.en)}"></div></div>
+      ${ex.map((e, i) => `<div class="field"><label>Ví dụ ${i + 1}</label><input class="inp ko" id="e_k${i}" placeholder="Câu tiếng Hàn" value="${esc(e.ko)}"><input class="inp" style="margin-top:6px" id="e_v${i}" placeholder="Dịch tiếng Việt" value="${esc(e.vi)}"></div>`).join('')}
+      <div class="field"><label>Từ ghép, cụm từ (cách nhau bằng dấu ;)</label><textarea class="inp ko" id="e_comp">${esc(w.compounds)}</textarea></div>
+      <div class="row"><div class="field grow"><label>Cấp TOPIK</label><select class="inp" id="e_tp"><option value="0">Chưa rõ</option>${[1, 2, 3, 4, 5, 6].map(n => `<option ${w.topik == n ? 'selected' : ''} value="${n}">TOPIK ${n}</option>`).join('')}</select></div>
+      <div class="field" style="width:30%"><label>Biểu tượng</label><input class="inp" id="e_emoji" value="${esc(w.emoji)}" maxlength="4"></div></div>
+      <div class="field"><label>Hình ảnh</label>
+        <div class="row"><div class="witem" style="width:auto;box-shadow:none;padding:0;background:none"><span class="em" id="e_imgprev" style="width:64px;height:64px">${w.image ? `<img src="${esc(w.image)}">` : esc(w.emoji || '🖼️')}</span></div>
+        <div class="grow row wrap" style="gap:6px"><button class="btn sm" onclick="WordEdit.findImg()">🔍 Tìm ảnh</button>
+        <label class="btn sm">📷 Ảnh từ máy<input type="file" accept="image/*" hidden onchange="WordEdit.upload(this)"></label>
+        <button class="btn sm ghost" onclick="WordEdit.setImg('')">Bỏ ảnh</button></div></div>
+        <input class="inp" id="e_imgq" style="margin-top:8px" placeholder="Từ khoá tìm ảnh (tiếng Anh tìm tốt hơn)" value="${esc(w.imgq || w.en || '')}">
+        <input class="inp" id="e_imgurl" style="margin-top:6px" placeholder="…hoặc dán link ảnh" value="${/^data:/.test(w.image) ? '' : esc(w.image)}" oninput="WordEdit.setImg(this.value.trim(), true)">
+        <div class="imggrid" id="e_imgs"></div></div>
+      <div class="field"><label>Ghi chú riêng</label><textarea class="inp" id="e_note">${esc(w.note || '')}</textarea></div>
+      <div class="row"><button class="btn primary block grow" onclick="WordEdit.save()">Lưu</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>
+      <hr class="sep"><div class="row wrap" style="gap:8px"><button class="btn sm ghost" onclick="WordEdit.reset()">↺ Học lại từ này</button><button class="btn sm ghost" onclick="WordEdit.known()">✓ Đánh dấu đã thuộc</button><button class="btn sm ghost" style="color:#c35f5f" onclick="WordEdit.del()">🗑 Xoá từ</button></div>`);
+  },
+  setImg(url, fromInput) {
+    this.image = url;
+    $('#e_imgprev').innerHTML = url ? `<img src="${esc(url)}">` : esc(this.w.emoji || '🖼️');
+    if (!fromInput && $('#e_imgurl')) $('#e_imgurl').value = /^data:/.test(url) ? '' : url;
+  },
+  async findImg() {
+    const q = $('#e_imgq').value.trim() || this.w.en || this.w.word;
+    const box = $('#e_imgs'); box.innerHTML = '<span class="muted small">Đang tìm…</span>';
+    const list = await IMG.search(q, 12);
+    box.innerHTML = list.length ? list.map(u => `<button onclick="WordEdit.setImg('${esc(u)}')"><img src="${esc(u)}" loading="lazy"></button>`).join('') : '<span class="muted small">Không tìm thấy ảnh. Thử từ khoá tiếng Anh khác, hoặc dán link ảnh.</span>';
+  },
+  async upload(inp) { const f = inp.files[0]; if (!f) return; try { this.setImg(await IMG.fromFile(f)); } catch (e) { toast('Không đọc được ảnh'); } },
+  save() {
+    const w = this.w, v = id => $('#' + id).value.trim();
+    Object.assign(w, {
+      word: v('e_word') || w.word, form: v('e_form'), vi: v('e_vi'), zh: v('e_zh'), en: v('e_en'), compounds: v('e_comp'),
+      topik: +v('e_tp'), emoji: v('e_emoji'), image: this.image, imgq: v('e_imgq'), note: v('e_note'),
+      ex: [0, 1, 2].map(i => ({ ko: v('e_k' + i), vi: v('e_v' + i) })).filter(e => e.ko || e.vi)
+    });
+    if (+v('e_tp') !== 0) w.topikGuess = false;
+    w.imgTried = true; touch(w); save();
+    const a = this.after; Modal.close(); toast('Đã lưu thẻ');
+    a ? a() : route();
+  },
+  reset() { this.w.srs = newSrs(); touch(this.w); save(); Modal.close(); toast('Từ này sẽ học lại như từ mới'); this.after ? this.after() : route(); },
+  known() { const s = this.w.srs; Object.assign(s, { state: 'review', ivl: 30, due: dayStart() + 30 * DAY, first: s.first || Date.now() }); touch(this.w); save(); Modal.close(); toast('Đã đánh dấu đã thuộc'); this.after ? this.after() : route(); },
+  del() { if (!confirm('Xoá từ này?')) return; this.w.del = true; touch(this.w); save(); Modal.close(); route(); }
+};

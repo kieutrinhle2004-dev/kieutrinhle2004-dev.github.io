@@ -1,0 +1,215 @@
+/* ===== Thư viện từ, nhập file, cài đặt, đồng bộ Gmail ===== */
+'use strict';
+const LIB = { q: '', deck: '', tp: '', st: '' };
+function Library() {
+  const decks = decksSorted();
+  app().innerHTML = `${topBar('Thư viện từ vựng', false, `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button>`)}
+    <div class="search"><input class="inp" id="lq" placeholder="🔎 Tìm từ Hàn, nghĩa Việt, Anh…" value="${esc(LIB.q)}" oninput="LIB.q=this.value;libList()">
+    <div class="filters" style="margin-top:8px">
+      <select onchange="LIB.deck=this.value;libList()"><option value="">Tất cả ngày</option>${decks.map(d => `<option value="${d.id}" ${LIB.deck === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>
+      <select onchange="LIB.tp=this.value;libList()"><option value="">Mọi cấp TOPIK</option>${[1, 2, 3, 4, 5, 6].map(n => `<option ${LIB.tp == n ? 'selected' : ''} value="${n}">TOPIK ${n}</option>`).join('')}<option value="0" ${LIB.tp === '0' ? 'selected' : ''}>Chưa rõ cấp</option></select>
+      <select onchange="LIB.st=this.value;libList()"><option value="">Mọi trạng thái</option>${Object.entries(STATUS_TXT).map(([k, v]) => `<option value="${k}" ${LIB.st === k ? 'selected' : ''}>${v}</option>`).join('')}<option value="hard" ${LIB.st === 'hard' ? 'selected' : ''}>Hay quên, hay sai</option></select>
+    </div></div>
+    <div id="lcount" class="small muted" style="margin:4px 2px 8px"></div>
+    <div class="wlist" id="llist"></div>`;
+  libList();
+}
+function libList() {
+  const q = LIB.q.trim().toLowerCase();
+  let ws = allWords().filter(w =>
+    (!LIB.deck || w.deck === LIB.deck) && (LIB.tp === '' || String(w.topik || 0) === LIB.tp) &&
+    (!LIB.st || (LIB.st === 'hard' ? (w.srs.lapses || 0) + (w.wrong || 0) > 0 : status(w) === LIB.st)) &&
+    (!q || [w.word, w.form, w.vi, w.zh, w.en, w.compounds].join(' ').toLowerCase().includes(q)));
+  const dn = {}; decksSorted().forEach((d, i) => dn[d.id] = i);
+  ws.sort((a, b) => (dn[a.deck] - dn[b.deck]) || a.idx - b.idx);
+  $('#lcount').textContent = ws.length + ' từ';
+  const max = 300;
+  $('#llist').innerHTML = ws.slice(0, max).map(wordRow).join('') + (ws.length > max ? `<p class="muted center small">…và ${ws.length - max} từ nữa, hãy tìm hoặc lọc để thu hẹp.</p>` : '') || '<div class="empty">Không có từ nào khớp.</div>';
+}
+
+/* ---------- Nhập file txt ---------- */
+const Importer = {
+  pick(intoDeck) {
+    Modal.close();
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,.csv,text/plain'; inp.multiple = !intoDeck;
+    inp.style.display = 'none'; document.body.appendChild(inp);
+    inp.onchange = () => { this.read([...inp.files], intoDeck); inp.remove(); };
+    inp.click();
+  },
+  async read(files, intoDeck) {
+    const items = [];
+    for (const f of files) {
+      const text = await f.text();
+      const rows = KParser.parseDeck(text);
+      items.push({ name: KParser.deckNameFromFile(f.name), rows });
+    }
+    this.items = items; this.into = intoDeck; this.preview();
+  },
+  preview() {
+    const it = this.items;
+    const byName = {}; decksSorted().forEach(d => byName[d.name.toLowerCase()] = d);
+    Modal.open(`<h3>Nhập ${it.length} file</h3>
+      ${it.map((x, k) => {
+      const exist = this.into ? ST.decks[this.into] : byName[x.name.toLowerCase()];
+      const miss = x.rows.filter(r => !r.zh || !r.en).length;
+      return `<div class="card" style="margin-bottom:10px">
+        <div class="field"><label>Tên ngày</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : x.name)}" ${this.into ? 'disabled' : ''}></div>
+        <div class="small">${x.rows.length} từ${exist ? ` · <b>đã có “${esc(exist.name)}”</b>: sẽ cập nhật, giữ nguyên tiến độ học` : ''}${miss ? ` · ${miss} từ thiếu nghĩa Trung/Anh` : ''}</div>
+        <table class="prev" style="margin-top:8px"><tr><th>Từ</th><th>Nghĩa</th><th>Ví dụ 1 (Hàn | Việt)</th></tr>
+        ${x.rows.slice(0, 4).map(r => `<tr><td class="ko">${esc(r.word)}${r.form ? `<br><span class="muted">${esc(r.form)}</span>` : ''}</td><td>${esc(r.vi)}${r.zh ? `<br>${esc(r.zh)}` : ''}${r.en ? `<br><i>${esc(r.en)}</i>` : ''}</td><td><span class="ko">${esc(r.ex[0]?.ko || '')}</span><br><span class="muted">${esc(r.ex[0]?.vi || '')}</span></td></tr>`).join('')}
+        </table>${x.rows.length > 4 ? `<div class="small muted">…và ${x.rows.length - 4} từ nữa</div>` : ''}
+        ${x.rows.length === 0 ? '<div class="small" style="color:#c35f5f">Không đọc được từ nào. File cần tách cột bằng phím Tab.</div>' : ''}
+      </div>`;
+    }).join('')}
+      <label class="switch"><span>Tự điền nghĩa Trung, Anh còn thiếu và đoán cấp TOPIK<br><span class="small muted">Cần mạng, mất vài giây</span></span><input type="checkbox" class="tog" id="imauto" checked></label>
+      <div class="row" style="margin-top:12px"><button class="btn primary block grow" id="imgo" onclick="Importer.commit()">Nhập</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
+  },
+  async commit() {
+    const auto = $('#imauto').checked; const btn = $('#imgo'); btn.disabled = true;
+    const byName = {}; decksSorted().forEach(d => byName[d.name.toLowerCase()] = d);
+    let msg = [], lastDeck = null;
+    for (let k = 0; k < this.items.length; k++) {
+      const x = this.items[k]; if (!x.rows.length) continue;
+      const name = this.into ? ST.decks[this.into].name : ($('#imn' + k).value.trim() || x.name);
+      if (auto) {
+        let n = 0;
+        for (const r of x.rows) {
+          btn.textContent = `Đang điền nghĩa… ${++n}/${x.rows.length}`;
+          if (!r.topik) r.topik = guessTopik(r.word);
+          try {
+            const q = r.word.replace(/\(.*?\)/g, '').replace(/^[A-Z]?-/i, '');
+            if (!r.en) r.en = (await translate(q, 'en')).toLowerCase();
+            if (!r.zh) r.zh = await translate(q, 'zh-CN');
+            for (const e of r.ex) if (e.ko && !e.vi) e.vi = await translate(e.ko, 'vi');
+          } catch (e) { console.warn(e); }
+          r.imgq = r.en;
+        }
+      }
+      const exist = this.into ? ST.decks[this.into] : byName[name.toLowerCase()];
+      if (exist) { const m = mergeDeck(exist.id, x.rows); msg.push(`${exist.name}: thêm ${m.added}, cập nhật ${m.updated}`); lastDeck = exist; }
+      else { lastDeck = addDeck(name, x.rows); msg.push(`${name}: ${x.rows.length} từ`); }
+    }
+    save(); Modal.close(); toast('Đã nhập ' + msg.join(' · '), 3500);
+    if (lastDeck && this.items.length === 1) go('deck/' + lastDeck.id); else route();
+  }
+};
+
+/* ---------- Cài đặt ---------- */
+function Settings() {
+  const S = ST.settings;
+  const fg = dir => `<div class="facegrid"><span class="small muted"></span><b class="small">Mặt trước</b><b class="small">Mặt sau</b>
+    ${Object.entries(FIELD_NAMES).map(([k, v]) => `<span>${v}</span><input type="checkbox" ${S.faces[dir].front.includes(k) ? 'checked' : ''} onchange="setFace('${dir}','front','${k}',this.checked)"><input type="checkbox" ${S.faces[dir].back.includes(k) ? 'checked' : ''} onchange="setFace('${dir}','back','${k}',this.checked)">`).join('')}</div>`;
+  const voices = TTS.voices;
+  app().innerHTML = `${topBar('Cài đặt')}
+    <div class="card" id="syncbox">${Sync.html()}</div>
+    <div class="section-t"><h3>Giới hạn mỗi ngày</h3></div>
+    <div class="card">
+      <div class="switch"><span>Số từ mới tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="500" value="${S.newPerDay}" onchange="setS('newPerDay',+this.value)"></div>
+      <div class="switch"><span>Số lượt ôn tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="9999" value="${S.revPerDay}" onchange="setS('revPerDay',+this.value)"></div>
+      <div class="switch"><span>Buổi tối bắt đầu từ (giờ)<br><span class="small muted">Sau giờ này trang chủ hiện “Ôn tối”, ưu tiên từ học sáng nay</span></span><input class="inp" style="width:90px;text-align:center" type="number" min="12" max="23" value="${S.eveningHour}" onchange="setS('eveningHour',+this.value)"></div>
+    </div>
+    <div class="section-t"><h3>Mặt thẻ</h3><div class="seg"><button class="${S.dir === 'kv' ? 'on' : ''}" onclick="setS('dir','kv');Settings()">Hàn→Việt</button><button class="${S.dir === 'vk' ? 'on' : ''}" onclick="setS('dir','vk');Settings()">Việt→Hàn</button></div></div>
+    <div class="card"><div class="small muted" style="margin-bottom:8px">Chọn trường hiện ở mỗi mặt cho chiều <b>${S.dir === 'kv' ? 'Hàn → Việt' : 'Việt → Hàn'}</b> (đổi chiều bằng nút ⇄ khi học)</div>${fg(S.dir)}
+      <hr class="sep">
+      <label class="switch"><span>Ẩn bản dịch tiếng Việt của câu ví dụ<br><span class="small muted">Chạm vào câu để hiện</span></span><input type="checkbox" class="tog" ${S.hideExVi ? 'checked' : ''} onchange="setS('hideExVi',this.checked)"></label>
+      <label class="switch"><span>Tự phát âm khi hiện thẻ</span><input type="checkbox" class="tog" ${S.autoplay ? 'checked' : ''} onchange="setS('autoplay',this.checked)"></label>
+      <label class="switch"><span>Tự tìm ảnh minh hoạ cho từ chưa có ảnh</span><input type="checkbox" class="tog" ${S.autoImg ? 'checked' : ''} onchange="setS('autoImg',this.checked)"></label>
+    </div>
+    <div class="section-t"><h3>Giọng đọc</h3></div>
+    <div class="card">
+      <div class="field"><label>Giọng tiếng Hàn</label><select class="inp" onchange="setS('voice',this.value)"><option value="">Tự chọn</option>${voices.map(v => `<option ${S.voice === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
+      ${voices.length ? '' : '<div class="small" style="color:#c35f5f">Máy chưa có giọng tiếng Hàn. Trên iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Hàn → tải Yuna.</div>'}</div>
+      <div class="field"><label>Tốc độ đọc: <span id="rv">${S.rate}</span></label><input type="range" min="0.5" max="1.3" step="0.05" value="${S.rate}" oninput="$('#rv').textContent=this.value" onchange="setS('rate',+this.value)"></div>
+      <button class="btn sm" onclick="TTS.speak('안녕하세요. 오늘도 한국어 공부 화이팅!')">🔊 Nghe thử</button>
+    </div>
+    <div class="section-t"><h3>Sao lưu</h3></div>
+    <div class="card">
+      <div class="row wrap" style="gap:8px">
+        <button class="btn sm" onclick="backup()">💾 Tải file sao lưu</button>
+        <label class="btn sm ghost">📂 Khôi phục từ file<input type="file" accept=".json" hidden onchange="restore(this)"></label>
+        <button class="btn sm ghost" onclick="download('tat-ca-tu-vung.txt', deckToTxt(allWords()))">📤 Xuất toàn bộ từ (txt)</button>
+      </div>
+      <p class="small muted">File txt: mỗi dòng một từ, các cột cách nhau bằng Tab: từ | nghĩa (Việt -- Trung -- Anh) | ví dụ 1 | ví dụ 2 | ví dụ 3 | từ ghép | cấp TOPIK | link ảnh. Ba cột cuối có thể bỏ trống.</p>
+    </div>
+    <p class="small muted center" style="margin-top:20px">Từ vựng của Trinh · phiên bản ${APP_VERSION}</p>`;
+}
+function setS(k, v) { ST.settings[k] = v; touch(ST.settings); save(); }
+function setFace(dir, side, k, on) {
+  const a = ST.settings.faces[dir][side]; const i = a.indexOf(k);
+  if (on && i < 0) a.push(k); if (!on && i >= 0) a.splice(i, 1);
+  touch(ST.settings); save();
+}
+function backup() { download('tu-vung-sao-luu-' + dayKey() + '.json', JSON.stringify(ST), 'application/json'); }
+async function restore(inp) {
+  const f = inp.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d.words || !d.decks) throw 0;
+    if (!confirm('Thay toàn bộ dữ liệu hiện tại bằng file sao lưu này?')) return;
+    ST = d; ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
+    Object.values(ST.words).forEach(touch); Object.values(ST.decks).forEach(touch); touch(ST.settings);
+    save(); toast('Đã khôi phục'); go('');
+  } catch (e) { toast('File không hợp lệ'); }
+}
+
+/* ---------- Đồng bộ qua tài khoản Google (Firebase) ---------- */
+const Sync = {
+  mod: null, user: null, busy: false, last: 0, hashes: {}, err: '', timer: null,
+  enabled() { return !!(self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey); },
+  async init() {
+    if (!this.enabled()) return;
+    try {
+      this.mod = await import('./sync.js');
+      this.mod.init(self.FIREBASE_CONFIG, u => { this.user = u; this.refreshBox(); if (u) this.run(); });
+    } catch (e) { console.warn(e); this.err = 'Không tải được phần đồng bộ (đang offline?)'; }
+    window.addEventListener('online', () => this.schedule(1000));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.schedule(500); });
+  },
+  html() {
+    if (!this.enabled()) return `<b>☁️ Đồng bộ iPhone ↔ MacBook</b><p class="small muted">Chưa bật. Dữ liệu đang lưu trên máy này; dùng “Tải file sao lưu” để chuyển sang máy khác.</p>`;
+    if (!this.user) return `<b>☁️ Đồng bộ iPhone ↔ MacBook</b><p class="small muted">Đăng nhập bằng Gmail để dữ liệu tự đồng bộ giữa các máy và được lưu trữ an toàn.</p>
+      <button class="btn primary block" onclick="Sync.login()">Đăng nhập bằng Google</button>${this.err ? `<p class="small" style="color:#c35f5f">${esc(this.err)}</p>` : ''}`;
+    return `<div class="user">${this.user.photo ? `<img src="${esc(this.user.photo)}" referrerpolicy="no-referrer">` : '👤'}<div class="grow"><b>${esc(this.user.name || '')}</b><div class="small muted">${esc(this.user.email || '')}</div></div>
+      <button class="btn sm ghost" onclick="Sync.logout()">Đăng xuất</button></div>
+      <p class="small muted" id="syncst">${this.busy ? 'Đang đồng bộ…' : this.last ? 'Đã đồng bộ lúc ' + new Date(this.last).toLocaleTimeString('vi-VN') : ''}${this.err ? ` · <span style="color:#c35f5f">${esc(this.err)}</span>` : ''}</p>
+      <button class="btn sm" onclick="Sync.run()">↻ Đồng bộ ngay</button>`;
+  },
+  refreshBox() { const b = $('#syncbox'); if (b) b.innerHTML = this.html(); const d = $('#syncdot'); if (d) d.textContent = this.user ? (this.err ? '⚠️' : '☁️') : ''; },
+  async login() { this.err = ''; try { await this.mod.signIn(); } catch (e) { this.err = 'Đăng nhập không thành công: ' + (e.code || e.message); this.refreshBox(); } },
+  async logout() { await this.mod.logOut(); this.user = null; this.refreshBox(); },
+  schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  parts() {
+    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily } };
+    for (const w of Object.values(ST.words)) { const k = 'w' + (parseInt(w.id.slice(-2), 36) % 16 || 0).toString().padStart(2, '0'); (P[k] = P[k] || { items: {} }).items[w.id] = w; }
+    return JSON.parse(JSON.stringify(P));
+  },
+  merge(remote) {
+    let changed = false;
+    const pick = (loc, rem) => { for (const [id, r] of Object.entries(rem || {})) { const l = loc[id]; if (!l || (r.u || 0) > (l.u || 0)) { loc[id] = r; changed = true; } } };
+    if (remote.meta) {
+      pick(ST.decks, remote.meta.decks);
+      const rs = remote.meta.settings; if (rs && (rs.u || 0) > (ST.settings.u || 0)) { ST.settings = Object.assign({}, DEFAULT_SETTINGS, rs); changed = true; }
+      for (const [k, d] of Object.entries(remote.meta.daily || {})) {
+        const l = ST.daily[k] || (ST.daily[k] = { n: 0, r: 0, t: 0, ok: 0 });
+        for (const f of ['n', 'r', 't', 'ok']) if ((d[f] || 0) > (l[f] || 0)) { l[f] = d[f]; changed = true; }
+      }
+    }
+    for (const [k, p] of Object.entries(remote)) if (k !== 'meta') pick(ST.words, p.items);
+    return changed;
+  },
+  async run() {
+    if (!this.user || this.busy || !navigator.onLine) return;
+    this.busy = true; this.err = ''; this.refreshBox();
+    try {
+      const remote = await this.mod.pull(this.user.uid);
+      const firstEver = !Object.keys(remote).length;
+      const changed = this.merge(remote);
+      const loc = this.parts(), push = {};
+      for (const [k, v] of Object.entries(loc)) { const s = JSON.stringify(v); if (firstEver || s !== JSON.stringify(remote[k] || null)) push[k] = v; }
+      if (Object.keys(push).length) await this.mod.push(this.user.uid, push);
+      this.last = Date.now();
+      if (changed) { save({ noSync: true }); if (!document.body.classList.contains('studying')) route(); }
+    } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }
+    this.busy = false; this.refreshBox();
+  }
+};
