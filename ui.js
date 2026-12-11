@@ -130,22 +130,33 @@ function WordPage(id) {
   const prev = ws[i - 1], next = ws[i + 1];
   const st = status(w), s = w.srs;
   const nxt = s.state === 'new' ? 'Chưa học' : s.due <= Date.now() ? 'Đến hạn ôn' : new Date(s.due).toLocaleDateString('vi-VN');
-  app().innerHTML = `${topBar(esc(ST.decks[w.deck]?.name || ''), 'deck/' + w.deck, `<span class="muted small">${i + 1}/${ws.length}</span><button class="iconbtn" onclick="WordEdit.open('${id}')" title="Sửa thẻ">✎</button>`)}
-    <div class="detail card" id="wd">
-      <div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['word', 'vi', 'zh', 'en', 'topik'])}</div>
-      ${w.ex.length ? exHtml(w) : ''}
-      ${w.compounds ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>` : ''}
-      ${w.note ? `<p class="small">📝 ${esc(w.note)}</p>` : ''}
-      <p class="small muted center"><span class="chip ${st}">${STATUS_TXT[st]}</span> Lần ôn tới: ${nxt}${s.lapses ? ` · quên ${s.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
-    </div>
-    <div class="pager">
-      <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
-      <button class="btn primary" onclick="go('play/quiz/deck:${w.deck}')">✏️ Luyện tập</button>
-      <button class="btn" ${next ? `onclick="go('word/${next.id}')"` : 'disabled'}>${next ? esc(next.word) : ''} ›</button>
-    </div>`;
-  IMG.auto(w).then(ok => { if (ok) $$(`[data-pic="${w.id}"]`).forEach(el => el.outerHTML = picHtml(w)); });
-  swipe($('#wd'), d => { const t = d > 0 ? next : prev; if (t) go('word/' + t.id); });
-  const key = e => { if (Modal.isOpen()) return; if (e.key === 'ArrowLeft' && prev) go('word/' + prev.id); if (e.key === 'ArrowRight' && next) go('word/' + next.id); };
+  let flipped = false;
+  const draw = () => {
+    const F = ST.settings.faces.view || DEFAULT_SETTINGS.faces.view;
+    app().innerHTML = `${topBar(esc(ST.decks[w.deck]?.name || ''), 'deck/' + w.deck, `<span class="muted small">${i + 1}/${ws.length}</span><button class="iconbtn" onclick="FaceEd.open('view', WordPage.redraw)" title="Cài đặt mặt thẻ">⚙︎</button><button class="iconbtn" onclick="WordEdit.open('${id}')" title="Sửa thẻ">✎</button>`)}
+      <div class="scene"><div class="fc ${flipped ? 'flip' : ''}" id="fc" onclick="WordPage.flip()">
+        <div class="face front">${renderFace(w, F.front)}<div class="hint">Chạm để lật · vuốt để chuyển từ</div></div>
+        <div class="face back">${renderFace(w, F.back)}</div>
+      </div></div>
+      <p class="small muted center" style="margin:0 0 4px"><span class="chip ${st}">${STATUS_TXT[st]}</span> Lần ôn tới: ${nxt}${s.lapses ? ` · quên ${s.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
+      <div class="pager">
+        <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
+        <button class="btn primary" onclick="WordPage.flip()">⟲ Lật thẻ</button>
+        <button class="btn" ${next ? `onclick="go('word/${next.id}')"` : 'disabled'}>${next ? esc(next.word) : ''} ›</button>
+      </div>`;
+    swipe($('#fc'), d => { const t = d > 0 ? next : prev; if (t) go('word/' + t.id); });
+  };
+  WordPage.flip = () => { flipped = !flipped; $('#fc').classList.toggle('flip', flipped); };
+  WordPage.redraw = draw;
+  draw();
+  const F0 = ST.settings.faces.view || DEFAULT_SETTINGS.faces.view;
+  if (ST.settings.autoplay && F0.front.includes('word')) TTS.speak(w.word);
+  const key = e => {
+    if (Modal.isOpen()) return;
+    if (e.key === 'ArrowLeft' && prev) go('word/' + prev.id);
+    if (e.key === 'ArrowRight' && next) go('word/' + next.id);
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); WordPage.flip(); }
+  };
   document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
 }
 function deckMenu(id) {
@@ -261,6 +272,7 @@ function Study(scope) {
         <div class="grow"><b>${title}</b> ${curKind === 'new' ? '<span class="chip new">từ mới</span>' : curKind === 'cram' ? '<span class="chip lrn">ôn từ sáng nay</span>' : ''}</div>
         <div class="cnt">${cntHtml()}</div>
         <button class="iconbtn" title="Đảo chiều thẻ" onclick="Study.flipDir()">⇄</button>
+        <button class="iconbtn" title="Cài đặt mặt thẻ" onclick="FaceEd.open(ST.settings.dir, ()=>Study.rerender())">⚙︎</button>
         <button class="iconbtn" title="Sửa thẻ" onclick="WordEdit.open('${w.id}', ()=>Study.rerender())">✎</button>
         ${history.length ? `<button class="iconbtn" title="Hoàn tác" onclick="Study.undo()">↶</button>` : ''}
       </div>
@@ -330,6 +342,7 @@ function Browse(deckId) {
     app().innerHTML = `<div class="study-top"><button class="back" style="font-size:24px;color:var(--pink2)" onclick="go('${back}')">‹</button>
       <div class="grow"><b>Lật xem</b> <span class="muted small">${i + 1}/${ws.length}</span></div>
       <button class="iconbtn" onclick="Browse.shuf()" title="Xáo trộn">🔀</button>
+      <button class="iconbtn" onclick="FaceEd.open(ST.settings.dir, ()=>Browse.r())" title="Cài đặt mặt thẻ">⚙︎</button>
       <button class="iconbtn" onclick="WordEdit.open('${w.id}', ()=>Browse.r())">✎</button></div>
       <div class="progress"><i style="width:${(i + 1) / ws.length * 100}%"></i></div>
       <div class="scene"><div class="fc ${flipped ? 'flip' : ''}" id="fc" onclick="Browse.flip()">

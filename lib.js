@@ -108,8 +108,8 @@ function Settings() {
       <div class="switch"><span>Số lượt ôn tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="9999" value="${S.revPerDay}" onchange="setS('revPerDay',+this.value)"></div>
       <div class="switch"><span>Buổi tối bắt đầu từ (giờ)<br><span class="small muted">Sau giờ này trang chủ hiện “Ôn tối”, ưu tiên từ học sáng nay</span></span><input class="inp" style="width:90px;text-align:center" type="number" min="12" max="23" value="${S.eveningHour}" onchange="setS('eveningHour',+this.value)"></div>
     </div>
-    <div class="section-t"><h3>Mặt thẻ</h3><div class="seg"><button class="${S.dir === 'kv' ? 'on' : ''}" onclick="setS('dir','kv');Settings()">Hàn→Việt</button><button class="${S.dir === 'vk' ? 'on' : ''}" onclick="setS('dir','vk');Settings()">Việt→Hàn</button></div></div>
-    <div class="card"><div class="small muted" style="margin-bottom:8px">Chọn trường hiện ở mỗi mặt cho chiều <b>${S.dir === 'kv' ? 'Hàn → Việt' : 'Việt → Hàn'}</b> (đổi chiều bằng nút ⇄ khi học)</div>${fg(S.dir)}
+    <div class="section-t"><h3>Mặt thẻ</h3></div>
+    <div class="card"><div id="faceed">${FaceEd.html()}</div>
       <hr class="sep">
       <label class="switch"><span>Ẩn bản dịch tiếng Việt của câu ví dụ<br><span class="small muted">Chạm vào câu để hiện</span></span><input type="checkbox" class="tog" ${S.hideExVi ? 'checked' : ''} onchange="setS('hideExVi',this.checked)"></label>
       <label class="switch"><span>Tự phát âm khi hiện thẻ</span><input type="checkbox" class="tog" ${S.autoplay ? 'checked' : ''} onchange="setS('autoplay',this.checked)"></label>
@@ -134,10 +134,31 @@ function Settings() {
 }
 function setS(k, v) { ST.settings[k] = v; touch(ST.settings); save(); }
 function setFace(dir, side, k, on) {
-  const a = ST.settings.faces[dir][side]; const i = a.indexOf(k);
+  const F = ST.settings.faces[dir] || (ST.settings.faces[dir] = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.faces[dir])));
+  const a = F[side]; const i = a.indexOf(k);
   if (on && i < 0) a.push(k); if (!on && i >= 0) a.splice(i, 1);
   touch(ST.settings); save();
+  if (FaceEd.after) FaceEd.after();
 }
+/* Cài đặt mặt thẻ: dùng chung cho trang Cài đặt, thẻ từ vựng và flashcard */
+const FaceEd = {
+  cur: 'view', after: null,
+  NAMES: { view: 'Thẻ từ vựng', kv: 'Flashcard Hàn→Việt', vk: 'Flashcard Việt→Hàn' },
+  html() {
+    const S = ST.settings, d = this.cur, F = S.faces[d] || DEFAULT_SETTINGS.faces[d];
+    return `<div class="seg" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(this.NAMES).map(([k, v]) => `<button class="${d === k ? 'on' : ''}" onclick="FaceEd.cur='${k}';FaceEd.refresh()">${v}</button>`).join('')}</div>
+      <div class="small muted" style="margin-bottom:8px">${d === 'view' ? 'Khi bấm vào một từ để xem thẻ' : 'Khi ôn bằng flashcard (đổi chiều bằng nút ⇄ khi học)'}: chọn trường hiện ở mỗi mặt</div>
+      <div class="facegrid"><span></span><b class="small">Mặt trước</b><b class="small">Mặt sau</b>
+      ${Object.entries(FIELD_NAMES).map(([k, v]) => `<span>${v}</span><input type="checkbox" ${F.front.includes(k) ? 'checked' : ''} onchange="setFace('${d}','front','${k}',this.checked)"><input type="checkbox" ${F.back.includes(k) ? 'checked' : ''} onchange="setFace('${d}','back','${k}',this.checked)">`).join('')}</div>`;
+  },
+  refresh() { const b = $('#faceed'); if (b) b.innerHTML = this.html(); },
+  open(which, after) {
+    this.cur = which; this.after = after;
+    Modal.open(`<h3>Cài đặt mặt thẻ</h3><div id="faceed">${this.html()}</div>
+      <label class="switch"><span>Ẩn bản dịch câu ví dụ (chạm để hiện)</span><input type="checkbox" class="tog" ${ST.settings.hideExVi ? 'checked' : ''} onchange="setS('hideExVi',this.checked);FaceEd.after&&FaceEd.after()"></label>
+      <button class="btn primary block" style="margin-top:12px" onclick="Modal.close()">Xong</button>`, () => { this.after = null; });
+  }
+};
 function backup() { download('tu-vung-sao-luu-' + dayKey() + '.json', JSON.stringify(ST), 'application/json'); }
 async function restore(inp) {
   const f = inp.files[0]; if (!f) return;

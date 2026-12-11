@@ -10,6 +10,7 @@ const MIN = 60e3, DAY = 864e5;
 const DEFAULT_SETTINGS = {
   newPerDay: 20, revPerDay: 200, dayStartHour: 4, eveningHour: 17,
   faces: {
+    view: { front: ['word'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
     kv: { front: ['word'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
     vk: { front: ['vi'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] }
   },
