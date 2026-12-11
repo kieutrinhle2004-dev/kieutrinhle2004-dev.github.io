@@ -189,6 +189,50 @@ function limitsLeft() {
 }
 function firstToday(w) { return w.srs.first && w.srs.first >= dayStart(); }
 
+/* ---------- Kế hoạch hôm nay (trộn mọi ngày) ---------- */
+function seededShuffle(arr, seed) {
+  let h = 2166136261; for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; };
+  const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
+// Từ mới hôm nay: chọn ngẫu nhiên từ tất cả các ngày chưa đánh dấu xong, giữ cố định trong ngày
+function todayNewWords() {
+  const t = today(); const need = Math.max(0, ST.settings.newPerDay - t.n);
+  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done);
+  let pick = (t.pick || []).map(id => ST.words[id]).filter(w => w && pool.includes(w));
+  if (pick.length < need) {
+    const more = seededShuffle(pool.filter(w => !pick.includes(w)), dayKey() + ':' + pool.length).slice(0, need - pick.length);
+    pick = pick.concat(more); t.pick = pick.map(w => w.id);
+  }
+  return pick.slice(0, need);
+}
+function todayPlan() {
+  const now = Date.now(), ds = dayStart(), words = allWords(), L = limitsLeft();
+  const nw = todayNewWords();
+  const lrn = words.filter(w => firstToday(w)).sort((a, b) => a.srs.due - b.srs.due);
+  const rev = words.filter(w => w.srs.state !== 'new' && !firstToday(w) && w.srs.due <= now && !(w.srs.last >= ds && w.srs.state === 'review'))
+    .sort((a, b) => a.srs.due - b.srs.due);
+  const revShown = rev.filter(w => w.srs.state === 'learning').concat(rev.filter(w => w.srs.state === 'review').slice(0, L.r));
+  const done = words.filter(w => w.srs.last >= ds && !firstToday(w) && !(w.srs.state === 'learning' && w.srs.due <= now));
+  return { nw, lrn, rev: revShown, done };
+}
+
+/* ---------- Đánh dấu một ngày đã xong ---------- */
+function setDeckDone(id, on) {
+  const d = ST.decks[id]; d.done = !!on; touch(d);
+  const ds = dayStart(); let k = 0;
+  for (const w of wordsOf(id)) {
+    if (on && (w.srs.state === 'new' || w.srs.state === 'learning')) {
+      const wasNew = w.srs.state === 'new';
+      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, fromDone: wasNew ? 1 : w.srs.fromDone };
+      if (wasNew && !w.srs.first) w.srs.first = 1;
+      touch(w); k++;
+    } else if (!on && w.srs.fromDone && (w.srs.reps || 0) === 0) { w.srs = newSrs(); touch(w); k++; }
+  }
+  save();
+  return k;
+}
+
 /* ---------- Phát âm tiếng Hàn ---------- */
 const TTS = {
   voices: [],

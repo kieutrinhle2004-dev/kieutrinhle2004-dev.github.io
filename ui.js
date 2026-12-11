@@ -10,10 +10,10 @@ function route() {
   document.body.classList.remove('side-open');
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/').map(decodeURIComponent);
-  const tab = { '': 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', practice: 'practice', play: 'practice', library: 'library', settings: 'settings' }[page || ''] || 'home';
+  const tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', practice: 'practice', play: 'practice', library: 'library', settings: 'settings' }[page || ''] || 'home';
   $$('.side [data-tab], .btm [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
-  const R = { '': Home, vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), practice: () => Practice(a), play: () => Play(a, b), library: Library, settings: Settings };
+  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), practice: () => Practice(a), play: () => Play(a, b), library: Library, settings: Settings };
   (R[page || ''] || Home)();
   document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay');
 }
@@ -26,8 +26,8 @@ function topBar(title, back, right = '') {
 
 /* ---------- Trang chủ ---------- */
 function Home() {
-  const words = allWords(); const c = counts(words); const L = limitsLeft();
-  const newToday = Math.min(c.new, L.n), revToday = Math.min(c.rev, L.r);
+  const words = allWords(); const c = counts(words);
+  const P = todayPlan();
   const t = today(); const eve = isEvening();
   const morning = words.filter(firstToday).length;
   const hour = new Date().getHours();
@@ -35,20 +35,23 @@ function Home() {
   const plan = eve ? 'Buổi tối: ôn lại 15 phút, ưu tiên từ học sáng nay.' : 'Buổi sáng: 30 phút học từ mới và ôn từ đến hạn.';
   const streak = calcStreak();
   const decks = decksSorted(); const G = grammarList(); const gDone = G.filter(g => gramStat(g.id).ok).length;
+  const now = Date.now(); const lrnDue = P.lrn.filter(w => w.srs.state === 'learning' && w.srs.due <= now + 20 * MIN).length;
+  const todo = P.nw.length + P.rev.length + lrnDue;
   app().innerHTML = `
     ${topBar('Chinh phục tiếng Hàn mỗi ngày')}
     <div class="hero">
       <h2>${hello}</h2>
       <div class="muted small">${plan}${streak > 1 ? ` · 🔥 ${streak} ngày liên tiếp` : ''}</div>
-      <div class="stats">
-        <div class="stat new"><b>${newToday}</b><span>Từ mới</span></div>
-        <div class="stat lrn"><b>${c.lrn}</b><span>Đang học</span></div>
-        <div class="stat rev"><b>${revToday}</b><span>Cần ôn</span></div>
+      <div class="stats four">
+        <button class="stat new" onclick="go('today/new')"><b>${P.nw.length}</b><span>Từ mới</span></button>
+        <button class="stat lrn" onclick="go('today/lrn')"><b>${P.lrn.length}</b><span>Đang học</span></button>
+        <button class="stat rev" onclick="go('today/rev')"><b>${P.rev.length}</b><span>Cần ôn</span></button>
+        <button class="stat okd" onclick="go('today/done')"><b>${P.done.length}</b><span>Đã ôn</span></button>
       </div>
       ${eve && morning ? `<button class="btn primary block" onclick="go('study/evening')">🌙 Ôn tối (${morning} từ sáng nay + từ đến hạn)</button>
-        <div class="row" style="margin-top:8px"><button class="btn block grow" onclick="go('play/quiz/morning')">✏️ Bài tập từ sáng nay</button><button class="btn block grow" onclick="go('play/match/morning')">🧩 Nối từ</button></div>`
-      : `<button class="btn primary block" onclick="go('study/all')" ${newToday + revToday + c.lrn ? '' : 'disabled'}>${newToday + revToday + c.lrn ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>`}
-      <div class="small muted center" style="margin-top:8px">Hôm nay đã học ${t.n} từ mới · ôn ${t.r} từ</div>
+        <div class="row" style="margin-top:8px"><button class="btn block grow" onclick="go('study/all')" ${todo ? '' : 'disabled'}>▶ Học hôm nay (${todo})</button><button class="btn block grow" onclick="go('play/quiz/morning')">✏️ Bài tập sáng nay</button></div>`
+      : `<button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>`}
+      <div class="small muted center" style="margin-top:8px">Mỗi ngày ${ST.settings.newPerDay} từ mới (trộn từ các ngày) · ôn tối đa ${ST.settings.revPerDay} từ · chỉnh trong Cài đặt</div>
     </div>
     <div class="overview">
       <button class="ov" style="--c:#fbe7ee" onclick="go('vocab')"><span class="i">📚</span><b>Từ vựng</b><span>${decks.length} ngày · ${words.length} từ</span><span class="muted">${c.done} đã thuộc · ${c.learning} đang học</span></button>
@@ -56,6 +59,20 @@ function Home() {
       <button class="ov" style="--c:#e6f4ea" onclick="go('practice')"><span class="i">🎮</span><b>Luyện tập</b><span>Trắc nghiệm, nối từ</span><span class="muted">dịch câu, nghe, gõ từ</span></button>
       <button class="ov" style="--c:#e6eff9" onclick="go('library')"><span class="i">🔎</span><b>Thư viện</b><span>Tìm và sửa từ</span><span class="muted">lọc theo ngày, cấp, trạng thái</span></button>
     </div>`;
+}
+
+/* ---------- Danh sách từ hôm nay theo nhóm ---------- */
+const TODAY_TABS = { new: ['Từ mới', 'Từ mới sẽ học hôm nay, trộn từ tất cả các ngày chưa đánh dấu xong.'], lrn: ['Đang học', 'Từ mới đã học hôm nay. Ngày mai các từ này chuyển sang Cần ôn.'], rev: ['Cần ôn', 'Từ cũ đến hạn ôn hôm nay, xếp theo thời gian đến hạn.'], done: ['Đã ôn', 'Từ cũ đã ôn xong hôm nay.'] };
+function TodayPage(tab) {
+  if (!TODAY_TABS[tab]) tab = 'new';
+  const P = todayPlan(); const list = { new: P.nw, lrn: P.lrn, rev: P.rev, done: P.done }[tab];
+  const deckName = w => esc(ST.decks[w.deck].name);
+  app().innerHTML = `${topBar('Hôm nay', '')}
+    <div class="seg" style="margin-bottom:10px">${Object.entries(TODAY_TABS).map(([k, v]) => `<button class="${k === tab ? 'on' : ''}" onclick="go('today/${k}')">${v[0]} (${{ new: P.nw, lrn: P.lrn, rev: P.rev, done: P.done }[k].length})</button>`).join('')}</div>
+    <div class="small muted" style="margin:0 2px 12px">${TODAY_TABS[tab][1]}</div>
+    ${list.length ? `<div class="sq-grid words">${list.map(w => wordSquare(w).replace('</button>', `<span class="from">${deckName(w)}</span></button>`)).join('')}</div>`
+      : `<div class="empty"><div class="big">🌸</div>Chưa có từ nào ở mục này.</div>`}
+    ${tab === 'new' || tab === 'rev' ? `<div class="center" style="margin-top:16px"><button class="btn primary" onclick="go('study/all')" ${P.nw.length + P.rev.length ? '' : 'disabled'}>▶ Học hôm nay</button></div>` : ''}`;
 }
 
 /* ---------- Trang Từ vựng: các ngày ---------- */
@@ -66,12 +83,16 @@ function VocabPage() {
     <div class="sq-grid">${decks.map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt.</div>`}</div>
     <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt (mỗi file là một ngày)</button></div>`;
 }
+const DECK_COLORS = ['#fde2ea', '#fdebd8', '#e3f3e6', '#e2ecf9', '#efe5fa', '#fdf5d6', '#dff4f2'];
 function deckCard(d) {
   const ws = wordsOf(d.id); const c = counts(ws);
   const due = c.rev + c.lrn; const total = ws.length || 1;
-  const em = ws.map(w => w.emoji).filter(Boolean).slice(0, 4).join('');
-  return `<button class="deck sq" onclick="go('deck/${d.id}')">
-    ${due ? `<span class="due">${due} cần ôn</span>` : c.new === ws.length ? `<span class="due" style="background:var(--bluebg);color:#5d87b8">mới</span>` : ''}
+  const n = deckNum(d.name) || [...d.name].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  const col = DECK_COLORS[n % DECK_COLORS.length];
+  const badge = d.done ? `<span class="due" style="background:#d9f0df;color:#3f8a55">✓ đã xong</span>`
+    : due ? `<span class="due">${due} cần ôn</span>` : c.new === ws.length ? `<span class="due" style="background:#fff;color:#5d87b8">mới</span>` : '';
+  return `<button class="deck sq ${d.done ? 'isdone' : ''}" style="--dc:${col}" onclick="go('deck/${d.id}')">
+    ${badge}
     <span class="dname">${esc(d.name)}</span>
     <span class="dsub">${ws.length} từ · ${c.done} đã thuộc</span>
     <div class="bar"><i class="g" style="width:${c.done / total * 100}%"></i><i class="a" style="width:${c.learning / total * 100}%"></i></div>
@@ -97,6 +118,8 @@ function DeckPage(id) {
       <span class="chip new">${c.new} mới</span><span class="chip lrn">${c.learning} đang học</span><span class="chip done">${c.done} đã thuộc</span>
       ${c.rev + c.lrn ? `<span class="chip tp">${c.rev + c.lrn} cần ôn hôm nay</span>` : ''}
     </div>
+    <button class="btn block ${d.done ? '' : 'ghost'} donebtn" style="margin-top:10px" onclick="toggleDeckDone('${id}')">${d.done ? '✓ Ngày này đã xong · bấm để bỏ đánh dấu' : '☐ Đánh dấu ngày này đã xong'}</button>
+    ${d.done ? `<div class="small muted" style="margin:6px 2px 0">Các từ của ngày này không tính là từ mới nữa, chỉ xuất hiện khi đến lịch ôn từ cũ.</div>` : ''}
     <div class="modes">
       <button class="mode" onclick="go('study/${id}')"><span class="i">🎴</span>Flashcard</button>
       <button class="mode" onclick="go('play/quiz/deck:${id}')"><span class="i">✏️</span>Luyện tập</button>
@@ -159,6 +182,13 @@ function WordPage(id) {
   };
   document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
 }
+function toggleDeckDone(id) {
+  const d = ST.decks[id];
+  if (!d.done && !confirm('Đánh dấu "' + d.name + '" đã xong? Các từ chưa học sẽ không tính là từ mới nữa mà chuyển sang lịch ôn từ cũ.')) return;
+  const k = setDeckDone(id, !d.done);
+  toast(d.done ? `Đã đánh dấu xong · ${k} từ chuyển sang lịch ôn` : 'Đã bỏ đánh dấu');
+  route();
+}
 function deckMenu(id) {
   const d = ST.decks[id];
   Modal.open(`<h3>${esc(d.name)}</h3>
@@ -219,7 +249,7 @@ function buildQueue(scope) {
   let rev = words.filter(w => w.srs.state === 'review' && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due);
   if (evening) rev.sort((a, b) => firstToday(b) - firstToday(a));
   rev = rev.slice(0, L.r);
-  const nw = words.filter(w => w.srs.state === 'new').sort((a, b) => (deckOrder[a.deck] - deckOrder[b.deck]) || a.idx - b.idx).slice(0, evening ? 0 : L.n);
+  const nw = evening ? [] : scope === 'all' ? todayNewWords() : words.filter(w => w.srs.state === 'new').sort((a, b) => (deckOrder[a.deck] - deckOrder[b.deck]) || a.idx - b.idx).slice(0, L.n);
   // Buổi tối: ôn thêm các từ học sáng nay (không làm thay đổi lịch, trừ khi bấm "Lại")
   const cram = evening ? shuffle(words.filter(w => firstToday(w) && w.srs.state === 'review' && w.srs.due > now)) : [];
   return { learn, rev, nw, cram };
