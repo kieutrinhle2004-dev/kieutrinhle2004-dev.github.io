@@ -148,7 +148,7 @@ async function restore(inp) {
     if (!confirm('Thay toàn bộ dữ liệu hiện tại bằng file sao lưu này?')) return;
     ST = d; ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
     Object.values(ST.words).forEach(touch); Object.values(ST.decks).forEach(touch); touch(ST.settings);
-    save(); toast('Đã khôi phục'); go('');
+    save(); toast('Đã khôi phục'); go('vocab');
   } catch (e) { toast('File không hợp lệ'); }
 }
 
@@ -179,7 +179,7 @@ const Sync = {
   async logout() { await this.mod.logOut(); this.user = null; this.refreshBox(); },
   schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
   parts() {
-    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily } };
+    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {} }, gram: { items: ST.grammar || {} } };
     for (const w of Object.values(ST.words)) { const k = 'w' + (parseInt(w.id.slice(-2), 36) % 16 || 0).toString().padStart(2, '0'); (P[k] = P[k] || { items: {} }).items[w.id] = w; }
     return JSON.parse(JSON.stringify(P));
   },
@@ -194,7 +194,9 @@ const Sync = {
         for (const f of ['n', 'r', 't', 'ok']) if ((d[f] || 0) > (l[f] || 0)) { l[f] = d[f]; changed = true; }
       }
     }
-    for (const [k, p] of Object.entries(remote)) if (k !== 'meta') pick(ST.words, p.items);
+    if (remote.meta && remote.meta.gstat) { ST.gstat = ST.gstat || {}; pick(ST.gstat, remote.meta.gstat); }
+    if (remote.gram) { ST.grammar = ST.grammar || {}; pick(ST.grammar, remote.gram.items); }
+    for (const [k, p] of Object.entries(remote)) if (/^w\d/.test(k)) pick(ST.words, p.items);
     return changed;
   },
   async run() {

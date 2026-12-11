@@ -1,0 +1,216 @@
+/* ===== Ngữ pháp TOPIK 1–6: lưới ô vuông, thẻ chi tiết, luyện tập, nhập file ===== */
+'use strict';
+/* Vài ngữ pháp MẪU để xem cách hiển thị (tự ẩn khi Trinh nhập dữ liệu thật).
+   Trong ví dụ, phần ngữ pháp đặt trong [ ] để tô màu và làm bài điền chỗ trống. */
+const GRAMMAR_SEED = [
+  { id: 'gs1', lv: 1, title: 'V/A-아요/어요', mean: 'Đuôi câu lịch sự thân mật (thì hiện tại)', form: 'Gốc có ㅏ,ㅗ → -아요 · gốc khác → -어요 · 하다 → 해요', explain: 'Dùng trong giao tiếp hằng ngày với người lớn tuổi hơn hoặc người không quá thân, vừa lịch sự vừa mềm mại. Cùng một dạng có thể là câu kể, câu hỏi (lên giọng) hoặc câu đề nghị.', ex: [{ ko: '저는 커피를 [마셔요].', vi: 'Tôi uống cà phê.' }, { ko: '날씨가 정말 [좋아요].', vi: 'Thời tiết thật đẹp.' }, { ko: '주말에 뭐 [해요]?', vi: 'Cuối tuần bạn làm gì?' }] },
+  { id: 'gs2', lv: 1, title: 'V-고 싶다', mean: 'Muốn làm gì', form: 'Gốc động từ + -고 싶다 (ngôi thứ ba: -고 싶어하다)', explain: 'Diễn tả mong muốn của người nói (câu kể) hoặc của người nghe (câu hỏi). Khi nói về mong muốn của người khác, dùng -고 싶어하다.', ex: [{ ko: '한국에 [가고 싶어요].', vi: 'Tôi muốn đi Hàn Quốc.' }, { ko: '뭐 [먹고 싶어요]?', vi: 'Bạn muốn ăn gì?' }, { ko: '동생은 강아지를 [키우고 싶어해요].', vi: 'Em tôi muốn nuôi cún.' }] },
+  { id: 'gs3', lv: 2, title: 'V/A-아서/어서', mean: 'Vì… nên… / rồi (nối tiếp hành động)', form: 'Gốc có ㅏ,ㅗ → -아서 · gốc khác → -어서 · 하다 → 해서', explain: '(1) Chỉ lý do, nguyên nhân; vế sau không dùng mệnh lệnh hay đề nghị. (2) Hành động trước xảy ra rồi mới đến hành động sau, hai hành động liên quan chặt (đi đến rồi làm gì đó ở đó). Không kết hợp với -았/었 ở vế trước.', ex: [{ ko: '비가 [와서] 집에 있었어요.', vi: 'Vì trời mưa nên tôi đã ở nhà.' }, { ko: '너무 [피곤해서] 일찍 잤어요.', vi: 'Vì quá mệt nên tôi đã ngủ sớm.' }, { ko: '친구를 [만나서] 영화를 봤어요.', vi: 'Tôi gặp bạn rồi cùng xem phim.' }] },
+  { id: 'gs4', lv: 2, title: 'V-(으)ㄹ 수 있다/없다', mean: 'Có thể / không thể làm gì', form: 'Gốc không patchim → -ㄹ 수 있다 · có patchim → -을 수 있다', explain: 'Diễn tả khả năng hoặc điều kiện cho phép làm việc gì đó. Phủ định dùng -(으)ㄹ 수 없다.', ex: [{ ko: '저는 한국어를 [할 수 있어요].', vi: 'Tôi có thể nói tiếng Hàn.' }, { ko: '오늘은 바빠서 [만날 수 없어요].', vi: 'Hôm nay bận nên không thể gặp được.' }, { ko: '여기에서 사진을 [찍을 수 있어요]?', vi: 'Ở đây có thể chụp ảnh không?' }] },
+  { id: 'gs5', lv: 3, title: 'V/A-(으)ㄴ/는 편이다', mean: 'Thuộc dạng, tương đối…', form: 'Động từ hiện tại → -는 편이다 · tính từ → -(으)ㄴ 편이다', explain: 'Nhận xét một cách mềm mỏng rằng điều gì đó nghiêng về một phía, không khẳng định tuyệt đối. Thường đi với 좀, 꽤, 많이.', ex: [{ ko: '저는 아침을 많이 [먹는 편이에요].', vi: 'Tôi thuộc dạng ăn sáng nhiều.' }, { ko: '이 식당은 가격이 [싼 편이에요].', vi: 'Nhà hàng này giá tương đối rẻ.' }, { ko: '동생은 키가 [큰 편이에요].', vi: 'Em tôi thuộc dạng cao.' }] },
+  { id: 'gs6', lv: 3, title: 'V-느라고', mean: 'Vì mải (làm gì) nên…', form: 'Gốc động từ + -느라고', explain: 'Vế trước là việc chiếm thời gian, công sức khiến vế sau (thường là kết quả không mong muốn) xảy ra. Hai vế cùng chủ ngữ, vế trước là động từ, không dùng thì quá khứ ở vế trước.', ex: [{ ko: '숙제를 [하느라고] 잠을 못 잤어요.', vi: 'Vì mải làm bài tập nên tôi không ngủ được.' }, { ko: '드라마를 [보느라고] 전화를 못 받았어요.', vi: 'Mải xem phim nên tôi không nghe máy.' }, { ko: '이사를 [준비하느라고] 바빴어요.', vi: 'Tôi bận vì mải chuẩn bị chuyển nhà.' }] },
+  { id: 'gs7', lv: 4, title: 'V-는 바람에', mean: 'Tại vì… (nên xảy ra điều không mong muốn)', form: 'Gốc động từ + -는 바람에', explain: 'Vế trước là nguyên nhân bất ngờ dẫn đến kết quả tiêu cực ở vế sau. Vế sau thường ở thì quá khứ, không dùng mệnh lệnh, đề nghị.', ex: [{ ko: '늦잠을 [자는 바람에] 지각했어요.', vi: 'Tại ngủ quên nên tôi đã đi muộn.' }, { ko: '버스가 [고장 나는 바람에] 늦었어요.', vi: 'Tại xe buýt hỏng nên tôi đến muộn.' }, { ko: '휴대폰을 [떨어뜨리는 바람에] 화면이 깨졌어요.', vi: 'Tại làm rơi điện thoại nên màn hình bị vỡ.' }] },
+  { id: 'gs8', lv: 4, title: 'V/A-(으)ㄹ 뿐만 아니라', mean: 'Không những… mà còn…', form: 'Gốc + -(으)ㄹ 뿐만 아니라 · danh từ + 뿐만 아니라', explain: 'Bổ sung thêm thông tin cùng chiều với vế trước; vế sau thường có 도.', ex: [{ ko: '이 옷은 [예쁠 뿐만 아니라] 싸요.', vi: 'Cái áo này không những đẹp mà còn rẻ.' }, { ko: '그는 노래를 [잘할 뿐만 아니라] 춤도 잘 춰요.', vi: 'Anh ấy không những hát hay mà còn nhảy giỏi.' }, { ko: '[한국어뿐만 아니라] 일본어도 배워요.', vi: 'Tôi học không chỉ tiếng Hàn mà cả tiếng Nhật.' }] }
+];
+const TOPIK_LV_NAME = { 1: 'Sơ cấp 1', 2: 'Sơ cấp 2', 3: 'Trung cấp 3', 4: 'Trung cấp 4', 5: 'Cao cấp 5', 6: 'Cao cấp 6' };
+
+function grammarList() {
+  const mine = Object.values(ST.grammar || {}).filter(g => !g.del);
+  const list = mine.length ? mine : GRAMMAR_SEED.map(g => ({ ...g, sample: true }));
+  return list.sort((a, b) => a.lv - b.lv || (a.idx ?? 0) - (b.idx ?? 0));
+}
+function gramById(id) { return (ST.grammar || {})[id] || GRAMMAR_SEED.find(g => g.id === id); }
+function gramStat(id) { ST.gstat = ST.gstat || {}; return ST.gstat[id] || { n: 0, best: 0, ok: false }; }
+function exHtmlGram(e, hid) {
+  const k = esc(e.ko).replace(/\[(.+?)\]/g, '<mark>$1</mark>');
+  return `<div class="ex"><div class="row" style="align-items:flex-start"><div class="k ko grow">${k}</div><button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko.replace(/[\[\]]/g, ''))}">🔊</button></div>
+    ${e.vi ? `<div class="v ${hid ? 'hid' : ''}" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}</div>`;
+}
+
+let gramLv = 0;
+function GrammarPage(lv) {
+  if (lv) gramLv = +lv;
+  const all = grammarList();
+  const list = gramLv ? all.filter(g => g.lv === gramLv) : all;
+  const sample = all.some(g => g.sample);
+  app().innerHTML = `${topBar('Ngữ pháp', '', `<button class="iconbtn" onclick="GramImport.pick()" title="Nhập ngữ pháp">＋</button>`)}
+    <div class="filters" style="margin-bottom:12px"><button class="pill ${!gramLv ? 'on' : ''}" onclick="gramLv=0;GrammarPage()">Tất cả</button>${[1, 2, 3, 4, 5, 6].map(n => `<button class="pill ${gramLv === n ? 'on' : ''}" onclick="gramLv=${n};GrammarPage()">TOPIK ${n} <span class="muted">${all.filter(g => g.lv === n).length}</span></button>`).join('')}</div>
+    ${sample ? `<div class="card small" style="margin-bottom:12px;background:var(--amberbg)">Đây là <b>${all.length} ngữ pháp mẫu</b> để chị xem cách hiển thị. Khi chị gửi dữ liệu ngữ pháp, em sẽ nạp vào và các mẫu này tự ẩn.</div>` : ''}
+    ${list.length ? `<button class="btn block" style="margin-bottom:12px" onclick="go('gplay/${gramLv ? 'lv' + gramLv : 'all'}')">✏️ Luyện tập ${gramLv ? 'TOPIK ' + gramLv : 'tất cả'} (${list.length} ngữ pháp)</button>` : ''}
+    ${[1, 2, 3, 4, 5, 6].filter(n => !gramLv || n === gramLv).map(n => {
+      const g = list.filter(x => x.lv === n);
+      return `<div class="section-t"><h3>TOPIK ${n} <span class="muted small">· ${TOPIK_LV_NAME[n]}</span></h3></div>
+      ${g.length ? `<div class="sq-grid">${g.map(gramSquare).join('')}</div>` : `<div class="muted small" style="padding:4px 2px 8px">Chưa có ngữ pháp, đang chờ dữ liệu.</div>`}`;
+    }).join('')}`;
+}
+function gramSquare(g) {
+  const s = gramStat(g.id);
+  return `<button class="gsq lv${g.lv}" onclick="go('gram/${g.id}')">${s.ok ? '<span class="dot done" title="Đã luyện đạt"></span>' : s.n ? '<span class="dot lrn" title="Đã luyện"></span>' : ''}
+    <span class="gt ko">${esc(g.title)}</span><span class="m">${esc(g.mean)}</span><span class="chip tp">TOPIK ${g.lv}</span></button>`;
+}
+
+function GramPage(id) {
+  const g = gramById(id); if (!g) return go('grammar');
+  const list = grammarList().filter(x => x.lv === g.lv); const i = list.findIndex(x => x.id === g.id);
+  const prev = list[i - 1], next = list[i + 1]; const s = gramStat(g.id);
+  app().innerHTML = `${topBar('TOPIK ' + g.lv, 'grammar/' + g.lv, `<span class="muted small">${i + 1}/${list.length}</span>${g.sample ? '' : `<button class="iconbtn" onclick="GramEdit.open('${g.id}')" title="Sửa">✎</button>`}`)}
+    <div class="detail card" id="gd">
+      <div class="center"><span class="chip tp">TOPIK ${g.lv} · ${TOPIK_LV_NAME[g.lv]}</span>${g.sample ? ' <span class="chip lrn">mẫu</span>' : ''}</div>
+      <h2 class="ko center" style="font-size:30px;margin:10px 0 4px">${esc(g.title)}</h2>
+      <div class="center vi" style="font-size:19px;font-weight:600">${esc(g.mean)}</div>
+      ${g.form ? `<div class="comp" style="margin-top:14px"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
+      ${g.explain ? `<div style="margin-top:12px;line-height:1.6">${esc(g.explain)}</div>` : ''}
+      ${g.ex?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ví dụ</h3><button class="btn sm ghost" onclick="setS('hideExVi',!ST.settings.hideExVi);route()">${ST.settings.hideExVi ? 'Hiện' : 'Ẩn'} bản dịch</button></div><div class="exs">${g.ex.map(e => exHtmlGram(e, ST.settings.hideExVi)).join('')}</div>` : ''}
+      ${s.n ? `<p class="small muted center">Đã luyện ${s.n} lần · tốt nhất ${s.best}%</p>` : ''}
+    </div>
+    <div class="pager">
+      <button class="btn" ${prev ? `onclick="go('gram/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.title) : ''}</button>
+      <button class="btn primary" onclick="go('gplay/${g.id}')">✏️ Luyện tập</button>
+      <button class="btn" ${next ? `onclick="go('gram/${next.id}')"` : 'disabled'}>${next ? esc(next.title) : ''} ›</button>
+    </div>`;
+  swipe($('#gd'), d => { const t = d > 0 ? next : prev; if (t) go('gram/' + t.id); });
+  const key = e => { if (Modal.isOpen()) return; if (e.key === 'ArrowLeft' && prev) go('gram/' + prev.id); if (e.key === 'ArrowRight' && next) go('gram/' + next.id); };
+  document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
+}
+
+/* ---------- Luyện tập ngữ pháp ---------- */
+function GramPlay(scope) {
+  const all = grammarList();
+  let focus = [], back = 'grammar';
+  if (scope === 'all') focus = all;
+  else if (/^lv\d$/.test(scope)) { focus = all.filter(g => g.lv === +scope.slice(2)); back = 'grammar/' + scope.slice(2); }
+  else { const g = gramById(scope); if (g) { focus = [g]; back = 'gram/' + g.id; } }
+  if (!focus.length) return go('grammar');
+  const pool = all.length >= 4 ? all : GRAMMAR_SEED;
+  const blanks = g => (g.ex || []).filter(e => /\[.+?\]/.test(e.ko));
+  const others = (g, f) => shuffle(pool.filter(x => x.id !== g.id)).map(f).filter(Boolean);
+  // Câu hỏi: điền chỗ trống (chọn), chọn nghĩa, chọn ngữ pháp theo nghĩa, sắp xếp/gõ lại câu
+  const qs = [];
+  for (const g of shuffle(focus)) {
+    for (const e of shuffle(blanks(g))) {
+      const ans = e.ko.match(/\[(.+?)\]/)[1];
+      const opts = [ans]; for (const o of others(g, x => { const b = blanks(x)[0]; return b && b.ko.match(/\[(.+?)\]/)[1]; })) { if (opts.length >= 4) break; if (!opts.includes(o)) opts.push(o); }
+      qs.push({ t: 'blank', g, prompt: e.ko.replace(/\[.+?\]/, '＿＿＿'), sub: e.vi, ans, opts: shuffle(opts) });
+    }
+    const mo = [g.mean, ...others(g, x => x.mean)].filter((v, k, a) => a.indexOf(v) === k).slice(0, 4);
+    qs.push({ t: 'mean', g, prompt: g.title, sub: 'Ngữ pháp này có nghĩa là gì?', ans: g.mean, opts: shuffle(mo) });
+    const to = [g.title, ...others(g, x => x.title)].filter((v, k, a) => a.indexOf(v) === k).slice(0, 4);
+    qs.push({ t: 'title', g, prompt: g.mean, sub: 'Chọn ngữ pháp đúng', ans: g.title, opts: shuffle(to) });
+    const e = shuffle(blanks(g))[0];
+    if (e) qs.push({ t: 'type', g, prompt: e.vi, sub: 'Dịch sang tiếng Hàn, dùng ngữ pháp ' + g.title, ans: e.ko.replace(/[\[\]]/g, '') });
+  }
+  const Q = focus.length === 1 ? shuffle(qs) : shuffle(qs).slice(0, 12);
+  let i = 0, score = 0; const res = {};
+  function render() {
+    if (i >= Q.length) return finish();
+    const q = Q[i];
+    app().innerHTML = `${topBar('Luyện ngữ pháp', back, `<span class="muted">${i + 1}/${Q.length}</span>`)}
+      <div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
+      <div class="card qbox">
+        <div class="small muted">${esc(q.sub)}</div>
+        <div class="qprompt ${q.t === 'mean' ? '' : 's'} ${q.t === 'blank' || q.t === 'mean' ? 'ko' : ''}">${esc(q.prompt)}</div>
+        ${q.t === 'type' ? `<textarea class="inp ko" id="gans" style="margin-top:12px;font-size:17px" placeholder="Gõ câu tiếng Hàn…"></textarea><button class="btn primary block" style="margin-top:10px" onclick="GramPlay.check()">Xem đáp án</button>`
+        : `<div class="opts">${q.opts.map(o => `<button class="opt ko" data-v="${esc(o)}" onclick="GramPlay.pick(this)">${esc(o)}</button>`).join('')}</div>`}
+        <div id="gfb" style="margin-top:12px"></div></div>`;
+  }
+  function fb(ok, extra = '') {
+    const q = Q[i]; if (ok) score++;
+    const r = res[q.g.id] = res[q.g.id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++;
+    $('#gfb').innerHTML = `${extra}<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
+      <div class="small" style="margin-top:4px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)}</div>
+      <button class="btn primary block" style="margin-top:12px" onclick="GramPlay.next()">Tiếp tục</button>`;
+  }
+  GramPlay.pick = el => {
+    if ($('.opt.ok,.opt.bad')) return;
+    const q = Q[i]; const ok = el.dataset.v === q.ans;
+    $$('.opt').forEach(b => { if (b.dataset.v === q.ans) b.classList.add('ok'); }); if (!ok) el.classList.add('bad');
+    if (q.t === 'blank') TTS.speak(q.prompt.replace('＿＿＿', q.ans));
+    fb(ok);
+  };
+  GramPlay.check = () => {
+    const q = Q[i]; const mine = $('#gans').value.trim();
+    $('#gfb').innerHTML = `<div class="small muted">Đáp án tham khảo</div><div class="ko" style="font-size:18px;font-weight:600;margin:4px 0">${esc(q.ans)}</div>
+      ${mine ? `<div class="diff ko">${diffHtml(mine, q.ans)}</div>` : ''}
+      <div class="row" style="margin-top:10px"><button class="btn block grow g1" onclick="GramPlay.self(0)">Chưa đúng</button><button class="btn block grow g3" onclick="GramPlay.self(1)">Đúng rồi</button></div>`;
+    TTS.speak(q.ans);
+  };
+  GramPlay.self = ok => { fb(!!ok); };
+  GramPlay.next = () => { i++; render(); };
+  function finish() {
+    ST.gstat = ST.gstat || {};
+    for (const [id, r] of Object.entries(res)) {
+      const s = { ...gramStat(id) }; const pct = Math.round(r.ok / r.n * 100);
+      s.n++; s.best = Math.max(s.best, pct); s.ok = s.ok || pct >= 80; s.u = Date.now(); ST.gstat[id] = s;
+    }
+    save();
+    const pct = Math.round(score / Q.length * 100);
+    app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div>
+      <h2>${score}/${Q.length} câu đúng</h2>
+      <div class="wlist" style="text-align:left">${Object.entries(res).map(([id, r]) => { const g = gramById(id); return `<button class="witem" onclick="go('gram/${id}')"><span class="grow"><b class="ko">${esc(g.title)}</b><div class="m">${esc(g.mean)}</div></span><span class="chip ${r.ok === r.n ? 'done' : 'hard'}">${r.ok}/${r.n}</span></button>`; }).join('')}</div>
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
+  }
+  render();
+}
+
+/* ---------- Nhập ngữ pháp từ file txt ----------
+   Mỗi dòng (cách bằng Tab): TOPIK | ngữ pháp | ý nghĩa | cách kết hợp | giải thích | ví dụ 1 | ví dụ 2 | ví dụ 3
+   Ví dụ dạng "câu Hàn – câu Việt"; phần ngữ pháp trong câu Hàn đặt trong [ ] (không bắt buộc). */
+const GramImport = {
+  pick() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,text/plain'; inp.multiple = true; inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = async () => { const rows = []; for (const f of inp.files) rows.push(...this.parse(await f.text())); inp.remove(); this.preview(rows); };
+    inp.click();
+  },
+  parse(text) {
+    const out = [];
+    for (const line of text.replace(/^﻿/, '').split(/\r?\n/)) {
+      const c = line.split('\t').map(x => x.trim()); if (c.length < 3) continue;
+      const lv = +String(c[0]).replace(/\D/g, ''); if (!(lv >= 1 && lv <= 6) || !c[1]) continue;
+      const ex = c.slice(5).filter(Boolean).map(x => KParser.splitExample(x.replace(/\[/g, '⟦').replace(/\]/g, '⟧'))).filter(Boolean)
+        .map(e => ({ ko: e.ko.replace(/⟦/g, '[').replace(/⟧/g, ']'), vi: e.vi }));
+      out.push({ lv, title: c[1], mean: c[2] || '', form: c[3] || '', explain: c[4] || '', ex });
+    }
+    return out;
+  },
+  preview(rows) {
+    Modal.open(`<h3>Nhập ${rows.length} ngữ pháp</h3>
+      ${rows.length ? `<table class="prev"><tr><th>Cấp</th><th>Ngữ pháp</th><th>Nghĩa</th><th>Ví dụ</th></tr>${rows.slice(0, 6).map(r => `<tr><td>${r.lv}</td><td class="ko">${esc(r.title)}</td><td>${esc(r.mean)}</td><td>${r.ex.length}</td></tr>`).join('')}</table>${rows.length > 6 ? `<div class="small muted">…và ${rows.length - 6} ngữ pháp nữa</div>` : ''}`
+        : '<p class="small" style="color:#c35f5f">Không đọc được dòng nào. Mỗi dòng: cấp TOPIK | ngữ pháp | ý nghĩa | cách kết hợp | giải thích | ví dụ…, cách nhau bằng Tab.</p>'}
+      <div class="row" style="margin-top:12px"><button class="btn primary block grow" ${rows.length ? '' : 'disabled'} onclick="GramImport.commit()">Nhập</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
+    this.rows = rows;
+  },
+  commit() {
+    ST.grammar = ST.grammar || {};
+    const byTitle = {}; Object.values(ST.grammar).forEach(g => byTitle[g.lv + '|' + g.title] = g);
+    let n = Object.keys(ST.grammar).length;
+    for (const r of this.rows) {
+      const old = byTitle[r.lv + '|' + r.title];
+      if (old) Object.assign(old, r, { del: false }), touch(old);
+      else { const g = touch({ id: uid('g'), idx: n++, ...r }); ST.grammar[g.id] = g; }
+    }
+    save(); Modal.close(); toast('Đã nhập ' + this.rows.length + ' ngữ pháp'); go('grammar');
+  }
+};
+
+const GramEdit = {
+  open(id) {
+    const g = ST.grammar[id]; if (!g) return; this.g = g;
+    const ex = [0, 1, 2].map(i => g.ex[i] || { ko: '', vi: '' });
+    Modal.open(`<h3>Sửa ngữ pháp</h3>
+      <div class="row"><div class="field grow"><label>Ngữ pháp</label><input class="inp ko" id="g_t" value="${esc(g.title)}"></div>
+      <div class="field" style="width:30%"><label>Cấp</label><select class="inp" id="g_lv">${[1, 2, 3, 4, 5, 6].map(n => `<option ${g.lv === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+      <div class="field"><label>Ý nghĩa</label><input class="inp" id="g_m" value="${esc(g.mean)}"></div>
+      <div class="field"><label>Cách kết hợp</label><input class="inp ko" id="g_f" value="${esc(g.form)}"></div>
+      <div class="field"><label>Giải thích</label><textarea class="inp" id="g_e">${esc(g.explain)}</textarea></div>
+      ${ex.map((e, i) => `<div class="field"><label>Ví dụ ${i + 1} (phần ngữ pháp đặt trong [ ])</label><input class="inp ko" id="g_k${i}" value="${esc(e.ko)}"><input class="inp" style="margin-top:6px" id="g_v${i}" value="${esc(e.vi)}"></div>`).join('')}
+      <div class="row"><button class="btn primary block grow" onclick="GramEdit.save()">Lưu</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>
+      <hr class="sep"><button class="btn sm ghost" style="color:#c35f5f" onclick="GramEdit.del()">🗑 Xoá ngữ pháp này</button>`);
+  },
+  save() {
+    const v = id => $('#' + id).value.trim(), g = this.g;
+    Object.assign(g, { title: v('g_t'), lv: +v('g_lv'), mean: v('g_m'), form: v('g_f'), explain: v('g_e'), ex: [0, 1, 2].map(i => ({ ko: v('g_k' + i), vi: v('g_v' + i) })).filter(e => e.ko) });
+    touch(g); save(); Modal.close(); route();
+  },
+  del() { if (!confirm('Xoá ngữ pháp này?')) return; this.g.del = true; touch(this.g); save(); Modal.close(); go('grammar'); }
+};

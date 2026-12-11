@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Từ vựng của Trinh</title>
+<title>Chinh phục tiếng Hàn mỗi ngày</title>
 <meta name="theme-color" content="#fdf6f1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Từ vựng">
+<meta name="apple-mobile-web-app-title" content="Tiếng Hàn">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -16,13 +16,17 @@
 </head>
 <body>
 <main id="app"><p class="muted center" style="margin-top:40vh">Đang mở…</p></main>
-<nav class="tabs">
+<div class="side-bg" onclick="toggleSide(false)"></div>
+<aside class="side">
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>Chinh phục</b><span>tiếng Hàn mỗi ngày</span></div></div>
   <button data-tab="home" onclick="go('')"><span class="i">🏠</span>Trang chủ</button>
+  <button data-tab="vocab" onclick="go('vocab')"><span class="i">📚</span>Từ vựng</button>
+  <button data-tab="grammar" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
-  <button data-tab="library" onclick="go('library')"><span class="i">📚</span>Thư viện</button>
-  <button data-tab="settings" onclick="go('settings')"><span class="i">⚙️</span>Cài đặt <span id="syncdot" style="font-size:9px;position:absolute;margin-left:30px;margin-top:-4px"></span></button>
-</nav>
-<script>const APP_VERSION = '1.0.1';</script>
+  <button data-tab="library" onclick="go('library')"><span class="i">🔎</span>Thư viện</button>
+  <button data-tab="settings" onclick="go('settings')"><span class="i">⚙️</span>Cài đặt <span id="syncdot" class="small"></span></button>
+</aside>
+<script>const APP_VERSION = '1.1.0';</script>
 <script src="firebase-config.js"></script>
 <script src="topik-lex.js"></script>
 <script src="seed.js"></script>
@@ -31,6 +35,7 @@
 <script src="ui.js"></script>
 <script src="games.js"></script>
 <script src="lib.js"></script>
+<script src="grammar.js"></script>
 <script>
 (async () => {
   await loadState();

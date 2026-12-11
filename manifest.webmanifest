@@ -1,6 +1,6 @@
 {
-  "name": "Từ vựng của Trinh",
-  "short_name": "Từ vựng",
+  "name": "Chinh phục tiếng Hàn mỗi ngày",
+  "short_name": "Tiếng Hàn",
   "description": "Flashcard từ vựng tiếng Hàn, ôn tập ngắt quãng kiểu Anki",
   "start_url": "./",
   "scope": "./",

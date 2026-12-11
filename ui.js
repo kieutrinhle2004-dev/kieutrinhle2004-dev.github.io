@@ -7,19 +7,21 @@ function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   if (Modal.isOpen()) { Modal.onClose = null; Modal.close(); }
   window.speechSynthesis && speechSynthesis.cancel();
+  document.body.classList.remove('side-open');
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/').map(decodeURIComponent);
-  const tab = { '': 'home', deck: 'home', study: 'home', practice: 'practice', play: 'practice', library: 'library', settings: 'settings' }[page || ''] || 'home';
-  $$('nav.tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  const tab = { '': 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', practice: 'practice', play: 'practice', library: 'library', settings: 'settings' }[page || ''] || 'home';
+  $$('.side [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
-  const R = { '': Home, deck: () => DeckPage(a), study: () => Study(a), practice: () => Practice(a), play: () => Play(a, b), library: Library, settings: Settings };
+  const R = { '': Home, vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), practice: () => Practice(a), play: () => Play(a, b), library: Library, settings: Settings };
   (R[page || ''] || Home)();
-  document.body.classList.toggle('studying', page === 'study' || page === 'play');
+  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay');
 }
 const go = h => { location.hash = h; };
+function toggleSide(on) { document.body.classList.toggle('side-open', on); }
 
 function topBar(title, back, right = '') {
-  return `<header class="top">${back ? `<button class="back" onclick="${back === true ? 'history.back()' : `go('${back}')`}">‹</button>` : ''}<h1>${title}</h1>${right}</header>`;
+  return `<header class="top"><button class="menu-btn" onclick="toggleSide(true)" aria-label="Mở menu">☰</button>${back ? `<button class="back" onclick="${back === true ? 'history.back()' : `go('${back}')`}">‹</button>` : ''}<h1>${title}</h1>${right}</header>`;
 }
 
 /* ---------- Trang chủ ---------- */
@@ -29,11 +31,12 @@ function Home() {
   const t = today(); const eve = isEvening();
   const morning = words.filter(firstToday).length;
   const hour = new Date().getHours();
-  const hello = hour < 11 ? 'Chào buổi sáng ☀️' : hour < 17 ? 'Chào buổi chiều 🌤️' : 'Chào buổi tối 🌙';
+  const hello = hour < 4 ? 'Chào buổi tối 🌙' : hour < 11 ? 'Chào buổi sáng ☀️' : hour < 17 ? 'Chào buổi chiều 🌤️' : 'Chào buổi tối 🌙';
   const plan = eve ? 'Buổi tối: ôn lại 15 phút, ưu tiên từ học sáng nay.' : 'Buổi sáng: 30 phút học từ mới và ôn từ đến hạn.';
   const streak = calcStreak();
+  const decks = decksSorted(); const G = grammarList(); const gDone = G.filter(g => gramStat(g.id).ok).length;
   app().innerHTML = `
-    ${topBar('Từ vựng của Trinh', false, `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button>`)}
+    ${topBar('Chinh phục tiếng Hàn mỗi ngày')}
     <div class="hero">
       <h2>${hello}</h2>
       <div class="muted small">${plan}${streak > 1 ? ` · 🔥 ${streak} ngày liên tiếp` : ''}</div>
@@ -47,15 +50,27 @@ function Home() {
       : `<button class="btn primary block" onclick="go('study/all')" ${newToday + revToday + c.lrn ? '' : 'disabled'}>${newToday + revToday + c.lrn ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>`}
       <div class="small muted center" style="margin-top:8px">Hôm nay đã học ${t.n} từ mới · ôn ${t.r} từ</div>
     </div>
-    <div class="section-t"><h3>Các ngày học</h3><span class="small muted">${decksSorted().length} ngày · ${words.length} từ</span></div>
-    <div class="decks">${decksSorted().map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt.</div>`}</div>
+    <div class="overview">
+      <button class="ov" style="--c:#fbe7ee" onclick="go('vocab')"><span class="i">📚</span><b>Từ vựng</b><span>${decks.length} ngày · ${words.length} từ</span><span class="muted">${c.done} đã thuộc · ${c.learning} đang học</span></button>
+      <button class="ov" style="--c:#fdf0dc" onclick="go('grammar')"><span class="i">📖</span><b>Ngữ pháp</b><span>${G.length} ngữ pháp · TOPIK 1–6</span><span class="muted">${gDone} đã luyện đạt</span></button>
+      <button class="ov" style="--c:#e6f4ea" onclick="go('practice')"><span class="i">🎮</span><b>Luyện tập</b><span>Trắc nghiệm, nối từ</span><span class="muted">dịch câu, nghe, gõ từ</span></button>
+      <button class="ov" style="--c:#e6eff9" onclick="go('library')"><span class="i">🔎</span><b>Thư viện</b><span>Tìm và sửa từ</span><span class="muted">lọc theo ngày, cấp, trạng thái</span></button>
+    </div>`;
+}
+
+/* ---------- Trang Từ vựng: các ngày ---------- */
+function VocabPage() {
+  const decks = decksSorted(); const words = allWords();
+  app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button>`)}
+    <div class="row wrap small muted" style="margin:-4px 2px 12px">${decks.length} ngày · ${words.length} từ</div>
+    <div class="sq-grid">${decks.map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt.</div>`}</div>
     <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt (mỗi file là một ngày)</button></div>`;
 }
 function deckCard(d) {
   const ws = wordsOf(d.id); const c = counts(ws);
   const due = c.rev + c.lrn; const total = ws.length || 1;
   const em = ws.map(w => w.emoji).filter(Boolean).slice(0, 4).join('');
-  return `<button class="deck" onclick="go('deck/${d.id}')">
+  return `<button class="deck sq" onclick="go('deck/${d.id}')">
     ${due ? `<span class="due">${due} cần ôn</span>` : c.new === ws.length ? `<span class="due" style="background:var(--bluebg);color:#5d87b8">mới</span>` : ''}
     <span class="dname">${esc(d.name)}</span>
     <span class="dsub">${ws.length} từ · ${c.done} đã thuộc</span>
@@ -73,12 +88,12 @@ function calcStreak() {
   return n;
 }
 
-/* ---------- Trang một ngày ---------- */
+/* ---------- Trang một ngày: lưới ô vuông ---------- */
 function DeckPage(id) {
-  const d = ST.decks[id]; if (!d) return go('');
+  const d = ST.decks[id]; if (!d) return go('vocab');
   const ws = wordsOf(id); const c = counts(ws);
   app().innerHTML = `
-    ${topBar(esc(d.name), '', `<button class="iconbtn" onclick="deckMenu('${id}')">⋯</button>`)}
+    ${topBar(esc(d.name), 'vocab', `<button class="iconbtn" onclick="deckMenu('${id}')">⋯</button>`)}
     <div class="row wrap small" style="gap:6px">
       <span class="chip new">${c.new} mới</span><span class="chip lrn">${c.learning} đang học</span><span class="chip done">${c.done} đã thuộc</span>
       ${c.rev + c.lrn ? `<span class="chip tp">${c.rev + c.lrn} cần ôn hôm nay</span>` : ''}
@@ -90,17 +105,50 @@ function DeckPage(id) {
       <button class="mode" onclick="go('play/trans/deck:${id}')"><span class="i">💬</span>Dịch câu</button>
     </div>
     <div class="section-t"><h3>${ws.length} từ vựng</h3><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button></div>
-    <div class="wlist">${ws.map(wordRow).join('')}</div>`;
+    <div class="sq-grid words">${ws.map(wordSquare).join('')}</div>`;
+}
+function wordPic(w) {
+  return w.image ? `<img src="${esc(w.image)}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('${esc(w.emoji || '📘')}'))">` : esc(w.emoji || '📘');
+}
+function wordSquare(w) {
+  const st = status(w);
+  return `<button class="wsq" onclick="go('word/${w.id}')"><span class="dot ${st}" title="${STATUS_TXT[st]}"></span>
+    <span class="em">${wordPic(w)}</span><span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`;
 }
 function wordRow(w) {
   const st = status(w);
-  const pic = w.image ? `<img src="${esc(w.image)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(w.emoji || '📘')}'))">` : esc(w.emoji || '📘');
-  return `<button class="witem" onclick="WordView.open('${w.id}')">
-    <span class="em">${pic}</span>
+  return `<button class="witem" onclick="go('word/${w.id}')">
+    <span class="em">${wordPic(w)}</span>
     <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${esc(w.vi)}</div></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
       <span class="chip ${st}">${STATUS_TXT[st]}</span>${w.topik ? `<span class="chip tp">TOPIK ${w.topik}</span>` : ''}
     </span></button>`;
+}
+
+/* ---------- Thẻ chi tiết một từ, chuyển ‹ › trong cùng ngày ---------- */
+function WordPage(id) {
+  const w = ST.words[id]; if (!w || w.del) return go('vocab');
+  const ws = wordsOf(w.deck); const i = ws.indexOf(w);
+  const prev = ws[i - 1], next = ws[i + 1];
+  const st = status(w), s = w.srs;
+  const nxt = s.state === 'new' ? 'Chưa học' : s.due <= Date.now() ? 'Đến hạn ôn' : new Date(s.due).toLocaleDateString('vi-VN');
+  app().innerHTML = `${topBar(esc(ST.decks[w.deck]?.name || ''), 'deck/' + w.deck, `<span class="muted small">${i + 1}/${ws.length}</span><button class="iconbtn" onclick="WordEdit.open('${id}')" title="Sửa thẻ">✎</button>`)}
+    <div class="detail card" id="wd">
+      <div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['image', 'word', 'vi', 'zh', 'en', 'topik'])}</div>
+      ${w.ex.length ? exHtml(w) : ''}
+      ${w.compounds ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>` : ''}
+      ${w.note ? `<p class="small">📝 ${esc(w.note)}</p>` : ''}
+      <p class="small muted center"><span class="chip ${st}">${STATUS_TXT[st]}</span> Lần ôn tới: ${nxt}${s.lapses ? ` · quên ${s.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
+    </div>
+    <div class="pager">
+      <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
+      <button class="btn primary" onclick="go('play/quiz/deck:${w.deck}')">✏️ Luyện tập</button>
+      <button class="btn" ${next ? `onclick="go('word/${next.id}')"` : 'disabled'}>${next ? esc(next.word) : ''} ›</button>
+    </div>`;
+  IMG.auto(w).then(ok => { if (ok) $$(`[data-pic="${w.id}"]`).forEach(el => el.outerHTML = picHtml(w)); });
+  swipe($('#wd'), d => { const t = d > 0 ? next : prev; if (t) go('word/' + t.id); });
+  const key = e => { if (Modal.isOpen()) return; if (e.key === 'ArrowLeft' && prev) go('word/' + prev.id); if (e.key === 'ArrowRight' && next) go('word/' + next.id); };
+  document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
 }
 function deckMenu(id) {
   const d = ST.decks[id];
@@ -118,7 +166,7 @@ function delDeck(id) {
   if (!confirm('Xoá ngày này cùng toàn bộ từ trong đó?')) return;
   touch(ST.decks[id]).del = true; wordsOf(id).forEach(w => touch(w).del = true);
   Object.values(ST.words).forEach(w => { if (w.deck === id) { w.del = true; touch(w); } });
-  save(); Modal.close(); go('');
+  save(); Modal.close(); go('vocab');
 }
 function deckToTxt(ws) {
   const cl = s => String(s || '').replace(/[\t\r\n]+/g, ' ');
