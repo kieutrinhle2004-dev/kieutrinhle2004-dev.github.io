@@ -125,7 +125,7 @@ function Settings() {
         <p><b>Chrome:</b> có sẵn giọng "Google 한국의" (cần mạng).</p>
       </details></div>
       <div class="field"><label>Tốc độ đọc: <span id="rv">${S.rate}</span></label><input type="range" min="0.5" max="1.3" step="0.05" value="${S.rate}" oninput="$('#rv').textContent=this.value" onchange="setS('rate',+this.value)"></div>
-      <button class="btn sm" onclick="TTS.speak('안녕하세요. 오늘도 한국어 공부 화이팅!')">🔊 Nghe thử</button>
+      <button class="btn sm" onclick="TTS.speak('안녕하세요. 오늘도 한국어 공부 화이팅!')"><span class="spk-i"></span> Nghe thử</button>
     </div>
     <div class="section-t"><h3>Sao lưu</h3></div>
     <div class="card">

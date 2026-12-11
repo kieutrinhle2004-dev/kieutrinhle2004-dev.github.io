@@ -243,3 +243,9 @@ body.studying .menu-btn{display:none}
 .vhelp p{font-size:14px;line-height:1.5;margin:6px 0}
 .vmain{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
 .vtry{flex:none;margin-left:0}
+/* nút loa dễ thương */
+.say{font-size:0 !important;color:transparent;background:#fde4ec url(icons/spk.svg) center/82% no-repeat;box-shadow:0 1px 3px rgba(217,102,138,.18);transition:transform .15s}
+.say:hover{transform:scale(1.08)}
+.say:active{transform:scale(.92)}
+.spk-i{display:inline-block;width:18px;height:18px;background:url(icons/spk.svg) center/contain no-repeat;vertical-align:-4px}
+.face .say:not([style]){width:44px;height:44px}
