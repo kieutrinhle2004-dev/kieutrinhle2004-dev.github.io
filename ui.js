@@ -74,7 +74,6 @@ function deckCard(d) {
     ${due ? `<span class="due">${due} cần ôn</span>` : c.new === ws.length ? `<span class="due" style="background:var(--bluebg);color:#5d87b8">mới</span>` : ''}
     <span class="dname">${esc(d.name)}</span>
     <span class="dsub">${ws.length} từ · ${c.done} đã thuộc</span>
-    <span class="demo">${em || '📘'}</span>
     <div class="bar"><i class="g" style="width:${c.done / total * 100}%"></i><i class="a" style="width:${c.learning / total * 100}%"></i></div>
   </button>`;
 }
@@ -113,12 +112,11 @@ function wordPic(w) {
 function wordSquare(w) {
   const st = status(w);
   return `<button class="wsq" onclick="go('word/${w.id}')"><span class="dot ${st}" title="${STATUS_TXT[st]}"></span>
-    <span class="em">${wordPic(w)}</span><span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`;
+    <span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`;
 }
 function wordRow(w) {
   const st = status(w);
   return `<button class="witem" onclick="go('word/${w.id}')">
-    <span class="em">${wordPic(w)}</span>
     <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${esc(w.vi)}</div></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
       <span class="chip ${st}">${STATUS_TXT[st]}</span>${w.topik ? `<span class="chip tp">TOPIK ${w.topik}</span>` : ''}
@@ -134,7 +132,7 @@ function WordPage(id) {
   const nxt = s.state === 'new' ? 'Chưa học' : s.due <= Date.now() ? 'Đến hạn ôn' : new Date(s.due).toLocaleDateString('vi-VN');
   app().innerHTML = `${topBar(esc(ST.decks[w.deck]?.name || ''), 'deck/' + w.deck, `<span class="muted small">${i + 1}/${ws.length}</span><button class="iconbtn" onclick="WordEdit.open('${id}')" title="Sửa thẻ">✎</button>`)}
     <div class="detail card" id="wd">
-      <div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['image', 'word', 'vi', 'zh', 'en', 'topik'])}</div>
+      <div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['word', 'vi', 'zh', 'en', 'topik'])}</div>
       ${w.ex.length ? exHtml(w) : ''}
       ${w.compounds ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>` : ''}
       ${w.note ? `<p class="small">📝 ${esc(w.note)}</p>` : ''}
@@ -176,14 +174,13 @@ function deckToTxt(ws) {
 function exportDeck(id) { download(ST.decks[id].name + '.txt', deckToTxt(wordsOf(id))); }
 
 /* ---------- Hiển thị một mặt thẻ ---------- */
-const FIELD_NAMES = { word: 'Từ tiếng Hàn', image: 'Hình ảnh', vi: 'Nghĩa tiếng Việt', zh: 'Nghĩa tiếng Trung', en: 'Nghĩa tiếng Anh', ex: 'Câu ví dụ', compounds: 'Từ ghép, cụm từ', topik: 'Cấp TOPIK' };
+const FIELD_NAMES = { word: 'Từ tiếng Hàn', vi: 'Nghĩa tiếng Việt', zh: 'Nghĩa tiếng Trung', en: 'Nghĩa tiếng Anh', ex: 'Câu ví dụ', compounds: 'Từ ghép, cụm từ', topik: 'Cấp TOPIK' };
 function picHtml(w) {
   return `<div class="pic" data-pic="${w.id}">${w.image ? `<img src="${esc(w.image)}" alt="" onerror="this.parentNode.textContent='${esc(w.emoji || '🖼️')}'">` : esc(w.emoji || '🖼️')}</div>`;
 }
 function renderFace(w, fields, opts = {}) {
   const parts = [];
   const set = new Set(fields);
-  if (set.has('image')) parts.push(picHtml(w));
   if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}`);
   if (set.has('vi') && w.vi) parts.push(`<div class="vi">${esc(w.vi)}</div>`);
   if (set.has('zh') && w.zh) parts.push(`<div class="zh">${esc(w.zh)}</div>`);
@@ -375,7 +372,7 @@ const WordView = {
     const w = ST.words[id]; if (!w) return;
     const st = status(w), s = w.srs;
     const next = s.state === 'new' ? 'Chưa học' : s.due <= Date.now() ? 'Đến hạn ôn' : new Date(s.due).toLocaleDateString('vi-VN');
-    Modal.open(`<div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['image', 'word', 'vi', 'zh', 'en', 'topik'])}</div>
+    Modal.open(`<div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['word', 'vi', 'zh', 'en', 'topik'])}</div>
       ${w.ex.length ? exHtml(w) : ''}
       ${w.compounds ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>` : ''}
       ${w.note ? `<p class="small">📝 ${esc(w.note)}</p>` : ''}
@@ -400,7 +397,7 @@ const WordEdit = {
       <div class="field"><label>Từ ghép, cụm từ (cách nhau bằng dấu ;)</label><textarea class="inp ko" id="e_comp">${esc(w.compounds)}</textarea></div>
       <div class="row"><div class="field grow"><label>Cấp TOPIK</label><select class="inp" id="e_tp"><option value="0">Chưa rõ</option>${[1, 2, 3, 4, 5, 6].map(n => `<option ${w.topik == n ? 'selected' : ''} value="${n}">TOPIK ${n}</option>`).join('')}</select></div>
       <div class="field" style="width:30%"><label>Biểu tượng</label><input class="inp" id="e_emoji" value="${esc(w.emoji)}" maxlength="4"></div></div>
-      <div class="field"><label>Hình ảnh</label>
+      <div class="field" style="display:none"><label>Hình ảnh</label>
         <div class="row"><div class="witem" style="width:auto;box-shadow:none;padding:0;background:none"><span class="em" id="e_imgprev" style="width:64px;height:64px">${w.image ? `<img src="${esc(w.image)}">` : esc(w.emoji || '🖼️')}</span></div>
         <div class="grow row wrap" style="gap:6px"><button class="btn sm" onclick="WordEdit.findImg()">🔍 Tìm ảnh</button>
         <label class="btn sm">📷 Ảnh từ máy<input type="file" accept="image/*" hidden onchange="WordEdit.upload(this)"></label>

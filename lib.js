@@ -113,7 +113,6 @@ function Settings() {
       <hr class="sep">
       <label class="switch"><span>Ẩn bản dịch tiếng Việt của câu ví dụ<br><span class="small muted">Chạm vào câu để hiện</span></span><input type="checkbox" class="tog" ${S.hideExVi ? 'checked' : ''} onchange="setS('hideExVi',this.checked)"></label>
       <label class="switch"><span>Tự phát âm khi hiện thẻ</span><input type="checkbox" class="tog" ${S.autoplay ? 'checked' : ''} onchange="setS('autoplay',this.checked)"></label>
-      <label class="switch"><span>Tự tìm ảnh minh hoạ cho từ chưa có ảnh</span><input type="checkbox" class="tog" ${S.autoImg ? 'checked' : ''} onchange="setS('autoImg',this.checked)"></label>
     </div>
     <div class="section-t"><h3>Giọng đọc</h3></div>
     <div class="card">

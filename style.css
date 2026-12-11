@@ -201,3 +201,15 @@ body.studying .menu-btn{display:none}
 .pager .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .detail{padding:20px}
 .pill{white-space:nowrap;flex:none}
+/* Bỏ hình ảnh ở phần từ vựng, chữ to (11/12) */
+.face .bigword{font-size:clamp(52px,14vw,84px)}
+.face .vi{font-size:26px}
+.wsq{gap:8px;padding:14px 10px}
+.wsq .w{font-size:clamp(26px,7vw,34px);line-height:1.15}
+.wsq .m{font-size:14px;-webkit-line-clamp:3}
+.deck.sq{justify-content:center;align-items:center;text-align:center}
+.deck.sq .dname{font-size:clamp(28px,7vw,36px);margin-top:auto}
+.deck.sq .dsub{margin-bottom:auto;font-size:14px}
+.deck.sq .bar{width:100%}
+.witem .w{font-size:22px}
+.witem{padding:12px 14px}

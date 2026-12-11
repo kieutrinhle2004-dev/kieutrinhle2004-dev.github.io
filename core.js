@@ -10,10 +10,10 @@ const MIN = 60e3, DAY = 864e5;
 const DEFAULT_SETTINGS = {
   newPerDay: 20, revPerDay: 200, dayStartHour: 4, eveningHour: 17,
   faces: {
-    kv: { front: ['word'], back: ['image', 'word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
-    vk: { front: ['image', 'vi'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] }
+    kv: { front: ['word'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
+    vk: { front: ['vi'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] }
   },
-  dir: 'kv', hideExVi: false, autoplay: true, voice: '', rate: 0.9, autoImg: true, u: 0
+  dir: 'kv', hideExVi: false, autoplay: true, voice: '', rate: 0.9, autoImg: false, u: 0
 };
 
 let ST = null;           // toàn bộ dữ liệu
@@ -235,6 +235,7 @@ const IMG = {
     return out.filter(Boolean);
   },
   async auto(w) {
+    return false; // Trinh muốn bỏ hình ảnh ở phần từ vựng (11/12)
     if (w.image || w.imgTried || !ST.settings.autoImg || !navigator.onLine) return false;
     w.imgTried = true;
     let q = w.imgq || w.en;
