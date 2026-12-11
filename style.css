@@ -264,3 +264,10 @@ body.studying .menu-btn{display:none}
 .wsq .from{position:absolute;bottom:6px;left:0;right:0;font-size:10.5px;color:var(--muted);text-align:center}
 .wsq{position:relative}
 @media(max-width:480px){.sq-grid:not(.words){grid-template-columns:repeat(2,1fr);gap:12px}.deck.sq .dname{font-size:27px}}
+
+.catrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
+.catrow .pill{font-size:13px;padding:6px 12px}
+.catrow .pill.on.cat-new{background:#e2ecf9;border-color:#7ea6d6;color:#3f6fa8}
+.catrow .pill.on.cat-lrn{background:#fdf0dc;border-color:#e2b26a;color:#a8701c}
+.catrow .pill.on.cat-rev{background:#fde4ec;border-color:#e48aa6;color:#c24d74}
+.catrow .pill.on.cat-done{background:#e3f3e6;border-color:#7cc08e;color:#3f8a55}

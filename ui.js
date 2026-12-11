@@ -151,8 +151,6 @@ function WordPage(id) {
   const w = ST.words[id]; if (!w || w.del) return go('vocab');
   const ws = wordsOf(w.deck); const i = ws.indexOf(w);
   const prev = ws[i - 1], next = ws[i + 1];
-  const st = status(w), s = w.srs;
-  const nxt = s.state === 'new' ? 'Chưa học' : s.due <= Date.now() ? 'Đến hạn ôn' : new Date(s.due).toLocaleDateString('vi-VN');
   let flipped = false;
   const draw = () => {
     const F = ST.settings.faces.view || DEFAULT_SETTINGS.faces.view;
@@ -161,7 +159,8 @@ function WordPage(id) {
         <div class="face front">${renderFace(w, F.front)}<div class="hint">Chạm để lật · vuốt để chuyển từ</div></div>
         <div class="face back">${renderFace(w, F.back)}</div>
       </div></div>
-      <p class="small muted center" style="margin:0 0 4px"><span class="chip ${st}">${STATUS_TXT[st]}</span> Lần ôn tới: ${nxt}${s.lapses ? ` · quên ${s.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
+      <div class="catrow">${['new', 'lrn', 'rev', 'done'].map(c => `<button class="pill cat-${c} ${todayCat(w) === c ? 'on' : ''}" onclick="WordPage.cat('${c}')">${CAT_TXT[c]}</button>`).join('')}</div>
+      <p class="small muted center" style="margin:0 0 4px">${todayCat(w) === 'later' ? '<span class="chip">Chưa đến hạn</span> ' : ''}${status(w) === 'done' ? '<span class="chip done">Đã thuộc</span> ' : ''}Lần ôn tới: ${w.srs.state === 'new' ? 'Chưa học' : w.srs.due <= Date.now() ? 'Đến hạn ôn' : new Date(w.srs.due).toLocaleDateString('vi-VN')}${w.srs.lapses ? ` · quên ${w.srs.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
       <div class="pager">
         <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
         <button class="btn primary" onclick="WordPage.flip()">⟲ Lật thẻ</button>
@@ -171,6 +170,7 @@ function WordPage(id) {
   };
   WordPage.flip = () => { flipped = !flipped; $('#fc').classList.toggle('flip', flipped); };
   WordPage.redraw = draw;
+  WordPage.cat = c => { setTodayCat(w, c); toast('Đã chuyển sang: ' + CAT_TXT[c]); draw(); };
   draw();
   const F0 = ST.settings.faces.view || DEFAULT_SETTINGS.faces.view;
   if (ST.settings.autoplay && F0.front.includes('word')) TTS.speak(w.word);

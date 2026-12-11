@@ -244,6 +244,35 @@ function todayPlan() {
   return { nw, lrn, rev: revShown, done };
 }
 
+/* ---------- Nhóm của một từ hôm nay (chỉnh tay được) ---------- */
+const CAT_TXT = { new: 'Từ mới', lrn: 'Đang học', rev: 'Cần ôn', done: 'Đã ôn', later: 'Chưa đến hạn' };
+function todayCat(w) {
+  const s = w.srs, ds = dayStart();
+  if (s.state === 'new') return 'new';
+  if (firstToday(w)) return 'lrn';
+  if (s.due <= Date.now()) return 'rev';
+  if (s.last >= ds) return 'done';
+  return 'later';
+}
+function setTodayCat(w, cat) {
+  const now = Date.now(), ds = dayStart(), s = { ...w.srs };
+  const t = today();
+  if (cat === 'new') {
+    w.srs = newSrs();
+    t.pick = [w.id].concat((t.pick || []).filter(x => x !== w.id));
+  } else if (cat === 'lrn') {
+    Object.assign(s, { state: 'learning', step: 0, ivl: 0, due: now, first: now, last: now, reps: Math.max(1, s.reps || 0) });
+    w.srs = s;
+  } else {
+    if (s.first >= ds || !s.first) s.first = ds - 1;
+    s.state = 'review'; s.step = 0; s.ivl = Math.max(1, s.ivl || 0); s.reps = Math.max(1, s.reps || 0);
+    if (cat === 'rev') { s.due = now - 1000; if (s.last >= ds) s.last = ds - 1; }
+    else { s.last = now; s.due = ds + s.ivl * DAY; }
+    w.srs = s;
+  }
+  touch(w); save();
+}
+
 /* ---------- Đánh dấu một ngày đã xong ---------- */
 function setDeckDone(id, on) {
   const d = ST.decks[id]; d.done = !!on; touch(d);
