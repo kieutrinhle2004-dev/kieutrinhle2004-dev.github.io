@@ -116,8 +116,14 @@ function Settings() {
     </div>
     <div class="section-t"><h3>Giọng đọc</h3></div>
     <div class="card">
-      <div class="field"><label>Giọng tiếng Hàn</label><select class="inp" onchange="setS('voice',this.value)"><option value="">Tự chọn</option>${voices.map(v => `<option ${S.voice === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
-      ${voices.length ? '' : '<div class="small" style="color:#c35f5f">Máy chưa có giọng tiếng Hàn. Trên iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Hàn → tải Yuna.</div>'}</div>
+      <div class="small muted" style="margin-bottom:8px">Dùng cho nút loa trên thẻ từ, flashcard, câu ví dụ và bài luyện nghe. Bấm vào một giọng để chọn và nghe luôn.</div>
+      <div id="vlist">${VoiceList.html()}</div>
+      <details class="vhelp"><summary>Cách cài thêm giọng tự nhiên</summary>
+        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Hàn → tải <b>Jian (Cao cấp)</b>, <b>Yuna (Nâng cao)</b>, <b>Minsu (Nâng cao)</b>. Tải xong mở lại app.</p>
+        <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Hàn → tick <b>Jian (Cao cấp)</b>, <b>Yuna / Minsu (Nâng cao)</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
+        <p><b>Giọng "Cần mạng" (SunHi, InJoon, Hyunsu):</b> là giọng Microsoft, chỉ có khi mở app bằng trình duyệt <b>Microsoft Edge</b> và có mạng. Safari/Chrome không có các giọng này.</p>
+        <p><b>Chrome:</b> có sẵn giọng "Google 한국의" (cần mạng).</p>
+      </details></div>
       <div class="field"><label>Tốc độ đọc: <span id="rv">${S.rate}</span></label><input type="range" min="0.5" max="1.3" step="0.05" value="${S.rate}" oninput="$('#rv').textContent=this.value" onchange="setS('rate',+this.value)"></div>
       <button class="btn sm" onclick="TTS.speak('안녕하세요. 오늘도 한국어 공부 화이팅!')">🔊 Nghe thử</button>
     </div>

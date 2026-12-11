@@ -192,29 +192,81 @@ function firstToday(w) { return w.srs.first && w.srs.first >= dayStart(); }
 /* ---------- Phát âm tiếng Hàn ---------- */
 const TTS = {
   voices: [],
+  NOVELTY: /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bells|bubbles|jester|organ|whisper|zarvox|trinoids|bahh|boing|cellos|wobble|superstar|ralph|fred|junior|kathy|albert|bad news|good news/i,
+  MALE: /minsu|민수|hyunsu|현수|injoon|인준|bongjin|봉진|gookmin|국민|male|eddy|grandpa|reed|rocko/i,
+  FEMALE: /yuna|유나|jian|지안|sora|소라|sunhi|선히|yuri|유리|seoyeon|서연|jiminn|jimin|지민|female|flo|grandma|sandy|shelley/i,
   load() {
     if (!('speechSynthesis' in window)) return;
     const f = () => { this.voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); };
-    f(); speechSynthesis.onvoiceschanged = f;
+    f(); speechSynthesis.onvoiceschanged = () => { f(); if (typeof TTS.onchange === 'function') TTS.onchange(); };
   },
+  key(v) { return v.voiceURI || v.name; },
+  short(v) {
+    let n = v.name.replace(/^(Microsoft|Google|Apple)\s+/i, '').replace(/\s*[\(\-–].*$/, '').replace(/\s+Online.*$/i, '').trim();
+    if (/^google/i.test(v.name)) n = 'Google 한국의';
+    return n || v.name;
+  },
+  info(v) {
+    const id = (v.voiceURI || '') + ' ' + v.name;
+    const tags = []; let score = 2;
+    const online = v.localService === false;
+    if (this.NOVELTY.test(v.name)) return { tags: [], score: 0, novelty: true };
+    if (/premium/i.test(id)) { tags.push('Tự nhiên'); score = 5; }
+    else if (/natural|neural|multilingual/i.test(id)) { tags.push('Tự nhiên'); score = 4.5; }
+    else if (/enhanced/i.test(id)) { tags.push('Nâng cao'); score = 4; }
+    else if (/google/i.test(id)) { score = 3; }
+    else if (/yuna|유나/i.test(id)) score = 2.5;
+    if (this.MALE.test(v.name)) tags.unshift('Nam'); else if (this.FEMALE.test(v.name) && !tags.length) tags.unshift('Nữ');
+    if (online) { tags.push('Cần mạng'); score -= 0.3; }
+    return { tags, score, novelty: false };
+  },
+  ranked() { return this.voices.map(v => ({ v, ...this.info(v) })).sort((a, b) => b.score - a.score); },
+  best() { const r = this.ranked(); return r.length ? r[0].v : null; },
+  chosen() { const k = ST.settings.voice; return k ? this.voices.find(v => this.key(v) === k || v.name === k) : null; },
   pick(skip) {
-    const vs = this.voices.filter(v => v.name !== skip);
-    return vs.find(v => v.name === ST.settings.voice) || vs.find(v => /yuna|유나/i.test(v.name)) || vs.find(v => /google/i.test(v.name)) || vs.find(v => /premium|enhanced/i.test(v.name)) || vs[0] || null;
+    const c = this.chosen(); if (c && this.key(c) !== skip) return c;
+    const r = this.ranked().filter(x => this.key(x.v) !== skip && !x.novelty);
+    return r.length ? r[0].v : null;
   },
-  speak(text, rate) {
+  speak(text, rate, voice) {
     if (!('speechSynthesis' in window) || !text) return;
     text = String(text).replace(/\(.*?\)/g, '').replace(/^[-~]|[A-Z]-/g, '').replace(/[.?!…~"“”]/g, ' ').trim();
     speechSynthesis.cancel();
-    const go = (voice, retry) => {
+    const go = (vc, retry) => {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; if (voice) u.voice = voice; u.rate = rate || ST.settings.rate;
+      u.lang = 'ko-KR'; try { if (vc) u.voice = vc; } catch (e) {} u.rate = rate || ST.settings.rate;
       let started = false; u.onstart = () => started = true;
       speechSynthesis.speak(u);
-      if (retry) setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); go(this.pick(voice && voice.name), false); } }, 1500);
+      const wait = vc && vc.localService === false ? 4000 : 1500;
+      if (retry) setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); go(this.pick(vc && this.key(vc)), false); } }, wait);
     };
-    go(this.pick(), this.voices.length > 1);
+    go(voice || this.pick(), !voice && this.voices.length > 1);
   }
 };
+
+/* ---------- Danh sách giọng (Cài đặt) ---------- */
+const VoiceList = {
+  sample: '안녕하세요. 오늘도 한국어 공부 화이팅!',
+  html() {
+    const S = ST.settings, r = TTS.ranked();
+    if (!r.length) return `<div class="small" style="color:#c35f5f">Máy hoặc trình duyệt này chưa có giọng tiếng Hàn. Xem hướng dẫn cài giọng ở dưới.</div>`;
+    const cur = TTS.chosen(), best = TTS.best();
+    const row = (key, name, tags, on, idx) => `<div class="vrow ${on ? 'on' : ''}" onclick="VoiceList.set(${idx})">
+      <span class="vradio"></span><span class="vmain"><b class="vname">${esc(name)}</b>${tags.map(t => `<span class="vtag">${esc(t)}</span>`).join('')}</span>
+      <button class="btn sm vtry" onclick="event.stopPropagation();VoiceList.test(${idx})">▶ Nghe thử</button></div>`;
+    const main = r.filter(x => !x.novelty), nov = r.filter(x => x.novelty);
+    this._list = r.map(x => x.v);
+    const idx = v => this._list.indexOf(v);
+    let h = row('', 'Tự động', best ? ['Giọng tốt nhất: ' + TTS.short(best)] : [], !cur, -1);
+    h += main.map(x => row(TTS.key(x.v), TTS.short(x.v), x.tags, cur === x.v, idx(x.v))).join('');
+    if (nov.length) h += `<details class="vmore"><summary>Giọng máy (${nov.length})</summary>${nov.map(x => row(TTS.key(x.v), TTS.short(x.v), x.tags, cur === x.v, idx(x.v))).join('')}</details>`;
+    return h;
+  },
+  set(i) { setS('voice', i < 0 ? '' : TTS.key(this._list[i])); this.refresh(); this.test(i); },
+  test(i) { TTS.speak(this.sample, null, i < 0 ? TTS.pick() : this._list[i]); },
+  refresh() { const el = document.getElementById('vlist'); if (el) el.innerHTML = this.html(); }
+};
+TTS.onchange = () => VoiceList.refresh();
 
 /* ---------- Ảnh minh hoạ tự tìm ---------- */
 const IMG = {
