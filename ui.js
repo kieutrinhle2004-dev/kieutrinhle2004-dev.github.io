@@ -11,7 +11,7 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/').map(decodeURIComponent);
   const tab = { '': 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', practice: 'practice', play: 'practice', library: 'library', settings: 'settings' }[page || ''] || 'home';
-  $$('.side [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+  $$('.side [data-tab], .btm [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
   const R = { '': Home, vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), practice: () => Practice(a), play: () => Play(a, b), library: Library, settings: Settings };
   (R[page || ''] || Home)();

@@ -213,3 +213,16 @@ body.studying .menu-btn{display:none}
 .deck.sq .bar{width:100%}
 .witem .w{font-size:22px}
 .witem{padding:12px 14px}
+
+/* Thanh điều khiển nhỏ dưới cùng cho điện thoại */
+.btm{display:none}
+@media(max-width:860px){
+  .btm{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,250,247,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:3px 4px calc(3px + var(--safe-b))}
+  .btm button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted);padding:3px 0;gap:0}
+  .btm button .i{font-size:19px;line-height:1.15;filter:grayscale(.7);opacity:.7}
+  .btm button.on{color:var(--pink2);font-weight:600}
+  .btm button.on .i{filter:none;opacity:1}
+  #app{padding-bottom:calc(72px + var(--safe-b))}
+  body.studying .btm{display:none}
+  body.studying #app{padding-bottom:calc(20px + var(--safe-b))}
+}
