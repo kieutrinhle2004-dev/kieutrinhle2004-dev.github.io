@@ -50,12 +50,39 @@ async function loadState() {
   if (!ST) { try { ST = JSON.parse(localStorage.getItem('tuvung-state')); } catch (_) { } }
   if (!ST) {
     ST = { v: 1, decks: {}, words: {}, daily: {}, settings: { ...DEFAULT_SETTINGS } };
-    if (self.SEED_DECKS) for (const d of self.SEED_DECKS) addDeck(d.name, d.words, true);
+    if (self.SEED_DECKS) for (const d of self.SEED_DECKS) addDeck(d.name, d.words, true, 'seed' + deckNum(d.name));
     save({ noSync: true });
   }
   ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
   ST.settings.faces = Object.assign({}, DEFAULT_SETTINGS.faces, ST.settings.faces);
   ST.daily = ST.daily || {};
+  if (dedupeDecks()) save({ noSync: true });
+}
+// Gộp các ngày trùng tên (do đồng bộ nhiều máy), giữ tiến độ học tốt nhất của mỗi từ
+function dedupeDecks() {
+  const groups = {};
+  for (const d of Object.values(ST.decks)) if (!d.del) (groups[d.name.trim().toLowerCase()] = groups[d.name.trim().toLowerCase()] || []).push(d);
+  let n = 0;
+  const prog = w => (w.srs.reps || 0) * 1e13 + (w.srs.last || 0);
+  for (const ds of Object.values(groups)) {
+    if (ds.length < 2) continue;
+    const score = d => wordsOf(d.id).reduce((a, w) => a + (w.srs.reps || 0), 0);
+    ds.sort((a, b) => (score(b) - score(a)) || (a.id < b.id ? -1 : 1));
+    const keep = ds[0];
+    const byWord = {}; wordsOf(keep.id).forEach(w => byWord[w.word] = w);
+    for (const d of ds.slice(1)) {
+      for (const w of wordsOf(d.id)) {
+        const k = byWord[w.word];
+        if (k) {
+          if (prog(w) > prog(k)) { k.srs = w.srs; k.wrong = Math.max(k.wrong || 0, w.wrong || 0); touch(k); }
+          w.del = true; touch(w);
+        } else { w.deck = keep.id; touch(w); byWord[w.word] = w; }
+      }
+      if (d.done && !keep.done) { keep.done = true; touch(keep); }
+      d.del = true; touch(d); n++;
+    }
+  }
+  return n;
 }
 
 /* ---------- Bộ từ (mỗi ngày một bộ) ---------- */
@@ -75,10 +102,10 @@ function makeWord(deckId, r, idx) {
     topikGuess: !r.topik, image: r.image || '', emoji: r.emoji || '', imgq: r.imgq || r.en || '', note: '', wrong: 0, srs: newSrs()
   });
 }
-function addDeck(name, rows, quiet) {
-  const d = touch({ id: uid('d'), name, created: Date.now() });
+function addDeck(name, rows, quiet, fixedId) {
+  const d = touch({ id: fixedId || uid('d'), name, created: Date.now() });
   ST.decks[d.id] = d;
-  rows.forEach((r, i) => { const w = makeWord(d.id, r, i); ST.words[w.id] = w; });
+  rows.forEach((r, i) => { const w = makeWord(d.id, r, i); if (fixedId) { w.id = fixedId + 'w' + i; } ST.words[w.id] = w; });
   if (!quiet) save();
   return d;
 }

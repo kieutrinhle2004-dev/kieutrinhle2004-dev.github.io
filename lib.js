@@ -231,7 +231,8 @@ const Sync = {
     try {
       const remote = await this.mod.pull(this.user.uid);
       const firstEver = !Object.keys(remote).length;
-      const changed = this.merge(remote);
+      let changed = this.merge(remote);
+      if (dedupeDecks()) changed = true;
       const loc = this.parts(), push = {};
       for (const [k, v] of Object.entries(loc)) { const s = JSON.stringify(v); if (firstEver || s !== JSON.stringify(remote[k] || null)) push[k] = v; }
       if (Object.keys(push).length) await this.mod.push(this.user.uid, push);
