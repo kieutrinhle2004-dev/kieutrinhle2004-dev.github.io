@@ -233,8 +233,8 @@ function renderFace(w, fields, opts = {}) {
 }
 function exHtml(w) {
   const hid = ST.settings.hideExVi;
-  return `<div class="exs">${w.ex.map(e => `<div class="ex"><div class="row" style="align-items:flex-start"><div class="k ko grow">${highlight(e.ko, w.word)}</div><button class="say" style="width:28px;height:28px;font-size:13px" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div>
-    ${e.vi ? `<div class="v ${hid ? 'hid' : ''}" onclick="event.stopPropagation();this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}</div>`).join('')}</div>`;
+  return `<div class="exs">${w.ex.map(e => `<div class="ex" onclick="event.stopPropagation();const v=this.querySelector('.v');v&&v.classList.toggle('hid')"><div class="row" style="align-items:flex-start"><div class="k ko grow">${highlight(e.ko, w.word)}</div><button class="say exsay" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div>
+    ${e.vi ? `<div class="v ${hid ? 'hid' : ''}">${esc(e.vi)}</div>` : ''}</div>`).join('')}</div>`;
 }
 
 /* ---------- Flashcard SRS ---------- */

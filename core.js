@@ -14,7 +14,7 @@ const DEFAULT_SETTINGS = {
     kv: { front: ['word'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
     vk: { front: ['vi'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] }
   },
-  dir: 'kv', hideExVi: false, autoplay: true, voice: '', rate: 0.9, autoImg: false, u: 0
+  dir: 'kv', hideExVi: true, autoplay: true, voice: '', rate: 0.9, autoImg: false, u: 0
 };
 
 let ST = null;           // toàn bộ dữ liệu
@@ -56,6 +56,7 @@ async function loadState() {
   ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
   ST.settings.faces = Object.assign({}, DEFAULT_SETTINGS.faces, ST.settings.faces);
   ST.daily = ST.daily || {};
+  if (!ST.settings.mig143) { ST.settings.hideExVi = true; ST.settings.mig143 = 1; ST.settings.u = Date.now(); }
   if (dedupeDecks()) save({ noSync: true });
 }
 // Gộp các ngày trùng tên (do đồng bộ nhiều máy), giữ tiến độ học tốt nhất của mỗi từ

@@ -271,3 +271,9 @@ body.studying .menu-btn{display:none}
 .catrow .pill.on.cat-lrn{background:#fdf0dc;border-color:#e2b26a;color:#a8701c}
 .catrow .pill.on.cat-rev{background:#fde4ec;border-color:#e48aa6;color:#c24d74}
 .catrow .pill.on.cat-done{background:#e3f3e6;border-color:#7cc08e;color:#3f8a55}
+
+.ex{cursor:pointer}
+.ex .k{font-size:18px;line-height:1.45}
+.ex .v{font-size:14.5px;margin-top:4px;transition:filter .2s}
+.ex .v.hid{filter:blur(6px)}
+.face .say.exsay,.say.exsay{width:32px;height:32px}
