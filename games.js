@@ -1,12 +1,16 @@
 /* ===== Trang luyện tập: trắc nghiệm, nối từ, dịch câu, nghe ===== */
 'use strict';
 const SOURCES = {
-  today: ['Từ học hôm nay', () => allWords().filter(w => w.srs.last && w.srs.last >= dayStart())],
-  morning: ['Từ mới sáng nay', () => allWords().filter(firstToday)],
-  due: ['Từ cần ôn', () => allWords().filter(w => w.srs.state !== 'new' && (w.srs.due <= Date.now() + DAY))],
-  hard: ['Từ hay quên, hay sai', () => allWords().filter(w => (w.srs.lapses || 0) + (w.wrong || 0) > 0).sort((a, b) => (b.srs.lapses + b.wrong) - (a.srs.lapses + a.wrong))],
+  new: ['Từ mới', () => todayNewWords()],
+  lrn: ['Đang học', () => todayPlan().lrn],
+  rev: ['Cần ôn', () => todayPlan().rev],
+  done: ['Đã ôn', () => todayPlan().done],
   learned: ['Tất cả từ đã học', () => allWords().filter(w => w.srs.state !== 'new')],
-  all: ['Tất cả từ', () => allWords()]
+  all: ['Tất cả từ', () => allWords()],
+  // ẩn, dùng cho các nút cũ
+  today: ['Từ học hôm nay', () => allWords().filter(w => w.srs.last && w.srs.last >= dayStart()), 1],
+  morning: ['Từ mới sáng nay', () => allWords().filter(firstToday), 1],
+  hard: ['Từ hay quên, hay sai', () => allWords().filter(w => (w.srs.lapses || 0) + (w.wrong || 0) > 0), 1]
 };
 function srcWords(src) {
   if (src && src.startsWith('deck:')) return wordsOf(src.slice(5));
@@ -24,14 +28,14 @@ const GAMES = {
   type: ['⌨️', 'Gõ từ', 'Nhìn nghĩa, gõ lại từ tiếng Hàn']
 };
 
-let practiceSrc = 'today';
+let practiceSrc = 'lrn';
 function Practice() {
   const decks = decksSorted();
   if (!srcWords(practiceSrc).length) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
   const n = srcWords(practiceSrc).length;
   app().innerHTML = `${topBar('Luyện tập & trò chơi')}
     <div class="card"><div class="small muted" style="margin-bottom:8px">Chọn nhóm từ để luyện</div>
-      <div class="row wrap" style="gap:8px">${Object.entries(SOURCES).map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice()">${v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
+      <div class="row wrap" style="gap:8px">${Object.entries(SOURCES).filter(([k, v]) => !v[2]).map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice()">${v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
       <select class="inp" style="margin-top:10px" onchange="if(this.value){practiceSrc=this.value;Practice()}"><option value="">…hoặc chọn một ngày</option>${decks.map(d => `<option value="deck:${d.id}" ${practiceSrc === 'deck:' + d.id ? 'selected' : ''}>${esc(d.name)} (${wordsOf(d.id).length} từ)</option>`).join('')}</select>
     </div>
     <div class="section-t"><h3>${esc(srcName(practiceSrc))}: ${n} từ</h3></div>
