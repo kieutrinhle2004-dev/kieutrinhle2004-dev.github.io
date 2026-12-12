@@ -47,35 +47,95 @@
     return { word: s, form: '' };
   }
 
-  function parseDeck(text) {
-    const rows = [];
-    const lines = text.replace(/^﻿/, '').split(/\r?\n/);
-    for (const line of lines) {
-      if (!line.trim() || line.startsWith('#')) continue;
-      let cols = line.split('\t');
-      if (cols.length < 2) continue;
-      const w = splitWord(cols[0]);
-      if (!w.word || !HANGUL.test(w.word)) continue;
-      const m = splitMeaning(cols[1]);
-      const rest = cols.slice(2);
-      const ex = [], extra = [];
-      for (const c of rest) {
-        const t = clean(c);
-        if (!t) continue;
-        if (ex.length < 3 && HANGUL.test(t) && LATIN.test(t)) ex.push(splitExample(t));
-        else extra.push(t);
-      }
-      // Cột phụ: từ ghép | TOPIK | ảnh
-      let compounds = '', topik = 0, image = '';
-      for (const t of extra) {
-        if (/^https?:\/\/|^data:image/.test(t)) image = t;
-        else if (/^(topik\s*)?[1-6]$/i.test(t)) topik = +t.replace(/\D/g, '');
-        else if (!compounds) compounds = t;
-        else if (ex.length < 3) ex.push(splitExample(t));
-      }
-      rows.push({ word: w.word, form: w.form, vi: m.vi, zh: m.zh, en: m.en, ex: ex.filter(Boolean), compounds, topik, image });
+  const HAN = /[一-鿿]/, VIET = /[À-ỹđĐ]/;
+  // Nhận diện hàng tiêu đề (nếu có) để biết cột nào là gì
+  const HEAD = [
+    ['compounds', /ghép|cụm|compound|합성/i], ['topik', /topik|cấp|level|급/i], ['image', /ảnh|hình|image|picture/i],
+    ['exvi', /dịch|translation|nghĩa câu|nghĩa ví dụ|번역/i], ['ex', /ví dụ|vi du|example|예문|câu/i],
+    ['zh', /trung|chinese|中|hoa/i], ['en', /anh|english|영어/i], ['vi', /việt|nghĩa|meaning|vietnam|뜻/i],
+    ['form', /chia|dạng|form|활용/i], ['word', /từ|word|vocab|단어|어휘|korean|hàn/i]
+  ];
+  function headerMap(cells) {
+    if (!cells.length || cells.some(c => HANGUL.test(c) && !/[가-힣]{0,2}(단어|어휘|예문|번역|뜻|영어|급|활용|합성)/.test(c))) return null;
+    const map = cells.map(c => { const t = clean(c); if (!t) return null; const h = HEAD.find(([, re]) => re.test(t)); return h ? h[0] : null; });
+    return map.filter(Boolean).length >= 2 && map.includes('word') ? map : null;
+  }
+  function rowFromHeader(map, cells) {
+    const r = { word: '', form: '', vi: '', zh: '', en: '', ex: [], compounds: '', topik: 0, image: '' };
+    const exs = [], exvi = [];
+    map.forEach((k, i) => {
+      const t = clean(cells[i]); if (!k || !t) return;
+      if (k === 'word') { const w = splitWord(t); r.word = w.word; if (w.form) r.form = w.form; }
+      else if (k === 'vi') { if (r.vi) r.vi += ' — ' + t; else { const m = splitMeaning(t); r.vi = m.vi; r.zh = r.zh || m.zh; r.en = r.en || m.en; } }
+      else if (k === 'ex') exs.push(t);
+      else if (k === 'exvi') exvi.push(t);
+      else if (k === 'topik') r.topik = +(t.match(/[1-6]/) || [0])[0];
+      else r[k] = r[k] || t;
+    });
+    exs.forEach((t, n) => { const e = splitExample(t); if (!e) return; if (exvi[n] && (!e.vi || !e.ko)) { e.ko = e.ko || t; e.vi = exvi[n]; } if (e.ko) r.ex.push(e); });
+    r.ex = r.ex.slice(0, 3);
+    return r;
+  }
+  // Không có tiêu đề: đoán theo nội dung từng ô
+  function rowGuess(cols) {
+    const w = splitWord(cols[0]);
+    const m = splitMeaning(cols[1]);
+    const ex = [], extra = [];
+    const rest = cols.slice(2).map(clean);
+    for (let k = 0; k < rest.length; k++) {
+      const t = rest[k]; if (!t) continue;
+      const hasK = HANGUL.test(t), hasL = LATIN.test(t);
+      if (hasK && !hasL && ex.length < 3 && rest[k + 1] && !HANGUL.test(rest[k + 1]) && LATIN.test(rest[k + 1])) { ex.push({ ko: t, vi: rest[k + 1] }); k++; continue; }   // cột Hàn + cột Việt riêng
+      if (ex.length < 3 && hasK && hasL) { ex.push(splitExample(t)); continue; }
+      if (!hasK && HAN.test(t) && !VIET.test(t) && !m.zh) { m.zh = t; continue; }
+      if (!hasK && /^[\x00-\x7F]+$/.test(t) && /[A-Za-z]{2}/.test(t) && !/^https?:/.test(t) && !/^(topik\s*)?[1-6]$/i.test(t) && !m.en) { m.en = t; continue; }
+      if (!hasK && VIET.test(t) && !m.vi) { m.vi = t; continue; }
+      extra.push(t);
+    }
+    let compounds = '', topik = 0, image = '';
+    for (const t of extra) {
+      if (/^https?:\/\/|^data:image/.test(t)) image = t;
+      else if (/^(topik\s*)?[1-6]$/i.test(t)) topik = +t.replace(/\D/g, '');
+      else if (!compounds) compounds = t;
+      else if (ex.length < 3) ex.push(splitExample(t));
+    }
+    return { word: w.word, form: w.form, vi: m.vi, zh: m.zh, en: m.en, ex: ex.filter(Boolean), compounds, topik, image };
+  }
+  // Bảng (mỗi hàng là mảng ô) → danh sách từ
+  function parseTable(table) {
+    const rows = []; let map = null;
+    for (const raw of table) {
+      const cells = raw.map(c => String(c ?? '').replace(/\r?\n/g, ' <br> '));
+      if (!cells.some(c => c.trim())) continue;
+      if (!rows.length && !map) { const h = headerMap(cells); if (h) { map = h; continue; } }
+      if (String(cells[0] || '').startsWith('#')) continue;
+      const r = map ? rowFromHeader(map, cells) : (cells.length >= 2 ? rowGuess(cells) : null);
+      if (!r || !r.word || !HANGUL.test(r.word)) continue;
+      rows.push(r);
     }
     return rows;
+  }
+  function parseDeck(text) {
+    const lines = text.replace(/^﻿/, '').split(/\r?\n/);
+    return parseTable(lines.map(l => l.split('\t')));
+  }
+  // CSV: tự nhận dấu phẩy, chấm phẩy hoặc Tab; hỗ trợ ô có ngoặc kép và xuống dòng
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, '');
+    const first = text.split(/\r?\n/, 1)[0];
+    const cnt = ch => first.split(ch).length;
+    const sep = [['\t', cnt('\t')], [';', cnt(';')], [',', cnt(',')]].sort((a, b) => b[1] - a[1])[0][0];
+    const out = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && !cell) q = true;
+      else if (c === sep) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); out.push(row); }
+    return parseTable(out);
   }
 
   function deckNameFromFile(name) {
@@ -84,6 +144,6 @@
     return m ? 'Day ' + m[1] : base;
   }
 
-  g.KParser = { parseDeck, splitExample, splitMeaning, splitWord, deckNameFromFile };
+  g.KParser = { parseDeck, parseCSV, parseTable, splitExample, splitMeaning, splitWord, deckNameFromFile };
   if (typeof module !== 'undefined') module.exports = g.KParser;
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -75,8 +75,8 @@ function VocabPage() {
   const decks = decksSorted(); const words = allWords();
   app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button>`)}
     <div class="row wrap small muted" style="margin:-4px 2px 12px">${decks.length} ngày · ${words.length} từ</div>
-    <div class="sq-grid">${decks.map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt.</div>`}</div>
-    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt (mỗi file là một ngày)</button></div>`;
+    <div class="sq-grid">${decks.map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.</div>`}</div>
+    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt, Excel, CSV (mỗi file hoặc mỗi trang tính là một ngày)</button></div>`;
 }
 const DECK_COLORS = ['#fde2ea', '#fdebd8', '#e3f3e6', '#e2ecf9', '#efe5fa', '#fdf5d6', '#dff4f2'];
 function deckCard(d) {
@@ -189,7 +189,7 @@ function deckMenu(id) {
   Modal.open(`<h3>${esc(d.name)}</h3>
     <div class="field"><label>Tên ngày</label><input class="inp" id="dn" value="${esc(d.name)}"></div>
     <button class="btn block" onclick="renameDeck('${id}')">Lưu tên</button><hr class="sep">
-    <button class="btn block ghost" onclick="Importer.pick('${id}')">📥 Nhập thêm/cập nhật từ file txt</button><div style="height:8px"></div>
+    <button class="btn block ghost" onclick="Importer.pick('${id}')">📥 Nhập thêm/cập nhật từ file (txt, Excel, CSV)</button><div style="height:8px"></div>
     <button class="btn block ghost" onclick="exportDeck('${id}')">📤 Xuất ngày này ra file txt</button><div style="height:8px"></div>
     <button class="btn block ghost" onclick="resetDeck('${id}')">↺ Học lại từ đầu (xoá tiến độ)</button><div style="height:8px"></div>
     <button class="btn block ghost" style="color:#c35f5f" onclick="delDeck('${id}')">🗑 Xoá ngày này</button>`);

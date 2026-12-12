@@ -31,7 +31,7 @@ function libList() {
 const Importer = {
   pick(intoDeck) {
     Modal.close();
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,.csv,text/plain'; inp.multiple = !intoDeck;
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,.csv,.xlsx,.xls,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; inp.multiple = !intoDeck;
     inp.style.display = 'none'; document.body.appendChild(inp);
     inp.onchange = () => { this.read([...inp.files], intoDeck); inp.remove(); };
     inp.click();
@@ -39,10 +39,25 @@ const Importer = {
   async read(files, intoDeck) {
     const items = [];
     for (const f of files) {
-      const text = await f.text();
-      const rows = KParser.parseDeck(text);
-      items.push({ name: KParser.deckNameFromFile(f.name), rows });
+      const ext = (f.name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+      try {
+        if (ext === 'xls') { toast('File .xls cũ chưa đọc được. Chị mở bằng Excel/Numbers rồi lưu lại dạng .xlsx hoặc .csv nhé.', 5000); continue; }
+        if (ext === 'xlsx') {
+          const sheets = (await XLSX.read(await f.arrayBuffer())).map(sh => ({ sh, rows: KParser.parseTable(sh.rows) })).filter(x => x.rows.length);
+          const one = sheets.length === 1;
+          for (const { sh, rows } of sheets) {
+            const generic = /^(sheet|trang tính|trang|bảng)\s*\d*$/i.test(sh.name.trim());
+            items.push({ name: one && generic ? KParser.deckNameFromFile(f.name) : KParser.deckNameFromFile(generic ? f.name + ' ' + sh.name : sh.name), rows });
+          }
+          if (!sheets.length) items.push({ name: KParser.deckNameFromFile(f.name), rows: [] });
+          continue;
+        }
+        const text = await f.text();
+        const rows = ext === 'csv' ? KParser.parseCSV(text) : KParser.parseDeck(text);
+        items.push({ name: KParser.deckNameFromFile(f.name), rows });
+      } catch (e) { console.error(e); toast('Không đọc được file ' + f.name + ': ' + e.message, 5000); }
     }
+    if (!items.length) return;
     this.items = items; this.into = intoDeck; this.preview();
   },
   preview() {
@@ -58,7 +73,7 @@ const Importer = {
         <table class="prev" style="margin-top:8px"><tr><th>Từ</th><th>Nghĩa</th><th>Ví dụ 1 (Hàn | Việt)</th></tr>
         ${x.rows.slice(0, 4).map(r => `<tr><td class="ko">${esc(r.word)}${r.form ? `<br><span class="muted">${esc(r.form)}</span>` : ''}</td><td>${esc(r.vi)}${r.zh ? `<br>${esc(r.zh)}` : ''}${r.en ? `<br><i>${esc(r.en)}</i>` : ''}</td><td><span class="ko">${esc(r.ex[0]?.ko || '')}</span><br><span class="muted">${esc(r.ex[0]?.vi || '')}</span></td></tr>`).join('')}
         </table>${x.rows.length > 4 ? `<div class="small muted">…và ${x.rows.length - 4} từ nữa</div>` : ''}
-        ${x.rows.length === 0 ? '<div class="small" style="color:#c35f5f">Không đọc được từ nào. File cần tách cột bằng phím Tab.</div>' : ''}
+        ${x.rows.length === 0 ? '<div class="small" style="color:#c35f5f">Không đọc được từ nào. Cột đầu tiên cần là từ tiếng Hàn, cột thứ hai là nghĩa.</div>' : ''}
       </div>`;
     }).join('')}
       <label class="switch"><span>Tự điền nghĩa Trung, Anh còn thiếu và đoán cấp TOPIK<br><span class="small muted">Cần mạng, mất vài giây</span></span><input type="checkbox" class="tog" id="imauto" checked></label>
