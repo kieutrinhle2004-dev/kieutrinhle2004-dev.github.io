@@ -1,31 +1,33 @@
 /* ===== Luyện đọc: TOPIK 1–6 → danh sách bài → bài đọc (tra từ, nghe, dịch câu) → luyện tập ===== */
 'use strict';
-/* Bài MẪU (Claude tự viết) để xem cách hiển thị; tự ẩn khi chị thêm bài thật */
-const READ_SEED = [
-  { id: 'rs1', lv: 2, title: '주말 아침', src: '', sample: true,
-    text: '저는 주말 아침에 보통 늦게 일어나요. 일어나서 창문을 열고 커피를 마셔요. 날씨가 좋으면 동네 공원에 가서 산책을 해요. 공원에는 강아지와 함께 산책하는 사람들이 많아요. 산책을 하고 나서 빵집에서 따뜻한 빵을 사요. 집에 돌아와서 가족과 함께 아침을 먹어요. 저는 이런 조용한 주말 아침을 정말 좋아해요.',
-    qs: [
-      { q: '이 사람은 주말 아침에 일어나서 먼저 무엇을 해요?', o: ['커피를 마셔요', '빵을 사요', '운동을 해요', '청소를 해요'], a: 0, expl: '“일어나서 창문을 열고 커피를 마셔요.”' },
-      { q: '날씨가 좋으면 어디에 가요?', o: ['빵집', '공원', '회사', '시장'], a: 1, expl: '“날씨가 좋으면 동네 공원에 가서 산책을 해요.”' },
-      { q: '이 글의 내용과 같은 것을 고르세요.', o: ['이 사람은 주말에 일찍 일어나요.', '공원에는 사람이 별로 없어요.', '이 사람은 가족과 함께 아침을 먹어요.', '이 사람은 주말 아침을 싫어해요.'], a: 2, expl: '“집에 돌아와서 가족과 함께 아침을 먹어요.”' }
-    ] },
-  { id: 'rs2', lv: 3, title: '혼자 하는 여행', src: '', sample: true,
-    text: '요즘 혼자 여행을 떠나는 사람들이 늘고 있습니다. 혼자 여행을 하면 다른 사람의 일정에 맞출 필요가 없기 때문에 하고 싶은 일을 마음대로 할 수 있습니다. 또한 새로운 사람을 만나기도 쉽고 자신에 대해 생각할 시간도 많아집니다. 하지만 혼자 여행을 할 때는 안전에 더 신경을 써야 합니다. 숙소는 미리 예약하고 가족이나 친구에게 여행 일정을 알려 주는 것이 좋습니다. 준비만 잘하면 혼자 하는 여행은 잊지 못할 경험이 될 것입니다.',
-    qs: [
-      { q: '혼자 여행하는 것의 좋은 점이 아닌 것은?', o: ['하고 싶은 일을 마음대로 할 수 있다', '새로운 사람을 만나기 쉽다', '여행 비용이 항상 싸다', '자신에 대해 생각할 시간이 많다'], a: 2, expl: 'Bài không nói đi một mình thì luôn rẻ hơn.' },
-      { q: '혼자 여행할 때 주의할 점은 무엇입니까?', o: ['짐을 많이 가져간다', '안전에 더 신경을 쓴다', '숙소를 현지에서 찾는다', '일정을 비밀로 한다'], a: 1, expl: '“혼자 여행을 할 때는 안전에 더 신경을 써야 합니다.”' },
-      { q: '이 글의 중심 생각으로 알맞은 것은?', o: ['혼자 하는 여행은 위험하니까 하지 말아야 한다', '준비를 잘하면 혼자 하는 여행은 좋은 경험이 된다', '여행은 친구와 함께 가야 재미있다', '숙소 예약은 필요 없다'], a: 1, expl: 'Câu cuối: “준비만 잘하면 … 잊지 못할 경험이 될 것입니다.”' }
-    ] }
-];
-
+const RLIB = () => (typeof READ_LIB !== 'undefined' ? READ_LIB : []);
 function readList() {
   const mine = Object.values(ST.readings || {}).filter(r => !r.del);
-  return (mine.length ? mine : READ_SEED).slice().sort((a, b) => a.lv - b.lv || (a.created || 0) - (b.created || 0));
+  const lib = RLIB().map(r => ({ ...r, lib: 1 }));
+  return [...lib, ...mine.sort((a, b) => (a.created || 0) - (b.created || 0))];
 }
-function readById(id) { return (ST.readings || {})[id] || READ_SEED.find(r => r.id === id); }
-function readSentences(text) {
-  return String(text).replace(/\r/g, '').split(/\n+/).map(p => p.trim()).filter(Boolean)
-    .map(p => p.match(/[^.!?。…]+[.!?。…]*["”’)]*\s*/g) || [p]).map(ss => ss.map(s => s.trim()).filter(Boolean));
+function readById(id) { return (ST.readings || {})[id] || (RLIB().find(r => r.id === id) && { ...(RLIB().find(r => r.id === id)), lib: 1 }); }
+const RSPK = /^([^\s:：]{1,8})\s*[:：]\s*/;
+// Đoạn văn: [{sp: tên người nói hoặc '', ss: [câu]}]
+function readParas(text) {
+  return String(text).replace(/\r/g, '').split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => {
+    const m = p.match(RSPK); const sp = m && /[가-힣A-Za-z]/.test(m[1]) ? m[1] : ''; const body = sp ? p.slice(m[0].length) : p;
+    const ss = (body.match(/[^]*?[.!?。…]+["”’)\]]*(?=\s|$)|[^]+$/g) || [body]).map(x => x.trim()).filter(Boolean);
+    return { sp, ss };
+  });
+}
+function readSentences(text) { return readParas(text).map(p => p.ss); }
+// Từ mới của bài: đánh dấu các từ trong câu
+function nwStem(w) { return w.length >= 2 && w.endsWith('다') ? w.slice(0, -1) : w; }
+function nwMarks(toks, nw) {
+  const hit = new Set(); if (!nw) return hit;
+  const ok = (t, x) => { const c = cleanTok(t || ''); return !!c && (c.startsWith(x.st) || (x.v && x.st.length >= 3 && c.startsWith(x.st.slice(0, -1)))); };
+  for (const e of nw) {
+    if (e.w.startsWith('-')) continue;
+    const st = e.w.split(' ').map(p => ({ st: nwStem(p), v: p.length >= 2 && p.endsWith('다') }));
+    for (let i = 0; i < toks.length; i++) if (st.every((x, j) => ok(toks[i + j], x))) st.forEach((_, j) => hit.add(i + j));
+  }
+  return hit;
 }
 const RHANGUL = /[가-힣]/;
 function cleanTok(t) { return t.replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g, ''); }
@@ -52,19 +54,20 @@ async function trVi(text) {
 
 /* ---------- Trang danh sách ---------- */
 function ReadHome(lv) {
-  const all = readList(); const sample = all.some(r => r.sample);
+  const all = readList();
   if (!lv) {
     app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
-      ${sample ? `<div class="card small" style="margin-bottom:12px;background:var(--amberbg)">Đây là <b>${all.length} bài mẫu</b> để chị xem cách hiển thị. Khi chị thêm bài đọc của mình (nút ＋), bài mẫu tự ẩn.</div>` : ''}
       <div class="sq-grid">${[1, 2, 3, 4, 5, 6].map(n => { const k = all.filter(r => r.lv === n).length; return `<button class="gsq lv${n}" onclick="go('read/${n}')"><span class="gt" style="font-size:26px">TOPIK ${n}</span><span class="m">${TOPIK_LV_NAME[n]}</span><span class="chip tp">${k} bài</span></button>`; }).join('')}</div>
-      <div class="center" style="margin-top:16px"><button class="btn ghost sm" onclick="ReadEdit.open()">＋ Thêm bài đọc</button></div>`;
+      <div class="center" style="margin-top:16px"><button class="btn ghost sm" onclick="ReadEdit.open()">＋ Thêm bài đọc (dán chữ hoặc file PDF)</button></div>`;
     return;
   }
   lv = +lv; const list = all.filter(r => r.lv === lv);
   app().innerHTML = `${topBar('TOPIK ' + lv + ' · Luyện đọc', 'read', `<button class="iconbtn" onclick="ReadEdit.open(null, ${lv})" title="Thêm bài đọc">＋</button>`)}
-    ${list.length ? `<div class="rlist">${list.map(r => { const st = (ST.rstat || {})[r.id]; return `<button class="rcard" onclick="go('readart/${r.id}')">
-      <b class="ko">${esc(r.title)}</b><span class="muted small">${readSentences(r.text).flat().length} câu${r.qs && r.qs.length ? ` · ${r.qs.length} câu hỏi` : ''}${r.sample ? ' · mẫu' : ''}</span>
-      <span class="ko rprev">${esc(r.text.slice(0, 80))}…</span>${st ? `<span class="chip done">Đã luyện ${st.best}%</span>` : ''}</button>`; }).join('')}</div>`
+    ${list.length ? `<div class="sq-grid">${list.map((r, i) => { const st = (ST.rstat || {})[r.id]; const isD = r.kind === 'dlg' || readParas(r.text).some(p => p.sp);
+      return `<button class="rsq" style="--dc:${DECK_COLORS[(i + lv) % DECK_COLORS.length]}" onclick="go('readart/${r.id}')">
+        ${st ? `<span class="due" style="background:#d9f0df;color:#3f8a55">✓ ${st.best}%</span>` : ''}
+        <span class="rno">Bài ${i + 1}</span><span class="rt ko">${esc(r.title)}</span>
+        <span class="rtag">${isD ? 'Hội thoại' : 'Tự kể'}${r.nw && r.nw.length ? ` · ${r.nw.length} từ mới` : ''}</span></button>`; }).join('')}</div>`
       : `<div class="empty"><div class="big">📖</div>Chưa có bài đọc TOPIK ${lv}.<br><button class="btn primary" style="margin-top:12px" onclick="ReadEdit.open(null, ${lv})">＋ Thêm bài đọc</button></div>`}`;
 }
 
@@ -72,10 +75,14 @@ function ReadHome(lv) {
 let readOpt = { look: true, space: false };
 function ReadArticle(id) {
   const r = readById(id); if (!r) return go('read');
-  const P = readSentences(r.text); let si = 0;
-  const html = P.map(ss => `<p>${ss.map(s => { const k = si++; return `<span class="rsent" data-i="${k}">${s.split(/(\s+)/).map(t => /\s/.test(t) || !t ? t : RHANGUL.test(t) ? `<span class="rw">${esc(t)}</span>` : esc(t)).join('')}</span><span class="rtr hid" id="rtr${k}" onclick="this.classList.toggle('hid')"></span> `; }).join('')}</p>`).join('');
-  const sents = P.flat();
-  app().innerHTML = `${topBar('TOPIK ' + r.lv, 'read/' + r.lv, `${r.sample ? '' : `<button class="iconbtn" onclick="ReadEdit.open('${r.id}')" title="Sửa bài">✎</button>`}`)}
+  const P = readParas(r.text); let si = 0; const tv = r.tv || [];
+  const spk = [...new Set(P.map(p => p.sp).filter(Boolean))];
+  const sentHtml = s => { const toks = s.split(/(\s+)/); const words = toks.filter(t => t && !/\s/.test(t)); const hit = nwMarks(words, r.nw); let wi = 0;
+    return toks.map(t => { if (/\s/.test(t) || !t) return t; const k = wi++; return RHANGUL.test(t) ? `<span class="rw${hit.has(k) ? ' rnw' : ''}">${esc(t)}</span>` : esc(t); }).join(''); };
+  const html = P.map(p => `<p class="${p.sp ? 'rdl sp' + (spk.indexOf(p.sp) % 2) : ''}">${p.sp ? `<span class="rsp">${esc(p.sp)}</span>` : ''}<span class="rln">${p.ss.map(s => { const k = si++; return `<span class="rsent" data-i="${k}">${sentHtml(s)}</span><span class="rtr hid" id="rtr${k}" onclick="event.stopPropagation();this.classList.toggle('hid')">${tv[k] ? esc(tv[k]) : ''}</span> `; }).join('')}</span></p>`).join('');
+  const P2 = P.map(p => p.ss);
+  const sents = P2.flat();
+  app().innerHTML = `${topBar('TOPIK ' + r.lv, 'read/' + r.lv, `${r.lib ? '' : `<button class="iconbtn" onclick="ReadEdit.open('${r.id}')" title="Sửa bài">✎</button>`}`)}
     <div class="rtool">
       <button class="btn sm" id="rplay" onclick="ReadArticle.playAll()">🔊 Nghe cả bài</button>
       <button class="pill ${readOpt.look ? 'on' : ''}" onclick="readOpt.look=!readOpt.look;this.classList.toggle('on');$('#rbody').classList.toggle('look',readOpt.look)">🔍 Tra từ</button>
@@ -87,6 +94,8 @@ function ReadArticle(id) {
       <div id="rbody" class="rbody ko ${readOpt.look ? 'look' : ''} ${readOpt.space ? 'spaced' : ''}">${html}</div>
       <div class="small muted center" style="margin-top:10px">Bấm vào một câu để nghe và xem bản dịch (bản dịch che mờ, chạm để hiện)${readOpt.look ? ' · rê chuột hoặc chạm vào từ để tra nghĩa' : ''}</div>
     </div>
+    ${r.nw && r.nw.length ? `<div class="card rnwbox"><h3 style="margin:0 0 8px">Từ mới trong bài</h3>${r.nw.map((e, k) => { const has = allWords().some(w => w.word === e.w); return `<div class="rnwrow"><b class="ko">${esc(e.w)}</b><span class="grow">${esc(e.vi)}</span>${e.w.startsWith('-') ? '' : `<button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.w)}">🔊</button>`}${has ? '<span class="small" style="color:#3f8a55">✓ đã có</span>' : `<button class="btn sm ghost" onclick="ReadArticle.addNw(${k})">＋</button>`}</div>`; }).join('')}
+      <button class="btn sm block" style="margin-top:8px" onclick="ReadArticle.addAllNw()">＋ Thêm tất cả vào Từ vựng mới</button></div>` : ''}
     <div class="row" style="gap:10px;margin-top:12px">
       <button class="btn primary block grow" onclick="go('readplay/${r.id}/cloze')">✏️ Điền từ</button>
       <button class="btn primary block grow" onclick="go('readplay/${r.id}/qa')">📝 Đọc hiểu${r.qs && r.qs.length ? ` (${r.qs.length})` : ''}</button>
@@ -117,11 +126,11 @@ function ReadArticle(id) {
     pop.classList.remove('sheet');
     const b = el.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(innerWidth - 300, b.left + scrollX - 20)) + 'px';
-    pop.style.top = (b.bottom + scrollY + 8) + 'px';
+    const h = pop.offsetHeight || 150; pop.style.top = (b.top > h + 70 ? b.top + scrollY - h - 8 : b.bottom + scrollY + 8) + 'px';
   };
   body.addEventListener('mouseover', e => {
     const w = e.target.closest('.rw'); if (!w || !readOpt.look || coarse) return;
-    clearTimeout(hoverT); hoverT = setTimeout(() => showPop(w, +w.closest('.rsent').dataset.i), 250);
+    clearTimeout(hoverT); hoverT = setTimeout(() => showPop(w, +w.closest('.rsent').dataset.i), 350);
   });
   body.addEventListener('mouseout', e => { if (e.target.closest('.rw')) clearTimeout(hoverT); });
   body.addEventListener('click', e => {
@@ -131,6 +140,7 @@ function ReadArticle(id) {
   });
   ReadArticle.closePop = () => { pop.hidden = true; curTok = null; $$('.rw.on').forEach(x => x.classList.remove('on')); };
   ReadArticle.sent = async i => {
+    ReadArticle.closePop();
     $$('.rsent.play').forEach(x => x.classList.remove('play'));
     const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play');
     TTS.speak(sents[i]);
@@ -157,6 +167,11 @@ function ReadArticle(id) {
     const exvi = await trVi(c.sent).catch(() => '');
     ReadAdd.open({ word: c.base, vi: c.mean || '', ex: { ko: c.sent, vi: exvi }, src: r.title });
   };
+  const nwSent = e => { const st = nwStem(e.w.split(' ')[0]); const k = sents.findIndex(x => x.includes(st) || (st.length >= 3 && x.includes(st.slice(0, -1)))); return k < 0 ? { ko: '', vi: '' } : { ko: sents[k], vi: tv[k] || '' }; };
+  const nwSave = e => { const d = newDeck(); const ws = wordsOf(d.id); if (ws.some(w => w.word === e.w) || allWords().some(w => w.word === e.w)) return 0; const ex = nwSent(e);
+    const w = makeWord(d.id, { word: e.w, vi: e.vi, ex: ex.ko ? [ex] : [] }, ws.length); ST.words[w.id] = w; touch(d); return 1; };
+  ReadArticle.addNw = k => { const e = r.nw[k]; if (nwSave(e)) { save(); toast('Đã thêm “' + e.w + '” vào Từ vựng mới'); } route(); };
+  ReadArticle.addAllNw = () => { let n = 0; for (const e of r.nw) if (!e.w.startsWith('-')) n += nwSave(e); save(); toast(n ? `Đã thêm ${n} từ vào Từ vựng mới` : 'Các từ này đã có trong từ vựng'); route(); };
   const outside = e => { if (!pop.hidden && !e.target.closest('#rpop') && !e.target.closest('.rw')) ReadArticle.closePop(); };
   document.addEventListener('click', outside);
   cleanup = () => { playing = false; speechSynthesis.cancel(); document.removeEventListener('click', outside); };
