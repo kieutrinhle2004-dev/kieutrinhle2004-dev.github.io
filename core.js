@@ -212,9 +212,11 @@ function counts(words) {
   }
   return c;
 }
+// Số từ đã học/ôn hôm nay tính theo TỪ (không theo số lần bấm), nên đúng cả khi đồng bộ nhiều máy
+function learnedNewToday() { return allWords().filter(w => firstToday(w) && !w.srs.fromDone).length; }
+function reviewedOldToday() { const ds = dayStart(); return allWords().filter(w => w.srs.last >= ds && !firstToday(w)).length; }
 function limitsLeft() {
-  const t = today();
-  return { n: Math.max(0, ST.settings.newPerDay - t.n), r: Math.max(0, ST.settings.revPerDay - t.r) };
+  return { n: Math.max(0, ST.settings.newPerDay - learnedNewToday()), r: Math.max(0, ST.settings.revPerDay - reviewedOldToday()) };
 }
 function firstToday(w) { return w.srs.first && w.srs.first >= dayStart(); }
 
@@ -226,7 +228,7 @@ function seededShuffle(arr, seed) {
 }
 // Từ mới hôm nay: chọn ngẫu nhiên từ tất cả các ngày chưa đánh dấu xong, giữ cố định trong ngày
 function todayNewWords() {
-  const t = today(); const need = Math.max(0, ST.settings.newPerDay - t.n);
+  const t = today(); const need = limitsLeft().n;
   const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done);
   let pick = (t.pick || []).map(id => ST.words[id]).filter(w => w && pool.includes(w));
   if (pick.length < need) {
@@ -238,12 +240,14 @@ function todayNewWords() {
 function todayPlan() {
   const now = Date.now(), ds = dayStart(), words = allWords(), L = limitsLeft();
   const nw = todayNewWords();
-  const lrn = words.filter(w => firstToday(w)).sort((a, b) => a.srs.due - b.srs.due);
-  const rev = words.filter(w => w.srs.state !== 'new' && !firstToday(w) && w.srs.due <= now && !(w.srs.last >= ds && w.srs.state === 'review'))
-    .sort((a, b) => a.srs.due - b.srs.due);
-  const revShown = rev.filter(w => w.srs.state === 'learning').concat(rev.filter(w => w.srs.state === 'review').slice(0, L.r));
-  const done = words.filter(w => w.srs.last >= ds && !firstToday(w) && !(w.srs.state === 'learning' && w.srs.due <= now));
-  return { nw, lrn, rev: revShown, done };
+  const touched = w => w.srs.last >= ds;
+  // Đang học: từ mới học hôm nay + từ cũ hôm nay bị quên (bấm Lại) đang học lại
+  const lrn = words.filter(w => firstToday(w) || (touched(w) && w.srs.state === 'learning')).sort((a, b) => a.srs.due - b.srs.due);
+  // Cần ôn: từ cũ đến hạn, chưa ôn hôm nay, tối đa theo cài đặt
+  const rev = words.filter(w => w.srs.state === 'review' && !touched(w) && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due).slice(0, L.r);
+  // Đã ôn: từ cũ ôn hôm nay và đã nhớ
+  const done = words.filter(w => touched(w) && !firstToday(w) && w.srs.state === 'review');
+  return { nw, lrn, rev, done };
 }
 
 /* ---------- Nhóm của một từ hôm nay (chỉnh tay được) ---------- */
@@ -251,9 +255,9 @@ const CAT_TXT = { new: 'Từ mới', lrn: 'Đang học', rev: 'Cần ôn', done:
 function todayCat(w) {
   const s = w.srs, ds = dayStart();
   if (s.state === 'new') return 'new';
-  if (firstToday(w)) return 'lrn';
-  if (s.due <= Date.now()) return 'rev';
+  if (firstToday(w) || (s.last >= ds && s.state === 'learning')) return 'lrn';
   if (s.last >= ds) return 'done';
+  if (s.due <= Date.now()) return 'rev';
   return 'later';
 }
 function setTodayCat(w, cat) {
@@ -268,7 +272,7 @@ function setTodayCat(w, cat) {
   } else {
     if (s.first >= ds || !s.first) s.first = ds - 1;
     s.state = 'review'; s.step = 0; s.ivl = Math.max(1, s.ivl || 0); s.reps = Math.max(1, s.reps || 0);
-    if (cat === 'rev') { s.due = now - 1000; if (s.last >= ds) s.last = ds - 1; }
+    if (cat === 'rev') { s.due = now - 1000; s.last = Math.min(s.last || 0, ds - 1); }
     else { s.last = now; s.due = ds + s.ivl * DAY; }
     w.srs = s;
   }

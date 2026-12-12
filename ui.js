@@ -28,11 +28,8 @@ function topBar(title, back, right = '') {
 function Home() {
   const words = allWords(); const c = counts(words);
   const P = todayPlan();
-  const t = today(); const eve = isEvening();
-  const morning = words.filter(firstToday).length;
   const hour = new Date().getHours();
   const hello = hour < 4 ? 'Chào buổi tối 🌙' : hour < 11 ? 'Chào buổi sáng ☀️' : hour < 17 ? 'Chào buổi chiều 🌤️' : 'Chào buổi tối 🌙';
-  const plan = eve ? 'Buổi tối: ôn lại 15 phút, ưu tiên từ học sáng nay.' : 'Buổi sáng: 30 phút học từ mới và ôn từ đến hạn.';
   const streak = calcStreak();
   const decks = decksSorted(); const G = grammarList(); const gDone = G.filter(g => gramStat(g.id).ok).length;
   const now = Date.now(); const lrnDue = P.lrn.filter(w => w.srs.state === 'learning' && w.srs.due <= now + 20 * MIN).length;
@@ -41,17 +38,15 @@ function Home() {
     ${topBar('Chinh phục tiếng Hàn mỗi ngày')}
     <div class="hero">
       <h2>${hello}</h2>
-      <div class="muted small">${plan}${streak > 1 ? ` · 🔥 ${streak} ngày liên tiếp` : ''}</div>
+      <div class="muted small">Hôm nay: ${ST.settings.newPerDay} từ mới · ${ST.settings.revPerDay} từ cần ôn${streak > 1 ? ` · 🔥 ${streak} ngày liên tiếp` : ''}</div>
       <div class="stats four">
         <button class="stat new" onclick="go('today/new')"><b>${P.nw.length}</b><span>Từ mới</span></button>
         <button class="stat lrn" onclick="go('today/lrn')"><b>${P.lrn.length}</b><span>Đang học</span></button>
         <button class="stat rev" onclick="go('today/rev')"><b>${P.rev.length}</b><span>Cần ôn</span></button>
         <button class="stat okd" onclick="go('today/done')"><b>${P.done.length}</b><span>Đã ôn</span></button>
       </div>
-      ${eve && morning ? `<button class="btn primary block" onclick="go('study/evening')">🌙 Ôn tối (${morning} từ sáng nay + từ đến hạn)</button>
-        <div class="row" style="margin-top:8px"><button class="btn block grow" onclick="go('study/all')" ${todo ? '' : 'disabled'}>▶ Học hôm nay (${todo})</button><button class="btn block grow" onclick="go('play/quiz/morning')">✏️ Bài tập sáng nay</button></div>`
-      : `<button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>`}
-      <div class="small muted center" style="margin-top:8px">Mỗi ngày ${ST.settings.newPerDay} từ mới (trộn từ các ngày) · ôn tối đa ${ST.settings.revPerDay} từ · chỉnh trong Cài đặt</div>
+      <button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>
+      <div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ngày · đổi số lượng trong Cài đặt</div>
     </div>
     <div class="overview">
       <button class="ov" style="--c:#fbe7ee" onclick="go('vocab')"><span class="i">📚</span><b>Từ vựng</b><span>${decks.length} ngày · ${words.length} từ</span><span class="muted">${c.done} đã thuộc · ${c.learning} đang học</span></button>
@@ -62,7 +57,7 @@ function Home() {
 }
 
 /* ---------- Danh sách từ hôm nay theo nhóm ---------- */
-const TODAY_TABS = { new: ['Từ mới', 'Từ mới sẽ học hôm nay, trộn từ tất cả các ngày chưa đánh dấu xong.'], lrn: ['Đang học', 'Từ mới đã học hôm nay. Ngày mai các từ này chuyển sang Cần ôn.'], rev: ['Cần ôn', 'Từ cũ đến hạn ôn hôm nay, xếp theo thời gian đến hạn.'], done: ['Đã ôn', 'Từ cũ đã ôn xong hôm nay.'] };
+const TODAY_TABS = { new: ['Từ mới', 'Từ mới còn lại để học hôm nay, trộn từ tất cả các ngày chưa đánh dấu xong.'], lrn: ['Đang học', 'Từ mới đã học hôm nay và từ cũ bị quên đang học lại. Ngày mai chuyển sang Cần ôn.'], rev: ['Cần ôn', 'Từ cũ đến hạn chưa ôn hôm nay, xếp theo thời gian đến hạn.'], done: ['Đã ôn', 'Từ cũ đã ôn hôm nay và còn nhớ.'] };
 function TodayPage(tab) {
   if (!TODAY_TABS[tab]) tab = 'new';
   const P = todayPlan(); const list = { new: P.nw, lrn: P.lrn, rev: P.rev, done: P.done }[tab];
