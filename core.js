@@ -170,20 +170,21 @@ function schedule(s, g, now = Date.now()) {
     else if (g === 3) {
       if (step + 1 >= STEPS.length) { n.state = 'review'; n.ivl = 1; n.due = dayStart(now) + DAY; }
       else { n.state = 'learning'; n.step = step + 1; n.due = now + STEPS[step + 1] * MIN; }
-    } else { n.state = 'review'; n.ivl = 4; n.due = dayStart(now) + 4 * DAY; }
-  } else {                              // đang ôn
+    } else { n.state = 'review'; n.ivl = 1; n.due = dayStart(now) + DAY; }   // Dễ khi mới học: 1 ngày
+  } else {                              // đang ôn: Khó = 1 ngày (hoặc ½ nếu khoảng cách ≥7 ngày), Được ×2,2, Dễ ×3,5 (lần ôn đầu: 2 và 4 ngày)
+    const base = Math.max(1, s.ivl || 1);
     let ivl;
-    if (g === 2) { ivl = Math.max(s.ivl + 1, s.ivl * 1.2); n.ease = Math.max(1.3, s.ease - 0.15); }
-    else if (g === 3) ivl = Math.max(s.ivl + 1, s.ivl * s.ease);
-    else { ivl = Math.max(s.ivl + 2, s.ivl * s.ease * 1.3); n.ease = s.ease + 0.15; }
-    n.ivl = Math.min(3650, fuzz(Math.round(ivl)));
+    if (g === 2) ivl = base < 7 ? 1 : base * 0.5;            // Khó: 1 ngày; từ đã lâu thì còn một nửa
+    else if (g === 3) ivl = Math.max(base + 1, base * 2.2);   // Được
+    else ivl = Math.max(base + 2, base * 3.5);                // Dễ
+    n.ivl = Math.min(3650, ivl >= 7 ? fuzz(Math.round(ivl)) : Math.round(ivl));
     n.due = dayStart(now) + n.ivl * DAY;
   }
   return n;
 }
 function fmtIvl(s, n, now = Date.now()) {
   const ms = n.due - now;
-  if (n.state === 'learning' || ms < DAY / 2) { const m = Math.max(1, Math.round(ms / MIN)); return m < 60 ? m + ' phút' : Math.round(m / 60) + ' giờ'; }
+  if (n.state !== 'review') { const m = Math.max(1, Math.round(ms / MIN)); return m < 60 ? m + ' phút' : Math.round(m / 60) + ' giờ'; }
   const d = n.ivl;
   if (d < 30) return d + ' ngày';
   if (d < 365) return (Math.round(d / 3) / 10).toFixed(1).replace('.0', '') + ' tháng';
