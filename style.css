@@ -375,3 +375,6 @@ header.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .dnote{margin:0;padding-left:20px;line-height:1.7;font-size:15.5px}
 .dnote li{margin-bottom:8px}
 .qprompt .blank{color:var(--pink2);font-weight:700}
+
+.search input[type=search]{font-size:16px}
+#vres .witem .chip,#gres .witem .chip{flex:none}

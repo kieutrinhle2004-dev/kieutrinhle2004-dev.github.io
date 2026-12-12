@@ -4,6 +4,18 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+// Chuẩn hoá để tìm kiếm: chữ thường, bỏ dấu tiếng Việt, đ → d
+const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').normalize('NFC');
+// Tìm tiếng Việt: có dấu thì so có dấu; khớp nguyên từ được 2 điểm, khớp một phần (≥4 ký tự) được 1 điểm
+function viHit(text, raw) {
+  raw = String(raw || '').trim().toLowerCase(); if (!raw) return 0;
+  const accent = fold(raw) !== raw.normalize('NFC');
+  const T = accent ? String(text || '').toLowerCase().normalize('NFC') : fold(text), Q = accent ? raw.normalize('NFC') : fold(raw);
+  const esc = Q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (new RegExp('(^|[^\\p{L}])' + esc + '($|[^\\p{L}])', 'u').test(T)) return 2;
+  return Q.length >= 4 && T.includes(Q) ? 1 : 0;
+}
+const foldKo = t => fold(t).replace(/[-~()\[\]\s·/]/g, '');
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const MIN = 60e3, DAY = 864e5;
 

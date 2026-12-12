@@ -75,10 +75,38 @@ function VocabPage() {
   const decks = decksSorted().filter(d => d.id !== NEW_DECK); const words = allWords();
   const nd = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? wordsOf(NEW_DECK) : [];
   app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
-    <div class="row wrap small muted" style="margin:-4px 2px 12px">${decks.length} ngày · ${words.length} từ</div>
+    <div class="search"><input class="inp" id="vq" type="search" placeholder="🔎 Tìm từ vựng bằng tiếng Hàn hoặc tiếng Việt…" value="${esc(VQ)}" oninput="VQ=this.value;vocabSearch()" autocomplete="off"></div>
+    <div id="vres"></div>
+    <div id="vmain">
+    <div class="row wrap small muted" style="margin:4px 2px 12px">${decks.length} ngày · ${words.length} từ</div>
     <button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ lưu khi luyện đọc' : 'Từ chị lưu khi luyện đọc sẽ nằm ở đây'}</span></button>
     <div class="sq-grid">${decks.map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.</div>`}</div>
-    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt, Excel, CSV (mỗi file hoặc mỗi trang tính là một ngày)</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống Excel, CSV, txt</button></div>`;
+    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt, Excel, CSV (mỗi file hoặc mỗi trang tính là một ngày)</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống Excel, CSV, txt</button></div></div>`;
+  if (VQ) vocabSearch();
+}
+let VQ = '';
+function wordMatch(w, q, qk) {
+  const W = foldKo(w.word), F = foldKo(w.form);
+  if (W === qk) return 100;
+  const isKo = /[가-힣ㄱ-ㅎ]/.test(qk);
+  if (isKo && (W.startsWith(qk) || F.startsWith(qk))) return 80;
+  if (isKo && (W.includes(qk) || F.includes(qk))) return 60;
+  const raw = VQ.trim();
+  if (fold(w.vi).split(/[,;\/]\s*/).some(x => x.trim() === q)) return 70;
+  const hv = viHit(w.vi, raw); if (hv) return 40 + hv * 10;
+  if (viHit(w.en, raw) || (qk && fold(w.zh).includes(qk))) return 45;
+  if (qk && w.ex.some(e => foldKo(e.ko).includes(qk))) return 20;
+  if (w.ex.some(e => viHit(e.vi, raw) === 2)) return 15;
+  return 0;
+}
+function vocabSearch() {
+  const box = $('#vres'), main = $('#vmain'); if (!box) return;
+  const q = fold(VQ.trim()), qk = foldKo(VQ);
+  if (!q) { box.innerHTML = ''; main.hidden = false; return; }
+  main.hidden = true;
+  const res = allWords().map(w => [w, wordMatch(w, q, qk)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 200);
+  box.innerHTML = `<div class="small muted" style="margin:8px 2px 10px">${res.length ? `Tìm thấy <b>${res.length}${res.length === 200 ? '+' : ''}</b> từ` : 'Không tìm thấy từ nào'} cho “${esc(VQ.trim())}”</div>
+    <div class="wlist">${res.map(([w]) => `<button class="witem" onclick="go('word/${w.id}')"><span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${esc(w.vi)}</div></span><span class="chip new">${esc((ST.decks[w.deck] || {}).name || '')}</span></button>`).join('')}</div>`;
 }
 // Chọn nhiều ngày để tải xuống
 const ExportPick = {

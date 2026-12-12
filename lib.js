@@ -15,11 +15,11 @@ function Library() {
   libList();
 }
 function libList() {
-  const q = LIB.q.trim().toLowerCase();
+  const q = fold(LIB.q.trim());
   let ws = allWords().filter(w =>
     (!LIB.deck || w.deck === LIB.deck) && (LIB.tp === '' || String(w.topik || 0) === LIB.tp) &&
     (!LIB.st || (LIB.st === 'hard' ? (w.srs.lapses || 0) + (w.wrong || 0) > 0 : status(w) === LIB.st)) &&
-    (!q || [w.word, w.form, w.vi, w.zh, w.en, w.compounds].join(' ').toLowerCase().includes(q)));
+    (!q || fold([w.word, w.form, w.vi, w.zh, w.en, w.compounds].join(' ')).includes(q)));
   const dn = {}; decksSorted().forEach((d, i) => dn[d.id] = i);
   ws.sort((a, b) => (dn[a.deck] - dn[b.deck]) || a.idx - b.idx);
   $('#lcount').textContent = ws.length + ' từ';
