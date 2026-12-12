@@ -220,7 +220,7 @@ const Sync = {
   async logout() { await this.mod.logOut(); this.user = null; this.refreshBox(); },
   schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
   parts() {
-    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {} }, gram: { items: ST.grammar || {} } };
+    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {} }, tr: { items: (ST.trans && ST.trans.sets) || {} }, gram: { items: ST.grammar || {} } };
     for (const r of Object.values(ST.readings || {})) { const k = 'rd' + ([...r.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4); (P[k] = P[k] || { items: {} }).items[r.id] = r; }
     for (const w of Object.values(ST.words)) { const k = 'w' + (parseInt(w.id.slice(-2), 36) % 16 || 0).toString().padStart(2, '0'); (P[k] = P[k] || { items: {} }).items[w.id] = w; }
     return JSON.parse(JSON.stringify(P));
@@ -237,6 +237,9 @@ const Sync = {
       }
     }
     if (remote.meta && remote.meta.gstat) { ST.gstat = ST.gstat || {}; pick(ST.gstat, remote.meta.gstat); }
+    if (remote.meta && remote.meta.myrev) { ST.myrev = ST.myrev || {}; pick(ST.myrev, remote.meta.myrev); }
+    if (remote.meta && remote.meta.tstat) { ST.tstat = ST.tstat || {}; pick(ST.tstat, remote.meta.tstat); }
+    if (remote.tr) { ST.trans = ST.trans || { sets: {} }; pick(ST.trans.sets, remote.tr.items); }
     if (remote.meta && remote.meta.rstat) { ST.rstat = ST.rstat || {}; pick(ST.rstat, remote.meta.rstat); }
     for (const [k, p] of Object.entries(remote)) if (/^rd\d/.test(k)) { ST.readings = ST.readings || {}; pick(ST.readings, p.items); }
     if (remote.gram) { ST.grammar = ST.grammar || {}; pick(ST.grammar, remote.gram.items); }

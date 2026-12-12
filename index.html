@@ -23,6 +23,7 @@
   <button data-tab="vocab" onclick="go('vocab')"><span class="i">📚</span>Từ vựng</button>
   <button data-tab="grammar" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
   <button data-tab="read" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
+  <button data-tab="trans" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
   <button data-tab="library" onclick="go('library')"><span class="i">🔎</span>Thư viện</button>
   <button data-tab="settings" onclick="go('settings')"><span class="i">⚙️</span>Cài đặt <span id="syncdot" class="small"></span></button>
@@ -32,10 +33,10 @@
   <button data-tab="vocab" onclick="go('vocab')"><span class="i">📚</span>Từ vựng</button>
   <button data-tab="grammar" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
   <button data-tab="read" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
+  <button data-tab="trans" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
-  <button data-tab="library" onclick="go('library')"><span class="i">🔎</span>Thư viện</button>
 </nav>
-<script>const APP_VERSION = '1.9.1';</script>
+<script>const APP_VERSION = '2.0.0';</script>
 <script src="firebase-config.js"></script>
 <script src="topik-lex.js"></script>
 <script src="seed.js"></script>
@@ -48,6 +49,7 @@
 <script src="grammar.js"></script>
 <script src="read-lib.js"></script>
 <script src="reading.js"></script>
+<script src="translate.js"></script>
 <script>
 (async () => {
   await loadState();

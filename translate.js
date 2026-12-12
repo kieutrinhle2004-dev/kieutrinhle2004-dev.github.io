@@ -1,0 +1,227 @@
+/* ===== Luyện dịch: thẻ TOPIK → thẻ ngữ pháp → giải thích + luyện dịch Việt → Hàn =====
+   Dữ liệu câu dịch (từ sách của chị) KHÔNG nằm trong mã nguồn: chị nhập một lần bằng file .json,
+   lưu ở ST.trans.sets và đồng bộ theo tài khoản. */
+'use strict';
+const TR = { mode: 'sent', q: '', look: true };
+function trSets() { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del).sort((a, b) => a.lv - b.lv || a.idx - b.idx); }
+function trSet(id) { return ((ST.trans && ST.trans.sets) || {})[id]; }
+function myRev() { return (ST.myrev = ST.myrev || {}); }
+function trStat(id) { return ((ST.tstat = ST.tstat || {})[id]) || { n: 0, best: 0 }; }
+function trExplain(s) {
+  // Ưu tiên giải thích từ tài liệu; thêm ví dụ từ trang Ngữ pháp nếu cùng ngữ pháp
+  const k = foldKo(s.key || s.title).replace(/^(n|v|a|va|na)/, '');
+  // Có giải thích từ tài liệu → chỉ ghép ví dụ khi tên ngữ pháp trùng khớp hẳn (tránh lấy nhầm ngữ pháp TOPIK khác)
+  const g = k.length >= 2 ? grammarList().find(x => { const t = foldKo(x.title).replace(/^(n|v|a|va|na)/, ''); return t && (t === k || (!s.explain && (t.includes(k) || k.includes(t)))); }) : null;
+  return { text: s.explain || (g && g.explain) || '', g };
+}
+const TR_N = [10, 20, 30, 0];
+// Đáp án có nhiều cách ("누구랑/누구와/누구하고 점심 먹겠어요?") → tạo các phương án để chấm
+function trAlts(ko) {
+  const out = new Set([ko]);
+  if (ko.includes('/')) {
+    const parts = ko.split(/\s*\/\s*/); parts.forEach(p => out.add(p));
+    const m = ko.match(/^(.*?)([^\s\/]+(?:\s*\/\s*[^\s\/]+)+)(.*)$/);
+    if (m) m[2].split(/\s*\/\s*/).forEach(w => out.add(m[1] + w + m[3]));
+  }
+  return [...out];
+}
+
+/* ---------- Trang chính ---------- */
+function TransHome(lv) {
+  const sets = trSets(); const has = sets.length;
+  const mine = Object.keys(myRev()).filter(id => trSet(id));
+  if (lv) return TransLevel(+lv);
+  app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="TrImport.pick()" title="Nhập dữ liệu câu dịch">＋</button>`)}
+    <div class="search"><input class="inp" id="tq" type="search" placeholder="🔎 Tìm ngữ pháp hoặc câu (tiếng Hàn, tiếng Việt)…" value="${esc(TR.q)}" oninput="TR.q=this.value;trSearch()" autocomplete="off"></div>
+    <div id="tres"></div>
+    <div id="tmain">
+      <div class="seg tseg" style="margin:6px 0 14px"><button class="${TR.mode === 'sent' ? 'on' : ''}" onclick="TR.mode='sent';TransHome()">Dịch câu</button><button class="${TR.mode === 'read' ? 'on' : ''}" onclick="TR.mode='read';TransHome()">Dịch bài đọc</button></div>
+      ${TR.mode === 'read' ? trReadList() : `
+      <button class="diffcard" onclick="go('tmy')"><span class="gi">⭐</span><span class="gtx"><b>Ôn tập của tôi</b><small>${mine.length ? `${mine.filter(id => myRev()[id].st !== 'done').length} chưa học · ${mine.filter(id => myRev()[id].st === 'done').length} đã ôn` : 'Bấm ＋ trên thẻ ngữ pháp để thêm vào đây'}</small></span><span class="gar">›</span></button>
+      ${has ? '' : `<div class="note" style="margin-bottom:14px">Chưa có câu dịch. Bấm <b>＋</b> ở góc trên để nhập file dữ liệu em gửi (chỉ cần làm một lần, sau đó tự đồng bộ sang điện thoại).</div>`}
+      <div class="sq-grid">${[1, 2, 3, 4, 5, 6].map(n => { const ss = sets.filter(s => s.lv === n); const c = ss.reduce((a, s) => a + s.items.length, 0);
+        return `<button class="gsq lv${n}" onclick="go('trans/${n}')"><span class="gt" style="font-size:26px">TOPIK ${n}</span><span class="m">${TOPIK_LV_NAME[n]}</span><span class="chip tp">${ss.length ? `${ss.length} ngữ pháp · ${c} câu` : 'chưa có'}</span></button>`; }).join('')}</div>`}
+    </div>`;
+  if (TR.q) trSearch();
+}
+function trCard(s) {
+  const st = trStat(s.id), m = myRev()[s.id];
+  return `<div class="tcard"><button class="tbody" onclick="go('tset/${s.id}')">
+      <span class="tno">${s.lesson ? 'Bài ' + s.lesson : esc(s.tag || '')}</span><span class="tt ko">${esc(s.title)}</span><span class="tsub">${s.items.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</span></button>
+    <button class="tplus ${m ? 'on' : ''}" title="${m ? 'Đã có trong Ôn tập của tôi (bấm để bỏ)' : 'Thêm vào Ôn tập của tôi'}" onclick="trToggleMine('${s.id}',this)">${m ? '✓' : '＋'}</button></div>`;
+}
+function trToggleMine(id, btn) {
+  const M = myRev();
+  if (M[id] && !M[id].del) { M[id] = { st: M[id].st, del: 1, u: Date.now() }; toast('Đã bỏ khỏi Ôn tập của tôi'); }
+  else { M[id] = { st: 'todo', u: Date.now() }; toast('Đã thêm vào Ôn tập của tôi'); }
+  save(); if (btn) { const on = !M[id].del; btn.classList.toggle('on', on); btn.textContent = on ? '✓' : '＋'; }
+}
+function TransLevel(lv) {
+  const ss = trSets().filter(s => s.lv === lv);
+  app().innerHTML = `${topBar('TOPIK ' + lv + ' · Luyện dịch', 'trans')}
+    ${ss.length ? `<div class="small muted" style="margin:-6px 2px 12px">${ss.length} ngữ pháp · ${ss.reduce((a, s) => a + s.items.length, 0)} câu. Bấm ＋ để thêm vào Ôn tập của tôi.</div><div class="tgrid">${ss.map(trCard).join('')}</div>`
+      : `<div class="card empty2"><b>Chưa có câu dịch TOPIK ${lv}</b><p>Khi chị cần, nhắn em nhập thêm tài liệu cho cấp này nhé.</p></div>`}`;
+}
+function trSearch() {
+  const box = $('#tres'), main = $('#tmain'); if (!box) return;
+  const raw = TR.q.trim(), qk = foldKo(raw), isKo = /[가-힣ㄱ-ㅎ]/.test(qk);
+  if (!raw) { box.innerHTML = ''; main.hidden = false; return; }
+  main.hidden = true;
+  const sets = trSets().filter(s => (isKo && foldKo(s.title).includes(qk)) || viHit(s.title + ' ' + (s.mean || ''), raw));
+  const sents = []; for (const s of trSets()) for (const it of s.items) { if ((isKo && foldKo(it.ko).includes(qk)) || viHit(it.vi, raw) === 2) sents.push([s, it]); if (sents.length >= 60) break; }
+  box.innerHTML = `<div class="small muted" style="margin:8px 2px 10px">${sets.length + sents.length ? `Tìm thấy <b>${sets.length}</b> ngữ pháp · <b>${sents.length}${sents.length >= 60 ? '+' : ''}</b> câu` : 'Không tìm thấy'} cho “${esc(raw)}”</div>
+    ${sets.length ? `<div class="tgrid" style="margin-bottom:14px">${sets.map(trCard).join('')}</div>` : ''}
+    <div class="wlist">${sents.map(([s, it]) => `<button class="witem" onclick="go('tset/${s.id}')"><span class="grow" style="min-width:0"><div class="m" style="color:var(--text);white-space:normal">${esc(it.vi)}</div><div class="w ko" style="font-size:16px">${esc(it.ko)}</div></span><span class="chip tp">${esc(s.title)}</span></button>`).join('')}</div>`;
+}
+
+/* ---------- Thẻ ngữ pháp: giải thích + chọn số câu ---------- */
+function TransSet(id) {
+  const s = trSet(id); if (!s) return go('trans');
+  const ex = trExplain(s); const st = trStat(id); const m = myRev()[id];
+  const n = ST.settings.trN ?? 10;
+  app().innerHTML = `${topBar(esc(s.title), 'trans/' + s.lv, `<button class="iconbtn" onclick="trToggleMine('${id}');route()" title="Ôn tập của tôi">${m && !m.del ? '★' : '☆'}</button>`)}
+    <div class="card">
+      <div class="eyebrow">Cách dùng</div>
+      <h2 class="ko" style="margin:4px 0 6px;font-size:24px">${esc(s.title)}</h2>
+      ${s.mean ? `<div style="font-weight:600;font-size:17px">${esc(s.mean)}</div>` : ''}
+      ${ex.text ? `<div class="texp">${esc(ex.text).replace(/\n/g, '<br>')}</div>` : '<div class="muted small" style="margin-top:8px">Chưa có phần giải thích.</div>'}
+      ${ex.g ? `<div class="section-t" style="margin-top:14px"><h3 style="font-size:16px">Ví dụ (trang Ngữ pháp)</h3><button class="btn sm ghost" onclick="go('gram/${ex.g.id}')">Xem ngữ pháp ›</button></div><div class="exs">${(ex.g.ex || []).map(e => exHtmlGram(e, true)).join('')}</div>` : ''}
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="eyebrow">Luyện dịch Việt → Hàn</div>
+      <div class="row wrap" style="gap:8px;margin:10px 0 12px">${TR_N.map(v => `<button class="pill ${n === v ? 'on' : ''}" onclick="setS('trN',${v});route()">${v || 'Toàn bộ'}${v ? ' câu' : ` (${s.items.length})`}</button>`).join('')}</div>
+      <button class="btn primary block" onclick="go('tplay/${id}')">✏️ Bắt đầu dịch</button>
+      ${st.n ? `<div class="small muted center" style="margin-top:8px">Đã luyện ${st.n} lần · tốt nhất ${st.best}%</div>` : ''}
+    </div>`;
+}
+
+/* ---------- Ôn tập của tôi ---------- */
+function TransMine() {
+  const M = myRev(); const ids = Object.keys(M).filter(id => !M[id].del && trSet(id));
+  const todo = ids.filter(id => M[id].st !== 'done').map(trSet), done = ids.filter(id => M[id].st === 'done').map(trSet);
+  const n = ST.settings.trN ?? 10;
+  const col = (list, st) => list.length ? list.map(s => `<div class="mrow"><button class="grow mtitle" onclick="go('tset/${s.id}')"><b class="ko">${esc(s.title)}</b><small>TOPIK ${s.lv} · ${s.items.length} câu${trStat(s.id).n ? ` · tốt nhất ${trStat(s.id).best}%` : ''}</small></button>
+      <button class="btn sm ghost" onclick="trMove('${s.id}','${st === 'done' ? 'todo' : 'done'}')">${st === 'done' ? '← Chưa học' : 'Đã ôn →'}</button><button class="iconbtn sm" title="Bỏ" onclick="trToggleMine('${s.id}');route()">✕</button></div>`).join('')
+    : `<div class="muted small" style="padding:10px 4px">${st === 'done' ? 'Chưa có thẻ nào. Làm bài đạt từ 80% hoặc bấm "Đã ôn →" để chuyển sang đây.' : 'Trống.'}</div>`;
+  app().innerHTML = `${topBar('Ôn tập của tôi', 'trans')}
+    ${ids.length ? `<div class="card"><div class="eyebrow">Làm bài cho tất cả thẻ</div>
+      <div class="row wrap" style="gap:8px;margin:10px 0 12px">${TR_N.map(v => `<button class="pill ${n === v ? 'on' : ''}" onclick="setS('trN',${v});route()">${v || 'Toàn bộ'}${v ? ' câu' : ''}</button>`).join('')}</div>
+      <div class="row" style="gap:8px"><button class="btn primary grow" onclick="go('tplay/my:todo')" ${todo.length ? '' : 'disabled'}>✏️ Thẻ chưa học (${todo.length})</button><button class="btn grow" onclick="go('tplay/my:all')">Tất cả (${ids.length})</button></div></div>` : ''}
+    <div class="mcols">
+      <div class="card mcol"><h3>Chưa học <span class="cnt">${todo.length}</span></h3>${col(todo, 'todo')}</div>
+      <div class="card mcol"><h3>Đã ôn <span class="cnt">${done.length}</span></h3>${col(done, 'done')}</div>
+    </div>
+    ${ids.length ? '' : `<div class="note" style="margin-top:12px">Vào Luyện dịch → chọn TOPIK → bấm ＋ trên thẻ ngữ pháp để thêm vào đây.</div>`}`;
+}
+function trMove(id, st) { const M = myRev(); M[id] = { st, u: Date.now() }; save(); route(); }
+
+/* ---------- Dịch bài đọc ---------- */
+function trReadList() {
+  const list = readList().filter(r => readSentences(r.text).flat().length);
+  return [1, 2, 3, 4, 5, 6].map(n => { const rs = list.filter(r => r.lv === n); if (!rs.length) return '';
+    return `<div class="section-t"><h3>TOPIK ${n}</h3></div><div class="sq-grid">${rs.map((r, i) => { const st = trStat('r:' + r.id);
+      return `<button class="rsq" style="--dc:${DECK_COLORS[(i + n) % DECK_COLORS.length]}" onclick="go('tplay/r:${r.id}')">${st.n ? `<span class="due" style="background:#d9f0df;color:#3f8a55">✓ ${st.best}%</span>` : ''}<span class="rno">${readSentences(r.text).flat().length} câu</span><span class="rt ko">${esc(r.title)}</span><span class="rtag">${r.tv ? 'Có bản dịch sẵn' : 'Dịch tự động'}</span></button>`; }).join('')}</div>`; }).join('')
+    || '<div class="card empty2"><b>Chưa có bài đọc</b></div>';
+}
+
+/* ---------- Làm bài dịch ---------- */
+async function TransPlay(src) {
+  let items = [], title = '', back = 'trans', key = src, ordered = false;
+  const N = ST.settings.trN ?? 10;
+  if (src.startsWith('r:')) {
+    const r = readById(src.slice(2)); if (!r) return go('trans');
+    const ko = readSentences(r.text).flat(); title = r.title; back = 'trans'; ordered = true; TR.mode = 'read';
+    items = ko.map((k, i) => ({ ko: k, vi: (r.tv || [])[i] || '' }));
+  } else if (src.startsWith('my:')) {
+    const M = myRev(); const ids = Object.keys(M).filter(id => !M[id].del && trSet(id) && (src === 'my:all' || M[id].st !== 'done'));
+    items = ids.flatMap(id => trSet(id).items.map(it => ({ ...it, set: id }))); title = 'Ôn tập của tôi'; back = 'tmy';
+  } else { const s = trSet(src); if (!s) return go('trans'); items = s.items.map(it => ({ ...it, set: s.id })); title = s.title; back = 'tset/' + s.id; }
+  if (!ordered) { items = shuffle(items); if (N) items = items.slice(0, N); }
+  if (!items.length) return go(back);
+  if (ordered && items.some(x => !x.vi)) {
+    app().innerHTML = `${topBar(esc(title), back)}<div class="card center" style="padding:30px">Đang chuẩn bị bản dịch tiếng Việt…</div>`;
+    for (const it of items) if (!it.vi) it.vi = await trVi(it.ko).catch(() => '');
+    items = items.filter(x => x.vi);
+    if (!items.length) { app().innerHTML = `${topBar(esc(title), back)}<div class="card empty2"><b>Cần có mạng</b><p>Bài này chưa có bản dịch sẵn, app cần mạng để dịch tự động.</p></div>`; return; }
+  }
+  let i = 0, score = 0; const log = [];
+  const render = () => {
+    if (i >= items.length) return finish();
+    const it = items[i];
+    const vi = it.vi.split(/(\s+)/).map(t => /\s/.test(t) || !t ? t : `<span class="tw">${esc(t)}</span>`).join('');
+    app().innerHTML = `${topBar(esc(title), back, `<span class="muted">${i + 1}/${items.length}</span>`)}
+      <div class="progress"><i style="width:${i / items.length * 100}%"></i></div>
+      <div class="card qbox">
+        <div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div class="small muted">Dịch sang tiếng Hàn${it.set && src.startsWith('my:') ? ' · ' + esc(trSet(it.set).title) : ''}</div>
+          <button class="pill ${TR.look ? 'on' : ''}" onclick="TR.look=!TR.look;this.classList.toggle('on');$('#tvi').classList.toggle('look',TR.look);TransPlay.closePop()">🔍 Tra nghĩa ${TR.look ? 'bật' : 'tắt'}</button></div>
+        <div id="tvi" class="tvi ${TR.look ? 'look' : ''}">${vi}</div>
+        <div id="tpop" class="tpop" hidden></div>
+        <div id="thint" class="thint"></div>
+        <textarea class="inp ko" id="tans" rows="2" placeholder="Gõ câu tiếng Hàn…" style="font-size:19px;margin-top:10px"></textarea>
+        <div class="row" style="gap:8px;margin-top:10px" id="tbtns"><button class="btn ghost" onclick="TransPlay.hint()">💡 Gợi ý từ vựng</button><button class="btn primary grow" onclick="TransPlay.check()">Kiểm tra</button></div>
+        <div id="tfb" style="margin-top:12px"></div></div>`;
+    const ta = $('#tans'); ta.focus({ preventScroll: true });
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#tnext') ? $('#tnext').click() : TransPlay.check(); } });
+    $('#tvi').addEventListener('click', async e => {
+      const w = e.target.closest('.tw'); if (!w || !TR.look) return;
+      $$('.tw.on').forEach(x => x.classList.remove('on')); w.classList.add('on');
+      const word = w.textContent.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ''); if (!word) return;
+      const pop = $('#tpop'); pop.hidden = false; pop.innerHTML = `<b>${esc(word)}</b> → <span class="ko" id="tpk">…</span> <button class="iconbtn sm" onclick="TransPlay.closePop()">✕</button>`;
+      const k = await trKo(word).catch(() => '(cần mạng)'); if ($('#tpk')) $('#tpk').textContent = k;
+    });
+  };
+  TransPlay.closePop = () => { const p = $('#tpop'); if (p) p.hidden = true; $$('.tw.on').forEach(x => x.classList.remove('on')); };
+  TransPlay.hint = () => {
+    const it = items[i]; const toks = [...new Set(it.ko.replace(/[.,?!"“”~]/g, ' ').split(/\s+/).filter(Boolean))];
+    $('#thint').innerHTML = `<div class="small muted" style="margin:8px 0 4px">Các từ trong đáp án (đã xáo trộn):</div>${shuffle(toks).map(t => `<span class="hchip ko">${esc(t)}</span>`).join('')}`;
+  };
+  TransPlay.check = () => {
+    if ($('#tnext')) return;
+    const it = items[i]; const mine = $('#tans').value.trim(); if (!mine) return toast('Chị gõ câu trả lời trước nhé');
+    const sim = Math.max(...trAlts(it.ko).map(a => similarity(mine, a))); const auto = sim >= 0.9;
+    $('#tbtns').style.display = 'none';
+    $('#tfb').innerHTML = `<div style="font-weight:700;color:${auto ? '#4d9a6c' : '#c98a3c'}">${auto ? '✓ Khớp với đáp án sách' : `Giống đáp án ${Math.round(sim * 100)}%`}</div>
+      <div class="small muted" style="margin-top:8px">Đáp án sách:</div><div class="ko tansr">${esc(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
+      ${auto && sim === 1 ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = thừa/sai, xanh = thiếu):</div><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div>`}
+      ${auto ? `<button class="btn primary block" id="tnext" style="margin-top:12px" onclick="TransPlay.mark(1)">Tiếp tục</button>`
+        : `<div class="small" style="margin-top:10px">Câu của chị có thể vẫn đúng theo cách dịch khác. Chị tự chấm nhé:</div>
+          <div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" id="tnext" onclick="TransPlay.mark(0)">✗ Chưa đúng</button><button class="btn primary grow" onclick="TransPlay.mark(1)">✓ Tôi dịch đúng</button></div>`}`;
+    log.push({ it, mine, sim });
+    TTS.speak(it.ko);
+  };
+  TransPlay.mark = ok => { if (ok) score++; log[log.length - 1].ok = ok; i++; render(); };
+  const finish = () => {
+    const pct = Math.round(score / items.length * 100);
+    const keys = src.startsWith('my:') ? [...new Set(items.map(x => x.set))] : [key];
+    ST.tstat = ST.tstat || {};
+    if (!src.startsWith('my:')) { const st = trStat(key); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[key] = st; }
+    const M = myRev(); let moved = 0;
+    for (const k of keys) { const part = log.filter(l => (l.it.set || key) === k); const p = part.length ? part.filter(l => l.ok).length / part.length : 0;
+      if (M[k] && !M[k].del && M[k].st !== 'done' && p >= 0.8) { M[k] = { st: 'done', u: Date.now() }; moved++; } }
+    save();
+    const wrong = log.filter(l => !l.ok);
+    app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${items.length} câu đúng</h2>
+      ${moved ? `<div class="small" style="color:#3f8a55">Đã chuyển ${moved} thẻ sang "Đã ôn".</div>` : ''}
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>
+      ${wrong.length ? `<div class="section-t"><h3>Câu cần xem lại <span class="cnt">${wrong.length}</span></h3></div><div class="wlist">${wrong.map(l => `<div class="witem" style="display:block"><div class="m" style="color:var(--text);white-space:normal">${esc(l.it.vi)}</div><div class="ko diff" style="margin-top:4px">${diffHtml(l.mine.replace(/\s+/g, ' '), l.it.ko)}</div><div class="ko" style="margin-top:4px;font-weight:600">${esc(l.it.ko)}</div></div>`).join('')}</div>` : ''}`;
+  };
+  render();
+}
+const TKCACHE = (() => { try { return JSON.parse(localStorage.getItem('tk-cache') || '{}'); } catch (e) { return {}; } })();
+async function trKo(w) {
+  const k = w.toLowerCase(); if (TKCACHE[k]) return TKCACHE[k];
+  const v = await translate(w, 'ko', 'vi'); TKCACHE[k] = v; try { localStorage.setItem('tk-cache', JSON.stringify(TKCACHE)); } catch (e) { } return v;
+}
+
+/* ---------- Nhập file dữ liệu câu dịch ---------- */
+const TrImport = {
+  pick() { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => f.files[0] && this.read(f.files[0]); f.click(); },
+  async read(file) {
+    try {
+      const d = JSON.parse(await file.text()); if (d.type !== 'tuvung-dich' || !Array.isArray(d.sets)) throw new Error('Không đúng định dạng');
+      ST.trans = ST.trans || { sets: {} }; let n = 0, c = 0;
+      for (const s of d.sets) { ST.trans.sets[s.id] = { ...s, u: Date.now() }; n++; c += s.items.length; }
+      save(); toast(`Đã nhập ${n} ngữ pháp, ${c} câu dịch`); route();
+    } catch (e) { toast('File không đọc được: ' + e.message); }
+  }
+};
