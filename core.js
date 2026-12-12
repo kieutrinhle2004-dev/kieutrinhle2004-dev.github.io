@@ -354,6 +354,7 @@ const TTS = {
 const VoiceList = {
   sample: '안녕하세요. 오늘도 한국어 공부 화이팅!',
   html() {
+    try { const v = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); if (v.length) TTS.voices = v; } catch (e) { }
     const S = ST.settings, r = TTS.ranked();
     if (!r.length) return `<div class="small" style="color:#c35f5f">Máy hoặc trình duyệt này chưa có giọng tiếng Hàn. Xem hướng dẫn cài giọng ở dưới.</div>`;
     const cur = TTS.chosen(), best = TTS.best();
