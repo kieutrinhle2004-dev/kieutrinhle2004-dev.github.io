@@ -96,7 +96,7 @@ function Quiz(words, back, onlyType, mix) {
     if (t === 'listen') { body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button><div class="muted small">Chạm để nghe lại</div>`; opts = shuffle([w.word, ...distract(w, words, 'word')]); setTimeout(() => TTS.speak(w.word), 250); }
     if (t === 'blank') {
       const e = shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0]; const b = blankSentence(e.ko, w.word);
-      body = `<div class="qprompt s ko">${esc(b.text)}</div><div class="muted small">${esc(e.vi)}</div>`;
+      body = `<div class="qprompt s ko">${esc(b.text)}</div><div class="muted small hint-vi hid" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>`;
       opts = shuffle([w.word, ...distract(w, words, 'word')]);
     }
     if (t === 'trans') body = `<div class="qprompt s">${esc(qs[i].e.vi)}</div><div class="muted small">Gợi ý: dùng từ “${esc(w.word)}”</div>`;
@@ -111,6 +111,7 @@ function Quiz(words, back, onlyType, mix) {
     if (t === 'type' || t === 'trans') setTimeout(() => $('#ans') && $('#ans').focus(), 100);
   }
   function feedback(ok, w) {
+    $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
     if (ok) score++; else { wrongs.push(w); markWrong(w); }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b> — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>

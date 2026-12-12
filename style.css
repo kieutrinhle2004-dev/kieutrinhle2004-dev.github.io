@@ -286,3 +286,4 @@ body.studying .menu-btn{display:none}
 .face .ex .k{flex:0 1 auto;text-align:center;font-size:21px}
 .face .ex .v{text-align:center;font-size:15.5px}
 @media(max-width:480px){.face .zh{font-size:28px}.face .en,.face .vi{font-size:22px}.face .ex .k{font-size:19px}}
+.hint-vi{cursor:pointer;transition:filter .2s;font-size:15px;margin-top:6px}.hint-vi.hid{filter:blur(6px);user-select:none}
