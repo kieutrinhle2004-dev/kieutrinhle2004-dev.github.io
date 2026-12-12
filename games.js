@@ -35,13 +35,13 @@ function Practice() {
   if (!srcWords(practiceSrc).length) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
   const n = srcWords(practiceSrc).length;
   app().innerHTML = `${topBar('Luyện tập & trò chơi')}
-    <div class="card"><div class="small muted" style="margin-bottom:8px">Chọn nhóm từ để luyện</div>
+    <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chọn nhóm từ để luyện</div>
       <div class="row wrap" style="gap:8px">${Object.entries(SOURCES).filter(([k, v]) => !v[2]).map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice()">${v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
       <select class="inp" style="margin-top:10px" onchange="if(this.value){practiceSrc=this.value;Practice()}"><option value="">…hoặc chọn một ngày</option>${decks.map(d => `<option value="deck:${d.id}" ${practiceSrc === 'deck:' + d.id ? 'selected' : ''}>${esc(d.name)} (${wordsOf(d.id).length} từ)</option>`).join('')}</select>
     </div>
-    <div class="section-t"><h3>${esc(srcName(practiceSrc))}: ${n} từ</h3>
-      <label class="small muted" style="display:flex;align-items:center;gap:6px">Số câu <select class="inp" style="width:auto;padding:6px 10px" onchange="setS('quizN',+this.value)">${[10, 20, 30, 50, 0].map(v => `<option value="${v}" ${(ST.settings.quizN ?? 10) === v ? 'selected' : ''}>${v || 'Tất cả từ'}</option>`).join('')}</select></label></div>
-    <div class="hub">${Object.entries(GAMES).map(([k, g]) => `<button class="mode" onclick="go('play/${k}/${practiceSrc}')" ${n ? '' : 'disabled'}><span class="i">${g[0]}</span>${g[1]}<small>${g[2]}</small></button>`).join('')}</div>
+    <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2>${esc(srcName(practiceSrc))} <span class="cnt">${n} từ</span></h2></div>
+      <label class="pr-n">Số câu <select class="inp" onchange="setS('quizN',+this.value)">${[10, 20, 30, 50, 0].map(v => `<option value="${v}" ${(ST.settings.quizN ?? 10) === v ? 'selected' : ''}>${v || 'Tất cả từ'}</option>`).join('')}</select></label></div>
+    <div class="hub">${Object.entries(GAMES).map(([k, g], i) => `<button class="game gm${i}" onclick="go('play/${k}/${practiceSrc}')" ${n ? '' : 'disabled'}><span class="gi">${g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${g[2]}</small></span><span class="gar">›</span></button>`).join('')}</div>
     ${n ? '' : '<p class="muted center">Nhóm này chưa có từ nào.</p>'}`;
 }
 

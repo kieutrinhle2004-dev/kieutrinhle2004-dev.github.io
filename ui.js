@@ -132,11 +132,10 @@ function DeckPage(id) {
   const ws = wordsOf(id); const c = counts(ws); const sp = id === NEW_DECK;
   app().innerHTML = `
     ${topBar(esc(d.name), 'vocab', sp ? '' : `<button class="iconbtn" onclick="deckMenu('${id}')">⋯</button>`)}
-    <div class="row wrap small" style="gap:6px">
-      <span class="chip new">${c.new} mới</span><span class="chip lrn">${c.learning} đang học</span><span class="chip done">${c.done} đã thuộc</span>
+    <div class="dstats"><span class="chip new">${c.new} mới</span><span class="chip lrn">${c.learning} đang học</span><span class="chip done">${c.done} đã thuộc</span>
       ${c.rev + c.lrn ? `<span class="chip tp">${c.rev + c.lrn} cần ôn hôm nay</span>` : ''}
     </div>
-    ${sp ? `<div class="small muted" style="margin:8px 2px 0">Từ chị lưu khi tra trong trang Luyện đọc. Gửi em file tải xuống để em bổ sung thêm ví dụ, từ ghép và cấp TOPIK.</div>` : `<button class="btn block ${d.done ? '' : 'ghost'} donebtn" style="margin-top:10px" onclick="toggleDeckDone('${id}')">${d.done ? '✓ Ngày này đã xong · bấm để bỏ đánh dấu' : '☐ Đánh dấu ngày này đã xong'}</button>
+    ${sp ? `<div class="note">Đây là các từ chị lưu khi tra trong trang <b>Luyện đọc</b>. Tải xuống rồi gửi em để em bổ sung thêm ví dụ, từ ghép và cấp TOPIK.</div>` : `<button class="btn block ${d.done ? '' : 'ghost'} donebtn" style="margin-top:10px" onclick="toggleDeckDone('${id}')">${d.done ? '✓ Ngày này đã xong · bấm để bỏ đánh dấu' : '☐ Đánh dấu ngày này đã xong'}</button>
     ${d.done ? `<div class="small muted" style="margin:6px 2px 0">Các từ của ngày này không tính là từ mới nữa, chỉ xuất hiện khi đến lịch ôn từ cũ.</div>` : ''}`}
     ${ws.length ? `<div class="modes">
       <button class="mode" onclick="go('study/${id}')"><span class="i">🎴</span>Flashcard</button>
@@ -144,11 +143,11 @@ function DeckPage(id) {
       <button class="mode" onclick="go('play/match/deck:${id}')"><span class="i">🧩</span>Nối từ</button>
       <button class="mode" onclick="go('play/trans/deck:${id}')"><span class="i">💬</span>Dịch câu</button>
     </div>` : ''}
-    <div class="section-t"><h3>${ws.length} từ vựng</h3><span class="row" style="gap:6px">${ws.length ? `<button class="btn sm ghost" onclick="deckSelToggle('${id}')">${deckSel ? '✕ Thôi chọn' : '⬇ Chọn từ để tải'}</button><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button>` : ''}</span></div>
+    <div class="section-t"><h3>Danh sách từ <span class="cnt">${ws.length}</span></h3><span class="row" style="gap:6px">${ws.length ? `<button class="btn sm ghost" onclick="deckSelToggle('${id}')">${deckSel ? '✕ Thôi chọn' : '⬇ Chọn từ để tải'}</button><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button>` : ''}</span></div>
     ${deckSel ? `<div class="card selbar"><label class="row small" style="gap:6px"><input type="checkbox" ${deckSel.size === ws.length ? 'checked' : ''} onchange="deckSelAll('${id}',this.checked)"> Chọn tất cả</label><span class="small grow">Đã chọn <b id="selN">${deckSel.size}</b> từ</span>
       <button class="btn sm primary" onclick="deckSelGo('xlsx')">Excel</button><button class="btn sm primary" onclick="deckSelGo('csv')">CSV</button><button class="btn sm primary" onclick="deckSelGo('txt')">txt</button></div>` : ''}
     ${ws.length ? `<div class="sq-grid words ${deckSel ? 'selecting' : ''}">${ws.map(w => deckSel ? selSquare(w) : wordSquare(w)).join('')}</div>`
-      : `<div class="empty">Chưa có từ nào.<br><span class="small">Vào <a href="#/read">Luyện đọc</a>, tra từ rồi bấm "＋ Thêm vào Từ vựng mới".</span></div>`}`;
+      : `<div class="card empty2"><b>Chưa có từ nào</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
 }
 function selSquare(w) {
   const on = deckSel.has(w.id);
