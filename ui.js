@@ -10,12 +10,12 @@ function route() {
   document.body.classList.remove('side-open');
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/').map(decodeURIComponent);
-  const tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', practice: 'practice', play: 'practice', library: 'library', settings: 'settings' }[page || ''] || 'home';
+  const tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', library: 'library', settings: 'settings' }[page || ''] || 'home';
   $$('.side [data-tab], .btm [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
-  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), practice: () => Practice(a), play: () => Play(a, b), library: Library, settings: Settings };
+  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), library: Library, settings: Settings };
   (R[page || ''] || Home)();
-  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay');
+  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay');
 }
 const go = h => { location.hash = h; };
 function toggleSide(on) { document.body.classList.toggle('side-open', on); }
@@ -72,12 +72,32 @@ function TodayPage(tab) {
 
 /* ---------- Trang Từ vựng: các ngày ---------- */
 function VocabPage() {
-  const decks = decksSorted(); const words = allWords();
-  app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button>`)}
+  const decks = decksSorted().filter(d => d.id !== NEW_DECK); const words = allWords();
+  const nd = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? wordsOf(NEW_DECK) : [];
+  app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
     <div class="row wrap small muted" style="margin:-4px 2px 12px">${decks.length} ngày · ${words.length} từ</div>
+    <button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ lưu khi luyện đọc' : 'Từ chị lưu khi luyện đọc sẽ nằm ở đây'}</span></button>
     <div class="sq-grid">${decks.map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.</div>`}</div>
-    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt, Excel, CSV (mỗi file hoặc mỗi trang tính là một ngày)</button></div>`;
+    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt, Excel, CSV (mỗi file hoặc mỗi trang tính là một ngày)</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống Excel, CSV, txt</button></div>`;
 }
+// Chọn nhiều ngày để tải xuống
+const ExportPick = {
+  open() {
+    const ds = decksSorted().filter(d => wordsOf(d.id).length);
+    Modal.open(`<h3>Tải xuống từ vựng</h3>
+      <div class="small muted" style="margin-bottom:8px">Chọn các ngày muốn tải. Muốn chọn từng từ thì mở một ngày rồi bấm "⬇ Chọn từ để tải".</div>
+      <label class="row small" style="gap:8px;margin-bottom:6px"><input type="checkbox" onchange="$$('#xp_list input').forEach(c=>c.checked=this.checked)"> <b>Chọn tất cả</b></label>
+      <div id="xp_list" class="xplist">${ds.map(d => `<label class="row" style="gap:8px"><input type="checkbox" value="${d.id}"> <span class="grow">${esc(d.name)}</span><span class="small muted">${wordsOf(d.id).length} từ</span></label>`).join('')}</div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn primary grow" onclick="ExportPick.go('xlsx')">Excel</button><button class="btn primary grow" onclick="ExportPick.go('csv')">CSV</button><button class="btn primary grow" onclick="ExportPick.go('txt')">txt</button></div>`);
+  },
+  go(fmt) {
+    const ids = $$('#xp_list input:checked').map(c => c.value);
+    const ws = ids.flatMap(id => wordsOf(id));
+    const name = ids.length === 1 ? ST.decks[ids[0]].name : 'tu-vung-' + dayKey(Date.now());
+    if (!ws.length) return toast('Chị chọn ít nhất một ngày nhé');
+    Export.run(ws, fmt, name); Modal.close();
+  }
+};
 const DECK_COLORS = ['#fde2ea', '#fdebd8', '#e3f3e6', '#e2ecf9', '#efe5fa', '#fdf5d6', '#dff4f2'];
 function deckCard(d) {
   const ws = wordsOf(d.id); const c = counts(ws);
@@ -104,26 +124,41 @@ function calcStreak() {
 }
 
 /* ---------- Trang một ngày: lưới ô vuông ---------- */
+let deckSel = null; // Set id từ đang chọn để tải xuống
 function DeckPage(id) {
+  if (id === NEW_DECK) newDeck();
   const d = ST.decks[id]; if (!d) return go('vocab');
-  const ws = wordsOf(id); const c = counts(ws);
+  if (deckSel && deckSel.deck !== id) deckSel = null;
+  const ws = wordsOf(id); const c = counts(ws); const sp = id === NEW_DECK;
   app().innerHTML = `
-    ${topBar(esc(d.name), 'vocab', `<button class="iconbtn" onclick="deckMenu('${id}')">⋯</button>`)}
+    ${topBar(esc(d.name), 'vocab', sp ? '' : `<button class="iconbtn" onclick="deckMenu('${id}')">⋯</button>`)}
     <div class="row wrap small" style="gap:6px">
       <span class="chip new">${c.new} mới</span><span class="chip lrn">${c.learning} đang học</span><span class="chip done">${c.done} đã thuộc</span>
       ${c.rev + c.lrn ? `<span class="chip tp">${c.rev + c.lrn} cần ôn hôm nay</span>` : ''}
     </div>
-    <button class="btn block ${d.done ? '' : 'ghost'} donebtn" style="margin-top:10px" onclick="toggleDeckDone('${id}')">${d.done ? '✓ Ngày này đã xong · bấm để bỏ đánh dấu' : '☐ Đánh dấu ngày này đã xong'}</button>
-    ${d.done ? `<div class="small muted" style="margin:6px 2px 0">Các từ của ngày này không tính là từ mới nữa, chỉ xuất hiện khi đến lịch ôn từ cũ.</div>` : ''}
-    <div class="modes">
+    ${sp ? `<div class="small muted" style="margin:8px 2px 0">Từ chị lưu khi tra trong trang Luyện đọc. Gửi em file tải xuống để em bổ sung thêm ví dụ, từ ghép và cấp TOPIK.</div>` : `<button class="btn block ${d.done ? '' : 'ghost'} donebtn" style="margin-top:10px" onclick="toggleDeckDone('${id}')">${d.done ? '✓ Ngày này đã xong · bấm để bỏ đánh dấu' : '☐ Đánh dấu ngày này đã xong'}</button>
+    ${d.done ? `<div class="small muted" style="margin:6px 2px 0">Các từ của ngày này không tính là từ mới nữa, chỉ xuất hiện khi đến lịch ôn từ cũ.</div>` : ''}`}
+    ${ws.length ? `<div class="modes">
       <button class="mode" onclick="go('study/${id}')"><span class="i">🎴</span>Flashcard</button>
       <button class="mode" onclick="go('play/quiz/deck:${id}')"><span class="i">✏️</span>Luyện tập</button>
       <button class="mode" onclick="go('play/match/deck:${id}')"><span class="i">🧩</span>Nối từ</button>
       <button class="mode" onclick="go('play/trans/deck:${id}')"><span class="i">💬</span>Dịch câu</button>
-    </div>
-    <div class="section-t"><h3>${ws.length} từ vựng</h3><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button></div>
-    <div class="sq-grid words">${ws.map(wordSquare).join('')}</div>`;
+    </div>` : ''}
+    <div class="section-t"><h3>${ws.length} từ vựng</h3><span class="row" style="gap:6px">${ws.length ? `<button class="btn sm ghost" onclick="deckSelToggle('${id}')">${deckSel ? '✕ Thôi chọn' : '⬇ Chọn từ để tải'}</button><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button>` : ''}</span></div>
+    ${deckSel ? `<div class="card selbar"><label class="row small" style="gap:6px"><input type="checkbox" ${deckSel.size === ws.length ? 'checked' : ''} onchange="deckSelAll('${id}',this.checked)"> Chọn tất cả</label><span class="small grow">Đã chọn <b id="selN">${deckSel.size}</b> từ</span>
+      <button class="btn sm primary" onclick="deckSelGo('xlsx')">Excel</button><button class="btn sm primary" onclick="deckSelGo('csv')">CSV</button><button class="btn sm primary" onclick="deckSelGo('txt')">txt</button></div>` : ''}
+    ${ws.length ? `<div class="sq-grid words ${deckSel ? 'selecting' : ''}">${ws.map(w => deckSel ? selSquare(w) : wordSquare(w)).join('')}</div>`
+      : `<div class="empty">Chưa có từ nào.<br><span class="small">Vào <a href="#/read">Luyện đọc</a>, tra từ rồi bấm "＋ Thêm vào Từ vựng mới".</span></div>`}`;
 }
+function selSquare(w) {
+  const on = deckSel.has(w.id);
+  return `<button class="wsq ${on ? 'picked' : ''}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>
+    <span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`;
+}
+function deckSelToggle(id) { deckSel = deckSel ? null : Object.assign(new Set(), { deck: id }); DeckPage(id); }
+function deckSelAll(id, on) { deckSel.clear(); if (on) wordsOf(id).forEach(w => deckSel.add(w.id)); DeckPage(id); }
+function deckSelOne(el, wid) { deckSel.has(wid) ? deckSel.delete(wid) : deckSel.add(wid); const on = deckSel.has(wid); el.classList.toggle('picked', on); el.querySelector('.tick').textContent = on ? '✓' : ''; $('#selN').textContent = deckSel.size; }
+function deckSelGo(fmt) { const d = ST.decks[deckSel.deck]; Export.run(wordsOf(d.id).filter(w => deckSel.has(w.id)), fmt, d.name); }
 function wordPic(w) {
   return w.image ? `<img src="${esc(w.image)}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('${esc(w.emoji || '📘')}'))">` : esc(w.emoji || '📘');
 }
