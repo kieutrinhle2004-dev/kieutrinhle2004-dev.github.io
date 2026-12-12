@@ -10,10 +10,10 @@ function route() {
   document.body.classList.remove('side-open');
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/').map(decodeURIComponent);
-  const tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', library: 'library', settings: 'settings' }[page || ''] || 'home';
+  const tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', gdiff: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', library: 'library', settings: 'settings' }[page || ''] || 'home';
   $$('.side [data-tab], .btm [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
-  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), library: Library, settings: Settings };
+  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), library: Library, settings: Settings };
   (R[page || ''] || Home)();
   document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay');
 }

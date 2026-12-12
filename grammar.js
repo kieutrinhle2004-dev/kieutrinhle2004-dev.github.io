@@ -16,10 +16,12 @@ const TOPIK_LV_NAME = { 1: 'Sơ cấp 1', 2: 'Sơ cấp 2', 3: 'Trung cấp 3', 
 
 function grammarList() {
   const mine = Object.values(ST.grammar || {}).filter(g => !g.del);
-  const list = mine.length ? mine : GRAMMAR_SEED.map(g => ({ ...g, sample: true }));
+  const lib = typeof GRAMMAR_LIB !== 'undefined' ? GRAMMAR_LIB : [];
+  const list = mine.length || lib.length ? [...lib, ...mine.map(g => ({ ...g, idx: 1000 + (g.idx ?? 0) }))] : GRAMMAR_SEED.map(g => ({ ...g, sample: true }));
   return list.sort((a, b) => a.lv - b.lv || (a.idx ?? 0) - (b.idx ?? 0));
 }
-function gramById(id) { return (ST.grammar || {})[id] || GRAMMAR_SEED.find(g => g.id === id); }
+function gramById(id) { return (ST.grammar || {})[id] || (typeof GRAMMAR_LIB !== 'undefined' && GRAMMAR_LIB.find(g => g.id === id)) || GRAMMAR_SEED.find(g => g.id === id); }
+const gramDiffs = lv => (typeof GRAM_DIFF !== 'undefined' ? GRAM_DIFF : []).filter(d => !lv || d.lv === lv);
 function gramStat(id) { ST.gstat = ST.gstat || {}; return ST.gstat[id] || { n: 0, best: 0, ok: false }; }
 function exHtmlGram(e, hid) {
   const k = esc(e.ko).replace(/\[(.+?)\]/g, '<mark>$1</mark>');
@@ -38,24 +40,30 @@ function GrammarPage(lv) {
     ${sample ? `<div class="card small" style="margin-bottom:12px;background:var(--amberbg)">Đây là <b>${all.length} ngữ pháp mẫu</b> để chị xem cách hiển thị. Khi chị gửi dữ liệu ngữ pháp, em sẽ nạp vào và các mẫu này tự ẩn.</div>` : ''}
     ${list.length ? `<button class="btn block" style="margin-bottom:12px" onclick="go('gplay/${gramLv ? 'lv' + gramLv : 'all'}')">✏️ Luyện tập ${gramLv ? 'TOPIK ' + gramLv : 'tất cả'} (${list.length} ngữ pháp)</button>` : ''}
     ${[1, 2, 3, 4, 5, 6].filter(n => !gramLv || n === gramLv).map(n => {
-      const g = list.filter(x => x.lv === n);
-      return `<div class="section-t"><h3>TOPIK ${n} <span class="muted small">· ${TOPIK_LV_NAME[n]}</span></h3></div>
-      ${g.length ? `<div class="sq-grid">${g.map(gramSquare).join('')}</div>` : `<div class="muted small" style="padding:4px 2px 8px">Chưa có ngữ pháp, đang chờ dữ liệu.</div>`}`;
+      const g = list.filter(x => x.lv === n); const dd = gramDiffs(n);
+      const head = `<div class="section-t"><h3>TOPIK ${n} <span class="muted small">· ${TOPIK_LV_NAME[n]}</span>${g.length ? ` <span class="cnt">${g.length}</span>` : ''}</h3></div>`;
+      const diff = dd.length ? `<button class="diffcard" onclick="go('gdiff/${n}')"><span class="gi">⚖️</span><span class="gtx"><b>Phân biệt ngữ pháp dễ nhầm</b><small>${dd.length} bài so sánh · ${dd.reduce((a, d) => a + d.qs.length, 0)} câu luyện tập</small></span><span class="gar">›</span></button>` : '';
+      if (!g.length) return head + diff + `<div class="muted small" style="padding:4px 2px 8px">Chưa có ngữ pháp, đang chờ dữ liệu.</div>`;
+      const byLesson = gramLv && g.some(x => x.lesson);
+      if (!byLesson) return head + diff + `<div class="sq-grid">${g.map(gramSquare).join('')}</div>`;
+      const ls = [...new Set(g.map(x => x.lesson || 0))];
+      return head + diff + ls.map(L => { const gg = g.filter(x => (x.lesson || 0) === L);
+        return `<div class="lesson-h"><span>${L ? 'Bài ' + L : 'Ngữ pháp chị thêm'}</span>${L ? `<button class="btn sm ghost" onclick="go('gplay/les${n}-${L}')">✏️ Luyện bài ${L}</button>` : ''}</div><div class="sq-grid">${gg.map(gramSquare).join('')}</div>`; }).join('');
     }).join('')}`;
 }
 function gramSquare(g) {
   const s = gramStat(g.id);
   return `<button class="gsq lv${g.lv}" onclick="go('gram/${g.id}')">${s.ok ? '<span class="dot done" title="Đã luyện đạt"></span>' : s.n ? '<span class="dot lrn" title="Đã luyện"></span>' : ''}
-    <span class="gt ko">${esc(g.title)}</span><span class="m">${esc(g.mean)}</span><span class="chip tp">TOPIK ${g.lv}</span></button>`;
+    <span class="gt ko">${esc(g.title)}</span><span class="m">${esc(g.mean)}</span><span class="chip tp">${g.lesson ? 'Bài ' + g.lesson : 'TOPIK ' + g.lv}</span></button>`;
 }
 
 function GramPage(id) {
   const g = gramById(id); if (!g) return go('grammar');
   const list = grammarList().filter(x => x.lv === g.lv); const i = list.findIndex(x => x.id === g.id);
   const prev = list[i - 1], next = list[i + 1]; const s = gramStat(g.id);
-  app().innerHTML = `${topBar('TOPIK ' + g.lv, 'grammar/' + g.lv, `<span class="muted small">${i + 1}/${list.length}</span>${g.sample ? '' : `<button class="iconbtn" onclick="GramEdit.open('${g.id}')" title="Sửa">✎</button>`}`)}
+  app().innerHTML = `${topBar('TOPIK ' + g.lv, 'grammar/' + g.lv, `<span class="muted small">${i + 1}/${list.length}</span>${g.sample || g.lib ? '' : `<button class="iconbtn" onclick="GramEdit.open('${g.id}')" title="Sửa">✎</button>`}`)}
     <div class="detail card" id="gd">
-      <div class="center"><span class="chip tp">TOPIK ${g.lv} · ${TOPIK_LV_NAME[g.lv]}</span>${g.sample ? ' <span class="chip lrn">mẫu</span>' : ''}</div>
+      <div class="center"><span class="chip tp">TOPIK ${g.lv} · ${TOPIK_LV_NAME[g.lv]}${g.lesson ? ' · Bài ' + g.lesson : ''}</span>${g.sample ? ' <span class="chip lrn">mẫu</span>' : ''}</div>
       <h2 class="ko center" style="font-size:30px;margin:10px 0 4px">${esc(g.title)}</h2>
       <div class="center vi" style="font-size:19px;font-weight:600">${esc(g.mean)}</div>
       ${g.form ? `<div class="comp" style="margin-top:14px"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
@@ -79,6 +87,7 @@ function GramPlay(scope) {
   let focus = [], back = 'grammar';
   if (scope === 'all') focus = all;
   else if (/^lv\d$/.test(scope)) { focus = all.filter(g => g.lv === +scope.slice(2)); back = 'grammar/' + scope.slice(2); }
+  else if (/^les\d-\d+$/.test(scope)) { const [lv, L] = scope.slice(3).split('-').map(Number); focus = all.filter(g => g.lv === lv && g.lesson === L); back = 'grammar/' + lv; }
   else { const g = gramById(scope); if (g) { focus = [g]; back = 'gram/' + g.id; } }
   if (!focus.length) return go('grammar');
   const pool = all.length >= 4 ? all : GRAMMAR_SEED;
@@ -214,3 +223,57 @@ const GramEdit = {
   },
   del() { if (!confirm('Xoá ngữ pháp này?')) return; this.g.del = true; touch(this.g); save(); Modal.close(); go('grammar'); }
 };
+
+/* ---------- Phân biệt ngữ pháp dễ nhầm ---------- */
+function GramDiff(lv, id) {
+  lv = +lv || 2; const dd = gramDiffs(lv);
+  if (!id) {
+    app().innerHTML = `${topBar('Phân biệt ngữ pháp', 'grammar/' + lv)}
+      <div class="note" style="margin:0 0 14px">Mỗi bài so sánh các ngữ pháp hay bị nhầm ở <b>TOPIK ${lv}</b>: đọc phần so sánh trước rồi làm câu hỏi chọn đáp án đúng.</div>
+      <button class="btn primary block" style="margin-bottom:14px" onclick="go('gdiff/${lv}/mix')">🎯 Trộn tất cả (${Math.min(15, dd.reduce((a, d) => a + d.qs.length, 0))} câu ngẫu nhiên)</button>
+      <div class="hub">${dd.map((d, i) => { const st = gramStat(d.id); return `<button class="game gm${i % 6}" onclick="go('gdiff/${lv}/${d.id}')"><span class="gi">⚖️</span><span class="gtx"><b class="ko">${esc(d.title)}</b><small>${esc(d.sub)} · ${d.qs.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</small></span><span class="gar">›</span></button>`; }).join('')}</div>`;
+    return;
+  }
+  const d = dd.find(x => x.id === id);
+  if (id !== 'mix' && !d) return go('gdiff/' + lv);
+  if (d && !GramDiff._go) {
+    app().innerHTML = `${topBar(esc(d.title), 'gdiff/' + lv)}
+      <div class="card"><div class="eyebrow">So sánh</div><h2 class="ko" style="margin:4px 0 10px;font-size:22px">${esc(d.title)}</h2>
+        <ul class="dnote">${d.note.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
+      <button class="btn primary block" style="margin-top:14px" onclick="GramDiff._go=1;route()">✏️ Làm ${d.qs.length} câu luyện tập</button>`;
+    return;
+  }
+  GramDiff._go = 0;
+  const Q = d ? shuffle(d.qs.map(q => ({ ...q, d }))) : shuffle(dd.flatMap(x => x.qs.map(q => ({ ...q, d: x })))).slice(0, 15);
+  const back = d ? 'gdiff/' + lv + '/' + d.id : 'gdiff/' + lv;
+  let i = 0, score = 0;
+  const render = () => {
+    if (i >= Q.length) return finish();
+    const q = Q[i];
+    app().innerHTML = `${topBar('Phân biệt ngữ pháp', 'gdiff/' + lv, `<span class="muted">${i + 1}/${Q.length}</span>`)}
+      <div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
+      <div class="card qbox"><div class="small muted">${d ? 'Chọn đáp án đúng' : esc(q.d.title)}</div>
+        <div class="qprompt s ko">${esc(q.q).replace('( )', '<span class="blank">＿＿＿</span>')}</div>
+        <div class="opts">${q.o.map((o, k) => `<button class="opt ko" data-k="${k}" onclick="GramDiff.pick(${k})">${esc(o)}</button>`).join('')}</div>
+        <div id="gfb" style="margin-top:12px"></div></div>`;
+  };
+  GramDiff.pick = k => {
+    if ($('.opt.ok,.opt.bad')) return;
+    const q = Q[i]; const ok = k === q.a; if (ok) score++;
+    $$('.opt').forEach(b => { if (+b.dataset.k === q.a) b.classList.add('ok'); });
+    if (!ok) $(`.opt[data-k="${k}"]`).classList.add('bad');
+    const full = q.q.replace('( )', q.o[q.a]).replace(/^A: .*? B: /, '');
+    $('#gfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
+      <div class="small" style="margin-top:6px;line-height:1.6">${esc(q.expl)}</div>
+      <button class="btn primary block" style="margin-top:12px" onclick="GramDiff.next()">Tiếp tục</button>`;
+    TTS.speak(full);
+  };
+  GramDiff.next = () => { i++; render(); };
+  const finish = () => {
+    const pct = Math.round(score / Q.length * 100);
+    if (d) { ST.gstat = ST.gstat || {}; const st = gramStat(d.id); st.n++; st.best = Math.max(st.best, pct); st.ok = st.best >= 80; st.u = Date.now(); ST.gstat[d.id] = st; save(); }
+    app().innerHTML = `${topBar('Kết quả', 'gdiff/' + lv)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${Q.length} câu đúng</h2>
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="GramDiff._go=1;route()">Làm lại</button><button class="btn ghost" onclick="go('gdiff/${lv}')">Các bài khác</button></div></div>`;
+  };
+  render();
+}

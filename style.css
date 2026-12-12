@@ -365,3 +365,13 @@ header.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .game .gar{flex:none;font-size:24px;color:#d9b9c4}
 @media(max-width:560px){.hub{grid-template-columns:1fr}.game{min-height:0}header.top h1{font-size:23px}}
 .game .gtx b{color:var(--text)}
+
+/* 1.9.0: ngữ pháp theo bài + phân biệt */
+.lesson-h{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px;font-weight:800;font-size:16px;color:var(--pink2)}
+.diffcard{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:16px;border-radius:18px;background:linear-gradient(120deg,#fde2ea,#e2ecf9);box-shadow:var(--shadow);text-align:left}
+.diffcard .gi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:#fff}
+.diffcard .gtx{flex:1}.diffcard b{display:block;font-size:17px}.diffcard small{color:var(--muted);font-size:13.5px}
+.diffcard .gar{font-size:24px;color:#c99aab}
+.dnote{margin:0;padding-left:20px;line-height:1.7;font-size:15.5px}
+.dnote li{margin-bottom:8px}
+.qprompt .blank{color:var(--pink2);font-weight:700}
