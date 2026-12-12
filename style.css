@@ -316,3 +316,4 @@ body.studying .menu-btn{display:none}
 .wsq.picked .tick{background:var(--pink2);border-color:var(--pink2)}
 .xplist{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}
 @media (max-width:480px){.rbody{font-size:19px}.rart{padding:14px 12px}.btm button{font-size:9.5px}}
+.pdfbox{margin-top:8px;padding:10px 12px;border-radius:12px;background:#fbf6f2;border:1px dashed var(--line)}

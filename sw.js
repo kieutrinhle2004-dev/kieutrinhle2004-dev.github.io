@@ -1,5 +1,5 @@
 /* Service worker: cho app chạy offline. Đổi VERSION mỗi lần cập nhật. */
-const VERSION = 'tv-1.7.0';
+const VERSION = 'tv-1.7.1';
 const FILES = ['./', 'index.html', 'style.css', 'firebase-config.js', 'topik-lex.js', 'seed.js', 'parser.js', 'xlsx.js', 'core.js', 'ui.js', 'games.js', 'lib.js', 'grammar.js', 'reading.js', 'sync.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/spk.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k.startsWith('tv-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

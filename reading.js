@@ -195,7 +195,11 @@ const ReadEdit = {
       <div class="field"><label>Tiêu đề</label><input class="inp ko" id="re_t" value="${esc(r ? r.title : '')}" placeholder="Ví dụ: 한국의 설날"></div>
       <div class="field"><label>Cấp TOPIK</label><select class="inp" id="re_lv">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${(r ? r.lv : lv || 3) === n ? 'selected' : ''}>TOPIK ${n} · ${TOPIK_LV_NAME[n]}</option>`).join('')}</select></div>
       <div class="field"><label>Link nguồn (không bắt buộc)</label><input class="inp" id="re_src" value="${esc(r ? r.src || '' : '')}" placeholder="https://…"></div>
-      <div class="field"><label>Nội dung bài (copy trên web rồi dán vào đây)</label><textarea class="inp ko" id="re_x" rows="8">${esc(r ? r.text : '')}</textarea></div>
+      <div class="field"><label>Lấy chữ từ file PDF (hoặc txt)</label>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="$('#re_file').click()">📄 Chọn file PDF</button><span id="re_fn" class="small muted grow"></span></div>
+        <input type="file" id="re_file" accept=".pdf,.txt,application/pdf,text/plain" hidden onchange="ReadPdf.pick(this.files[0])">
+        <div id="re_pdf" class="pdfbox" hidden></div></div>
+      <div class="field"><label>Nội dung bài (dán chữ copy trên web, hoặc chữ lấy từ file sẽ hiện ở đây để chị sửa)</label><textarea class="inp ko" id="re_x" rows="8">${esc(r ? r.text : '')}</textarea></div>
       <div class="small muted">Câu hỏi đọc hiểu: chị gửi bài cho em để em soạn, hoặc thêm sau.</div>
       <div class="row" style="margin-top:12px"><button class="btn primary block grow" onclick="ReadEdit.save('${id || ''}')">Lưu</button>${r ? `<button class="btn ghost block grow" style="color:#c35f5f" onclick="ReadEdit.del('${id}')">Xoá</button>` : ''}<button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
   },
@@ -208,6 +212,78 @@ const ReadEdit = {
     if (location.hash === '#/readart/' + r.id) route(); else go('readart/' + r.id);
   },
   del(id) { if (!confirm('Xoá bài đọc này?')) return; const r = ST.readings[id]; r.del = true; touch(r); save(); Modal.close(); go('read/' + r.lv); }
+};
+
+/* ---------- Lấy chữ từ file PDF (pdf.js, chỉ tải khi cần) ---------- */
+const ReadPdf = {
+  lib: null, doc: null, name: '',
+  async load() {
+    if (this.lib) return this.lib;
+    const m = await import('./pdfjs/pdf.min.mjs');
+    m.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', location.href).href;
+    return this.lib = m;
+  },
+  async pick(f) {
+    if (!f) return;
+    const box = $('#re_pdf'); this.name = f.name.replace(/\.(pdf|txt)$/i, '');
+    $('#re_fn').textContent = f.name;
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+      $('#re_x').value = (await f.text()).trim(); this.fillTitle(); return;
+    }
+    box.hidden = false; box.innerHTML = 'Đang mở file…';
+    try {
+      const lib = await this.load();
+      this.doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), cMapUrl: new URL('pdfjs/cmaps/', location.href).href, cMapPacked: true }).promise;
+      const n = this.doc.numPages;
+      box.innerHTML = `<div class="small">File có <b>${n}</b> trang. Chị chọn trang của bài đọc:</div>
+        <div class="row" style="gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">Từ trang <input class="inp" id="re_p1" type="number" min="1" max="${n}" value="1" style="width:76px"> đến <input class="inp" id="re_p2" type="number" min="1" max="${n}" value="${Math.min(n, 3)}" style="width:76px">
+        <button class="btn sm primary" onclick="ReadPdf.extract()">Lấy chữ</button></div><div id="re_pst" class="small muted" style="margin-top:6px"></div>`;
+      if (n <= 3) this.extract();
+    } catch (e) { console.error(e); box.innerHTML = `<span style="color:#c35f5f">Không mở được file PDF này${/password/i.test(e.name || e.message) ? ' (file có mật khẩu)' : ''}.</span>`; }
+  },
+  async extract() {
+    const d = this.doc; if (!d) return;
+    let a = Math.max(1, +$('#re_p1').value || 1), b = Math.min(d.numPages, +$('#re_p2').value || a); if (b < a) [a, b] = [b, a];
+    if (b - a > 49) { b = a + 49; toast('Mỗi lần lấy tối đa 50 trang'); }
+    const st = $('#re_pst'); const pages = [];
+    for (let i = a; i <= b; i++) {
+      st.textContent = `Đang lấy chữ trang ${i}/${b}…`;
+      const tc = await (await d.getPage(i)).getTextContent();
+      pages.push(this.toText(tc.items));
+    }
+    const text = this.tidy(pages.join('\n\n'));
+    if (!RHANGUL.test(text) && text.replace(/\s/g, '').length < 20) {
+      st.innerHTML = '<span style="color:#c35f5f">Các trang này không có chữ để lấy (có thể là ảnh scan). Chị gửi file cho em, em sẽ đọc và làm file nhập cho chị.</span>'; return;
+    }
+    $('#re_x').value = text; this.fillTitle();
+    st.textContent = `Đã lấy chữ trang ${a}–${b}. Chị xem lại và xoá phần thừa (số trang, tiêu đề sách…) trong ô bên dưới nhé.`;
+  },
+  // Ghép các mảnh chữ thành dòng theo toạ độ
+  toText(items) {
+    const lines = []; let cur = null;
+    for (const it of items) {
+      if (!('str' in it)) continue;
+      const y = Math.round(it.transform[5]), x = it.transform[4], h = Math.abs(it.transform[3]) || 10;
+      if (!cur || Math.abs(cur.y - y) > h * 0.5) { cur = { y, h, parts: [], end: x }; lines.push(cur); }
+      if (it.str) { const gap = x - cur.end; cur.parts.push((cur.parts.length && gap > h * 0.2 && !/\s$/.test(cur.parts[cur.parts.length - 1]) && !/^\s/.test(it.str) ? ' ' : '') + it.str); cur.end = x + (it.width || 0); }
+      if (it.hasEOL) cur = null;
+    }
+    // dòng cách xa dòng trước → đoạn mới
+    let out = '', prev = null;
+    for (const l of lines) {
+      const t = l.parts.join('').replace(/\s+/g, ' ').trim(); if (!t) continue;
+      if (prev) out += (Math.abs(prev.y - l.y) > prev.h * 1.9 ? '\n\n' : '\n');
+      out += t; prev = l;
+    }
+    return out;
+  },
+  tidy(t) {
+    return t.split(/\n{2,}/).map(par => par.split('\n').filter(l => !/^[-–\s]*\d{1,4}[-–\s]*$/.test(l.trim())).reduce((acc, l) => {
+      if (!acc) return l;
+      return acc + ' ' + l;
+    }, '')).filter(Boolean).join('\n\n').replace(/[ \t]+/g, ' ').trim();
+  },
+  fillTitle() { const t = $('#re_t'); if (!t || t.value.trim()) return; const first = ($('#re_x').value.split('\n')[0] || '').trim(); t.value = first && first.length <= 40 && !/[.!?。]$/.test(first) ? first : this.name; }
 };
 
 /* ---------- Luyện tập sau khi đọc ---------- */
