@@ -324,6 +324,8 @@ const TTS = {
     else if (/yuna|유나/i.test(id)) score = 2.5;
     if (this.MALE.test(v.name)) tags.unshift('Nam'); else if (this.FEMALE.test(v.name) && !tags.length) tags.unshift('Nữ');
     if (online) { tags.push('Cần mạng'); score -= 0.3; }
+    if (/compact/i.test(id)) { tags.push('Cơ bản'); score -= 0.2; }
+    else if (/ttsbundle|siri|voice\./i.test(id) && !tags.some(t => /Tự nhiên|Nâng cao/.test(t))) tags.push('Bản khác');
     return { tags, score, novelty: false };
   },
   ranked() { return this.voices.map(v => ({ v, ...this.info(v) })).sort((a, b) => b.score - a.score); },
