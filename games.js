@@ -100,7 +100,7 @@ function Quiz(words, back, onlyType, mix) {
       opts = shuffle([w.word, ...distract(w, words, 'word')]);
     }
     if (t === 'trans') body = `<div class="qprompt s">${esc(qs[i].e.vi)}</div><div class="muted small">Gợi ý: dùng từ “${esc(w.word)}”</div>`;
-    if (t === 'type') body = `<div class="qprompt s">${esc(w.vi)}</div>${w.ex[0] ? `<div class="muted small">Gợi ý: ${w.word.length} ký tự, bắt đầu bằng “${esc(w.word[0] === '-' ? w.word.slice(0, 2) : w.word[0])}”</div>` : ''}`;
+    if (t === 'type') body = `<div class="qprompt s">${esc(w.vi)}</div>`;
     app().innerHTML = `${topBar(T[t], back, `<span class="muted">${i + 1}/${qs.length}</span>`)}
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
       <div class="card qbox">${body}
