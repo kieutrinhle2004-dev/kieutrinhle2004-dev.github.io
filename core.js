@@ -69,7 +69,7 @@ async function loadState() {
   ST.settings.faces = Object.assign({}, DEFAULT_SETTINGS.faces, ST.settings.faces);
   ST.daily = ST.daily || {};
   if (!ST.settings.mig143) { ST.settings.hideExVi = true; ST.settings.mig143 = 1; ST.settings.u = Date.now(); }
-  if (dedupeDecks()) save({ noSync: true });
+  if (dedupeDecks() | repairState()) save({ noSync: true });
 }
 // Gộp các ngày trùng tên (do đồng bộ nhiều máy), giữ tiến độ học tốt nhất của mỗi từ
 function dedupeDecks() {
@@ -91,10 +91,29 @@ function dedupeDecks() {
           w.del = true; touch(w);
         } else { w.deck = keep.id; touch(w); byWord[w.word] = w; }
       }
-      if (d.done && !keep.done) { keep.done = true; touch(keep); }
+      // chỉ mang cờ 'đã xong' sang khi các từ thật sự đã được chuyển sang ôn (không phải ngày còn toàn từ mới)
+      if (d.done && !keep.done && wordsOf(keep.id).some(w => w.srs.state !== 'new')) { keep.done = true; touch(keep); }
       d.del = true; touch(d); n++;
     }
   }
+  return n;
+}
+
+/* Sửa trạng thái mỗi khi mở app / đồng bộ:
+   - Từ mới mới chỉ lướt qua (đang ở bước học, chưa xong lần học đầu) từ hôm trước → trả về TỪ MỚI, ưu tiên hôm nay
+   - Ngày bị gắn 'đã xong' nhưng mọi từ vẫn là từ mới (lỗi gộp ngày trùng) → bỏ cờ để các từ được học */
+function repairState() {
+  let n = 0; const ds = dayStart(), back = [];
+  for (const d of Object.values(ST.decks)) {
+    if (d.del || !d.done) continue;
+    const ws = wordsOf(d.id);
+    if (ws.length && ws.every(w => w.srs.state === 'new')) { d.done = false; touch(d); n++; }
+  }
+  for (const w of Object.values(ST.words)) {
+    const s = w.srs; if (w.del || !s) continue;
+    if (s.state === 'learning' && !s.lapses && !(s.ivl > 0) && !s.fromDone && s.last && s.last < ds) { w.srs = newSrs(); touch(w); back.push(w.id); n++; }
+  }
+  if (back.length) { const t = today(); t.pick = back.concat((t.pick || []).filter(x => !back.includes(x))); }
   return n;
 }
 
@@ -256,7 +275,7 @@ function todayPlan() {
   // Đang học: từ mới học hôm nay + từ cũ hôm nay bị quên (bấm Lại) đang học lại
   const lrn = words.filter(w => firstToday(w) || (touched(w) && w.srs.state === 'learning')).sort((a, b) => a.srs.due - b.srs.due);
   // Cần ôn: từ cũ đến hạn, chưa ôn hôm nay, tối đa theo cài đặt
-  const rev = words.filter(w => w.srs.state === 'review' && !touched(w) && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due).slice(0, L.r);
+  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due).slice(0, L.r);
   // Đã ôn: từ cũ ôn hôm nay và đã nhớ
   const done = words.filter(w => touched(w) && !firstToday(w) && w.srs.state === 'review');
   return { nw, lrn, rev, done };
