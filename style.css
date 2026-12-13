@@ -409,3 +409,11 @@ header.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
 
 .qfull{margin:10px auto 0;padding:10px 14px;border-radius:14px;background:#fbf1ef;max-width:560px}
 .qfull .ko{font-size:18px;font-weight:600}
+/* Luyện dịch: sắp xếp câu */
+.oans{min-height:58px;margin-top:6px;padding:10px;border:1.5px dashed var(--line,#ecd3dc);border-radius:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fffafb}
+.opool{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ochip{font:inherit;font-size:19px;padding:8px 14px;border-radius:12px;border:1.5px solid #ecc9d6;background:#fff;color:var(--text);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ochip:hover:not(:disabled){border-color:#d98aa8}
+.ochip.on{background:#fbe6ee;border-color:#e3a3bb}
+.ochip.used{visibility:hidden}
+.ochip:disabled{cursor:default}
