@@ -406,3 +406,6 @@ header.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .mtitle{text-align:left;min-width:0}.mtitle b{display:block;font-size:16px}.mtitle small{color:var(--muted);font-size:12.5px}
 .iconbtn.sm{width:30px;height:30px;font-size:13px}
 @media(max-width:640px){.mcols{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,1fr)}.tcard .tt{font-size:16px}}
+
+.qfull{margin:10px auto 0;padding:10px 14px;border-radius:14px;background:#fbf1ef;max-width:560px}
+.qfull .ko{font-size:18px;font-weight:600}
