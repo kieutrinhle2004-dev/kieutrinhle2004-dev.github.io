@@ -101,13 +101,22 @@ function dedupeDecks() {
 
 /* Sửa trạng thái mỗi khi mở app / đồng bộ:
    - Từ mới mới chỉ lướt qua (đang ở bước học, chưa xong lần học đầu) từ hôm trước → trả về TỪ MỚI, ưu tiên hôm nay
-   - Ngày bị gắn 'đã xong' nhưng mọi từ vẫn là từ mới (lỗi gộp ngày trùng) → bỏ cờ để các từ được học */
+   - Ngày đã đánh dấu xong mà còn từ mới (vd do gộp ngày trùng) → các từ đó thành từ cũ cần ôn */
 function repairState() {
   let n = 0; const ds = dayStart(), back = [];
+  // Kiss 13/12: Day 156/158/159 giữ "đã xong" → từ thành từ cũ cần ôn (sửa lại bản 2.0.2 đã bỏ cờ)
+  if (!ST.settings.mig203) {
+    for (const id of ['dmxhjygfh133y4', 'dmxhjygfh6i2um', 'dmxhjygfhwqmqz']) { const d = ST.decks[id]; if (d && !d.del && wordsOf(id).every(w => w.srs.state === 'new')) { d.done = true; touch(d); } }
+    ST.settings.mig203 = 1; ST.settings.u = Date.now(); n++;
+  }
+  // Ngày đã đánh dấu xong mà còn từ chưa học → chuyển các từ đó sang ôn (rải đến hạn 1–7 ngày, như nút "Đánh dấu ngày này đã xong")
   for (const d of Object.values(ST.decks)) {
     if (d.del || !d.done) continue;
-    const ws = wordsOf(d.id);
-    if (ws.length && ws.every(w => w.srs.state === 'new')) { d.done = false; touch(d); n++; }
+    let k = 0;
+    for (const w of wordsOf(d.id)) if (w.srs.state === 'new') {
+      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, fromDone: 1, first: w.srs.first || 1 };
+      touch(w); k++; n++;
+    }
   }
   for (const w of Object.values(ST.words)) {
     const s = w.srs; if (w.del || !s) continue;
