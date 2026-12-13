@@ -112,10 +112,11 @@ function Quiz(words, back, onlyType, mix) {
   }
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
-    if (ok) score++; else { wrongs.push(w); markWrong(w); }
+    if (!qs[i].retry) { if (ok) score++; else { wrongs.push(w); markWrong(w); } }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b> — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
-      <button class="btn primary block" style="margin-top:12px" id="nextq" onclick="Quiz.next()">Tiếp tục</button>`;
+      ${!ok && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại</button>` : ''}
+      <button class="btn primary block" style="margin-top:${!ok && $('#ans') ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục</button>`;
     if (ok) TTS.speak(w.word);
     setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
   }
@@ -141,6 +142,11 @@ function Quiz(words, back, onlyType, mix) {
     const ok = norm(inp.value) === norm(w.word) || (w.form && norm(inp.value) === norm(w.form));
     inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
     feedback(ok, w);
+  };
+  // Viết lại sau khi sai: gõ lại cho nhớ (câu vẫn tính là sai lần đầu)
+  Quiz.retry = () => {
+    const inp = $('#ans'); if (!inp) return;
+    qs[i].retry = true; inp.disabled = false; inp.value = ''; inp.style.borderColor = ''; $('#fb').innerHTML = ''; inp.focus();
   };
   Quiz.next = () => { i++; render(); };
   function finish() {
