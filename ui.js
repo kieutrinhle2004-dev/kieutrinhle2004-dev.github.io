@@ -208,7 +208,7 @@ function WordPage(id) {
   const w = ST.words[id]; if (!w || w.del) return go('vocab');
   const ws = wordsOf(w.deck); const i = ws.indexOf(w);
   const prev = ws[i - 1], next = ws[i + 1];
-  let flipped = false, unlook = null;
+  let flipped = false;
   const draw = () => {
     const F = ST.settings.faces.view || DEFAULT_SETTINGS.faces.view;
     app().innerHTML = `${topBar(esc(ST.decks[w.deck]?.name || ''), 'deck/' + w.deck, `<span class="muted small">${i + 1}/${ws.length}</span><button class="iconbtn" onclick="FaceEd.open('view', WordPage.redraw)" title="Cài đặt mặt thẻ">⚙︎</button><button class="iconbtn" onclick="WordEdit.open('${id}')" title="Sửa thẻ">✎</button>`)}
@@ -222,10 +222,8 @@ function WordPage(id) {
         <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
         <button class="btn primary" onclick="WordPage.flip()">⟲ Lật thẻ</button>
         <button class="btn" ${next ? `onclick="go('word/${next.id}')"` : 'disabled'}>${next ? esc(next.word) : ''} ›</button>
-      </div>
-      <div id="wlpop" class="rpop" hidden onclick="event.stopPropagation()"></div>`;
+      </div>`;
     swipe($('#fc'), d => { const t = d > 0 ? next : prev; if (t) go('word/' + t.id); });
-    if (unlook) unlook(); unlook = WLook.attach($('#fc'), $('#wlpop'), ST.decks[w.deck]?.name || '');
   };
   WordPage.flip = () => { flipped = !flipped; $('#fc').classList.toggle('flip', flipped); };
   WordPage.redraw = draw;
@@ -239,7 +237,7 @@ function WordPage(id) {
     if (e.key === 'ArrowRight' && next) go('word/' + next.id);
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); WordPage.flip(); }
   };
-  document.addEventListener('keydown', key); cleanup = () => { document.removeEventListener('keydown', key); if (unlook) unlook(); };
+  document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
 }
 function toggleDeckDone(id) {
   const d = ST.decks[id];

@@ -418,3 +418,5 @@ header.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .ochip.used{visibility:hidden}
 .ochip:disabled{cursor:default}
 .fc .ex .rw{cursor:help}.fc .ex .rw:hover{background:#fde2ea;border-radius:4px;box-shadow:0 2px 0 var(--pink2)}
+.wlpop{position:fixed;z-index:9999;transform:translateZ(0)}
+.ex .rw{cursor:help}.ex .rw:hover{background:#fde2ea;border-radius:4px;box-shadow:0 2px 0 var(--pink2)}
