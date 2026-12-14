@@ -410,3 +410,67 @@ const Export = {
     toast(`Đã tải xuống ${ws.length} từ`);
   }
 };
+
+/* ---------- Tra từ trong câu ví dụ của thẻ từ vựng (giống trang Luyện đọc) ---------- */
+// Câu ví dụ → HTML: mỗi từ tiếng Hàn là một .rw (rê chuột/chạm để tra), giữ phần tô màu từ đang học
+function exLookHtml(ko, word) {
+  const f = word ? findInSentence(ko, word) : null; const a = f ? f.i : -1, b = f ? f.i + f.len : -1;
+  let pos = 0;
+  return ko.split(/(\s+)/).map(t => {
+    const s = pos; pos += t.length; if (!t || /\s/.test(t)) return t;
+    const e = pos; let h;
+    if (f && a < e && b > s) { const x = Math.max(a, s) - s, y = Math.min(b, e) - s; h = esc(t.slice(0, x)) + '<mark>' + esc(t.slice(x, y)) + '</mark>' + esc(t.slice(y)); }
+    else h = esc(t);
+    return RHANGUL.test(t) ? `<span class="rw">${h}</span>` : h;
+  }).join('');
+}
+const WLook = {
+  attach(root, pop, src) {
+    const coarse = matchMedia('(hover: none)').matches;
+    let hoverT = null, cur = null;
+    const place = el => {
+      if (coarse || innerWidth < 600) { pop.classList.add('sheet'); return; }
+      pop.classList.remove('sheet');
+      const r = el.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(innerWidth - 300, r.left + scrollX - 20)) + 'px';
+      const h = pop.offsetHeight || 150; pop.style.top = (r.top > h + 70 ? r.top + scrollY - h - 8 : r.bottom + scrollY + 8) + 'px';
+    };
+    const show = async el => {
+      const tok = cleanTok(el.textContent); if (!tok) return;
+      cur = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
+      const exEl = el.closest('[data-s]'); const sent = exEl ? exEl.dataset.s : ''; const sentVi = exEl ? exEl.dataset.v || '' : '';
+      const base = guessBase(tok); const mine = allWords().find(w => w.word === base || w.word === tok);
+      pop.hidden = false;
+      pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(tok)}</b><span><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(tok).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="event.stopPropagation();WLook.close()">✕</button></span></div>
+        <div id="wlm" class="muted">Đang tra…</div>
+        ${base !== tok ? `<div class="small" style="margin-top:6px">Từ gốc (đoán): <b class="ko">${esc(base)}</b> <span id="wlb" class="muted"></span></div>` : ''}
+        ${mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : `<button class="btn sm primary block" style="margin-top:10px" onclick="event.stopPropagation();WLook.add()">＋ Thêm vào Từ vựng mới</button>`}`;
+      place(el);
+      const t0 = el;
+      const m = await trVi(tok).catch(() => '(không tra được, cần mạng)');
+      if (cur !== t0) return; $('#wlm') && ($('#wlm').textContent = m);
+      let mb = '';
+      if (base !== tok) { mb = await trVi(base).catch(() => ''); if (cur === t0 && $('#wlb')) $('#wlb').textContent = mb ? '— ' + mb : ''; }
+      WLook._cur = { tok, base, sent, sentVi, mean: base !== tok ? (mb || m) : m };
+    };
+    WLook.close = () => { pop.hidden = true; cur = null; $$('.rw.on').forEach(x => x.classList.remove('on')); };
+    WLook.add = async () => {
+      const c = WLook._cur; if (!c) return; WLook.close();
+      const exvi = c.sentVi || await trVi(c.sent).catch(() => '');
+      ReadAdd.open({ word: c.base, vi: c.mean || '', ex: { ko: c.sent, vi: exvi }, src });
+    };
+    root.addEventListener('mouseover', e => {
+      const w = e.target.closest('.rw'); if (!w || coarse || !root.contains(w)) return;
+      clearTimeout(hoverT); hoverT = setTimeout(() => show(w), 350);
+    });
+    root.addEventListener('mouseout', e => { if (e.target.closest('.rw')) clearTimeout(hoverT); });
+    // Chạm vào từ (điện thoại) hoặc bấm (máy tính) → tra ngay, không lật thẻ / không mở bản dịch
+    root.addEventListener('click', e => {
+      const w = e.target.closest('.rw'); if (!w || !root.contains(w)) return;
+      e.stopPropagation(); clearTimeout(hoverT); show(w);
+    }, true);
+    const outside = e => { if (!pop.hidden && !e.target.closest('#' + pop.id) && !e.target.closest('.rw')) WLook.close(); };
+    document.addEventListener('click', outside);
+    return () => { document.removeEventListener('click', outside); clearTimeout(hoverT); };
+  }
+};
