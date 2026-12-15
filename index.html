@@ -36,7 +36,7 @@
   <button data-tab="trans" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
 </nav>
-<script>const APP_VERSION = '2.0.8';</script>
+<script>const APP_VERSION = '2.1.0';</script>
 <script src="firebase-config.js"></script>
 <script src="topik-lex.js"></script>
 <script src="seed.js"></script>
@@ -61,7 +61,7 @@
     navigator.serviceWorker.register('sw.js').then(reg => {
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
-        nw && nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Đã có bản cập nhật mới, mở lại app để dùng', 4000); });
+        nw && nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Đã có bản cập nhật mới — vào Cài đặt → 🔄 Cập nhật web', 5000); });
       });
     }).catch(console.warn);
   }

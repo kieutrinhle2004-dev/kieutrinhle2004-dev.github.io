@@ -116,6 +116,7 @@ function Settings() {
     ${Object.entries(FIELD_NAMES).map(([k, v]) => `<span>${v}</span><input type="checkbox" ${S.faces[dir].front.includes(k) ? 'checked' : ''} onchange="setFace('${dir}','front','${k}',this.checked)"><input type="checkbox" ${S.faces[dir].back.includes(k) ? 'checked' : ''} onchange="setFace('${dir}','back','${k}',this.checked)">`).join('')}</div>`;
   const voices = TTS.voices;
   app().innerHTML = `${topBar('Cài đặt')}
+    <div class="card"><div class="switch"><span><b>Phiên bản ${typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''}</b><br><span class="small muted">Bấm để tải ngay bản mới nhất của web</span></span><button class="btn sm primary" onclick="updateApp(this)">🔄 Cập nhật web</button></div></div>
     <div class="card" id="syncbox">${Sync.html()}</div>
     <div class="section-t"><h3>Giới hạn mỗi ngày</h3></div>
     <div class="card">
@@ -220,7 +221,7 @@ const Sync = {
   async logout() { await this.mod.logOut(); this.user = null; this.refreshBox(); },
   schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
   parts() {
-    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {} }, tr: { items: (ST.trans && ST.trans.sets) || {} }, gram: { items: ST.grammar || {} } };
+    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {}, tstar: ST.tstar || {} }, tr: { items: (ST.trans && ST.trans.sets) || {} }, gram: { items: ST.grammar || {} } };
     for (const r of Object.values(ST.readings || {})) { const k = 'rd' + ([...r.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4); (P[k] = P[k] || { items: {} }).items[r.id] = r; }
     for (const w of Object.values(ST.words)) { const k = 'w' + (parseInt(w.id.slice(-2), 36) % 16 || 0).toString().padStart(2, '0'); (P[k] = P[k] || { items: {} }).items[w.id] = w; }
     return JSON.parse(JSON.stringify(P));
@@ -238,6 +239,7 @@ const Sync = {
     }
     if (remote.meta && remote.meta.gstat) { ST.gstat = ST.gstat || {}; pick(ST.gstat, remote.meta.gstat); }
     if (remote.meta && remote.meta.myrev) { ST.myrev = ST.myrev || {}; pick(ST.myrev, remote.meta.myrev); }
+    if (remote.meta && remote.meta.tstar) { ST.tstar = ST.tstar || {}; pick(ST.tstar, remote.meta.tstar); }
     if (remote.meta && remote.meta.tstat) { ST.tstat = ST.tstat || {}; pick(ST.tstat, remote.meta.tstat); }
     if (remote.tr) { ST.trans = ST.trans || { sets: {} }; pick(ST.trans.sets, remote.tr.items); }
     if (remote.meta && remote.meta.rstat) { ST.rstat = ST.rstat || {}; pick(ST.rstat, remote.meta.rstat); }
@@ -258,8 +260,22 @@ const Sync = {
       for (const [k, v] of Object.entries(loc)) { const s = JSON.stringify(v); if (firstEver || s !== JSON.stringify(remote[k] || null)) push[k] = v; }
       if (Object.keys(push).length) await this.mod.push(this.user.uid, push);
       this.last = Date.now();
-      if (changed) { save({ noSync: true }); if (!document.body.classList.contains('studying')) route(); }
+      if (changed) { save({ noSync: true }); if (!document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
     } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }
     this.busy = false; this.refreshBox();
   }
 };
+
+/* Cập nhật web ngay: tải lại mọi tệp từ mạng rồi mở lại app */
+async function updateApp(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Đang cập nhật…'; }
+  try {
+    if (Sync.user && Sync.run) { try { await Sync.run(); } catch (e) {} }
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) { try { await reg.update(); } catch (e) {} }
+    const files = ['index.html', 'sw.js', 'style.css', ...[...document.scripts].map(s => s.getAttribute('src')).filter(Boolean)];
+    await Promise.all(files.map(f => fetch(f, { cache: 'reload' }).catch(() => {})));
+    if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('tv-') && k !== 'tv-img').map(k => caches.delete(k))); }
+  } catch (e) { console.warn(e); }
+  location.reload();
+}

@@ -269,7 +269,8 @@ function seededShuffle(arr, seed) {
 // Từ mới hôm nay: chọn ngẫu nhiên từ tất cả các ngày chưa đánh dấu xong, giữ cố định trong ngày
 function todayNewWords() {
   const t = today(); const need = limitsLeft().n;
-  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done);
+  // Không lấy từ thẻ "Từ vựng mới" (dnew): chị sẽ chuyển các từ đó vào ngày sau
+  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done && w.deck !== 'dnew');
   let pick = (t.pick || []).map(id => ST.words[id]).filter(w => w && pool.includes(w));
   if (pick.length < need) {
     const more = seededShuffle(pool.filter(w => !pick.includes(w)), dayKey() + ':' + pool.length).slice(0, need - pick.length);

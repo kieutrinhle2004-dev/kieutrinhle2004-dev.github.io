@@ -290,7 +290,7 @@ function renderFace(w, fields, opts = {}) {
 }
 function exHtml(w) {
   const hid = ST.settings.hideExVi;
-  return `<div class="exs">${w.ex.map(e => `<div class="ex" data-s="${esc(e.ko)}" data-v="${esc(e.vi || '')}" onclick="event.stopPropagation();const v=this.querySelector('.v');v&&v.classList.toggle('hid')"><div class="row" style="align-items:flex-start"><div class="k ko grow">${typeof exLookHtml === 'function' ? exLookHtml(e.ko, w.word) : highlight(e.ko, w.word)}</div><button class="say exsay" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div>
+  return `<div class="exs">${w.ex.map(e => `<div class="ex" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}" onclick="event.stopPropagation();const v=this.querySelector('.v');v&&v.classList.toggle('hid')"><div class="row" style="align-items:flex-start"><div class="k ko grow">${typeof exLookHtml === 'function' ? exLookHtml(e.ko, w.word) : highlight(e.ko, w.word)}</div><button class="say exsay" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div>
     ${e.vi ? `<div class="v ${hid ? 'hid' : ''}">${esc(e.vi)}</div>` : ''}</div>`).join('')}</div>`;
 }
 
@@ -318,7 +318,7 @@ function Study(scope) {
   const title = scope === 'all' ? 'Học hôm nay' : scope === 'evening' ? 'Ôn tối' : deck ? esc(deck.name) : 'Flashcard';
   const back = deck ? 'deck/' + scope : '';
   let Q = buildQueue(scope);
-  let cur = null, curKind = '', flipped = false, history = [], extraNew = 0;
+  let cur = null, curKind = '', flipped = false, history = [], extraNew = 0, newRun = 0;
   const dir = () => ST.settings.dir;
 
   function next() {
@@ -326,8 +326,10 @@ function Study(scope) {
     Q.learn.sort((a, b) => a.srs.due - b.srs.due);
     const dueLearn = Q.learn.filter(w => w.srs.due <= now);
     let pick = null, kind = '';
+    // Ưu tiên: từ đang học đến lượt (ôn lại từ mới) → từ mới (2 từ mới rồi 1 từ cũ, xen kẽ) → từ cũ cần ôn
     if (dueLearn.length) { pick = dueLearn[0]; kind = 'learn'; }
-    else if (Q.rev.length && (!Q.nw.length || Q.rev.length >= Q.nw.length * 1.5 || Math.random() < .6)) { pick = Q.rev[0]; kind = 'rev'; }
+    else if (Q.nw.length && (newRun < 2 || !Q.rev.length)) { pick = Q.nw[0]; kind = 'new'; newRun++; }
+    else if (Q.rev.length) { pick = Q.rev[0]; kind = 'rev'; newRun = 0; }
     else if (Q.nw.length) { pick = Q.nw[0]; kind = 'new'; }
     else if (Q.rev.length) { pick = Q.rev[0]; kind = 'rev'; }
     else if (Q.cram.length) { pick = Q.cram[0]; kind = 'cram'; }
@@ -337,7 +339,8 @@ function Study(scope) {
   }
   function cntHtml() {
     const now = Date.now();
-    return `<span class="n" title="Mới">${Q.nw.length}</span><span class="l" title="Đang học">${Q.learn.filter(w => w.srs.due - now < 20 * MIN).length}</span><span class="r" title="Ôn">${Q.rev.length + Q.cram.length}</span>`;
+    const c = k => ({ new: 'n', learn: 'l', rev: 'r', cram: 'r' }[curKind] === k ? ' cur' : '');
+    return `<span class="n${c('n')}" title="Từ mới">${Q.nw.length}</span><span class="l${c('l')}" title="Đang học">${Q.learn.filter(w => w.srs.due - now < 20 * MIN).length}</span><span class="r${c('r')}" title="Cần ôn">${Q.rev.length + Q.cram.length}</span>`;
   }
   function render() {
     const F = ST.settings.faces[dir()];
@@ -356,14 +359,14 @@ function Study(scope) {
     app().innerHTML = `
       <div class="study-top">
         <button class="back" style="font-size:24px;color:var(--pink2)" onclick="go('${back}')">‹</button>
-        <div class="grow"><b>${title}</b> ${curKind === 'new' ? '<span class="chip new">từ mới</span>' : curKind === 'cram' ? '<span class="chip lrn">ôn từ sáng nay</span>' : ''}</div>
+        <div class="grow"><b>${title}</b> ${curKind === 'cram' ? '<span class="chip lrn">ôn từ sáng nay</span>' : `<span class="kchip k-${curKind}">${{ new: 'Từ mới', learn: 'Đang học', rev: 'Cần ôn' }[curKind] || ''}</span>`}</div>
         <div class="cnt">${cntHtml()}</div>
         <button class="iconbtn" title="Đảo chiều thẻ" onclick="Study.flipDir()">⇄</button>
         <button class="iconbtn" title="Cài đặt mặt thẻ" onclick="FaceEd.open(ST.settings.dir, ()=>Study.rerender())">⚙︎</button>
         <button class="iconbtn" title="Sửa thẻ" onclick="WordEdit.open('${w.id}', ()=>Study.rerender())">✎</button>
         ${history.length ? `<button class="iconbtn" title="Hoàn tác" onclick="Study.undo()">↶</button>` : ''}
       </div>
-      <div class="scene"><div class="fc ${flipped ? 'flip' : ''}" id="fc" onclick="Study.flip()">
+      <div class="scene"><div class="fc kind-${curKind} ${flipped ? 'flip' : ''}" id="fc" onclick="Study.flip()">
         <div class="face front">${renderFace(w, F.front)}<div class="hint">Chạm để lật thẻ</div></div>
         <div class="face back">${renderFace(w, F.back)}</div>
       </div></div>
@@ -458,7 +461,10 @@ const Modal = {
     this.close();
     const bg = document.createElement('div'); bg.className = 'modal-bg';
     bg.innerHTML = `<div class="modal">${html}</div>`;
-    bg.addEventListener('click', e => { if (e.target === bg) this.close(); });
+    // Chỉ đóng khi bấm hẳn vào nền (nhấn và thả chuột đều ở nền), không đóng khi kéo chuột từ ô nhập ra ngoài
+    let downBg = false; bg.addEventListener('mousedown', e => { downBg = e.target === bg; });
+    bg.addEventListener('click', e => { if (e.target === bg && downBg && !bg.dataset.sticky) this.close(); downBg = false; });
+    bg.addEventListener('keydown', e => e.stopPropagation()); bg.addEventListener('keyup', e => e.stopPropagation());
     document.body.appendChild(bg); this.onClose = onClose;
     return bg.firstChild;
   },

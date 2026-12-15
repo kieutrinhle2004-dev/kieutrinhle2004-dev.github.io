@@ -10,6 +10,7 @@ const SOURCES = {
   // ẩn, dùng cho các nút cũ
   today: ['Từ học hôm nay', () => allWords().filter(w => w.srs.last && w.srs.last >= dayStart()), 1],
   morning: ['Từ mới sáng nay', () => allWords().filter(firstToday), 1],
+  star: ['⭐ Đánh dấu ôn lại', () => allWords().filter(w => w.star)],
   hard: ['Từ hay quên, hay sai', () => allWords().filter(w => (w.srs.lapses || 0) + (w.wrong || 0) > 0), 1]
 };
 function srcWords(src) {
@@ -111,8 +112,8 @@ function Quiz(words, back, onlyType, mix, src) {
     if (t === 'type') body = `<div class="qprompt s">${esc(w.vi)}</div>`;
     app().innerHTML = `${topBar(T[t], back, `<span class="muted">${i + 1}/${qs.length}</span>`)}
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
-      <div class="card qbox">${body}
-        ${t === 'trans' ? `<textarea class="inp ko" id="ans" rows="2" autocomplete="off" autocapitalize="off" placeholder="Gõ câu tiếng Hàn…" style="margin-top:16px;font-size:18px"></textarea><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra</button>`
+      <div class="card qbox"><button class="qstar abs ${w.star ? 'on' : ''}" title="Đánh dấu từ này cần ôn lại" onclick="Quiz.star(this)">${w.star ? '★' : '☆'}</button>${body}
+        ${t === 'trans' ? `<textarea class="inp ko" id="ans" rows="2" autocomplete="off" autocapitalize="off" placeholder="Gõ câu tiếng Hàn… (Enter để xem đáp án)" style="margin-top:16px;font-size:18px"></textarea><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra <span class="kbd">Enter</span></button>`
         : t === 'type' ? `<input class="inp ko" id="ans" autocomplete="off" autocapitalize="off" placeholder="Gõ tiếng Hàn…" style="margin-top:16px;font-size:20px;text-align:center" onkeydown="if(event.key==='Enter')Quiz.check()"><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra</button>`
         : `<div class="opts">${opts.map(o => `<button class="opt ${t === 'ko2vi' ? '' : 'ko'}" data-v="${esc(o)}" onclick="Quiz.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="fb" style="margin-top:12px"></div></div>`;
@@ -123,9 +124,9 @@ function Quiz(words, back, onlyType, mix, src) {
     if (!qs[i].retry) { if (ok) score++; else { wrongs.push(w); markWrong(w); } }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b> — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
-      ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko">${esc(qs[i].e.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
-      ${!ok && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại</button>` : ''}
-      <button class="btn primary block" style="margin-top:${!ok && $('#ans') ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục</button>`;
+      ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
+      ${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">⌘</span></button>` : ''}
+      <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
     if (ok) TTS.speak(qs[i].t === 'blank' && qs[i].e ? qs[i].e.ko : w.word);
     setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
   }
@@ -144,7 +145,7 @@ function Quiz(words, back, onlyType, mix, src) {
       const sim = similarity(inp.value, e.ko); const ok = sim >= 0.85;
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
       feedback(ok, w);
-      $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px">Đáp án: <b>${esc(e.ko)}</b> <span class="muted small">(giống ${Math.round(sim * 100)}%)</span></div>${ok ? '' : `<div class="ko small" style="margin-bottom:8px">${diffHtml(inp.value, e.ko)}</div>`}`);
+      $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">Đáp án: <b>${exLookHtml(e.ko, w.word)}</b> <span class="muted small">(giống ${Math.round(sim * 100)}%)</span></div>${ok ? '' : `<div class="ko small" style="margin-bottom:8px">${diffHtml(inp.value, e.ko)}</div>`}`);
       TTS.speak(e.ko);
       return;
     }
@@ -158,6 +159,16 @@ function Quiz(words, back, onlyType, mix, src) {
     qs[i].retry = true; inp.disabled = false; inp.value = ''; inp.style.borderColor = ''; $('#fb').innerHTML = ''; inp.focus();
   };
   Quiz.next = () => { i++; render(); };
+  Quiz.star = btn => { const w = qs[i].w; if (!w) return; w.star = w.star ? 0 : 1; touch(w); save(); btn.classList.toggle('on', !!w.star); btn.textContent = w.star ? '★' : '☆'; toast(w.star ? 'Đã đánh dấu ⭐ — xem lại ở Luyện tập → “Đánh dấu ôn lại”' : 'Đã bỏ đánh dấu'); };
+  const qkey = e => {
+    if (Modal.isOpen()) return;
+    if (e.key === 'Meta' && $('#nextq') && $('#ans') && $('[onclick="Quiz.retry()"]')) { e.preventDefault(); Quiz.retry(); return; }
+    if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return;
+    // Enter lần 1: xem đáp án · Enter lần 2: câu tiếp theo
+    if ($('#nextq')) { e.preventDefault(); e.stopPropagation(); Quiz.next(); }
+    else if (e.target.id === 'ans' && e.target.tagName === 'TEXTAREA') { e.preventDefault(); Quiz.check(); }
+  };
+  document.addEventListener('keydown', qkey, true); cleanup = () => document.removeEventListener('keydown', qkey, true);
   // Câu nối từ trong bài trắc nghiệm
   let msel = null, mbad = 0;
   function renderMatch() {
@@ -253,23 +264,43 @@ function Trans(words, back) {
         <div class="small muted">${vk ? 'Dịch sang tiếng Hàn' : 'Dịch sang tiếng Việt'} · câu ${i + 1}/${items.length}</div>
         <div class="qprompt s ${vk ? '' : 'ko'}" style="text-align:left">${esc(vk ? e.vi : e.ko)} ${vk ? '' : `<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button>`}</div>
         <button class="btn sm ghost" onclick="this.outerHTML='<span class=&quot;chip tp ko&quot;>${esc(w.word).replace(/'/g, '')} = ${esc(w.vi).replace(/'/g, '')}</span>'">💡 Gợi ý từ vựng</button>
-        <textarea class="inp ${vk ? 'ko' : ''}" id="tans" style="margin-top:12px;font-size:17px" placeholder="${vk ? 'Gõ câu tiếng Hàn…' : 'Gõ bản dịch (hoặc dịch trong đầu)…'}"></textarea>
-        <button class="btn primary block" style="margin-top:10px" onclick="Trans.check()">Xem đáp án</button>
+        <textarea class="inp ${vk ? 'ko' : ''}" id="tans" style="margin-top:12px;font-size:17px" placeholder="${vk ? 'Gõ câu tiếng Hàn… (Enter để xem đáp án)' : 'Gõ bản dịch… (Enter để xem đáp án)'}"></textarea>
+        <button class="btn primary block" id="tchk" style="margin-top:10px" onclick="Trans.check()">Xem đáp án <span class="kbd">Enter</span></button>
         <div id="tfb"></div></div>`;
+    const card = $('.qbox'); card.insertAdjacentHTML('afterbegin', `<button class="qstar abs ${w.star ? 'on' : ''}" title="Đánh dấu câu này cần ôn lại" onclick="Trans.star(this)">${w.star ? '★' : '☆'}</button>`);
+    shown = false; graded = false;
+    const ta = $('#tans'); ta.focus();
+    ta.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); ev.stopPropagation(); shown ? Trans.next() : Trans.check(); } });
   }
+  let shown = false, graded = false;
+  Trans.star = btn => { const w = items[i].w; w.star = w.star ? 0 : 1; touch(w); save(); btn.classList.toggle('on', !!w.star); btn.textContent = w.star ? '★' : '☆'; toast(w.star ? 'Đã đánh dấu ⭐ — xem lại ở Luyện tập → “Đánh dấu ôn lại”' : 'Đã bỏ đánh dấu'); };
+  Trans.retry = () => { if (!shown) return; shown = false; $('#tfb').innerHTML = ''; const ta = $('#tans'); ta.value = ''; ta.disabled = false; ta.focus(); const b = $('#tchk'); if (b) b.style.display = ''; };
+  Trans.next = () => { i++; render(); };
+  const tkey = ev => {
+    if (!document.getElementById('tans')) { document.removeEventListener('keydown', tkey); return; }
+    if (Modal.isOpen && Modal.isOpen()) return;
+    if (ev.key === 'Meta' && !ev.repeat) { ev.preventDefault(); Trans.retry(); }
+    else if (ev.key === 'Enter' && shown && ev.target.id !== 'tans') { ev.preventDefault(); Trans.next(); }
+  };
+  document.addEventListener('keydown', tkey);
+  cleanup = () => document.removeEventListener('keydown', tkey);
   Trans.r = render;
   Trans.check = () => {
     const { w, e } = items[i]; const vk = transDir === 'vk';
     const mine = $('#tans').value.trim(); const ans = vk ? e.ko : e.vi;
     const sim = mine ? similarity(mine, ans) : 0;
-    $('#tfb').innerHTML = `<hr class="sep"><div class="small muted">Đáp án</div>
-      <div class="${vk ? 'ko' : ''}" style="font-size:18px;font-weight:600;margin:4px 0">${vk ? highlight(ans, w.word) : esc(ans)} ${vk ? `<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button>` : ''}</div>
-      ${mine && vk ? `<div class="small muted" style="margin-top:6px">So sánh câu của bạn (${Math.round(sim * 100)}% giống):</div><div class="diff ko" style="font-size:17px">${diffHtml(mine, ans)}</div>` : ''}
-      <div class="small muted" style="margin-top:10px">Bạn tự chấm:</div>
-      <div class="row" style="margin-top:6px"><button class="btn block grow g1" onclick="Trans.mark(0)">Chưa đúng</button><button class="btn block grow g3" onclick="Trans.mark(1)">Đúng rồi</button></div>`;
+    const ok = mine && sim >= (vk ? .85 : .6);
+    if (!graded) { graded = true; if (ok) good++; else markWrong(w); }
+    shown = true;
+    const b = $('#tchk'); if (b) b.style.display = 'none';
+    $('#tfb').innerHTML = `<hr class="sep"><div class="tres ${ok ? 'ok' : 'bad'}">${!mine ? 'Bạn chưa gõ câu trả lời' : ok ? `Đúng rồi! (${Math.round(sim * 100)}% giống)` : `Chưa đúng (${Math.round(sim * 100)}% giống)`}</div>
+      <div class="small muted">Đáp án (rê chuột hoặc chạm vào từ để tra nghĩa)</div>
+      <div class="ex-ans ${vk ? 'ko' : ''}" ${vk ? '' : ''} data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="font-size:18px;font-weight:600;margin:4px 0">${vk ? exLookHtml(e.ko, w.word) : esc(ans)} ${`<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button>`}</div>
+      ${vk ? '' : `<div class="ko small" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="margin:2px 0 4px">${exLookHtml(e.ko, w.word)}</div>`}
+      ${mine ? `<div class="small muted" style="margin-top:6px">So sánh câu của bạn:</div><div class="diff ${vk ? 'ko' : ''}" style="font-size:17px">${diffHtml(mine, ans)}</div>` : ''}
+      <div class="row" style="margin-top:12px"><button class="btn block grow ghost" onclick="Trans.retry()">✏️ Viết lại <span class="kbd">⌘</span></button><button class="btn block grow primary" onclick="Trans.next()">Câu tiếp theo <span class="kbd">Enter</span></button></div>`;
     if (vk) TTS.speak(e.ko);
   };
-  Trans.mark = ok => { if (ok) good++; else markWrong(items[i].w); i++; render(); };
   function finish() {
     app().innerHTML = `${topBar('Dịch câu', back)}<div class="card done-box"><div class="big">📝</div><h2>${good}/${items.length} câu đúng</h2>
       <div class="row" style="justify-content:center"><button class="btn primary" onclick="route()">Lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;

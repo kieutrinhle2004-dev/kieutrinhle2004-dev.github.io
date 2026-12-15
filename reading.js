@@ -191,6 +191,8 @@ const ReadAdd = {
       <div class="field"><label>Ví dụ (câu trong bài)</label><textarea class="inp ko" id="ra_ex" rows="2">${esc(d.ex.ko)}</textarea><input class="inp" id="ra_exvi" style="margin-top:6px" value="${esc(d.ex.vi)}" placeholder="Bản dịch"></div>
       <div class="small muted">Nghĩa Trung, Anh và cấp TOPIK sẽ tự điền nếu có mạng. Sau này chị gửi em danh sách để bổ sung thêm 2 ví dụ và từ ghép.</div>
       <div class="row" style="margin-top:12px"><button class="btn primary block grow" onclick="ReadAdd.save()">Lưu</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
+    // Ô thêm từ chỉ đóng khi bấm Lưu hoặc Huỷ
+    const bg = $('.modal-bg'); if (bg) bg.dataset.sticky = '1';
   },
   async save() {
     const word = $('#ra_w').value.trim(); if (!word) return;
@@ -433,13 +435,13 @@ const WLook = {
     const coarse = () => matchMedia('(hover: none)').matches;
     let hoverT = null;
     document.addEventListener('mouseover', e => {
-      const w = e.target.closest && e.target.closest('.ex .rw'); if (!w || coarse()) return;
+      const w = e.target.closest && e.target.closest('[data-lk] .rw'); if (!w || coarse()) return;
       clearTimeout(hoverT); hoverT = setTimeout(() => this.show(w), 300);
     });
-    document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('.ex .rw')) clearTimeout(hoverT); });
+    document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('[data-lk] .rw')) clearTimeout(hoverT); });
     // Bấm/chạm vào từ → tra ngay; chặn lật thẻ và mở bản dịch
     document.addEventListener('click', e => {
-      const w = e.target.closest && e.target.closest('.ex .rw');
+      const w = e.target.closest && e.target.closest('[data-lk] .rw');
       if (w) { e.stopPropagation(); e.preventDefault(); clearTimeout(hoverT); this.show(w); return; }
       if (!pop.hidden && !e.target.closest('#wlpop')) this.close();
     }, true);
@@ -457,7 +459,7 @@ const WLook = {
   async show(el) {
     const pop = this.pop; const tok = cleanTok(el.textContent); if (!tok) return;
     this.cur = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
-    const exEl = el.closest('.ex'); const sent = exEl && exEl.dataset.s || ''; const sentVi = exEl && exEl.dataset.v || '';
+    const exEl = el.closest('[data-lk]'); const sent = exEl && exEl.dataset.lk || ''; const sentVi = exEl && exEl.dataset.lv || '';
     const base = guessBase(tok); const mine = allWords().find(w => w.word === base || w.word === tok);
     pop.hidden = false;
     pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak('${esc(tok).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>

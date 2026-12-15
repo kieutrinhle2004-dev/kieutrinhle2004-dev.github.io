@@ -47,6 +47,10 @@ function trKindSeg(back) {
 function trSets() { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del).sort((a, b) => a.lv - b.lv || a.idx - b.idx); }
 function trSet(id) { return ((ST.trans && ST.trans.sets) || {})[id]; }
 function myRev() { return (ST.myrev = ST.myrev || {}); }
+function trStars() { return (ST.tstar = ST.tstar || {}); }
+function trStarKey(it) { return it.set && it.n != null ? it.set + ':' + it.n : null; }
+function trStarred(it) { const k = trStarKey(it); const v = k && trStars()[k]; return !!(v && !v.del); }
+function trStarList() { return Object.entries(trStars()).filter(([k, v]) => !v.del).map(([k]) => { const [set, n] = [k.slice(0, k.lastIndexOf(':')), +k.slice(k.lastIndexOf(':') + 1)]; const s = trSet(set); const it = s && s.items.find(x => x.n === n); return it ? { ...it, set } : null; }).filter(Boolean); }
 function trStat(id) { return ((ST.tstat = ST.tstat || {})[id]) || { n: 0, best: 0 }; }
 function trExplain(s) {
   // Ưu tiên giải thích từ tài liệu; thêm ví dụ từ trang Ngữ pháp nếu cùng ngữ pháp
@@ -145,7 +149,10 @@ function TransMine() {
   const col = (list, st) => list.length ? list.map(s => `<div class="mrow"><button class="grow mtitle" onclick="go('tset/${s.id}')"><b class="ko">${esc(s.title)}</b><small>TOPIK ${s.lv} · ${s.items.length} câu${trStat(s.id).n ? ` · tốt nhất ${trStat(s.id).best}%` : ''}</small></button>
       <button class="btn sm ghost" onclick="trMove('${s.id}','${st === 'done' ? 'todo' : 'done'}')">${st === 'done' ? '← Chưa học' : 'Đã ôn →'}</button><button class="iconbtn sm" title="Bỏ" onclick="trToggleMine('${s.id}');route()">✕</button></div>`).join('')
     : `<div class="muted small" style="padding:10px 4px">${st === 'done' ? 'Chưa có thẻ nào. Làm bài đạt từ 80% hoặc bấm "Đã ôn →" để chuyển sang đây.' : 'Trống.'}</div>`;
+  const stars = trStarList();
   app().innerHTML = `${topBar('Ôn tập của tôi', 'trans')}
+    <div class="card" style="margin-bottom:12px"><div class="row" style="align-items:center;gap:10px"><span style="font-size:26px">⭐</span><div class="grow"><b>Câu đánh dấu cần ôn lại</b><div class="small muted">${stars.length ? stars.length + ' câu · bấm ☆ trên câu khi làm bài để thêm/bỏ' : 'Khi làm bài, bấm ☆ ở góc câu để đánh dấu câu cần ôn lại.'}</div></div>
+      <button class="btn primary" onclick="go('tplay/my:star')" ${stars.length ? '' : 'disabled'}>Ôn ${stars.length || ''} câu</button></div></div>
     ${ids.length ? `<div class="card"><div class="eyebrow" style="margin-bottom:10px">Làm bài cho tất cả thẻ</div>
       ${trKindSeg('route()')}
       <div class="row wrap" style="gap:8px;margin:0 0 12px">${TR_N.map(v => `<button class="pill ${n === v ? 'on' : ''}" onclick="setS('trN',${v});route()">${v || 'Toàn bộ'}${v ? ' câu' : ''}</button>`).join('')}</div>
@@ -175,6 +182,8 @@ async function TransPlay(src) {
     const r = readById(src.slice(2)); if (!r) return go('trans');
     const ko = readSentences(r.text).flat(); title = r.title; back = 'trans'; ordered = true; TR.mode = 'read';
     items = ko.map((k, i) => ({ ko: k, vi: (r.tv || [])[i] || '' }));
+  } else if (src === 'my:star') {
+    items = trStarList(); title = 'Câu đánh dấu ⭐'; back = 'tmy';
   } else if (src.startsWith('my:')) {
     const M = myRev(); const ids = Object.keys(M).filter(id => !M[id].del && trSet(id) && (src === 'my:all' || M[id].st !== 'done'));
     items = ids.flatMap(id => trSet(id).items.map(it => ({ ...it, set: id }))); title = 'Ôn tập của tôi'; back = 'tmy';
@@ -191,6 +200,12 @@ async function TransPlay(src) {
   const kind = src.startsWith('r:') ? 'type' : TR.kind;
   if (!VIW.set) { await viWordsLoad(); }
   let ord = null; // { ans, pool:[{t,used}], pick:[idx] }
+  const tkey = e => {
+    if (Modal.isOpen() || !$('#tfb')) return;
+    if (e.key === 'Meta' && $('#tnext')) { e.preventDefault(); kind === 'order' ? (ord && TransPlay.oretry && TransPlay.oretry()) : TransPlay.retry(); }
+    else if (e.key === 'Enter' && $('#tnext') && document.activeElement && document.activeElement.id !== 'tans' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); $('#tnext').click(); }
+  };
+  document.addEventListener('keydown', tkey); cleanup = () => document.removeEventListener('keydown', tkey);
   const render = () => {
     if (i >= items.length) return finish();
     const it = items[i];
@@ -201,7 +216,8 @@ async function TransPlay(src) {
     app().innerHTML = `${topBar(esc(title), back, `<span class="muted">${i + 1}/${items.length}</span>`)}
       <div class="progress"><i style="width:${i / items.length * 100}%"></i></div>
       <div class="card qbox">
-        <div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div class="small muted">Dịch sang tiếng Hàn${it.set && src.startsWith('my:') ? ' · ' + esc(trSet(it.set).title) : ''}</div>
+        <div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div class="small muted grow">Dịch sang tiếng Hàn${it.set && src.startsWith('my:') ? ' · ' + esc(trSet(it.set).title) : ''}</div>
+          ${trStarKey(it) ? `<button class="qstar ${trStarred(it) ? 'on' : ''}" title="Đánh dấu câu cần ôn lại" onclick="TransPlay.star(this)">${trStarred(it) ? '★' : '☆'}</button>` : ''}
           <button class="pill ${TR.look ? 'on' : ''}" onclick="TR.look=!TR.look;this.classList.toggle('on');$('#tvi').classList.toggle('look',TR.look);TransPlay.closePop()">🔍 Tra nghĩa ${TR.look ? 'bật' : 'tắt'}</button></div>
         <div id="tvi" class="tvi ${TR.look ? 'look' : ''}">${vi}</div>
         <div id="tpop" class="tpop" hidden></div>
@@ -238,6 +254,16 @@ async function TransPlay(src) {
   };
   TransPlay.oreset = () => { if ($('#tnext') && !ord.retry) return; ord.pool.forEach(x => x.used = false); ord.pick = []; TransPlay.odraw(); };
   TransPlay.oretry = () => { ord.retry = true; ord.pool.forEach(x => x.used = false); ord.pick = []; $('#tfb').innerHTML = ''; $('#tbtns').style.display = ''; TransPlay.odraw(); };
+  TransPlay.star = btn => {
+    const it = items[i]; const k = trStarKey(it); if (!k) return; const S = trStars();
+    const on = !trStarred(it); S[k] = on ? { u: Date.now() } : { del: 1, u: Date.now() }; save();
+    btn.classList.toggle('on', on); btn.textContent = on ? '★' : '☆'; toast(on ? 'Đã đánh dấu câu cần ôn lại ⭐' : 'Đã bỏ đánh dấu');
+  };
+  // Viết lại: ẩn đáp án, xoá câu đã gõ để viết lại (kết quả lần đầu vẫn giữ)
+  TransPlay.retry = () => {
+    const ta = $('#tans'); if (!ta || !$('#tnext')) return;
+    ta.readOnly = false; ta.value = ''; ta.style.borderColor = ''; $('#tfb').innerHTML = ''; $('#tbtns').style.display = ''; items[i].retry = true; ta.focus();
+  };
   TransPlay.hint = () => {
     const it = items[i]; const toks = [...new Set(it.ko.replace(/[.,?!"“”~]/g, ' ').split(/\s+/).filter(Boolean))];
     $('#thint').innerHTML = `<div class="small muted" style="margin:8px 0 4px">Các từ trong đáp án (đã xáo trộn):</div>${shuffle(toks).map(t => `<span class="hchip ko">${esc(t)}</span>`).join('')}`;
@@ -248,14 +274,13 @@ async function TransPlay(src) {
     if (kind === 'order') return TransPlay.ocheck(it);
     const mine = $('#tans').value.trim(); if (!mine) return toast('Chị gõ câu trả lời trước nhé');
     const sim = Math.max(...trAlts(it.ko).map(a => similarity(mine, a))); const auto = sim >= 0.9;
-    $('#tbtns').style.display = 'none';
-    $('#tfb').innerHTML = `<div style="font-weight:700;color:${auto ? '#4d9a6c' : '#c98a3c'}">${auto ? '✓ Khớp với đáp án sách' : `Giống đáp án ${Math.round(sim * 100)}%`}</div>
-      <div class="small muted" style="margin-top:8px">Đáp án sách:</div><div class="ko tansr">${esc(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
+    $('#tbtns').style.display = 'none'; $('#tans').readOnly = true; $('#tans').style.borderColor = auto ? 'var(--green)' : 'var(--red)';
+    // Chấm tự động (giống ≥ 90% là đúng); lần viết lại không đổi kết quả lần đầu
+    if (!it.retry) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
+    $('#tfb').innerHTML = `<div style="font-weight:700;color:${auto ? '#4d9a6c' : '#c35f5f'}">${auto ? '✓ Đúng rồi' : `✗ Chưa đúng · giống đáp án ${Math.round(sim * 100)}%`}${it.retry ? ' <span class="small muted">(lần viết lại, không tính điểm)</span>' : ''}</div>
+      <div class="small muted" style="margin-top:8px">Đáp án sách (rê chuột hoặc chạm vào từ để tra nghĩa):</div><div class="ko tansr" data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
       ${auto && sim === 1 ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = thừa/sai, xanh = thiếu):</div><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div>`}
-      ${auto ? `<button class="btn primary block" id="tnext" style="margin-top:12px" onclick="TransPlay.mark(1)">Tiếp tục</button>`
-        : `<div class="small" style="margin-top:10px">Câu của chị có thể vẫn đúng theo cách dịch khác. Chị tự chấm nhé:</div>
-          <div class="row" style="gap:8px;margin-top:8px"><button class="btn grow" id="tnext" onclick="TransPlay.mark(0)">✗ Chưa đúng</button><button class="btn primary grow" onclick="TransPlay.mark(1)">✓ Tôi dịch đúng</button></div>`}`;
-    log.push({ it, mine, sim });
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.retry()">✏️ Viết lại <span class="kbd">⌘</span></button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
     TTS.speak(it.ko);
   };
   TransPlay.ocheck = it => {
@@ -265,15 +290,15 @@ async function TransPlay(src) {
     const ok = trAlts(it.ko).some(a => norm(a) === norm(mine));
     $('#tbtns').style.display = 'none';
     $('#tfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c0504d'}">${ok ? '✓ Đúng rồi!' : '✗ Chưa đúng thứ tự'}</div>
-      <div class="small muted" style="margin-top:8px">Đáp án sách:</div><div class="ko tansr">${esc(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(ord.ans)}">🔊</button></div>
+      <div class="small muted" style="margin-top:8px">Đáp án sách:</div><div class="ko tansr" data-lk="${esc(ord.ans)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(ord.ans)}">🔊</button></div>
       ${ok ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = sai chỗ, xanh = đúng phải là):</div><div class="ko diff">${diffHtml(mine, ord.ans)}</div>`}
-      ${ok || ord.retry ? `<button class="btn primary block" id="tnext" style="margin-top:12px" onclick="TransPlay.mark(${ok && !ord.retry ? 1 : 0})">Tiếp tục</button>`
-        : `<div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.oretry()">↺ Xếp lại</button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark(0)">Tiếp tục</button></div>`}`;
-    if (!ord.retry) log.push({ it, mine, sim: ok ? 1 : 0 });
+      ${ok || ord.retry ? `<button class="btn primary block" id="tnext" style="margin-top:12px" onclick="TransPlay.mark()">Tiếp tục</button>`
+        : `<div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.oretry()">↺ Xếp lại</button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục</button></div>`}`;
+    if (!ord.retry) log.push({ it, mine, sim: ok ? 1 : 0, ok: ok ? 1 : 0 });
     else if (ok) $('#tfb').insertAdjacentHTML('afterbegin', '<div class="small muted">(Lần xếp lại không tính điểm)</div>');
     TransPlay.odraw(); TTS.speak(ord.ans);
   };
-  TransPlay.mark = ok => { if (ok) score++; log[log.length - 1].ok = ok; i++; render(); };
+  TransPlay.mark = ok => { const l = log[log.length - 1]; if (ok !== undefined && l) l.ok = ok; if (l && l.ok) score++; i++; render(); };
   const finish = () => {
     const pct = Math.round(score / items.length * 100);
     const keys = src.startsWith('my:') ? [...new Set(items.map(x => x.set))] : [key];

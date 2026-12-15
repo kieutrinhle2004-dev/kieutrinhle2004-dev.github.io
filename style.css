@@ -420,3 +420,15 @@ header.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .fc .ex .rw{cursor:help}.fc .ex .rw:hover{background:#fde2ea;border-radius:4px;box-shadow:0 2px 0 var(--pink2)}
 .wlpop{position:fixed;z-index:9999;transform:translateZ(0)}
 .ex .rw{cursor:help}.ex .rw:hover{background:#fde2ea;border-radius:4px;box-shadow:0 2px 0 var(--pink2)}
+
+/* 2.1.0 */
+.cnt span{padding:1px 8px;border-radius:12px;transition:background .2s}
+.cnt .n.cur{background:var(--blue);color:#fff}.cnt .l.cur{background:var(--red);color:#fff}.cnt .r.cur{background:var(--green);color:#fff}
+.kchip{display:inline-block;font-size:12px;font-weight:700;border-radius:12px;padding:2px 9px;color:#fff;vertical-align:middle;margin-left:4px}
+.kchip.k-new{background:var(--blue)}.kchip.k-learn{background:var(--red)}.kchip.k-rev{background:var(--green)}
+.qbox{position:relative}
+.tres{font-weight:700;border-radius:10px;padding:6px 10px;margin:0 0 8px}.tres.ok{background:#e3f4e8;color:#2e8b57}.tres.bad{background:#fde8ea;color:#c35f5f}
+.qstar{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:#c9b8c0;padding:4px}
+.qstar.on{color:#f5b301}
+.qstar.abs{position:absolute;top:8px;right:10px;z-index:2}
+.kbd{display:inline-block;font-size:11px;font-weight:600;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:6px;opacity:.65;vertical-align:middle}
