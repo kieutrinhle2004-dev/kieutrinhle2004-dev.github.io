@@ -52,10 +52,26 @@ function trStarKey(it) { return it.set && it.n != null ? it.set + ':' + it.n : n
 function trStarred(it) { const k = trStarKey(it); const v = k && trStars()[k]; return !!(v && !v.del); }
 function trStarList() { return Object.entries(trStars()).filter(([k, v]) => !v.del).map(([k]) => { const [set, n] = [k.slice(0, k.lastIndexOf(':')), +k.slice(k.lastIndexOf(':') + 1)]; const s = trSet(set); const it = s && s.items.find(x => x.n === n); return it ? { ...it, set } : null; }).filter(Boolean); }
 function trStat(id) { return ((ST.tstat = ST.tstat || {})[id]) || { n: 0, best: 0 }; }
+// Thẻ luyện dịch ↔ ngữ pháp trang Ngữ pháp (để chia theo Bài)
+const TR_SC1_GID = { 'sc1-1': 'gl1-3', 'sc1-2': 'gl1-4', 'sc1-3': 'gl1-5', 'sc1-4': 'gl1-6', 'sc1-5': 'gl1-8', 'sc1-6': 'gl1-7', 'sc1-7': 'gl1-9', 'sc1-8': 'gl1-10', 'sc1-9': 'gl1-11', 'sc1-10': 'gl1-13', 'sc1-11': 'gl1-14', 'sc1-12': 'gl1-18', 'sc1-13': 'gl1-19', 'sc1-14': 'gl1-16', 'sc1-15': 'gl1-26', 'sc1-16': 'gl1-15', 'sc1-17': 'gl1-17', 'sc1-18': 'gl1-32', 'sc1-19': 'gl1-28', 'sc1-20': 'gl1-20', 'sc1-21': 'gl1-30', 'sc1-22': 'gl1-23', 'sc1-23': 'gl1-25', 'sc1-24': 'gl1-27', 'sc1-25': 'gl1-31', 'sc1-26': 'gl1-24', 'sc1-27': 'gl1-35', 'sc1-28': 'gl1-36', 'sc1-29': 'gl1-29', 'sc1-30': 'gl1-37', 'sc1-31': 'gl1-38', 'sc1-32': 'gl1-39', 'sc1-33': 'gl1-33', 'sc1-34': 'gl1-34' };
+function trGram(s) { const id = s.gid || TR_SC1_GID[s.id]; return id ? grammarList().find(x => x.id === id) : null; }
+// Chia nhóm: 'gram' = theo Bài của trang Ngữ pháp · 'book' = theo Bài của sách Sơ cấp 2
+function trGroups(lv, mode) {
+  const ss = trSets().filter(s => s.lv === lv), G = {};
+  const gi = s => { const g = trGram(s); return g && g.lv === lv ? g : null; };
+  for (const s of ss) {
+    const L = mode === 'book' ? (s.bk || 0) : (gi(s) ? gi(s).lesson : 0);
+    (G[L] = G[L] || []).push(s);
+  }
+  const ord = s => { const g = gi(s); return mode === 'book' ? (s.bo ?? s.idx ?? 0) : g ? g.idx : (s.bk || 99) * 1000 + (s.idx || 0) % 1000; };
+  return Object.keys(G).map(Number).sort((a, b) => (a || 999) - (b || 999)).map(L => ({ L, sets: G[L].sort((a, b) => ord(a) - ord(b)) }));
+}
+function trMode(lv) { return trSets().some(s => s.lv === lv && s.bk) ? (ST.settings.trGrp || 'gram') : 'gram'; }
 function trExplain(s) {
   // Ưu tiên giải thích từ tài liệu; thêm ví dụ từ trang Ngữ pháp nếu cùng ngữ pháp
   const k = foldKo(s.key || s.title).replace(/^(n|v|a|va|na)/, '');
   // Có giải thích từ tài liệu → chỉ ghép ví dụ khi tên ngữ pháp trùng khớp hẳn (tránh lấy nhầm ngữ pháp TOPIK khác)
+  const g0 = trGram(s); if (g0) return { text: s.explain || g0.explain || '', g: g0 };
   const g = k.length >= 2 ? grammarList().find(x => { const t = foldKo(x.title).replace(/^(n|v|a|va|na)/, ''); return t && (t === k || (!s.explain && (t.includes(k) || k.includes(t)))); }) : null;
   return { text: s.explain || (g && g.explain) || '', g };
 }
@@ -89,10 +105,11 @@ function TransHome(lv) {
     </div>`;
   if (TR.q) trSearch();
 }
-function trCard(s) {
-  const st = trStat(s.id), m = myRev()[s.id];
+function trCard(s, mode) {
+  const st = trStat(s.id), m = myRev()[s.id]; const g = trGram(s);
+  const tno = mode === 'book' ? (s.bk ? 'Sơ cấp 2 · Bài ' + s.bk : s.tag || '') : g && g.lv === s.lv ? 'Bài ' + g.lesson : s.bk ? 'Sơ cấp 2 · Bài ' + s.bk : (s.lesson ? 'Bài ' + s.lesson : s.tag || '');
   return `<div class="tcard"><button class="tbody" onclick="go('tset/${s.id}')">
-      <span class="tno">${s.lesson ? 'Bài ' + s.lesson : esc(s.tag || '')}</span><span class="tt ko">${esc(s.title)}</span><span class="tsub">${s.items.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</span></button>
+      <span class="tno">${esc(tno)}</span><span class="tt ko">${esc(s.title)}</span><span class="tsub">${s.items.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</span></button>
     <button class="tplus ${m ? 'on' : ''}" title="${m ? 'Đã có trong Ôn tập của tôi (bấm để bỏ)' : 'Thêm vào Ôn tập của tôi'}" onclick="trToggleMine('${s.id}',this)">${m ? '✓' : '＋'}</button></div>`;
 }
 function trToggleMine(id, btn) {
@@ -103,8 +120,13 @@ function trToggleMine(id, btn) {
 }
 function TransLevel(lv) {
   const ss = trSets().filter(s => s.lv === lv);
+  const hasBk = ss.some(s => s.bk), mode = trMode(lv);
+  const groups = trGroups(lv, mode);
+  const head = L => mode === 'book' ? (L ? 'Sơ cấp 2 · Bài ' + L : 'Phần thêm') : (L ? 'Bài ' + L : 'Ngữ pháp thêm (không có trong trang Ngữ pháp)');
   app().innerHTML = `${topBar('TOPIK ' + lv + ' · Luyện dịch', 'trans')}
-    ${ss.length ? `<div class="small muted" style="margin:-6px 2px 12px">${ss.length} ngữ pháp · ${ss.reduce((a, s) => a + s.items.length, 0)} câu. Bấm ＋ để thêm vào Ôn tập của tôi.</div><div class="tgrid">${ss.map(trCard).join('')}</div>`
+    ${ss.length ? `<div class="small muted" style="margin:-6px 2px 10px">${ss.length} ngữ pháp · ${ss.reduce((a, s) => a + s.items.length, 0)} câu. Bấm ＋ để thêm vào Ôn tập của tôi.</div>
+      ${hasBk ? `<div class="seg" style="margin:0 0 6px"><button class="${mode === 'gram' ? 'on' : ''}" onclick="setS('trGrp','gram');route()">Theo bài trang Ngữ pháp</button><button class="${mode === 'book' ? 'on' : ''}" onclick="setS('trGrp','book');route()">Theo bài sách Sơ cấp 2</button></div>` : ''}
+      ${groups.map(({ L, sets }) => `<div class="lesson-h"><span>${head(L)} <span class="small muted" style="font-weight:600">· ${sets.length} ngữ pháp</span></span><button class="btn sm ghost" onclick="go('tplay/les:${lv}:${mode}:${L}')">✏️ Luyện ${L ? 'bài ' + L : 'phần này'}</button></div><div class="tgrid">${sets.map(s => trCard(s, mode)).join('')}</div>`).join('')}`
       : `<div class="card empty2"><b>Chưa có câu dịch TOPIK ${lv}</b><p>Khi chị cần, nhắn em nhập thêm tài liệu cho cấp này nhé.</p></div>`}`;
 }
 function trSearch() {
@@ -115,7 +137,7 @@ function trSearch() {
   const sets = trSets().filter(s => (isKo && foldKo(s.title).includes(qk)) || viHit(s.title + ' ' + (s.mean || ''), raw));
   const sents = []; for (const s of trSets()) for (const it of s.items) { if ((isKo && foldKo(it.ko).includes(qk)) || viHit(it.vi, raw) === 2) sents.push([s, it]); if (sents.length >= 60) break; }
   box.innerHTML = `<div class="small muted" style="margin:8px 2px 10px">${sets.length + sents.length ? `Tìm thấy <b>${sets.length}</b> ngữ pháp · <b>${sents.length}${sents.length >= 60 ? '+' : ''}</b> câu` : 'Không tìm thấy'} cho “${esc(raw)}”</div>
-    ${sets.length ? `<div class="tgrid" style="margin-bottom:14px">${sets.map(trCard).join('')}</div>` : ''}
+    ${sets.length ? `<div class="tgrid" style="margin-bottom:14px">${sets.map(s => trCard(s)).join('')}</div>` : ''}
     <div class="wlist">${sents.map(([s, it]) => `<button class="witem" onclick="go('tset/${s.id}')"><span class="grow" style="min-width:0"><div class="m" style="color:var(--text);white-space:normal">${esc(it.vi)}</div><div class="w ko" style="font-size:16px">${esc(it.ko)}</div></span><span class="chip tp">${esc(s.title)}</span></button>`).join('')}</div>`;
 }
 
@@ -182,6 +204,11 @@ async function TransPlay(src) {
     const r = readById(src.slice(2)); if (!r) return go('trans');
     const ko = readSentences(r.text).flat(); title = r.title; back = 'trans'; ordered = true; TR.mode = 'read';
     items = ko.map((k, i) => ({ ko: k, vi: (r.tv || [])[i] || '' }));
+  } else if (src.startsWith('les:')) {
+    const [, lv, mode, L] = src.split(':'); const gr = trGroups(+lv, mode).find(x => x.L === +L);
+    if (!gr) return go('trans/' + lv);
+    items = gr.sets.flatMap(s => s.items.map(it => ({ ...it, set: s.id })));
+    title = +L ? (mode === 'book' ? 'Sơ cấp 2 · Bài ' : 'Bài ') + L : 'Ngữ pháp thêm'; back = 'trans/' + lv;
   } else if (src === 'my:star') {
     items = trStarList(); title = 'Câu đánh dấu ⭐'; back = 'tmy';
   } else if (src.startsWith('my:')) {
