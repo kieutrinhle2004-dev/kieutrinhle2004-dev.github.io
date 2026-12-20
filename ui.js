@@ -11,14 +11,15 @@ function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [page, a, b] = h.split('/').map(decodeURIComponent);
   // Bản tiếng Trung chưa có Ngữ pháp / Luyện đọc / Luyện dịch (đợt 2) → về trang chủ
+  if (LANG === 'ko' && /^z(read|trans|tset|tplay|mail|speak)$/.test(page)) { location.replace('#/'); return; }
   if (LANG !== 'ko' && /^(grammar|gram|gplay|gdiff|read|readart|readplay|trans|tset|tplay|tmy)$/.test(page)) { location.replace('#/'); return; }
-  let tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', gdiff: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', trans: 'trans', tset: 'trans', tplay: 'trans', tmy: 'trans', idiom: 'idiom', library: 'library', settings: 'settings' }[page || ''] || 'home';
+  let tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', gdiff: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', trans: 'trans', tset: 'trans', tplay: 'trans', tmy: 'trans', idiom: 'idiom', zread: 'zread', ztrans: 'ztrans', ztset: 'ztrans', ztplay: 'ztrans', zmail: 'zmail', zspeak: 'zspeak', library: 'library', settings: 'settings' }[page || ''] || 'home';
   if (LANG === 'zh' && (a === 'idiom' || (page === 'deck' && ST.decks[a]?.kind === 'idiom') || (page === 'word' && ST.words[a] && isIdiom(ST.words[a])))) tab = 'idiom';
   $$('.side [data-tab], .btm [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
-  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, idiom: IdiomPage, library: Library, settings: Settings };
+  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, idiom: IdiomPage, zread: () => ZRead(a), ztrans: () => ZTrans(), ztset: () => ZTSet(a), ztplay: () => ZTPlay(a), zmail: () => ZMail(a), zspeak: () => ZSpeak(a), library: Library, settings: Settings };
   (R[page || ''] || Home)();
-  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay' || page === 'tplay');
+  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay' || page === 'tplay' || page === 'ztplay');
 }
 const go = h => { location.hash = h; };
 function toggleSide(on) { document.body.classList.toggle('side-open', on); }
@@ -55,6 +56,10 @@ function Home() {
       <button class="ov" style="--c:#fbe7ee" onclick="go('vocab')"><span class="i">📚</span><b>Từ vựng</b><span>${decks.length} ${LC.unit} · ${words.filter(w => !isIdiom(w)).length} từ</span><span class="muted">${c.done} đã thuộc · ${c.learning} đang học</span></button>
       ${LANG === 'zh' ? idiomCard() : `<button class="ov" style="--c:#fdf0dc" onclick="go('grammar')"><span class="i">📖</span><b>Ngữ pháp</b><span>${G.length} ngữ pháp · TOPIK 1–6</span><span class="muted">${gDone} đã luyện đạt</span></button>`}
       <button class="ov" style="--c:#e6f4ea" onclick="go('practice')"><span class="i">🎮</span><b>Luyện tập</b><span>Trắc nghiệm, nối từ</span><span class="muted">dịch câu, nghe, gõ từ</span></button>
+      ${LANG === 'zh' ? `<button class="ov" style="--c:#f3e8fa" onclick="go('zread')"><span class="i">📰</span><b>Luyện đọc</b><span>${zReads().length} bài đọc</span><span class="muted">tra từ, nghe, dịch câu</span></button>
+      <button class="ov" style="--c:#e3f3f1" onclick="go('ztrans')"><span class="i">💬</span><b>Luyện dịch</b><span>${zSets().length} bài</span><span class="muted">câu, đoạn văn, hội thoại</span></button>
+      <button class="ov" style="--c:#fdf5d6" onclick="go('zmail')"><span class="i">✉️</span><b>Viết email</b><span>${ZH_MAIL().length} chủ đề</span><span class="muted">email mẫu, luyện dịch</span></button>
+      <button class="ov" style="--c:#fde7e2" onclick="go('zspeak')"><span class="i">🎤</span><b>Đề thi nói</b><span>${ZH_SPK().length} đề nghị luận</span><span class="muted">bấm giờ, ghi âm</span></button>` : ''}
       <button class="ov" style="--c:#e6eff9" onclick="go('library')"><span class="i">🔎</span><b>Thư viện</b><span>Tìm và sửa từ</span><span class="muted">lọc theo ngày, cấp, trạng thái</span></button>
     </div>`;
 }

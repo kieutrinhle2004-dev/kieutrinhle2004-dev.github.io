@@ -43,7 +43,7 @@ const ZH = {
   // Tách câu thành từ (khớp dài nhất theo từ điển; chưa tải từ điển thì tách theo HSK, rồi từng chữ)
   seg(text) {
     const out = []; const s = String(text || ''); let i = 0;
-    const has = w => (this.dict && this.dict.has(w)) || (this.hsk && this.hsk.has(w));
+    const U = this.userWords(); const has = w => (this.dict && this.dict.has(w)) || (this.hsk && this.hsk.has(w)) || U.has(w);
     while (i < s.length) {
       if (!this.isHan(s[i])) { let j = i; while (j < s.length && !this.isHan(s[j])) j++; out.push({ t: s.slice(i, j), han: false }); i = j; continue; }
       let L = Math.min(this.max || 4, s.length - i);
@@ -51,6 +51,13 @@ const ZH = {
       out.push({ t: s.slice(i, i + L), han: true }); i += L;
     }
     return out;
+  },
+  // Từ trong bộ từ vựng của chị cũng dùng để tách câu (từ chuyên ngành không có trong từ điển)
+  userWords() {
+    const W = typeof ST !== "undefined" && ST && ST.words; const n = W ? Object.keys(W).length : 0;
+    if (this._uw && this._uwn === n) return this._uw;
+    const set = new Set(); if (W) for (const w of Object.values(W)) { const t = String(w.word || '').trim(); if (t.length > 1 && t.length <= 8 && /^[\u3400-\u9fff]+$/.test(t)) set.add(t); }
+    this._uw = set; this._uwn = n; return set;
   },
   py3(word) {
     const d = this.dict && this.dict.get(word); if (d) return d[0];
@@ -87,7 +94,13 @@ const ZH = {
       if (!x.han) return esc(x.t);
       const inner = `<ruby>${esc(x.t)}<rt>${esc(this.pinyin(x.t))}</rt></ruby>`;
       return `<span class="rw" data-w="${esc(x.t)}">${hit ? '<mark>' + inner + '</mark>' : inner}</span>`;
-    }).join('');
+    }).reduce((acc, h, k, A) => {
+      // dấu câu đi liền sau từ: gói chung để không bị rơi xuống đầu dòng
+      const m = !h.startsWith('<span') && h.match(/^[，。！？、；：”’）》」』…,.!?;:)]+/);
+      if (m && acc.length && acc[acc.length - 1].startsWith('<span class="rw"')) { acc[acc.length - 1] = `<span class="rwg">${acc[acc.length - 1]}${m[0]}</span>`; if (h.length > m[0].length) acc.push(h.slice(m[0].length)); }
+      else acc.push(h);
+      return acc;
+    }, []).join('');
   },
   // Thông tin để hiện ở khung tra từ
   info(word) {

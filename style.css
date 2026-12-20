@@ -453,3 +453,21 @@ html.lang-zh .deck.sq .dname{white-space:normal;font-size:clamp(19px,2.2vw,24px)
 .cat-h h3{margin:0;font-size:17px;color:var(--pink2)}
 .cat-h .small{font-weight:500}
 .origin{font-size:14px;color:#6b5a55;margin:6px 14px 0;line-height:1.5;text-align:left}
+/* 3.1: tiếng Trung đợt 2 */
+.zhbody{font-size:22px;line-height:2.4}
+.zhbody .rsent{display:inline}
+.zhbody .rtr{display:none;font-size:15px}
+.ztrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f3e6ea}
+.ztrow:last-child{border-bottom:0}
+.star{border:0;background:none;font-size:22px;color:#c9b8bf;cursor:pointer;padding:0 4px;line-height:1}
+.star.on{color:#e0a100}
+.mailbox{background:#fffdf9;border:1px solid #f0e2dc;border-radius:12px;padding:12px 16px;margin-top:8px;font-size:18px;line-height:2.2}
+.mailbox p{margin:0 0 6px}.mailbox p.mgap{margin-top:14px}
+details.mt{margin-top:10px}details.mt summary{cursor:pointer;color:var(--pink2);font-weight:600;font-size:14px}
+.zclock{font-size:46px;font-weight:800;text-align:center;margin:10px 0 2px;font-variant-numeric:tabular-nums;color:#8a7a80}
+#zsp.prep .zclock{color:#c08a2b}#zsp.talk .zclock{color:var(--red)}
+.zout{margin:6px 0 0;padding-left:20px;line-height:1.7}
+/* 3.1: chữ Hán xuống dòng giữa các từ (keep-all của tiếng Hàn làm tràn dòng) */
+html.lang-zh *{word-break:normal!important}
+html.lang-zh .rw{display:inline-block}
+html.lang-zh .rwg{display:inline-block}
