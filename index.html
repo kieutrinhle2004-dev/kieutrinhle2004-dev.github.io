@@ -13,17 +13,21 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="lang.js"></script>
+<script>if (LANG === 'zh') { document.write('<script src="zh/zh-seed.js"><\/script>'); document.title = 'Chinh phục tiếng Trung mỗi ngày'; }</script>
 </head>
 <body>
 <main id="app"><p class="muted center" style="margin-top:40vh">Đang mở…</p></main>
 <div class="side-bg" onclick="toggleSide(false)"></div>
 <aside class="side">
-  <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>Chinh phục</b><span>tiếng Hàn mỗi ngày</span></div></div>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>Chinh phục</b><span id="brandsub">tiếng Hàn mỗi ngày</span></div></div>
+  <div id="langbar"></div>
   <button data-tab="home" onclick="go('')"><span class="i">🏠</span>Trang chủ</button>
   <button data-tab="vocab" onclick="go('vocab')"><span class="i">📚</span>Từ vựng</button>
-  <button data-tab="grammar" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
-  <button data-tab="read" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
-  <button data-tab="trans" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
+  <button data-tab="idiom" class="zh-only" onclick="go('idiom')"><span class="i">🀄</span>Thành ngữ</button>
+  <button data-tab="grammar" class="ko-only" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
+  <button data-tab="read" class="ko-only" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
+  <button data-tab="trans" class="ko-only" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
   <button data-tab="library" onclick="go('library')"><span class="i">🔎</span>Thư viện</button>
   <button data-tab="settings" onclick="go('settings')"><span class="i">⚙️</span>Cài đặt <span id="syncdot" class="small"></span></button>
@@ -31,12 +35,13 @@
 <nav class="btm">
   <button data-tab="home" onclick="go('')"><span class="i">🏠</span>Trang chủ</button>
   <button data-tab="vocab" onclick="go('vocab')"><span class="i">📚</span>Từ vựng</button>
-  <button data-tab="grammar" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
-  <button data-tab="read" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
-  <button data-tab="trans" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
+  <button data-tab="idiom" class="zh-only" onclick="go('idiom')"><span class="i">🀄</span>Thành ngữ</button>
+  <button data-tab="grammar" class="ko-only" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
+  <button data-tab="read" class="ko-only" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
+  <button data-tab="trans" class="ko-only" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
 </nav>
-<script>const APP_VERSION = '2.2.0';</script>
+<script>const APP_VERSION = '3.0.0';</script>
 <script src="firebase-config.js"></script>
 <script src="topik-lex.js"></script>
 <script src="seed.js"></script>
@@ -52,6 +57,7 @@
 <script src="translate.js"></script>
 <script>
 (async () => {
+  $('#brandsub').textContent = LC.brand; $('#langbar').innerHTML = langBar();
   await loadState();
   TTS.load();
   window.addEventListener('hashchange', route);

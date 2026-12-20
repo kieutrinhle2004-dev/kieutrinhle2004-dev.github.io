@@ -26,7 +26,8 @@ const DEFAULT_SETTINGS = {
     kv: { front: ['word'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
     vk: { front: ['vi'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] }
   },
-  dir: 'kv', hideExVi: true, autoplay: true, voice: '', rate: 0.9, autoImg: false, u: 0
+  dir: 'kv', hideExVi: true, autoplay: true, voice: '', rate: 0.9, autoImg: false, u: 0,
+  idiomPerDay: 10, showPy: true   // chỉ dùng ở bản tiếng Trung
 };
 
 let ST = null;           // toàn bộ dữ liệu
@@ -51,25 +52,35 @@ let saveTimer = null;
 function save(opts = {}) {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    try { await IDB.set('state', ST); } catch (e) { console.error(e); try { localStorage.setItem('tuvung-state', JSON.stringify(ST)); } catch (_) { } }
+    try { await IDB.set(LC.store, ST); } catch (e) { console.error(e); try { localStorage.setItem('tuvung-' + LC.store, JSON.stringify(ST)); } catch (_) { } }
   }, 250);
   if (!opts.noSync && window.Sync) Sync.schedule();
 }
 function touch(o) { o.u = Date.now(); return o; }
 
 async function loadState() {
-  try { await IDB.open(); ST = await IDB.get('state'); } catch (e) { console.warn('IDB', e); }
-  if (!ST) { try { ST = JSON.parse(localStorage.getItem('tuvung-state')); } catch (_) { } }
+  try { await IDB.open(); ST = await IDB.get(LC.store); } catch (e) { console.warn('IDB', e); }
+  if (!ST) { try { ST = JSON.parse(localStorage.getItem('tuvung-' + LC.store)); } catch (_) { } }
   if (!ST) {
     ST = { v: 1, decks: {}, words: {}, daily: {}, settings: { ...DEFAULT_SETTINGS } };
-    if (self.SEED_DECKS) for (const d of self.SEED_DECKS) addDeck(d.name, d.words, true, 'seed' + deckNum(d.name));
+    if (LANG === 'ko' && self.SEED_DECKS) for (const d of self.SEED_DECKS) addDeck(d.name, d.words, true, 'seed' + deckNum(d.name));
     save({ noSync: true });
   }
   ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
   ST.settings.faces = Object.assign({}, DEFAULT_SETTINGS.faces, ST.settings.faces);
   ST.daily = ST.daily || {};
   if (!ST.settings.mig143) { ST.settings.hideExVi = true; ST.settings.mig143 = 1; ST.settings.u = Date.now(); }
+  if (LANG === 'zh') { await ZH.loadBase(); zhSeed(); document.documentElement.classList.toggle('nopy', ST.settings.showPy === false); }
   if (dedupeDecks() | repairState()) save({ noSync: true });
+}
+// Tiếng Trung: thêm các bộ có sẵn (từ vựng chuyên ngành, thành ngữ) nếu chưa có; bộ chị đã xoá thì không thêm lại
+function zhSeed() {
+  let n = 0;
+  for (const d of self.ZH_SEED || []) {
+    if (ST.decks[d.id]) continue;
+    const dk = addDeck(d.name, d.words, true, d.id); Object.assign(dk, { cat: d.cat || '', kind: d.kind || '', seed: 1 }); n++;
+  }
+  if (n) save({ noSync: true });
 }
 // Gộp các ngày trùng tên (do đồng bộ nhiều máy), giữ tiến độ học tốt nhất của mỗi từ
 function dedupeDecks() {
@@ -129,6 +140,7 @@ function repairState() {
 /* ---------- Bộ từ (mỗi ngày một bộ) ---------- */
 function deckNum(name) { const m = String(name).match(/(\d+)/); return m ? +m[1] : 0; }
 function decksSorted() {
+  if (LANG === 'zh') return Object.values(ST.decks).filter(d => !d.del).sort((a, b) => (a.seed && b.seed ? (a.id < b.id ? -1 : 1) : 0) || (a.created - b.created));
   return Object.values(ST.decks).filter(d => !d.del).sort((a, b) => (deckNum(b.name) - deckNum(a.name)) || (b.created - a.created));
 }
 function wordsOf(deckId) {
@@ -137,11 +149,14 @@ function wordsOf(deckId) {
 function allWords() { return Object.values(ST.words).filter(w => !w.del && ST.decks[w.deck] && !ST.decks[w.deck].del); }
 function newSrs() { return { state: 'new', due: 0, ivl: 0, ease: 2.5, step: 0, reps: 0, lapses: 0, first: 0, last: 0 }; }
 function makeWord(deckId, r, idx) {
-  return touch({
+  const W = touch({
     id: uid('w'), deck: deckId, idx, word: r.word || '', form: r.form || '', vi: r.vi || '', zh: r.zh || '', en: r.en || '',
     ex: (r.ex || []).map(e => ({ ko: e.ko || '', vi: e.vi || '' })), compounds: r.compounds || '', topik: r.topik || guessTopik(r.word),
     topikGuess: !r.topik, image: r.image || '', emoji: r.emoji || '', imgq: r.imgq || r.en || '', note: '', wrong: 0, srs: newSrs()
   });
+  if (r.py) { W.py = r.py; W.pyFix = 1; } if (r.hv) W.hv = r.hv; if (r.origin) W.origin = r.origin;
+  if (LANG === 'zh') { if (!r.topik) W.topik = 0; ZH.fill(W); }
+  return W;
 }
 function addDeck(name, rows, quiet, fixedId) {
   const d = touch({ id: fixedId || uid('d'), name, created: Date.now() });
@@ -167,6 +182,7 @@ function mergeDeck(deckId, rows) {
 }
 
 function guessTopik(word) {
+  if (LANG === 'zh') return ZH.level(String(word || '').trim());
   const L = self.TOPIK_LEX || {};
   if (!word) return 0;
   const w = word.replace(/\(.*?\)/g, '').replace(/^[-~]|^[A-Z]-/i, '').trim();
@@ -253,7 +269,10 @@ function counts(words) {
   return c;
 }
 // Số từ đã học/ôn hôm nay tính theo TỪ (không theo số lần bấm), nên đúng cả khi đồng bộ nhiều máy
-function learnedNewToday() { return allWords().filter(w => firstToday(w) && !w.srs.fromDone).length; }
+function isIdiom(w) { const d = ST.decks[w.deck]; return !!(d && d.kind === 'idiom'); }
+function learnedNewToday() { return allWords().filter(w => firstToday(w) && !w.srs.fromDone && !isIdiom(w)).length; }
+// Thành ngữ (bản tiếng Trung) có giới hạn mới riêng
+function idiomLeft() { return Math.max(0, (ST.settings.idiomPerDay ?? 10) - allWords().filter(w => firstToday(w) && isIdiom(w)).length); }
 function reviewedOldToday() { const ds = dayStart(); return allWords().filter(w => w.srs.last >= ds && !firstToday(w)).length; }
 function limitsLeft() {
   return { n: Math.max(0, ST.settings.newPerDay - learnedNewToday()), r: Math.max(0, ST.settings.revPerDay - reviewedOldToday()) };
@@ -270,7 +289,7 @@ function seededShuffle(arr, seed) {
 function todayNewWords() {
   const t = today(); const need = limitsLeft().n;
   // Không lấy từ thẻ "Từ vựng mới" (dnew): chị sẽ chuyển các từ đó vào ngày sau
-  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done && w.deck !== 'dnew');
+  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done && w.deck !== 'dnew' && ST.decks[w.deck].kind !== 'idiom');
   let pick = (t.pick || []).map(id => ST.words[id]).filter(w => w && pool.includes(w));
   if (pick.length < need) {
     const more = seededShuffle(pool.filter(w => !pick.includes(w)), dayKey() + ':' + pool.length).slice(0, need - pick.length);
@@ -340,17 +359,17 @@ function setDeckDone(id, on) {
 const TTS = {
   voices: [],
   NOVELTY: /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bells|bubbles|jester|organ|whisper|zarvox|trinoids|bahh|boing|cellos|wobble|superstar|ralph|fred|junior|kathy|albert|bad news|good news/i,
-  MALE: /minsu|민수|hyunsu|현수|injoon|인준|bongjin|봉진|gookmin|국민|male|eddy|grandpa|reed|rocko/i,
-  FEMALE: /yuna|유나|jian|지안|sora|소라|sunhi|선히|yuri|유리|seoyeon|서연|jiminn|jimin|지민|female|flo|grandma|sandy|shelley/i,
+  MALE: /yunjian|yunxi|yunyang|li-mu|limu|minsu|민수|hyunsu|현수|injoon|인준|bongjin|봉진|gookmin|국민|male|eddy|grandpa|reed|rocko/i,
+  FEMALE: /tingting|ting-ting|lili|lilian|shasha|yu-shu|meijia|mei-jia|xiaoxiao|xiaoyi|huihui|yaoyao|yuna|유나|jian|지안|sora|소라|sunhi|선히|yuri|유리|seoyeon|서연|jiminn|jimin|지민|female|flo|grandma|sandy|shelley/i,
   load() {
     if (!('speechSynthesis' in window)) return;
-    const f = () => { this.voices = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); };
+    const f = () => { this.voices = speechSynthesis.getVoices().filter(v => LC.voiceRe.test(v.lang)); };
     f(); speechSynthesis.onvoiceschanged = () => { f(); if (typeof TTS.onchange === 'function') TTS.onchange(); };
   },
   key(v) { return v.voiceURI || v.name; },
   short(v) {
     let n = v.name.replace(/^(Microsoft|Google|Apple)\s+/i, '').replace(/\s*[\(\-–].*$/, '').replace(/\s+Online.*$/i, '').trim();
-    if (/^google/i.test(v.name)) n = 'Google 한국의';
+    if (/^google/i.test(v.name)) n = LANG === 'zh' ? 'Google 普通话' : 'Google 한국의';
     return n || v.name;
   },
   info(v) {
@@ -383,7 +402,7 @@ const TTS = {
     speechSynthesis.cancel();
     const go = (vc, retry) => {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR'; try { if (vc) u.voice = vc; } catch (e) {} u.rate = rate || ST.settings.rate;
+      u.lang = LC.tts; try { if (vc) u.voice = vc; } catch (e) {} u.rate = rate || ST.settings.rate;
       let started = false; u.onstart = () => started = true;
       speechSynthesis.speak(u);
       const wait = vc && vc.localService === false ? 4000 : 1500;
@@ -395,9 +414,9 @@ const TTS = {
 
 /* ---------- Danh sách giọng (Cài đặt) ---------- */
 const VoiceList = {
-  sample: '안녕하세요. 오늘도 한국어 공부 화이팅!',
+  sample: LANG === 'zh' ? '你好！今天也要加油学习中文。' : '안녕하세요. 오늘도 한국어 공부 화이팅!',
   html() {
-    try { const v = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)); if (v.length) TTS.voices = v; } catch (e) { }
+    try { const v = speechSynthesis.getVoices().filter(v => LC.voiceRe.test(v.lang)); if (v.length) TTS.voices = v; } catch (e) { }
     const S = ST.settings, r = TTS.ranked();
     if (!r.length) return `<div class="small" style="color:#c35f5f">Máy hoặc trình duyệt này chưa có giọng tiếng Hàn. Xem hướng dẫn cài giọng ở dưới.</div>`;
     const cur = TTS.chosen(), best = TTS.best();
@@ -468,7 +487,7 @@ const IMG = {
   }
 };
 
-async function translate(text, tl, sl = 'ko') {
+async function translate(text, tl, sl = LC.gtx) {
   const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + sl + '&tl=' + tl + '&dt=t&q=' + encodeURIComponent(text));
   if (!r.ok) throw new Error('translate ' + r.status);
   const j = await r.json();

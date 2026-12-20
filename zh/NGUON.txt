@@ -1,0 +1,4 @@
+Dữ liệu tiếng Trung dùng trong app Luyện nghe:
+- cvdict.u8: CVDICT – Từ điển Hán Việt của Phong Phan (https://github.com/ph0ngp/CVDICT), dịch từ CC-CEDICT. Giấy phép CC BY-SA 4.0.
+- hanviet.json: dữ liệu âm Hán Việt theo pinyin từ hanviet-pinyin-words của Phong Phan (https://github.com/ph0ngp/hanviet-pinyin-words), giấy phép MIT.
+- hsk.json: cấp HSK (2.0 và 3.0) từ complete-hsk-vocabulary (https://github.com/drkameleon/complete-hsk-vocabulary), giấy phép MIT.

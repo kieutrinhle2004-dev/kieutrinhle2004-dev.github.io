@@ -4,10 +4,10 @@ const LIB = { q: '', deck: '', tp: '', st: '' };
 function Library() {
   const decks = decksSorted();
   app().innerHTML = `${topBar('Thư viện từ vựng', false, `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button>`)}
-    <div class="search"><input class="inp" id="lq" placeholder="🔎 Tìm từ Hàn, nghĩa Việt, Anh…" value="${esc(LIB.q)}" oninput="LIB.q=this.value;libList()">
+    <div class="search"><input class="inp" id="lq" placeholder="🔎 Tìm từ ${LC.ab}, nghĩa Việt, Anh…" value="${esc(LIB.q)}" oninput="LIB.q=this.value;libList()">
     <div class="filters" style="margin-top:8px">
       <select onchange="LIB.deck=this.value;libList()"><option value="">Tất cả ngày</option>${decks.map(d => `<option value="${d.id}" ${LIB.deck === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>
-      <select onchange="LIB.tp=this.value;libList()"><option value="">Mọi cấp TOPIK</option>${[1, 2, 3, 4, 5, 6].map(n => `<option ${LIB.tp == n ? 'selected' : ''} value="${n}">TOPIK ${n}</option>`).join('')}<option value="0" ${LIB.tp === '0' ? 'selected' : ''}>Chưa rõ cấp</option></select>
+      <select onchange="LIB.tp=this.value;libList()"><option value="">Mọi cấp ${LC.lv}</option>${lvList().map(n => `<option ${LIB.tp == n ? 'selected' : ''} value="${n}">${lvLabel(n)}</option>`).join('')}<option value="0" ${LIB.tp === '0' ? 'selected' : ''}>Chưa rõ cấp</option></select>
       <select onchange="LIB.st=this.value;libList()"><option value="">Mọi trạng thái</option>${Object.entries(STATUS_TXT).map(([k, v]) => `<option value="${k}" ${LIB.st === k ? 'selected' : ''}>${v}</option>`).join('')}<option value="hard" ${LIB.st === 'hard' ? 'selected' : ''}>Hay quên, hay sai</option></select>
     </div></div>
     <div id="lcount" class="small muted" style="margin:4px 2px 8px"></div>
@@ -29,8 +29,8 @@ function libList() {
 
 /* ---------- Nhập file txt ---------- */
 const Importer = {
-  pick(intoDeck) {
-    Modal.close();
+  pick(intoDeck, cat, kind) {
+    Modal.close(); this.cat = cat || ''; this.kind = kind || '';
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,.csv,.xlsx,.xls,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; inp.multiple = !intoDeck;
     inp.style.display = 'none'; document.body.appendChild(inp);
     inp.onchange = () => { this.read([...inp.files], intoDeck); inp.remove(); };
@@ -66,17 +66,18 @@ const Importer = {
     Modal.open(`<h3>Nhập ${it.length} file</h3>
       ${it.map((x, k) => {
       const exist = this.into ? ST.decks[this.into] : byName[x.name.toLowerCase()];
-      const miss = x.rows.filter(r => !r.zh || !r.en).length;
+      const miss = x.rows.filter(r => LANG === 'zh' ? !r.en : !r.zh || !r.en).length;
       return `<div class="card" style="margin-bottom:10px">
-        <div class="field"><label>Tên ngày</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : x.name)}" ${this.into ? 'disabled' : ''}></div>
-        <div class="small">${x.rows.length} từ${exist ? ` · <b>đã có “${esc(exist.name)}”</b>: sẽ cập nhật, giữ nguyên tiến độ học` : ''}${miss ? ` · ${miss} từ thiếu nghĩa Trung/Anh` : ''}</div>
-        <table class="prev" style="margin-top:8px"><tr><th>Từ</th><th>Nghĩa</th><th>Ví dụ 1 (Hàn | Việt)</th></tr>
+        <div class="field"><label>Tên ${LC.unit}</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : x.name)}" ${this.into ? 'disabled' : ''}></div>
+        <div class="small">${x.rows.length} từ${exist ? ` · <b>đã có “${esc(exist.name)}”</b>: sẽ cập nhật, giữ nguyên tiến độ học` : ''}${miss ? ` · ${miss} từ thiếu nghĩa ${LANG === 'zh' ? 'Anh' : 'Trung/Anh'}` : ''}</div>
+        <table class="prev" style="margin-top:8px"><tr><th>Từ</th><th>Nghĩa</th><th>Ví dụ 1 (${LC.ab} | Việt)</th></tr>
         ${x.rows.slice(0, 4).map(r => `<tr><td class="ko">${esc(r.word)}${r.form ? `<br><span class="muted">${esc(r.form)}</span>` : ''}</td><td>${esc(r.vi)}${r.zh ? `<br>${esc(r.zh)}` : ''}${r.en ? `<br><i>${esc(r.en)}</i>` : ''}</td><td><span class="ko">${esc(r.ex[0]?.ko || '')}</span><br><span class="muted">${esc(r.ex[0]?.vi || '')}</span></td></tr>`).join('')}
         </table>${x.rows.length > 4 ? `<div class="small muted">…và ${x.rows.length - 4} từ nữa</div>` : ''}
-        ${x.rows.length === 0 ? '<div class="small" style="color:#c35f5f">Không đọc được từ nào. Cột đầu tiên cần là từ tiếng Hàn, cột thứ hai là nghĩa.</div>' : ''}
+        ${x.rows.length === 0 ? '<div class="small" style="color:#c35f5f">Không đọc được từ nào. Cột đầu tiên cần là từ ' + LC.name + ', cột thứ hai là nghĩa.</div>' : ''}
       </div>`;
     }).join('')}
-      <label class="switch"><span>Tự điền nghĩa Trung, Anh còn thiếu và đoán cấp TOPIK<br><span class="small muted">Cần mạng, mất vài giây</span></span><input type="checkbox" class="tog" id="imauto" checked></label>
+      ${LANG === 'zh' && !this.into && this.kind !== 'idiom' ? `<div class="field"><label>Chuyên ngành</label><input class="inp" id="imcat" list="imcats" placeholder="VD: Kinh tế – Thương mại" value="${esc(this.cat || '')}"><datalist id="imcats">${[...new Set(decksSorted().map(d => d.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>` : ''}
+      <label class="switch"><span>${LANG === 'zh' ? 'Tự điền nghĩa tiếng Anh còn thiếu, dịch câu ví dụ thiếu nghĩa' : 'Tự điền nghĩa Trung, Anh còn thiếu'} và đoán cấp ${LC.lv}<br><span class="small muted">Cần mạng, mất vài giây</span></span><input type="checkbox" class="tog" id="imauto" checked></label>
       <div class="row" style="margin-top:12px"><button class="btn primary block grow" id="imgo" onclick="Importer.commit()">Nhập</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
   },
   async commit() {
@@ -94,7 +95,7 @@ const Importer = {
           try {
             const q = r.word.replace(/\(.*?\)/g, '').replace(/^[A-Z]?-/i, '');
             if (!r.en) r.en = (await translate(q, 'en')).toLowerCase();
-            if (!r.zh) r.zh = await translate(q, 'zh-CN');
+            if (!r.zh && LANG !== 'zh') r.zh = await translate(q, 'zh-CN');
             for (const e of r.ex) if (e.ko && !e.vi) e.vi = await translate(e.ko, 'vi');
           } catch (e) { console.warn(e); }
           r.imgq = r.en;
@@ -102,7 +103,10 @@ const Importer = {
       }
       const exist = this.into ? ST.decks[this.into] : byName[name.toLowerCase()];
       if (exist) { const m = mergeDeck(exist.id, x.rows); msg.push(`${exist.name}: thêm ${m.added}, cập nhật ${m.updated}`); lastDeck = exist; }
-      else { lastDeck = addDeck(name, x.rows); msg.push(`${name}: ${x.rows.length} từ`); }
+      else {
+        lastDeck = addDeck(name, x.rows); msg.push(`${name}: ${x.rows.length} từ`);
+        if (LANG === 'zh') { const c = ($('#imcat') && $('#imcat').value.trim()) || this.cat; if (c) lastDeck.cat = c; if (this.kind) lastDeck.kind = this.kind; touch(lastDeck); }
+      }
     }
     save(); Modal.close(); toast('Đã nhập ' + msg.join(' · '), 3500);
     if (lastDeck && this.items.length === 1) go('deck/' + lastDeck.id); else route();
@@ -122,7 +126,8 @@ function Settings() {
     <div class="card">
       <div class="switch"><span>Số từ mới tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="500" value="${S.newPerDay}" onchange="setS('newPerDay',+this.value)"></div>
       <div class="switch"><span>Số lượt ôn tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="9999" value="${S.revPerDay}" onchange="setS('revPerDay',+this.value)"></div>
-      <div class="switch"><span>Buổi tối bắt đầu từ (giờ)<br><span class="small muted">Sau giờ này trang chủ hiện “Ôn tối”, ưu tiên từ học sáng nay</span></span><input class="inp" style="width:90px;text-align:center" type="number" min="12" max="23" value="${S.eveningHour}" onchange="setS('eveningHour',+this.value)"></div>
+      ${LANG === 'zh' ? `<div class="switch"><span>Số thành ngữ mới mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="100" value="${S.idiomPerDay ?? 10}" onchange="setS('idiomPerDay',+this.value)"></div>
+      <label class="switch"><span>Hiện pinyin<br><span class="small muted">Trên thẻ từ và trên chữ Hán trong câu ví dụ</span></span><input type="checkbox" class="tog" ${S.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"></label>` : ''}
     </div>
     <div class="section-t"><h3>Mặt thẻ</h3></div>
     <div class="card"><div id="faceed">${FaceEd.html()}</div>
@@ -135,13 +140,18 @@ function Settings() {
       <div class="small muted" style="margin-bottom:8px">Dùng cho nút loa trên thẻ từ, flashcard, câu ví dụ và bài luyện nghe. Bấm vào một giọng để chọn và nghe luôn.</div>
       <div id="vlist">${VoiceList.html()}</div>
       <details class="vhelp"><summary>Cách cài thêm giọng tự nhiên</summary>
-        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Hàn → tải <b>Jian (Cao cấp)</b>, <b>Yuna (Nâng cao)</b>, <b>Minsu (Nâng cao)</b>. Tải xong mở lại app.</p>
+${LANG === 'zh' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung (Trung Quốc đại lục) → tải <b>Lilian / Lili (Cao cấp)</b> hoặc <b>Tingting (Nâng cao)</b>. Tải xong mở lại app.</p>
+        <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Trung (Trung Quốc đại lục) → tick <b>Lilian / Lili (Cao cấp)</b>, <b>Tingting (Nâng cao)</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
+        <p><b>Giọng "Cần mạng" (Xiaoxiao, Yunxi…):</b> là giọng Microsoft, chỉ có khi mở app bằng <b>Microsoft Edge</b> và có mạng.</p>
+        <p><b>Chrome:</b> có sẵn giọng "Google 普通话" (cần mạng).</p>
+` : `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Hàn → tải <b>Jian (Cao cấp)</b>, <b>Yuna (Nâng cao)</b>, <b>Minsu (Nâng cao)</b>. Tải xong mở lại app.</p>
         <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Hàn → tick <b>Jian (Cao cấp)</b>, <b>Yuna / Minsu (Nâng cao)</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
         <p><b>Giọng "Cần mạng" (SunHi, InJoon, Hyunsu):</b> là giọng Microsoft, chỉ có khi mở app bằng trình duyệt <b>Microsoft Edge</b> và có mạng. Safari/Chrome không có các giọng này.</p>
         <p><b>Chrome:</b> có sẵn giọng "Google 한국의" (cần mạng).</p>
+`}
       </details></div>
       <div class="field"><label>Tốc độ đọc: <span id="rv">${S.rate}</span></label><input type="range" min="0.5" max="1.3" step="0.05" value="${S.rate}" oninput="$('#rv').textContent=this.value" onchange="setS('rate',+this.value)"></div>
-      <button class="btn sm" onclick="TTS.speak('안녕하세요. 오늘도 한국어 공부 화이팅!')"><span class="spk-i"></span> Nghe thử</button>
+      <button class="btn sm" onclick="TTS.speak(VoiceList.sample)"><span class="spk-i"></span> Nghe thử</button>
     </div>
     <div class="section-t"><h3>Sao lưu</h3></div>
     <div class="card">
@@ -150,7 +160,7 @@ function Settings() {
         <label class="btn sm ghost">📂 Khôi phục từ file<input type="file" accept=".json" hidden onchange="restore(this)"></label>
         <button class="btn sm ghost" onclick="download('tat-ca-tu-vung.txt', deckToTxt(allWords()))">📤 Xuất toàn bộ từ (txt)</button>
       </div>
-      <p class="small muted">File txt: mỗi dòng một từ, các cột cách nhau bằng Tab: từ | nghĩa (Việt -- Trung -- Anh) | ví dụ 1 | ví dụ 2 | ví dụ 3 | từ ghép | cấp TOPIK | link ảnh. Ba cột cuối có thể bỏ trống.</p>
+      <p class="small muted">File txt: mỗi dòng một từ, các cột cách nhau bằng Tab: từ | nghĩa (Việt -- Trung -- Anh) | ví dụ 1 | ví dụ 2 | ví dụ 3 | từ ghép | cấp ${LC.lv} | link ảnh. Ba cột cuối có thể bỏ trống.</p>
     </div>
     <p class="small muted center" style="margin-top:20px">Từ vựng của Trinh · phiên bản ${APP_VERSION}</p>`;
 }
@@ -165,7 +175,7 @@ function setFace(dir, side, k, on) {
 /* Cài đặt mặt thẻ: dùng chung cho trang Cài đặt, thẻ từ vựng và flashcard */
 const FaceEd = {
   cur: 'view', after: null,
-  NAMES: { view: 'Thẻ từ vựng', kv: 'Flashcard Hàn→Việt', vk: 'Flashcard Việt→Hàn' },
+  NAMES: { view: 'Thẻ từ vựng', kv: 'Flashcard ' + LC.ab + '→Việt', vk: 'Flashcard Việt→' + LC.ab + '' },
   html() {
     const S = ST.settings, d = this.cur, F = S.faces[d] || DEFAULT_SETTINGS.faces[d];
     return `<div class="seg" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(this.NAMES).map(([k, v]) => `<button class="${d === k ? 'on' : ''}" onclick="FaceEd.cur='${k}';FaceEd.refresh()">${v}</button>`).join('')}</div>
@@ -252,13 +262,14 @@ const Sync = {
     if (!this.user || this.busy || !navigator.onLine) return;
     this.busy = true; this.err = ''; this.refreshBox();
     try {
-      const remote = await this.mod.pull(this.user.uid);
+      const all = await this.mod.pull(this.user.uid), remote = {};
+      for (const [k, v] of Object.entries(all)) { if (LC.part ? k.startsWith(LC.part) : !k.includes('~')) remote[k.slice(LC.part.length)] = v; }
       const firstEver = !Object.keys(remote).length;
       let changed = this.merge(remote);
       if (dedupeDecks() | repairState()) changed = true;
       const loc = this.parts(), push = {};
       for (const [k, v] of Object.entries(loc)) { const s = JSON.stringify(v); if (firstEver || s !== JSON.stringify(remote[k] || null)) push[k] = v; }
-      if (Object.keys(push).length) await this.mod.push(this.user.uid, push);
+      if (Object.keys(push).length) await this.mod.push(this.user.uid, Object.fromEntries(Object.entries(push).map(([k, v]) => [LC.part + k, v])));
       this.last = Date.now();
       if (changed) { save({ noSync: true }); if (!document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
     } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }

@@ -200,7 +200,7 @@ const ReadAdd = {
     if (ws.some(w => w.word === word)) { toast('Từ này đã có trong Từ vựng mới'); Modal.close(); return; }
     const w = makeWord(d.id, { word, vi: $('#ra_vi').value.trim(), ex: [{ ko: $('#ra_ex').value.trim(), vi: $('#ra_exvi').value.trim() }].filter(e => e.ko) }, ws.length);
     ST.words[w.id] = w; touch(d); save(); Modal.close(); toast('Đã thêm “' + word + '” vào Từ vựng mới');
-    try { const [zh, en] = await Promise.all([translate(word, 'zh-CN').catch(() => ''), translate(word, 'en').catch(() => '')]); w.zh = w.zh || zh; w.en = w.en || en; touch(w); save(); } catch (e) { }
+    try { const [zh, en] = await Promise.all([LANG === 'zh' ? '' : translate(word, 'zh-CN').catch(() => ''), translate(word, 'en').catch(() => '')]); w.zh = w.zh || zh; w.en = w.en || en; touch(w); save(); } catch (e) { }
   }
 };
 
@@ -416,6 +416,7 @@ const Export = {
 /* ---------- Tra từ trong câu ví dụ của thẻ từ vựng (giống trang Luyện đọc) ---------- */
 // Câu ví dụ → HTML: mỗi từ tiếng Hàn là một .rw (rê chuột/chạm để tra), giữ phần tô màu từ đang học
 function exLookHtml(ko, word) {
+  if (LANG === 'zh') return ZH.lookHtml(ko, word);
   const f = word ? findInSentence(ko, word) : null; const a = f ? f.i : -1, b = f ? f.i + f.len : -1;
   let pos = 0;
   return ko.split(/(\s+)/).map(t => {
@@ -457,6 +458,7 @@ const WLook = {
     const h = pop.offsetHeight || 150; pop.style.top = (r.top > h + 16 ? r.top - h - 8 : r.bottom + 8) + 'px';
   },
   async show(el) {
+    if (LANG === 'zh') return this.showZh(el);
     const pop = this.pop; const tok = cleanTok(el.textContent); if (!tok) return;
     this.cur = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
     const exEl = el.closest('[data-lk]'); const sent = exEl && exEl.dataset.lk || ''; const sentVi = exEl && exEl.dataset.lv || '';
@@ -473,6 +475,31 @@ const WLook = {
     let mb = '';
     if (base !== tok) { mb = await trVi(base).catch(() => ''); const bb = $('#wlb'); if (this.cur === t0 && bb) bb.textContent = mb ? '— ' + mb : ''; }
     this._cur = { tok, base, sent, sentVi, mean: base !== tok ? (mb || m) : m };
+    if (!pop.classList.contains('sheet')) this.place(el);
+  },
+  // Bản tiếng Trung: pinyin, Hán Việt, cấp HSK, nghĩa CVDICT, từng chữ; Google dịch thêm
+  async showZh(el) {
+    const pop = this.pop; const tok = el.dataset.w || el.textContent.replace(/[^\u3400-\u9fff]/g, ''); if (!tok) return;
+    this.cur = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
+    const exEl = el.closest('[data-lk]'); const sent = exEl && exEl.dataset.lk || ''; const sentVi = exEl && exEl.dataset.lv || '';
+    const t0 = el;
+    if (!ZH.dict) { pop.hidden = false; pop.innerHTML = '<div class="muted">Đang tải từ điển…</div>'; this.place(el); await ZH.loadDict(); if (this.cur !== t0) return; }
+    const I = ZH.info(tok); const mine = allWords().find(w => w.word === tok);
+    const def = I.def.split(/;\s*/).slice(0, 3).join('; ');
+    pop.hidden = false;
+    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="zhw" style="font-size:26px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak('${esc(tok)}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
+      <div class="pyline" style="font-size:17px;margin:0">${esc(I.py)}</div>
+      <div class="small" style="margin-top:2px">${I.hv ? `<span class="hvline" style="display:inline">${esc(I.hv)}</span>` : ''}${I.hsk ? ` <span class="chip tp">${lvLabel(I.hsk)}</span>` : ''}</div>
+      ${def ? `<div style="margin-top:6px">${esc(def)}</div>` : ''}
+      <div id="wlm" class="muted small" style="margin-top:4px">${def ? '' : 'Đang tra…'}</div>
+      ${I.chars.length ? `<div class="small zhchars" style="margin-top:6px">${I.chars.map(c => `<div><b class="zhw">${esc(c.c)}</b> ${esc(c.py)}${c.hv ? ' · ' + esc(c.hv) : ''}${c.def ? ' — ' + esc(c.def.split(/;\s*/)[0].slice(0, 40)) : ''}</div>`).join('')}</div>` : ''}
+      ${mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : `<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>`}`;
+    this._cur = { tok, base: tok, sent, sentVi, mean: def };
+    this.place(el);
+    const m = await trVi(tok).catch(() => '');
+    if (this.cur !== t0) return; const mm = $('#wlm');
+    if (mm) mm.textContent = m ? 'Google: ' + m : def ? '' : '(không tra được, cần mạng)';
+    if (!def && m) this._cur.mean = m;
     if (!pop.classList.contains('sheet')) this.place(el);
   },
   close() { if (!this.pop) return; this.pop.hidden = true; this.cur = null; $$('.rw.on').forEach(x => x.classList.remove('on')); },

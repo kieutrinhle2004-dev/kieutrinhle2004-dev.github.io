@@ -1,6 +1,9 @@
 /* Đọc file txt kiểu Anki (tách bằng Tab). Cột: từ | nghĩa | ví dụ 1 | ví dụ 2 | ví dụ 3 | [từ ghép] | [TOPIK] | [ảnh] */
 (function (g) {
-  const HANGUL = /[ㄱ-ㆎ가-힣]/;
+  const ZHM = typeof LANG !== 'undefined' && LANG === 'zh';   // bản tiếng Trung: "chữ đích" là chữ Hán
+  const HANGUL = ZHM ? /[\u3400-\u9fff]/ : /[ㄱ-ㆎ가-힣]/;
+  const LVRE = ZHM ? /^((topik|hsk)\s*)?[1-9]$/i : /^(topik\s*)?[1-6]$/i;
+  const PYRE = /^[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüê\s'’·-]+$/;
   const LATIN = /[A-Za-zÀ-ỹ]/;
 
   function clean(s) {
@@ -13,14 +16,14 @@
     const s = clean(raw);
     if (!s) return null;
     // Kiểu "(bản dịch)" ở cuối
-    const p = s.match(/^(.*[가-힣][^()]*?)\s*\(([^()]*[A-Za-zÀ-ỹ][^()]*)\)\s*\.?$/);
+    const p = s.match(ZHM ? /^(.*[\u3400-\u9fff][^()]*?)\s*\(([^()]*[A-Za-zÀ-ỹ][^()]*)\)\s*\.?$/ : /^(.*[가-힣][^()]*?)\s*\(([^()]*[A-Za-zÀ-ỹ][^()]*)\)\s*\.?$/);
     if (p && !HANGUL.test(p[2])) return { ko: p[1].trim(), vi: p[2].trim() };
     // Tìm chữ Hàn cuối cùng
     let last = -1;
     for (let i = 0; i < s.length; i++) if (HANGUL.test(s[i])) last = i;
     if (last < 0) return { ko: '', vi: s };
     let j = last + 1;
-    while (j < s.length && /[.?!…~"'”’)\]」』,。]/.test(s[j])) j++;
+    while (j < s.length && /[.?!…~"'”’)\]」』,。！？；：、）》]/.test(s[j])) j++;
     const ko = s.slice(0, j).trim();
     let vi = s.slice(j).replace(/^[\s\-–—:|/=>.]+/, '').trim();
     vi = vi.replace(/^\((.*)\)$/, '$1').trim();
@@ -32,7 +35,7 @@
     const parts = s.split(/\s+--\s+|\s+—\s+(?=[一-鿿])|\s*\|\s*/).map(x => x.trim()).filter(Boolean);
     const out = { vi: '', zh: '', en: '' };
     for (const p of parts) {
-      if (/[一-鿿]/.test(p) && !/[À-ỹ]/.test(p) && !out.zh) out.zh = p;
+      if (!ZHM && /[一-鿿]/.test(p) && !/[À-ỹ]/.test(p) && !out.zh) out.zh = p;
       else if (!out.vi) out.vi = p;
       else if (/^[\x00-\x7F]+$/.test(p) && !out.en) out.en = p;
       else out.vi += ' — ' + p;
@@ -42,7 +45,7 @@
 
   function splitWord(raw) {
     const s = clean(raw);
-    const m = s.match(/^(.+?)\s*\(([^)]*)\)\s*$/);
+    const m = s.match(/^(.+?)\s*[(（]([^)）]*)[)）]\s*$/);
     if (m && HANGUL.test(m[1])) return { word: m[1].trim(), form: m[2].trim() };
     return { word: s, form: '' };
   }
@@ -50,13 +53,13 @@
   const HAN = /[一-鿿]/, VIET = /[À-ỹđĐ]/;
   // Nhận diện hàng tiêu đề (nếu có) để biết cột nào là gì
   const HEAD = [
-    ['compounds', /ghép|cụm|compound|합성/i], ['topik', /topik|cấp|level|급/i], ['image', /ảnh|hình|image|picture/i],
-    ['exvi', /dịch|translation|nghĩa câu|nghĩa ví dụ|번역/i], ['ex', /ví dụ|vi du|example|예문|câu/i],
-    ['zh', /trung|chinese|中|hoa/i], ['en', /anh|english|영어/i], ['vi', /việt|nghĩa|meaning|vietnam|뜻/i],
-    ['form', /chia|dạng|form|활용/i], ['word', /từ|word|vocab|단어|어휘|korean|hàn/i]
+    ['py', /pinyin|phiên âm|拼音/i], ['compounds', /ghép|cụm|compound|합성|搭配|词组/i], ['topik', /topik|hsk|cấp|level|급|等级/i], ['image', /ảnh|hình|image|picture/i],
+    ['exvi', /dịch|translation|nghĩa câu|nghĩa ví dụ|번역|翻译/i], ['ex', /ví dụ|vi du|example|예문|câu|例句/i],
+    ['zh', ZHM ? /^\b$/ : /trung|chinese|中|hoa/i], ['en', /anh|english|영어|英/i], ['vi', /việt|nghĩa|meaning|vietnam|뜻|意思|释义/i],
+    ['form', /chia|dạng|form|활용/i], ['word', /từ|word|vocab|단어|어휘|korean|hàn|trung|chinese|chữ hán|词|单词|汉字|成语/i]
   ];
   function headerMap(cells) {
-    if (!cells.length || cells.some(c => HANGUL.test(c) && !/[가-힣]{0,2}(단어|어휘|예문|번역|뜻|영어|급|활용|합성)/.test(c))) return null;
+    if (!cells.length || cells.some(c => HANGUL.test(c) && !(ZHM ? /^\s*(词|词语|单词|生词|拼音|意思|释义|例句|翻译|英文|英语|等级|成语|汉字|搭配|词组)/ : /[가-힣]{0,2}(단어|어휘|예문|번역|뜻|영어|급|활용|합성)/).test(c))) return null;
     const map = cells.map(c => { const t = clean(c); if (!t) return null; const h = HEAD.find(([, re]) => re.test(t)); return h ? h[0] : null; });
     return map.filter(Boolean).length >= 2 && map.includes('word') ? map : null;
   }
@@ -69,7 +72,7 @@
       else if (k === 'vi') { if (r.vi) r.vi += ' — ' + t; else { const m = splitMeaning(t); r.vi = m.vi; r.zh = r.zh || m.zh; r.en = r.en || m.en; } }
       else if (k === 'ex') exs.push(t);
       else if (k === 'exvi') exvi.push(t);
-      else if (k === 'topik') r.topik = +(t.match(/[1-6]/) || [0])[0];
+      else if (k === 'topik') r.topik = Math.min(ZHM ? 7 : 6, +(t.match(ZHM ? /[1-9]/ : /[1-6]/) || [0])[0]);
       else r[k] = r[k] || t;
     });
     exs.forEach((t, n) => { const e = splitExample(t); if (!e) return; if (exvi[n] && (!e.vi || !e.ko)) { e.ko = e.ko || t; e.vi = exvi[n]; } if (e.ko) r.ex.push(e); });
@@ -88,14 +91,14 @@
       if (hasK && !hasL && ex.length < 3 && rest[k + 1] && !HANGUL.test(rest[k + 1]) && LATIN.test(rest[k + 1])) { ex.push({ ko: t, vi: rest[k + 1] }); k++; continue; }   // cột Hàn + cột Việt riêng
       if (ex.length < 3 && hasK && hasL) { ex.push(splitExample(t)); continue; }
       if (!hasK && HAN.test(t) && !VIET.test(t) && !m.zh) { m.zh = t; continue; }
-      if (!hasK && /^[\x00-\x7F]+$/.test(t) && /[A-Za-z]{2}/.test(t) && !/^https?:/.test(t) && !/^(topik\s*)?[1-6]$/i.test(t) && !m.en) { m.en = t; continue; }
+      if (!hasK && /^[\x00-\x7F]+$/.test(t) && /[A-Za-z]{2}/.test(t) && !/^https?:/.test(t) && !LVRE.test(t) && !m.en) { m.en = t; continue; }
       if (!hasK && VIET.test(t) && !m.vi) { m.vi = t; continue; }
       extra.push(t);
     }
     let compounds = '', topik = 0, image = '';
     for (const t of extra) {
       if (/^https?:\/\/|^data:image/.test(t)) image = t;
-      else if (/^(topik\s*)?[1-6]$/i.test(t)) topik = +t.replace(/\D/g, '');
+      else if (LVRE.test(t)) topik = Math.min(ZHM ? 7 : 6, +t.replace(/\D/g, ''));
       else if (!compounds) compounds = t;
       else if (ex.length < 3) ex.push(splitExample(t));
     }
@@ -111,6 +114,7 @@
       if (String(cells[0] || '').startsWith('#')) continue;
       const r = map ? rowFromHeader(map, cells) : (cells.length >= 2 ? rowGuess(cells) : null);
       if (!r || !r.word || !HANGUL.test(r.word)) continue;
+      if (ZHM && r.form && PYRE.test(r.form) && !r.py) { r.py = r.form; r.form = ''; }   // 贸易 (màoyì) → pinyin
       rows.push(r);
     }
     return rows;
