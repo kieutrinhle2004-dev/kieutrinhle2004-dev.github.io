@@ -544,3 +544,6 @@ html.lang-ja .zhbody{font-size:20px;line-height:2.3}
 .vplayer{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.vplayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media(max-width:480px){.kgrid{grid-template-columns:repeat(5,1fr);gap:6px}.kgrid.kj{grid-template-columns:repeat(3,1fr)}.kch{font-size:28px}.ktile{min-height:74px;padding:10px 2px 6px}.kbigch{font-size:88px}.kq{font-size:80px}.krh{flex-wrap:wrap}.vgrid{grid-template-columns:1fr}}
 html.lang-ja ruby { ruby-align: center; }
+
+.snav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.snav .btn{min-width:110px}

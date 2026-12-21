@@ -346,8 +346,32 @@ function Study(scope) {
   const title = scope === 'idiom' ? 'Học ' + IDM.one : scope === 'all' ? 'Học hôm nay' : scope === 'evening' ? 'Ôn tối' : deck ? esc(deck.name) : 'Flashcard';
   const back = deck ? 'deck/' + scope : scope === 'idiom' ? 'idiom' : '';
   let Q = buildQueue(scope);
-  let cur = null, curKind = '', flipped = false, history = [], extraNew = 0, newRun = 0;
+  let cur = null, curKind = '', flipped = false, history = [], redo = [], extraNew = 0, newRun = 0;
   const dir = () => ST.settings.dir;
+  // Nhớ phiên học trong ngày (thẻ đang học, hàng đợi, các lượt đã chấm để quay lại) — thoát ra vào lại vẫn đúng chỗ
+  const SKEY = 'tv-study-' + LANG + '-' + scope;
+  const ids = a => a.map(w => w.id);
+  const qIds = q => ({ learn: ids(q.learn), rev: ids(q.rev), nw: ids(q.nw), cram: ids(q.cram) });
+  const ws = a => (a || []).map(id => ST.words[id]).filter(w => w && !w.del);
+  const snapOut = h => ({ w: h.w.id, srs: h.srs, Q: qIds(h.Q), day: h.day, g: h.g, kind: h.kind });
+  const snapIn = h => { const w = ST.words[h.w]; return w && { w, srs: h.srs, Q: { learn: ws(h.Q.learn), rev: ws(h.Q.rev), nw: ws(h.Q.nw), cram: ws(h.Q.cram) }, day: h.day, g: h.g, kind: h.kind }; };
+  function keep() {
+    try { localStorage.setItem(SKEY, JSON.stringify({ day: dayKey(), cur: cur && cur.id, kind: curKind, flipped, newRun, Q: qIds(Q), hist: history.map(snapOut), redo: redo.map(snapOut) })); } catch (e) {}
+  }
+  function restore() {
+    let S = null; try { S = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {}
+    if (!S || S.day !== dayKey()) return false;
+    const st = k => w => w.srs.state === k;
+    // Hàng đợi đã lưu, bỏ các từ đã học ở nơi khác; từ đang học lấy lại theo trạng thái thật
+    Q = { learn: Q.learn, rev: ws(S.Q.rev).filter(st('review')), nw: ws(S.Q.nw).filter(st('new')), cram: ws(S.Q.cram) };
+    history = (S.hist || []).map(snapIn).filter(Boolean); redo = (S.redo || []).map(snapIn).filter(Boolean); newRun = S.newRun || 0;
+    const c = S.cur && ST.words[S.cur];
+    if (!c || c.del) return false;
+    const inQ = [Q.learn, Q.rev, Q.nw, Q.cram].some(a => a.includes(c));
+    if (!inQ && !redo.length) return false;
+    cur = c; curKind = S.kind || (c.srs.state === 'new' ? 'new' : c.srs.state === 'learning' ? 'learn' : 'rev'); flipped = !!S.flipped;
+    render(); return true;
+  }
 
   function next() {
     const now = Date.now();
@@ -365,6 +389,8 @@ function Study(scope) {
     cur = pick; curKind = kind; flipped = false;
     render();
   }
+  const navHtml = () => `<div class="snav"><button class="btn sm ghost" onclick="Study.undo()" ${history.length ? '' : 'disabled'} title="Quay lại từ trước (phím ←)">‹ Từ trước</button>
+    <button class="btn sm ghost" onclick="Study.fwd()" ${redo.length || (cur && curKind !== 'learn') ? '' : 'disabled'} title="${redo.length ? 'Đi tiếp, giữ cách chấm cũ' : 'Bỏ qua, để từ này sau'} (phím →)">${redo.length ? 'Từ sau ›' : 'Bỏ qua ›'}</button></div>`;
   function cntHtml() {
     const now = Date.now();
     const c = k => ({ new: 'n', learn: 'l', rev: 'r', cram: 'r' }[curKind] === k ? ' cur' : '');
@@ -378,9 +404,10 @@ function Study(scope) {
         <p class="muted">Hôm nay: ${today().n} từ mới · ${today().r} lượt ôn</p>
         <div class="row wrap" style="justify-content:center;gap:8px">
           ${!['all', 'evening', 'idiom'].includes(scope) ? `<button class="btn" onclick="Study.more()">＋ Học thêm 10 từ mới</button><button class="btn ghost" onclick="go('study/browse:${scope}')">👀 Lật xem tự do</button>` : ''}
+          ${history.length ? `<button class="btn ghost" onclick="Study.undo()">‹ Từ trước</button>` : ''}
           <button class="btn ghost" onclick="go('play/quiz/${scope === 'evening' ? 'morning' : scope === 'all' ? 'today' : scope === 'idiom' ? 'idiom' : 'deck:' + scope}')">✏️ Làm bài tập</button>
         </div></div>`;
-      return;
+      keep(); return;
     }
     const w = cur;
     const opts = [1, 2, 3, 4].map(g => curKind === 'cram' && g > 1 ? 'giữ lịch' : fmtIvl(w.srs, schedule(w.srs, g)));
@@ -392,13 +419,13 @@ function Study(scope) {
         <button class="iconbtn" title="Đảo chiều thẻ" onclick="Study.flipDir()">⇄</button>
         <button class="iconbtn" title="Cài đặt mặt thẻ" onclick="FaceEd.open(ST.settings.dir, ()=>Study.rerender())">⚙︎</button>
         <button class="iconbtn" title="Sửa thẻ" onclick="WordEdit.open('${w.id}', ()=>Study.rerender())">✎</button>
-        ${history.length ? `<button class="iconbtn" title="Hoàn tác" onclick="Study.undo()">↶</button>` : ''}
       </div>
       <div class="scene"><div class="fc kind-${curKind} ${flipped ? 'flip' : ''}" id="fc" onclick="Study.flip()">
         <div class="face front">${renderFace(w, F.front)}<div class="hint">Chạm để lật thẻ</div></div>
         <div class="face back">${renderFace(w, F.back)}</div>
       </div></div>
-      <div id="act">${flipped ? gradesHtml(opts) : `<button class="btn primary block showbtn" onclick="Study.flip()">Xem đáp án</button>`}</div>`;
+      <div id="act">${flipped ? gradesHtml(opts) : `<button class="btn primary block showbtn" onclick="Study.flip()">Xem đáp án</button>`}</div>${navHtml()}`;
+    keep();
     if (!flipped && ST.settings.autoplay && F.front.includes('word')) TTS.speak(w.word);
     IMG.auto(w).then(ok => { if (ok && cur === w) $$(`[data-pic="${w.id}"]`).forEach(el => el.outerHTML = picHtml(w)); });
   }
@@ -412,25 +439,38 @@ function Study(scope) {
     $('#fc').classList.toggle('flip', flipped);
     const o = [1, 2, 3, 4].map(g => curKind === 'cram' && g > 1 ? 'giữ lịch' : fmtIvl(cur.srs, schedule(cur.srs, g)));
     $('#act').innerHTML = flipped ? gradesHtml(o) : `<button class="btn primary block showbtn" onclick="Study.flip()">Xem đáp án</button>`;
+    keep();
     const F = ST.settings.faces[dir()];
     if (flipped && ST.settings.autoplay && F.back.includes('word') && !F.front.includes('word')) TTS.speak(cur.word);
   };
-  Study.grade = g => {
+  Study.grade = (g, keepRedo) => {
     if (!cur || !flipped) return;
     const w = cur;
-    const snap = { w, srs: JSON.parse(JSON.stringify(w.srs)), Q: { learn: [...Q.learn], rev: [...Q.rev], nw: [...Q.nw], cram: [...Q.cram] }, day: { ...today() } };
+    if (!keepRedo) redo = [];
+    const snap = { w, srs: JSON.parse(JSON.stringify(w.srs)), Q: { learn: [...Q.learn], rev: [...Q.rev], nw: [...Q.nw], cram: [...Q.cram] }, day: { ...today() }, g, kind: curKind };
     const rm = arr => { const i = arr.indexOf(w); if (i >= 0) arr.splice(i, 1); };
     rm(Q.learn); rm(Q.rev); rm(Q.nw); rm(Q.cram);
     if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; w.srs.last = Date.now(); touch(w); save(); }
     else answer(w, g);
     if (w.srs.state === 'learning') Q.learn.push(w);
-    history.push(snap); if (history.length > 20) history.shift();
+    history.push(snap); if (history.length > 30) history.shift();
     next();
   };
+  // ‹ Từ trước: trả từ vừa chấm về như trước khi chấm (chấm lại được). Từ sau ›: đi tiếp với cách chấm cũ; nếu không có thì bỏ qua từ này, để sau
   Study.undo = () => {
     const s = history.pop(); if (!s) return;
+    if (cur || redo.length) redo.push({ ...s }); else redo.push(s);
     s.w.srs = s.srs; touch(s.w); Q = s.Q; ST.daily[dayKey()] = s.day; save();
-    cur = s.w; flipped = true; curKind = s.w.srs.state === 'new' ? 'new' : 'rev'; render();
+    cur = s.w; flipped = true; curKind = s.kind || (s.w.srs.state === 'new' ? 'new' : s.w.srs.state === 'learning' ? 'learn' : 'rev'); render();
+  };
+  Study.fwd = () => {
+    if (redo.length) { const s = redo.pop(); if (cur !== s.w) { cur = s.w; } flipped = true; Study.grade(s.g, true); return; }
+    if (!cur || curKind === 'learn') return;
+    const a = { new: Q.nw, rev: Q.rev, cram: Q.cram }[curKind]; if (!a) return;
+    const i = a.indexOf(cur); if (i >= 0) { a.splice(i, 1); a.push(cur); }
+    if (curKind === 'new') newRun = Math.max(0, newRun - 1);
+    if (a.length === 1) { toast('Chỉ còn từ này trong nhóm'); return; }
+    next();
   };
   Study.flipDir = () => { ST.settings.dir = dir() === 'kv' ? 'vk' : 'kv'; touch(ST.settings); save(); flipped = false; render(); toast(dir() === 'kv' ? 'Chiều thẻ: ' + LC.ab + ' → Việt' : 'Chiều thẻ: Việt → ' + LC.ab + ''); };
   Study.rerender = () => render();
@@ -443,10 +483,12 @@ function Study(scope) {
     if (Modal.isOpen()) return;
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipped ? Study.grade(3) : Study.flip(); }
     else if (flipped && /^[1-4]$/.test(e.key)) Study.grade(+e.key);
+    else if (e.key === 'ArrowLeft') Study.undo();
+    else if (e.key === 'ArrowRight') Study.fwd();
   };
   document.addEventListener('keydown', key);
   cleanup = () => document.removeEventListener('keydown', key);
-  next();
+  if (!restore()) next();
 }
 
 /* ---------- Lật xem tự do (không chấm điểm) ---------- */
