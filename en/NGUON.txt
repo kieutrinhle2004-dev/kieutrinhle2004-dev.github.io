@@ -1,0 +1,4 @@
+Nguồn dữ liệu tiếng Anh
+- en-ipa.txt: phiên âm IPA lấy từ ipa-dict (open-dict-data/ipa-dict, giấy phép MIT), lọc theo tần suất (wordfreq) và danh sách CEFR; giọng Anh suy ra từ bản Mỹ + en_UK.
+- en-cefr.txt: cấp độ CEFR từ CEFR-J Wordlist (Tono Lab, Tokyo University of Foreign Studies) và Octanove Vocabulary Profile C1/C2 (CC BY-SA 4.0).
+- en-seed.js, en-write.js, en-speak.js: từ vựng, câu ví dụ, bài mẫu IELTS do Claude soạn cho app.

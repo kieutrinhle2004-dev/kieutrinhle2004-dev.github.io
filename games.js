@@ -12,7 +12,7 @@ const SOURCES = {
   morning: ['Từ mới sáng nay', () => allWords().filter(firstToday), 1],
   star: ['⭐ Đánh dấu ôn lại', () => allWords().filter(w => w.star)],
   hard: ['Từ hay quên, hay sai', () => allWords().filter(w => (w.srs.lapses || 0) + (w.wrong || 0) > 0), 1],
-  idiom: ['🀄 Thành ngữ', () => allWords().filter(isIdiom), LANG === 'zh' ? 0 : 1]
+  idiom: [IDM.ic + ' ' + IDM.name, () => allWords().filter(isIdiom), LANG !== 'ko' ? 0 : 1]
 };
 function srcWords(src) {
   if (src && src.startsWith('deck:')) return wordsOf(src.slice(5));
@@ -115,7 +115,7 @@ function Quiz(words, back, onlyType, mix, src) {
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
       <div class="card qbox"><button class="qstar abs ${w.star ? 'on' : ''}" title="Đánh dấu từ này cần ôn lại" onclick="Quiz.star(this)">${w.star ? '★' : '☆'}</button>${body}
         ${t === 'trans' ? `<textarea class="inp ko" id="ans" rows="2" autocomplete="off" autocapitalize="off" placeholder="Gõ câu ${LC.name}… (Enter để xem đáp án)" style="margin-top:16px;font-size:18px"></textarea><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra <span class="kbd">Enter</span></button>`
-        : t === 'type' ? `<input class="inp ko" id="ans" autocomplete="off" autocapitalize="off" placeholder="${LANG === 'zh' ? 'Gõ chữ Hán hoặc pinyin…' : 'Gõ ' + LC.name + '…'}" style="margin-top:16px;font-size:20px;text-align:center" onkeydown="if(event.key==='Enter')Quiz.check()"><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra</button>`
+        : t === 'type' ? `<input class="inp ko" id="ans" autocomplete="off" autocapitalize="off" placeholder="${LANG === 'zh' ? 'Gõ chữ Hán hoặc pinyin…' : 'Gõ ' + LC.name + '…'}" ${LANG === 'en' ? 'autocorrect="off" spellcheck="false"' : ''} style="margin-top:16px;font-size:20px;text-align:center" onkeydown="if(event.key==='Enter')Quiz.check()"><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra</button>`
         : `<div class="opts">${opts.map(o => `<button class="opt ${t === 'ko2vi' ? '' : 'ko'}" data-v="${esc(o)}" onclick="Quiz.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="fb" style="margin-top:12px"></div></div>`;
     if (t === 'type' || t === 'trans') setTimeout(() => $('#ans') && $('#ans').focus(), 100);
@@ -124,7 +124,7 @@ function Quiz(words, back, onlyType, mix, src) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
     if (!qs[i].retry) { if (ok) score++; else { wrongs.push(w); markWrong(w); } }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
-      <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
+      <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
       ${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">⌘</span></button>` : ''}
       <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
@@ -141,7 +141,7 @@ function Quiz(words, back, onlyType, mix, src) {
   };
   Quiz.check = () => {
     const inp = $('#ans'); if (!inp || inp.disabled) return;
-    const { w, t, e } = qs[i]; const norm = s => s.replace(/[\s.?!\-~]/g, '').replace(/\(.*?\)/g, '');
+    const { w, t, e } = qs[i]; const norm = s => (LANG === 'en' ? s.toLowerCase().replace(/[’']/g, '').replace(/\b(sb|sth|someone|something|somebody|one's|ones)\b/g, '') : s).replace(/\(.*?\)/g, '').replace(/[\s.?!\-~,]/g, '');
     if (t === 'trans') {
       const sim = similarity(inp.value, e.ko); const ok = sim >= 0.85;
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';

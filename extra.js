@@ -1,10 +1,12 @@
-/* ===== Bản tiếng Trung – đợt 2: Luyện đọc, Luyện dịch, Viết email, Đề thi nói =====
+/* ===== Bản tiếng Trung / tiếng Anh: Luyện đọc, Luyện dịch, Viết (email / IELTS Writing), Nói =====
    Bài đọc lưu ở ST.readings, bộ dịch ở ST.trans.sets, dấu sao ST.tstar, điểm ST.tstat
    (cùng tên trường với bản tiếng Hàn nhưng nằm trong dữ liệu riêng của tiếng Trung, đồng bộ với tiền tố zh~). */
 'use strict';
 const ZX = {
   // Tách câu tiếng Trung (giữ dấu câu và ngoặc đóng)
-  sents(text) { return (String(text).match(/[^。！？!?…；;\n]+[。！？!?…；;]*[”’」』）)]*|[。！？!?…]+/g) || []).map(s => s.trim()).filter(s => s && /[^\s。！？!?…；;”’」』）)]/.test(s)); },
+  sents(text) {
+    if (LANG === 'en') return (String(text).match(/[^.!?…\n]+(?:[.!?…]+["'”’)\]]*|$)/g) || []).map(s => s.trim()).filter(s => /[A-Za-z0-9]/.test(s));
+    return (String(text).match(/[^。！？!?…；;\n]+[。！？!?…；;]*[”’」』）)]*|[。！？!?…]+/g) || []).map(s => s.trim()).filter(s => s && /[^\s。！？!?…；;”’」』）)]/.test(s)); },
   SPK: /^([^\s:：]{1,10})\s*[：:]\s*/,
   paras(text) {
     return String(text).replace(/\r/g, '').split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => {
@@ -15,7 +17,9 @@ const ZX = {
   norm(s) { return String(s || '').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, ''); },
   sim(a, b) { a = this.norm(a); b = this.norm(b); if (!a || !b) return 0; return 1 - lev(a, b) / Math.max(a.length, b.length); },
   // Chữ Hán → HTML tra từ được (mỗi câu một khối data-lk)
-  look(text) { return `<span data-lk="${esc(text)}" data-lv="">${ZH.lookHtml(text)}</span>`; },
+  look(text) { return `<span data-lk="${esc(text)}" data-lv="">${LX.lookHtml(text)}</span>`; },
+  // Câu thuộc tiếng đang học (không phải tiếng Việt)?
+  tgt(t) { return LANG === 'en' ? /[A-Za-z]/.test(t) && !/[À-ỹđĐ]/.test(t) : /[\u3400-\u9fff]/.test(t); },
   lookMulti(text) { return String(text).split('\n').map(l => this.look(l)).join('<br>'); },
   // Đọc lần lượt nhiều câu
   playing: null,
@@ -32,7 +36,7 @@ const ZX = {
     this._btn = btn; this._mark = mark;
   },
   stop() { this.playing = null; speechSynthesis.cancel(); if (this._btn) this._btn.textContent = this._btn.dataset.t || '🔊 Nghe cả bài'; this._mark && this._mark(-1); },
-  pyBtn() { return `<label class="pytog small"><input type="checkbox" ${ST.settings.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"> Pinyin</label>`; },
+  pyBtn() { if (LANG === 'en') return ''; return `<label class="pytog small"><input type="checkbox" ${ST.settings.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"> Pinyin</label>`; },
   newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); },
 };
 
@@ -42,7 +46,7 @@ function ZRead(id) {
   if (id) return ZReadArt(id);
   const rs = zReads(); const tags = {}; rs.forEach(r => (tags[r.tag || 'Bài đọc khác'] = tags[r.tag || 'Bài đọc khác'] || []).push(r));
   app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
-    <div class="note small">Chị dán bài đọc (báo, tài liệu chuyên ngành…) hoặc lấy chữ từ file PDF/txt. Khi đọc: chạm vào từ để xem pinyin, Hán Việt, nghĩa và lưu từ; chạm vào câu để nghe và xem bản dịch.</div>
+    <div class="note small">Chị dán bài đọc (báo, tài liệu chuyên ngành…) hoặc lấy chữ từ file PDF/txt. Khi đọc: chạm vào từ để xem ${LANG === 'en' ? 'phiên âm IPA, cấp độ' : 'pinyin, Hán Việt'}, nghĩa và lưu từ; chạm vào câu để nghe và xem bản dịch.</div>
     ${Object.entries(tags).map(([t, list]) => `<div class="cat-h"><h3>${esc(t)}</h3><span class="small muted">${list.length} bài</span></div>
       <div class="sq-grid">${list.map((r, i) => `<button class="rsq" style="--dc:${DECK_COLORS[i % DECK_COLORS.length]}" onclick="go('zread/${r.id}')">
         ${(ST.rstat || {})[r.id] ? `<span class="due" style="background:#d9f0df;color:#3f8a55">✓ đã đọc</span>` : ''}
@@ -57,7 +61,7 @@ function ZReadArt(id) {
     <div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="ZX.play(ZReadArt.s, this, ZReadArt.mark)">🔊 Nghe cả bài</button>${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button></div>
     <div class="card rart"><h2 class="zhw center" style="margin:4px 0 2px">${esc(r.title)}</h2>
-      <div id="rbody" class="rbody zhbody look">${P.map(p => `<p class="${p.sp ? 'rdl sp' + (spk.indexOf(p.sp) % 2) : ''}">${p.sp ? `<span class="rsp">${esc(p.sp)}</span>` : ''}<span class="rln">${p.ss.map(s => { const i = k++; return `<span class="rsent" data-i="${i}" data-lk="${esc(s)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${ZH.lookHtml(s)}</span><span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join('')}</span></p>`).join('')}</div>
+      <div id="rbody" class="rbody zhbody look">${P.map(p => `<p class="${p.sp ? 'rdl sp' + (spk.indexOf(p.sp) % 2) : ''}">${p.sp ? `<span class="rsp">${esc(p.sp)}</span>` : ''}<span class="rln">${p.ss.map(s => { const i = k++; return `<span class="rsent" data-i="${i}" data-lk="${esc(s)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${LX.lookHtml(s)}</span>${LANG === 'en' ? ' ' : ''}<span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join('')}</span></p>`).join('')}</div>
       <div class="small muted center" style="margin-top:10px">Chạm vào câu để nghe và xem bản dịch máy (che mờ, chạm để hiện) · chạm vào từ để tra</div></div>
     <div class="center" style="margin-top:12px"><button class="btn ${(ST.rstat || {})[id] ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${(ST.rstat || {})[id] ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
@@ -86,7 +90,7 @@ const ZReadEdit = {
     const tags = [...new Set(zReads().map(x => x.tag).filter(Boolean))];
     Modal.open(`<h3>${r ? 'Sửa bài đọc' : 'Thêm bài đọc'}</h3>
       <div class="field"><label>Tiêu đề</label><input class="inp" id="re_t" value="${esc(r ? r.title : '')}" placeholder="Ví dụ: 中国经济的新动能"></div>
-      <div class="field"><label>Chủ đề / chuyên ngành</label><input class="inp" id="re_tag" list="re_tags" value="${esc(r ? r.tag || '' : '')}" placeholder="VD: Kinh tế – Thương mại"><datalist id="re_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
+      <div class="field"><label>${LANG === 'en' ? 'Chủ đề' : 'Chủ đề / chuyên ngành'}</label><input class="inp" id="re_tag" list="re_tags" value="${esc(r ? r.tag || '' : '')}" placeholder="${LANG === 'en' ? 'VD: Công việc' : 'VD: Kinh tế – Thương mại'}"><datalist id="re_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
       <div class="field"><label class="btn sm ghost">📄 Lấy chữ từ file PDF hoặc txt<input type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden onchange="ReadPdf.pick(this.files[0])"></label> <span id="re_fn" class="small muted"></span><div id="re_pdf" class="card" hidden style="margin-top:8px"></div></div>
       <div class="field"><label>Nội dung (dòng "A：…" sẽ hiện thành hội thoại)</label><textarea class="inp" id="re_x" rows="9">${esc(r ? r.text : '')}</textarea></div>
       <div class="row"><button class="btn primary block grow" onclick="ZReadEdit.save()">Lưu</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>
@@ -121,7 +125,7 @@ function ZTSet(id) {
   const S = ST.tstar || {};
   app().innerHTML = `${topBar(esc(s.title), 'ztrans', `<button class="iconbtn" onclick="ZTImport.edit('${id}')" title="Sửa">⋯</button>`)}
     ${s.mt ? `<div class="note small">Đáp án tiếng Việt của bài này là bản dịch máy, chỉ để tham khảo.</div>` : ''}
-    <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztplay/${id}')">Việt → Trung</button><button class="btn primary grow" onclick="ztDir='zv';go('ztplay/${id}')">Trung → Việt</button></div>
+    <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztplay/${id}')">Việt → ${LC.ab}</button><button class="btn primary grow" onclick="ztDir='zv';go('ztplay/${id}')">${LC.ab} → Việt</button></div>
     <div class="card">${s.items.map(it => `<div class="ztrow"><button class="star ${S[id + ':' + it.n] ? 'on' : ''}" onclick="ztStar('${id}',${it.n},this)">${S[id + ':' + it.n] ? '★' : '☆'}</button><div class="grow"><div class="zhw">${ZX.lookMulti(it.ko)}</div><div class="small muted" style="white-space:pre-line">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
 }
 function ztStar(sid, n, el) {
@@ -140,11 +144,11 @@ function ZTPlay(src) {
   const vz = () => ztDir === 'vz';
   const draw = () => {
     const it = items[i]; const k = it.set + ':' + it.n; const on = (ST.tstar || {})[k];
-    app().innerHTML = `${topBar(esc(title), back, `<div class="seg"><button class="${vz() ? 'on' : ''}" onclick="ztDir='vz';ZTPlay.r()">Việt→Trung</button><button class="${vz() ? '' : 'on'}" onclick="ztDir='zv';ZTPlay.r()">Trung→Việt</button></div>`)}
+    app().innerHTML = `${topBar(esc(title), back, `<div class="seg"><button class="${vz() ? 'on' : ''}" onclick="ztDir='vz';ZTPlay.r()">Việt→${LC.ab}</button><button class="${vz() ? '' : 'on'}" onclick="ztDir='zv';ZTPlay.r()">${LC.ab}→Việt</button></div>`)}
       <div class="card qbox">
-        <div class="row" style="justify-content:space-between"><span class="small muted">${vz() ? 'Dịch sang tiếng Trung' : 'Dịch sang tiếng Việt'} · ${i + 1}/${items.length}</span><button class="star ${on ? 'on' : ''}" onclick="ztStar('${it.set}',${it.n},this)" title="Đánh dấu ôn lại">${on ? '★' : '☆'}</button></div>
+        <div class="row" style="justify-content:space-between"><span class="small muted">${vz() ? 'Dịch sang ' + LC.name : 'Dịch sang tiếng Việt'} · ${i + 1}/${items.length}</span><button class="star ${on ? 'on' : ''}" onclick="ztStar('${it.set}',${it.n},this)" title="Đánh dấu ôn lại">${on ? '★' : '☆'}</button></div>
         <div class="qprompt s ${vz() ? '' : 'zhw'}" style="text-align:left;white-space:pre-line">${vz() ? esc(it.vi) : ZX.lookMulti(it.ko)} ${vz() ? '' : `<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button>`}</div>
-        <textarea class="inp" id="zans" rows="${it.ko.length > 60 ? 5 : 2}" style="margin-top:12px;font-size:18px" placeholder="${vz() ? 'Gõ bản dịch tiếng Trung (chữ Hán)…' : 'Gõ bản dịch tiếng Việt…'} (Enter để xem đáp án, Shift+Enter xuống dòng)"></textarea>
+        <textarea class="inp" id="zans" rows="${it.ko.length > 60 ? 5 : 2}" style="margin-top:12px;font-size:18px" placeholder="${vz() ? (LANG === 'en' ? 'Gõ bản dịch tiếng Anh…' : 'Gõ bản dịch tiếng Trung (chữ Hán)…') : 'Gõ bản dịch tiếng Việt…'} (Enter để xem đáp án, Shift+Enter xuống dòng)"></textarea>
         <div id="zfb"></div>
         <div id="zbtn" class="row" style="margin-top:10px"><button class="btn primary block grow" onclick="ZTPlay.check()">Xem đáp án <span class="kbd">Enter</span></button></div>
       </div>`;
@@ -186,7 +190,7 @@ const ZTImport = {
     Modal.open(`<h3>Thêm bài luyện dịch</h3>
       <div class="seg" style="margin-bottom:10px">${Object.entries(ZT_KIND).map(([k, v]) => `<button class="${k === this.kind ? 'on' : ''}" onclick="ZTImport.kind='${k}';$$('#ztk button').forEach(b=>b.classList.toggle('on',b.dataset.k==='${k}'));ZTImport.help()" data-k="${k}">${v[1]}</button>`).join('')}</div>
       <div class="field"><label>Tên bài</label><input class="inp" id="zt_t" placeholder="VD: Hợp đồng thương mại – bài 1"></div>
-      <div class="field"><label>Chủ đề / chuyên ngành</label><input class="inp" id="zt_g" list="zt_tags" placeholder="VD: Kinh tế – Thương mại"><datalist id="zt_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
+      <div class="field"><label>${LANG === 'en' ? 'Chủ đề' : 'Chủ đề / chuyên ngành'}</label><input class="inp" id="zt_g" list="zt_tags" placeholder="${LANG === 'en' ? 'VD: Công việc' : 'VD: Kinh tế – Thương mại'}"><datalist id="zt_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
       <div class="field"><label class="btn sm ghost">📄 Chọn file txt, Excel, CSV<input type="file" accept=".txt,.csv,.xlsx,text/plain,text/csv" hidden onchange="ZTImport.file(this.files[0])"></label></div>
       <div class="field"><label>Nội dung</label><textarea class="inp" id="zt_x" rows="9"></textarea><div id="zt_help" class="small muted" style="margin-top:4px"></div></div>
       <div id="zt_prev" class="small"></div>
@@ -196,8 +200,8 @@ const ZTImport = {
   },
   help() {
     const h = $('#zt_help'); if (!h) return;
-    h.innerHTML = this.kind === 'cau' ? 'Mỗi dòng một câu: <b>câu tiếng Trung | bản dịch tiếng Việt</b> (hoặc cách bằng Tab). Cũng có thể dòng tiếng Trung rồi dòng tiếng Việt ngay dưới.'
-      : 'Mỗi ' + (this.kind === 'doan' ? 'đoạn văn' : 'đoạn hội thoại') + ' cách nhau bằng <b>một dòng trống</b>. Trong mỗi phần: các dòng tiếng Trung trước, các dòng tiếng Việt sau.' + (this.kind === 'hoithoai' ? ' Dòng hội thoại viết "A：…".' : '');
+    h.innerHTML = this.kind === 'cau' ? `Mỗi dòng một câu: <b>câu ${LC.name} | bản dịch tiếng Việt</b> (hoặc cách bằng Tab). Cũng có thể dòng ${LC.name} rồi dòng tiếng Việt ngay dưới.`
+      : 'Mỗi ' + (this.kind === 'doan' ? 'đoạn văn' : 'đoạn hội thoại') + ' cách nhau bằng <b>một dòng trống</b>. Trong mỗi phần: các dòng ' + LC.name + ' trước, các dòng tiếng Việt sau.' + (this.kind === 'hoithoai' ? ' Dòng hội thoại viết "A：…".' : '');
     this.preview();
   },
   async file(f) {
@@ -211,7 +215,7 @@ const ZTImport = {
     this.preview();
   },
   parse(text, kind) {
-    const han = s => /[\u3400-\u9fff]/.test(s);
+    const han = s => ZX.tgt(s);
     text = String(text).replace(/\r/g, '');
     if (kind === 'cau') {
       const out = []; const L = text.split('\n').map(l => l.trim()).filter(Boolean);
@@ -221,6 +225,7 @@ const ZTImport = {
         if (m.length >= 2 && !han(m[0]) && han(m[1])) { out.push({ ko: m[1].trim(), vi: m[0].trim() }); continue; }
         if (han(l) && L[j + 1] && !han(L[j + 1])) { out.push({ ko: l, vi: L[j + 1] }); j++; continue; }
         if (!han(l) && L[j + 1] && han(L[j + 1])) { out.push({ ko: L[j + 1], vi: l }); j++; continue; }
+        if (LANG === 'en') { const e = KParser.splitExample(l); if (e && e.ko && e.vi) out.push({ ko: e.ko, vi: e.vi }); continue; }
         const s = l.match(/^(.*[\u3400-\u9fff][。！？!?”）)]*)\s*[-–—:]?\s*([^\u3400-\u9fff]+)$/); if (s) out.push({ ko: s[1].trim(), vi: s[2].trim() });
       }
       return out.filter(x => x.ko).map((x, k) => ({ n: k + 1, ...x }));
@@ -249,8 +254,9 @@ const ZTImport = {
 };
 
 /* ---------- Viết email công việc ---------- */
-const ZH_MAIL = () => self.ZH_EMAIL || [];
+const ZH_MAIL = () => (LANG === 'en' ? self.EN_WRITE : self.ZH_EMAIL) || [];
 function ZMail(i) {
+  if (LANG === 'en') return EWrite(i);
   const L = ZH_MAIL();
   if (i == null || i === '') {
     app().innerHTML = `${topBar('Viết email công việc')}
@@ -271,8 +277,9 @@ function ZMail(i) {
 }
 
 /* ---------- Đề thi nói HSK (nghị luận) ---------- */
-const ZH_SPK = () => self.ZH_SPEAK || [];
+const ZH_SPK = () => (LANG === 'en' ? self.EN_SPEAK : self.ZH_SPEAK) || [];
 function ZSpeak(i) {
+  if (LANG === 'en') return ESpeak(i);
   const L = ZH_SPK();
   if (i == null || i === '') {
     app().innerHTML = `${topBar('Đề thi nói HSK')}
@@ -304,10 +311,11 @@ function ZSpeak(i) {
 // Ghi âm: lưu bản ghi gần nhất của mỗi đề trong IndexedDB của máy này (không đồng bộ)
 const ZRec = {
   keys: new Set(), _scanned: false,
-  async scan() { if (this._scanned) return false; this._scanned = true; let ch = false; for (let k = 0; k < ZH_SPK().length; k++) { try { if (await IDB.get('zh-rec-' + k)) { this.keys.add(k); ch = true; } } catch (e) { } } return ch; },
+  P: LANG + '-rec-',
+  async scan() { if (this._scanned) return false; this._scanned = true; let ch = false; for (let k = 0; k < ZH_SPK().length; k++) { try { if (await IDB.get(this.P + k)) { this.keys.add(k); ch = true; } } catch (e) { } } return ch; },
   has(k) { return this.keys.has(k); },
-  async get(k) { try { return await IDB.get('zh-rec-' + k); } catch (e) { return null; } },
-  async put(k, v) { try { await IDB.set('zh-rec-' + k, v); this.keys.add(k); } catch (e) { console.warn(e); } },
+  async get(k) { try { return await IDB.get(this.P + k); } catch (e) { return null; } },
+  async put(k, v) { try { await IDB.set(this.P + k, v); this.keys.add(k); } catch (e) { console.warn(e); } },
 };
 const ZSp = {
   i: 0, timer: null, rec: null, chunks: [],
@@ -324,6 +332,7 @@ const ZSp = {
   },
   start() {
     ST.settings.spPrep = +$('#zs_p').value; ST.settings.spTalk = +$('#zs_s').value; save();
+    if (!ST.settings.spPrep) return this.talkNow();
     $('#zsp').classList.add('prep');
     this.tick(ST.settings.spPrep * 60, '⏳ Đang chuẩn bị… (bấm "Nói ngay" nếu đã sẵn sàng)', () => this.talkNow());
   },
@@ -351,3 +360,114 @@ const ZSp = {
     if (!silent) { const st = $('#zs_st'); if (st) st.textContent = 'Đã dừng. Nghe lại bản ghi bên dưới, so với bài mẫu.'; }
   }
 };
+
+/* ===== Tiếng Anh: IELTS Writing (Task 1, Task 2) ===== */
+// Biểu đồ đơn giản (SVG) cho Writing Task 1 Academic: {type:'bar'|'line'|'table'|'pie', title, unit, labels, series:[{name,data}]}
+function ewChart(c) {
+  if (!c) return '';
+  const COL = ['#4a7fc1', '#e28b80', '#6bb39a', '#e0b04a', '#9b7ec9', '#7f8c8d'];
+  if (c.type === 'table') return `<div class="small" style="font-weight:700;margin:4px 0">${esc(c.title)}</div><div style="overflow-x:auto"><table class="prev ewtab"><tr><th></th>${c.labels.map(l => `<th>${esc(l)}</th>`).join('')}</tr>${c.series.map(s => `<tr><th>${esc(s.name)}</th>${s.data.map(v => `<td>${esc(String(v))}</td>`).join('')}</tr>`).join('')}</table></div>${c.unit ? `<div class="small muted">${esc(c.unit)}</div>` : ''}`;
+  if (c.type === 'pie') {
+    return `<div class="small" style="font-weight:700;margin:4px 0">${esc(c.title)}</div><div class="row wrap" style="gap:14px;justify-content:center">${c.series.map(s => { let a0 = -Math.PI / 2; const tot = s.data.reduce((x, y) => x + y, 0);
+      const arcs = s.data.map((v, k) => { const a1 = a0 + v / tot * 2 * Math.PI; const big = a1 - a0 > Math.PI ? 1 : 0; const p = `M60,60 L${60 + 55 * Math.cos(a0)},${60 + 55 * Math.sin(a0)} A55,55 0 ${big} 1 ${60 + 55 * Math.cos(a1)},${60 + 55 * Math.sin(a1)} Z`; const am = (a0 + a1) / 2; a0 = a1; return `<path d="${p}" fill="${COL[k % 6]}" stroke="#fff"/><text x="${60 + 36 * Math.cos(am)}" y="${64 + 36 * Math.sin(am)}" font-size="10" text-anchor="middle" fill="#fff">${v}%</text>`; }).join('');
+      return `<div class="center"><svg viewBox="0 0 120 120" width="150">${arcs}</svg><div class="small">${esc(s.name)}</div></div>`; }).join('')}</div><div class="row wrap small" style="gap:10px;justify-content:center">${c.labels.map((l, k) => `<span><span style="display:inline-block;width:10px;height:10px;background:${COL[k % 6]};border-radius:2px"></span> ${esc(l)}</span>`).join('')}</div>`;
+  }
+  const W = 560, H = 260, L = 46, B = 34, T = 14, R = 10; const all = c.series.flatMap(s => s.data); const max = Math.max(...all) * 1.1 || 1;
+  const step = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / step) * step; const tick = top / 5;
+  const x0 = L, w = W - L - R, h = H - T - B, n = c.labels.length;
+  let g = '';
+  for (let v = 0; v <= top + 1e-9; v += tick) { const y = T + h - v / top * h; g += `<line x1="${x0}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#e6e1dc"/><text x="${x0 - 6}" y="${y + 4}" font-size="11" text-anchor="end" fill="#8a7f78">${+v.toFixed(2)}</text>`; }
+  c.labels.forEach((l, k) => { g += `<text x="${x0 + (k + .5) * w / n}" y="${H - 12}" font-size="11" text-anchor="middle" fill="#5a504a">${esc(l)}</text>`; });
+  if (c.type === 'line') c.series.forEach((s, j) => { const pts = s.data.map((v, k) => `${x0 + (k + .5) * w / n},${T + h - v / top * h}`); g += `<polyline points="${pts.join(' ')}" fill="none" stroke="${COL[j % 6]}" stroke-width="2.5"/>` + pts.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="3.5" fill="${COL[j % 6]}"/>`).join(''); });
+  else { const bw = w / n * 0.8 / c.series.length; c.series.forEach((s, j) => s.data.forEach((v, k) => { const x = x0 + k * w / n + w / n * 0.1 + j * bw; const y = T + h - v / top * h; g += `<rect x="${x}" y="${y}" width="${bw - 2}" height="${T + h - y}" fill="${COL[j % 6]}" rx="2"/>`; })); }
+  return `<div class="small" style="font-weight:700;margin:4px 0">${esc(c.title)}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:620px;background:#fff;border-radius:10px">${g}</svg>
+    <div class="row wrap small" style="gap:12px;justify-content:center">${c.series.map((s, j) => `<span><span style="display:inline-block;width:12px;height:12px;background:${COL[j % 6]};border-radius:3px"></span> ${esc(s.name)}</span>`).join('')}${c.unit ? `<span class="muted">(${esc(c.unit)})</span>` : ''}</div>`;
+}
+const EW_COUNT = t => (String(t).match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+function EWrite(i) {
+  const L = ZH_MAIL();
+  if (i == null || i === '') {
+    const grp = t => L.map((m, k) => [m, k]).filter(([m]) => m.task === t);
+    const card = ([m, k]) => { const d = (ST.wdraft || {})[m.id]; return `<button class="rsq" style="--dc:${DECK_COLORS[k % DECK_COLORS.length]}" onclick="go('zmail/${k}')">${d && d.x ? `<span class="due" style="background:#e4edf8;color:#2f5f9e">✍️ ${EW_COUNT(d.x)} từ</span>` : ''}<span class="rno">${m.task === 1 ? 'Task 1' : 'Task 2'} · Đề ${k + 1}</span><span class="rt">${esc(m.t)}</span><span class="rtag">${esc(m.g)}</span></button>`; };
+    app().innerHTML = `${topBar('IELTS Writing')}
+      <div class="note small">Mỗi đề có: đề bài, dàn ý, bài mẫu (band 6–6.5) kèm bản dịch, cụm từ hay dùng. Chị tự viết bài trong ô <b>Bài của tôi</b> (có đếm từ, bấm giờ, tự lưu) rồi so với bài mẫu. Có thêm bài luyện dịch bài mẫu Việt → Anh.</div>
+      <div class="cat-h"><h3>Task 2 – Nghị luận (250 từ, 40 phút)</h3><span class="small muted">${grp(2).length} đề</span></div><div class="sq-grid">${grp(2).map(card).join('')}</div>
+      <div class="cat-h"><h3>Task 1 (150 từ, 20 phút)</h3><span class="small muted">${grp(1).length} đề</span></div><div class="sq-grid">${grp(1).map(card).join('')}</div>`;
+    return;
+  }
+  const m = L[+i]; if (!m) return go('zmail');
+  const d = (ST.wdraft || {})[m.id] || {}; const need = m.task === 1 ? 150 : 250; const mins = m.task === 1 ? 20 : 40;
+  let paras = []; m.s.forEach((p, k) => { if (!k || p[2]) paras.push([]); paras[paras.length - 1].push(p); });
+  app().innerHTML = `${topBar((m.task === 1 ? 'Task 1' : 'Task 2') + ' · Đề ' + (+i + 1), 'zmail')}
+    <div class="card"><div class="eyebrow">Đề bài · ${esc(m.g)}</div><div style="font-size:17px;font-weight:600;line-height:1.6;margin:6px 0">${m.q.split('\n').map(l => ZX.look(l)).join('<br>')}</div>
+      ${m.chart ? `<div style="margin:10px 0">${ewChart(m.chart)}</div>` : ''}
+      <details class="mt"><summary>Dịch đề</summary><div class="small" style="line-height:1.7;white-space:pre-line">${esc(m.qv)}</div></details></div>
+    <div class="card" id="zsp"><div class="row" style="justify-content:space-between;align-items:center"><div class="eyebrow">Bài của tôi</div><span class="small" id="ew_n"></span></div>
+      <div class="row" style="gap:8px;margin:8px 0;align-items:center;justify-content:center"><span class="zclock" id="zs_c" style="font-size:28px;margin:0">${String(mins).padStart(2, '0')}:00</span><button class="btn sm primary" onclick="EW.start(${mins})">▶ Bấm giờ ${mins} phút</button><button class="btn sm ghost" onclick="EW.stop()">⏹</button></div>
+      <textarea class="inp" id="ew_x" rows="12" style="font-size:16px;line-height:1.6" placeholder="Viết bài của chị ở đây… (tự lưu)" oninput="EW.input()">${esc(d.x || '')}</textarea>
+      <div class="small muted" id="zs_st" style="margin-top:4px">Yêu cầu tối thiểu ${need} từ.</div></div>
+    <div class="card"><div class="eyebrow">Dàn ý</div><ol class="zout">${m.o.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
+    <div class="card"><div class="row" style="justify-content:space-between"><div class="eyebrow">Bài mẫu · ${EW_COUNT(m.s.map(p => p[0]).join(' '))} từ</div><button class="btn sm" data-t="🔊 Nghe" onclick="ZX.play(ZMail.ss, this)">🔊 Nghe</button></div>
+      <div class="mailbox" style="line-height:1.8;font-size:16.5px">${paras.map(pp => `<p>${pp.map(p => ZX.look(p[0])).join(' ')}</p>`).join('')}</div>
+      <details class="mt"><summary>Bản dịch tiếng Việt</summary><div class="small" style="line-height:1.7">${paras.map(pp => `<p style="margin:4px 0">${pp.map(p => esc(p[1])).join(' ')}</p>`).join('')}</div></details></div>
+    <div class="card"><div class="eyebrow">Cụm từ hay dùng</div>${m.ph.map(p => `<div class="ztrow"><div class="grow"><b>${ZX.look(p[0])}</b><div class="small muted">${esc(p[1])}</div></div></div>`).join('')}</div>
+    <div class="row" style="gap:10px;margin-top:4px"><button class="btn primary block grow" onclick="ztDir='vz';go('ztplay/mail:${i}')">✏️ Luyện dịch bài mẫu Việt → Anh</button></div>`;
+  ZMail.ss = m.s.map(p => p[0]); EW.id = m.id; EW.need = need; EW.input(true);
+  cleanup = () => { ZX.stop(); EW.stop(true); EW.flush(); };
+}
+const EW = {
+  id: '', need: 250, timer: null, t: null,
+  input(first) {
+    const x = $('#ew_x'); if (!x) return; const n = EW_COUNT(x.value); const e = $('#ew_n');
+    if (e) { e.textContent = n + ' từ'; e.style.color = n >= this.need ? 'var(--green)' : ''; e.style.fontWeight = n >= this.need ? '700' : ''; }
+    if (first) return; clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 800);
+  },
+  flush() {
+    clearTimeout(this.t); const x = $('#ew_x'); if (!x || !this.id) return;
+    ST.wdraft = ST.wdraft || {}; const o = ST.wdraft[this.id] || {}; if ((o.x || '') === x.value) return;
+    ST.wdraft[this.id] = { x: x.value, n: EW_COUNT(x.value), u: Date.now() }; save();
+  },
+  start(m) {
+    clearInterval(this.timer); let left = m * 60; const c = $('#zs_c'), st = $('#zs_st');
+    const show = () => { if (c) c.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); };
+    show(); if (st) st.textContent = '⏳ Đang tính giờ… viết xong bấm ⏹'; $('#ew_x').focus();
+    this.timer = setInterval(() => { left--; show(); if (left <= 0) { this.stop(); const s = $('#zs_st'); if (s) s.textContent = '⏰ Hết giờ! Đếm số từ và so với bài mẫu nhé.'; } }, 1000);
+  },
+  stop(silent) { clearInterval(this.timer); this.timer = null; if (!silent) { const s = $('#zs_st'); if (s && !/Hết giờ/.test(s.textContent)) s.textContent = 'Đã dừng giờ.'; } }
+};
+
+/* ===== Tiếng Anh: IELTS Speaking (Part 1, 2, 3) ===== */
+function ESpeak(i) {
+  const L = ZH_SPK();
+  const PN = { 1: 'Part 1 – Giới thiệu và phỏng vấn', 2: 'Part 2 – Nói theo thẻ đề (1 phút chuẩn bị, 2 phút nói)', 3: 'Part 3 – Thảo luận' };
+  if (i == null || i === '') {
+    app().innerHTML = `${topBar('IELTS Speaking')}
+      <div class="note small">Mỗi đề có câu hỏi, câu trả lời mẫu (band 6–6.5) kèm bản dịch và cụm từ hay dùng. Luyện: bấm giờ chuẩn bị rồi nói, app ghi âm để chị nghe lại.</div>
+      ${[1, 2, 3].map(p => { const g = L.map((m, k) => [m, k]).filter(([m]) => m.part === p); return `<div class="cat-h"><h3>${PN[p]}</h3><span class="small muted">${g.length} đề</span></div>
+      <div class="sq-grid">${g.map(([m, k]) => `<button class="rsq" style="--dc:${DECK_COLORS[(k + p) % DECK_COLORS.length]}" onclick="go('zspeak/${k}')"><span class="rno">Part ${p}${ZRec.has(k) ? ' · 🎙️' : ''}</span><span class="rt">${esc(m.t || m.q)}</span><span class="rtag">${esc(m.g)}</span></button>`).join('')}</div>`; }).join('')}`;
+    ZRec.scan().then(ch => ch && route());
+    return;
+  }
+  const m = L[+i]; if (!m) return go('zspeak');
+  const p = m.part; const prep = p === 2 ? 1 : 0, talk = p === 2 ? 2 : p === 1 ? 2 : 4;
+  const sel = (id, opts, v) => `<select class="inp" id="${id}" style="width:auto">${opts.map(x => `<option value="${x}" ${x === v ? 'selected' : ''}>${x} phút</option>`).join('')}</select>`;
+  const qa = (m.qs || []).map((q, k) => `<div class="ztrow" style="display:block"><div class="row" style="gap:6px;align-items:flex-start"><b class="grow">${k + 1}. ${ZX.look(q[0])}</b><button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(q[0])}">🔊</button></div>
+      <details class="mt" style="margin-top:4px"><summary>Câu trả lời mẫu</summary><div style="line-height:1.7;margin-top:4px">${ZX.look(q[1])} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(q[1])}">🔊</button></div><div class="small muted" style="margin-top:4px">${esc(q[2] || '')}</div></details></div>`).join('');
+  app().innerHTML = `${topBar('Part ' + p + ' · ' + esc(m.t || m.q), 'zspeak')}
+    <div class="card"><div class="eyebrow">${p === 2 ? 'Thẻ đề (cue card)' : 'Chủ đề'} · ${esc(m.g)}</div>
+      ${p === 2 ? `<div style="font-size:18px;font-weight:700;margin:6px 0">${ZX.look(m.q)} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(m.q)}">🔊</button></div><div class="small" style="margin-bottom:4px">You should say:</div><ul class="zout" style="margin-top:0">${m.o.map(x => `<li>${ZX.look(x)}</li>`).join('')}</ul>` : `<div style="font-size:18px;font-weight:700;margin:6px 0">${esc(m.q)}</div>`}
+      <div class="small muted">${esc(m.qv)}</div></div>
+    <div class="card" id="zsp"><div class="eyebrow">Luyện nói</div>
+      <div class="row wrap" style="gap:8px;margin-top:8px;align-items:center"><label class="small">Chuẩn bị ${sel('zs_p', [0, 1, 2], prep)}</label><label class="small">Nói ${sel('zs_s', [1, 2, 3, 4, 5], talk)}</label></div>
+      <div class="zclock" id="zs_c">--:--</div><div class="center small muted" id="zs_st">${p === 2 ? 'Bấm Bắt đầu: 1 phút chuẩn bị, hết giờ app tự ghi âm phần nói.' : 'Bấm Bắt đầu rồi lần lượt trả lời các câu hỏi bên dưới; app ghi âm để chị nghe lại.'}</div>
+      <div class="row" style="gap:8px;margin-top:10px;justify-content:center"><button class="btn primary" id="zs_go" onclick="ZSp.start()">▶ Bắt đầu</button>${p === 2 ? '<button class="btn" onclick="ZSp.talkNow()">🎙️ Nói ngay</button>' : ''}<button class="btn ghost" onclick="ZSp.stop()">⏹ Dừng</button></div>
+      <div id="zs_rec" style="margin-top:10px"></div></div>
+    ${qa ? `<div class="card"><div class="eyebrow">Câu hỏi</div>${qa}</div>` : ''}
+    ${m.s && m.s.length ? `<div class="card"><div class="row" style="justify-content:space-between"><div class="eyebrow">Bài nói mẫu</div><button class="btn sm" data-t="🔊 Nghe" onclick="ZX.play(ZSpeak.ss, this)">🔊 Nghe</button></div>
+      <div style="line-height:1.8;font-size:16.5px">${m.s.map(x => ZX.look(x[0])).join(' ')}</div>
+      <details class="mt"><summary>Bản dịch tiếng Việt</summary><div class="small" style="line-height:1.7">${m.s.map(x => esc(x[1])).join(' ')}</div></details></div>` : ''}
+    <div class="card"><div class="eyebrow">Cụm từ hay dùng</div>${m.ph.map(x => `<div class="ztrow"><div class="grow"><b>${ZX.look(x[0])}</b><div class="small muted">${esc(x[1])}</div></div></div>`).join('')}</div>`;
+  ZSpeak.ss = m.s && m.s.length ? m.s.map(x => x[0]) : (m.qs || []).map(q => q[1]);
+  ZSp.init(+i);
+  cleanup = () => { ZX.stop(); ZSp.stop(true); };
+}

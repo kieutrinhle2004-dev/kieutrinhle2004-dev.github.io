@@ -66,7 +66,7 @@ const Importer = {
     Modal.open(`<h3>Nhập ${it.length} file</h3>
       ${it.map((x, k) => {
       const exist = this.into ? ST.decks[this.into] : byName[x.name.toLowerCase()];
-      const miss = x.rows.filter(r => LANG === 'zh' ? !r.en : !r.zh || !r.en).length;
+      const miss = LANG === 'en' ? 0 : x.rows.filter(r => LANG === 'zh' ? !r.en : !r.zh || !r.en).length;
       return `<div class="card" style="margin-bottom:10px">
         <div class="field"><label>Tên ${LC.unit}</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : x.name)}" ${this.into ? 'disabled' : ''}></div>
         <div class="small">${x.rows.length} từ${exist ? ` · <b>đã có “${esc(exist.name)}”</b>: sẽ cập nhật, giữ nguyên tiến độ học` : ''}${miss ? ` · ${miss} từ thiếu nghĩa ${LANG === 'zh' ? 'Anh' : 'Trung/Anh'}` : ''}</div>
@@ -76,8 +76,8 @@ const Importer = {
         ${x.rows.length === 0 ? '<div class="small" style="color:#c35f5f">Không đọc được từ nào. Cột đầu tiên cần là từ ' + LC.name + ', cột thứ hai là nghĩa.</div>' : ''}
       </div>`;
     }).join('')}
-      ${LANG === 'zh' && !this.into && this.kind !== 'idiom' ? `<div class="field"><label>Chuyên ngành</label><input class="inp" id="imcat" list="imcats" placeholder="VD: Kinh tế – Thương mại" value="${esc(this.cat || '')}"><datalist id="imcats">${[...new Set(decksSorted().map(d => d.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>` : ''}
-      <label class="switch"><span>${LANG === 'zh' ? 'Tự điền nghĩa tiếng Anh còn thiếu, dịch câu ví dụ thiếu nghĩa' : 'Tự điền nghĩa Trung, Anh còn thiếu'} và đoán cấp ${LC.lv}<br><span class="small muted">Cần mạng, mất vài giây</span></span><input type="checkbox" class="tog" id="imauto" checked></label>
+      ${LANG !== 'ko' && !this.into && this.kind !== 'idiom' ? `<div class="field"><label>${LANG === 'en' ? 'Chủ đề' : 'Chuyên ngành'}</label><input class="inp" id="imcat" list="imcats" placeholder="${LANG === 'en' ? 'VD: Công việc' : 'VD: Kinh tế – Thương mại'}" value="${esc(this.cat || '')}"><datalist id="imcats">${[...new Set(decksSorted().map(d => d.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>` : ''}
+      <label class="switch"><span>${LANG === 'en' ? 'Dịch câu ví dụ thiếu nghĩa' : LANG === 'zh' ? 'Tự điền nghĩa tiếng Anh còn thiếu, dịch câu ví dụ thiếu nghĩa' : 'Tự điền nghĩa Trung, Anh còn thiếu'} và đoán cấp ${LC.lv}<br><span class="small muted">Cần mạng, mất vài giây</span></span><input type="checkbox" class="tog" id="imauto" checked></label>
       <div class="row" style="margin-top:12px"><button class="btn primary block grow" id="imgo" onclick="Importer.commit()">Nhập</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
   },
   async commit() {
@@ -94,8 +94,9 @@ const Importer = {
           if (!r.topik) r.topik = guessTopik(r.word);
           try {
             const q = r.word.replace(/\(.*?\)/g, '').replace(/^[A-Z]?-/i, '');
-            if (!r.en) r.en = (await translate(q, 'en')).toLowerCase();
-            if (!r.zh && LANG !== 'zh') r.zh = await translate(q, 'zh-CN');
+            if (!r.en && LANG !== 'en') r.en = (await translate(q, 'en')).toLowerCase();
+            if (!r.vi && LANG === 'en') r.vi = await translate(q, 'vi');
+            if (!r.zh && LANG === 'ko') r.zh = await translate(q, 'zh-CN');
             for (const e of r.ex) if (e.ko && !e.vi) e.vi = await translate(e.ko, 'vi');
           } catch (e) { console.warn(e); }
           r.imgq = r.en;
@@ -105,7 +106,7 @@ const Importer = {
       if (exist) { const m = mergeDeck(exist.id, x.rows); msg.push(`${exist.name}: thêm ${m.added}, cập nhật ${m.updated}`); lastDeck = exist; }
       else {
         lastDeck = addDeck(name, x.rows); msg.push(`${name}: ${x.rows.length} từ`);
-        if (LANG === 'zh') { const c = ($('#imcat') && $('#imcat').value.trim()) || this.cat; if (c) lastDeck.cat = c; if (this.kind) lastDeck.kind = this.kind; touch(lastDeck); }
+        if (LANG !== 'ko') { const c = ($('#imcat') && $('#imcat').value.trim()) || this.cat; if (c) lastDeck.cat = c; if (this.kind) lastDeck.kind = this.kind; touch(lastDeck); }
       }
     }
     save(); Modal.close(); toast('Đã nhập ' + msg.join(' · '), 3500);
@@ -126,7 +127,7 @@ function Settings() {
     <div class="card">
       <div class="switch"><span>Số từ mới tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="500" value="${S.newPerDay}" onchange="setS('newPerDay',+this.value)"></div>
       <div class="switch"><span>Số lượt ôn tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="9999" value="${S.revPerDay}" onchange="setS('revPerDay',+this.value)"></div>
-      ${LANG === 'zh' ? `<div class="switch"><span>Số thành ngữ mới mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="100" value="${S.idiomPerDay ?? 10}" onchange="setS('idiomPerDay',+this.value)"></div>
+      ${LANG !== 'ko' ? `<div class="switch"><span>Số ${IDM.one} mới mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="100" value="${S.idiomPerDay ?? 10}" onchange="setS('idiomPerDay',+this.value)"></div>
       <label class="switch"><span>Hiện pinyin<br><span class="small muted">Trên thẻ từ và trên chữ Hán trong câu ví dụ</span></span><input type="checkbox" class="tog" ${S.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"></label>` : ''}
     </div>
     <div class="section-t"><h3>Mặt thẻ</h3></div>
@@ -140,7 +141,11 @@ function Settings() {
       <div class="small muted" style="margin-bottom:8px">Dùng cho nút loa trên thẻ từ, flashcard, câu ví dụ và bài luyện nghe. Bấm vào một giọng để chọn và nghe luôn.</div>
       <div id="vlist">${VoiceList.html()}</div>
       <details class="vhelp"><summary>Cách cài thêm giọng tự nhiên</summary>
-${LANG === 'zh' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung (Trung Quốc đại lục) → tải <b>Lilian / Lili (Cao cấp)</b> hoặc <b>Tingting (Nâng cao)</b>. Tải xong mở lại app.</p>
+${LANG === 'en' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Anh → tải <b>Ava / Zoe (Cao cấp)</b> hoặc <b>Samantha (Nâng cao)</b> (giọng Mỹ), <b>Serena / Daniel</b> (giọng Anh). Tải xong mở lại app.</p>
+        <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Anh (Mỹ / Vương quốc Anh) → tick <b>Ava, Zoe (Cao cấp)</b>, <b>Serena (Cao cấp)</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
+        <p><b>Giọng "Cần mạng" (Aria, Jenny, Guy, Sonia…):</b> là giọng Microsoft, chỉ có khi mở app bằng <b>Microsoft Edge</b> và có mạng.</p>
+        <p><b>IPA Mỹ / Anh:</b> đổi ở trang Từ vựng; app ưu tiên giọng cùng kiểu (Mỹ hoặc Anh).</p>
+` : LANG === 'zh' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung (Trung Quốc đại lục) → tải <b>Lilian / Lili (Cao cấp)</b> hoặc <b>Tingting (Nâng cao)</b>. Tải xong mở lại app.</p>
         <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Trung (Trung Quốc đại lục) → tick <b>Lilian / Lili (Cao cấp)</b>, <b>Tingting (Nâng cao)</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
         <p><b>Giọng "Cần mạng" (Xiaoxiao, Yunxi…):</b> là giọng Microsoft, chỉ có khi mở app bằng <b>Microsoft Edge</b> và có mạng.</p>
         <p><b>Chrome:</b> có sẵn giọng "Google 普通话" (cần mạng).</p>
@@ -231,7 +236,7 @@ const Sync = {
   async logout() { await this.mod.logOut(); this.user = null; this.refreshBox(); },
   schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
   parts() {
-    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {}, tstar: ST.tstar || {} }, tr: { items: (ST.trans && ST.trans.sets) || {} }, gram: { items: ST.grammar || {} } };
+    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {}, tstar: ST.tstar || {}, wdraft: ST.wdraft || {} }, tr: { items: (ST.trans && ST.trans.sets) || {} }, gram: { items: ST.grammar || {} } };
     for (const r of Object.values(ST.readings || {})) { const k = 'rd' + ([...r.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4); (P[k] = P[k] || { items: {} }).items[r.id] = r; }
     for (const w of Object.values(ST.words)) { const k = 'w' + (parseInt(w.id.slice(-2), 36) % 16 || 0).toString().padStart(2, '0'); (P[k] = P[k] || { items: {} }).items[w.id] = w; }
     return JSON.parse(JSON.stringify(P));
@@ -250,6 +255,7 @@ const Sync = {
     if (remote.meta && remote.meta.gstat) { ST.gstat = ST.gstat || {}; pick(ST.gstat, remote.meta.gstat); }
     if (remote.meta && remote.meta.myrev) { ST.myrev = ST.myrev || {}; pick(ST.myrev, remote.meta.myrev); }
     if (remote.meta && remote.meta.tstar) { ST.tstar = ST.tstar || {}; pick(ST.tstar, remote.meta.tstar); }
+    if (remote.meta && remote.meta.wdraft) { ST.wdraft = ST.wdraft || {}; pick(ST.wdraft, remote.meta.wdraft); }
     if (remote.meta && remote.meta.tstat) { ST.tstat = ST.tstat || {}; pick(ST.tstat, remote.meta.tstat); }
     if (remote.tr) { ST.trans = ST.trans || { sets: {} }; pick(ST.trans.sets, remote.tr.items); }
     if (remote.meta && remote.meta.rstat) { ST.rstat = ST.rstat || {}; pick(ST.rstat, remote.meta.rstat); }

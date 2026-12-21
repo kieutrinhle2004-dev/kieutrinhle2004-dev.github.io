@@ -1,6 +1,6 @@
 /* Service worker: cho app chạy offline. Đổi VERSION mỗi lần cập nhật. */
-const VERSION = 'tv-3.1.0';
-const FILES = ['./', 'index.html', 'style.css', 'lang.js', 'zh/zh-seed.js', 'zh/zh-write.js', 'zh/zh-speak.js', 'zh/zh-extra.js', 'zh/zh-hsk.txt', 'zh/zh-hv.txt', 'firebase-config.js', 'topik-lex.js', 'seed.js', 'parser.js', 'xlsx.js', 'core.js', 'ui.js', 'games.js', 'lib.js', 'gram-lib.js', 'grammar.js', 'read-lib.js', 'reading.js', 'translate.js', 'vi-words.txt', 'sync.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/spk.svg'];
+const VERSION = 'tv-3.2.0';
+const FILES = ['./', 'index.html', 'style.css', 'lang.js', 'zh/zh-seed.js', 'zh/zh-write.js', 'zh/zh-speak.js', 'extra.js', 'en/en-seed.js', 'en/en-write.js', 'en/en-speak.js', 'en/en-cefr.txt', 'zh/zh-hsk.txt', 'zh/zh-hv.txt', 'firebase-config.js', 'topik-lex.js', 'seed.js', 'parser.js', 'xlsx.js', 'core.js', 'ui.js', 'games.js', 'lib.js', 'gram-lib.js', 'grammar.js', 'read-lib.js', 'reading.js', 'translate.js', 'vi-words.txt', 'sync.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/spk.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k.startsWith('tv-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
