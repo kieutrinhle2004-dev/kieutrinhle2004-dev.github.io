@@ -36,7 +36,7 @@ const ZX = {
     this._btn = btn; this._mark = mark;
   },
   stop() { this.playing = null; speechSynthesis.cancel(); if (this._btn) this._btn.textContent = this._btn.dataset.t || '🔊 Nghe cả bài'; this._mark && this._mark(-1); },
-  pyBtn() { if (LANG === 'en') return ''; return `<label class="pytog small"><input type="checkbox" ${ST.settings.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"> Pinyin</label>`; },
+  pyBtn() { if (LANG === 'en') return ''; if (LANG === 'ja') return phonTog(); return `<label class="pytog small"><input type="checkbox" ${ST.settings.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"> Pinyin</label>`; },
   newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); },
 };
 

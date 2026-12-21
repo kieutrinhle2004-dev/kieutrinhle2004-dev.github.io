@@ -127,8 +127,10 @@ function Settings() {
     <div class="card">
       <div class="switch"><span>Số từ mới tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="500" value="${S.newPerDay}" onchange="setS('newPerDay',+this.value)"></div>
       <div class="switch"><span>Số lượt ôn tối đa mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="9999" value="${S.revPerDay}" onchange="setS('revPerDay',+this.value)"></div>
-      ${LANG !== 'ko' ? `<div class="switch"><span>Số ${IDM.one} mới mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="100" value="${S.idiomPerDay ?? 10}" onchange="setS('idiomPerDay',+this.value)"></div>
-      <label class="switch"><span>Hiện pinyin<br><span class="small muted">Trên thẻ từ và trên chữ Hán trong câu ví dụ</span></span><input type="checkbox" class="tog" ${S.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"></label>` : ''}
+      ${LANG === 'ja' ? `<label class="switch"><span>Hiện furigana<br><span class="small muted">Cách đọc nhỏ trên chữ Kanji</span></span><input type="checkbox" class="tog" ${S.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"></label>
+      <label class="switch"><span>Hiện romaji<br><span class="small muted">Chữ Latinh dưới từ và câu ví dụ</span></span><input type="checkbox" class="tog" ${S.showRo !== false ? 'checked' : ''} onchange="setRo(this.checked)"></label>` : ''}
+      ${LANG !== 'ko' && LANG !== 'ja' ? `<div class="switch"><span>Số ${IDM.one} mới mỗi ngày</span><input class="inp" style="width:90px;text-align:center" type="number" min="0" max="100" value="${S.idiomPerDay ?? 10}" onchange="setS('idiomPerDay',+this.value)"></div>
+      ${LANG === 'zh' ? `<label class="switch"><span>Hiện pinyin<br><span class="small muted">Trên thẻ từ và trên chữ Hán trong câu ví dụ</span></span><input type="checkbox" class="tog" ${S.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"></label>` : ''}` : ''}
     </div>
     <div class="section-t"><h3>Mặt thẻ</h3></div>
     <div class="card"><div id="faceed">${FaceEd.html()}</div>
@@ -145,6 +147,10 @@ ${LANG === 'en' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng 
         <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Anh (Mỹ / Vương quốc Anh) → tick <b>Ava, Zoe (Cao cấp)</b>, <b>Serena (Cao cấp)</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
         <p><b>Giọng "Cần mạng" (Aria, Jenny, Guy, Sonia…):</b> là giọng Microsoft, chỉ có khi mở app bằng <b>Microsoft Edge</b> và có mạng.</p>
         <p><b>IPA Mỹ / Anh:</b> đổi ở trang Từ vựng; app ưu tiên giọng cùng kiểu (Mỹ hoặc Anh).</p>
+` : LANG === 'ja' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Nhật → tải <b>Kyoko (Nâng cao)</b> hoặc <b>O-ren (Cao cấp)</b>, giọng nam <b>Otoya / Hattori</b>. Tải xong mở lại app.</p>
+        <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Nhật → tick <b>Kyoko (Nâng cao)</b>, <b>O-ren (Cao cấp)</b>, <b>Otoya</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
+        <p><b>Giọng "Cần mạng" (Nanami, Keita…):</b> là giọng Microsoft, chỉ có khi mở app bằng <b>Microsoft Edge</b> và có mạng.</p>
+        <p><b>Chrome:</b> có sẵn giọng "Google 日本語" (cần mạng).</p>
 ` : LANG === 'zh' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Trung (Trung Quốc đại lục) → tải <b>Lilian / Lili (Cao cấp)</b> hoặc <b>Tingting (Nâng cao)</b>. Tải xong mở lại app.</p>
         <p><b>MacBook:</b> Cài đặt hệ thống → Trợ năng → Nội dung được đọc → Giọng hệ thống → Quản lý giọng nói… → Tiếng Trung (Trung Quốc đại lục) → tick <b>Lilian / Lili (Cao cấp)</b>, <b>Tingting (Nâng cao)</b>. Tải xong tắt hẳn trình duyệt rồi mở lại.</p>
         <p><b>Giọng "Cần mạng" (Xiaoxiao, Yunxi…):</b> là giọng Microsoft, chỉ có khi mở app bằng <b>Microsoft Edge</b> và có mạng.</p>
@@ -237,6 +243,7 @@ const Sync = {
   schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
   parts() {
     const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {}, tstar: ST.tstar || {}, wdraft: ST.wdraft || {} }, tr: { items: (ST.trans && ST.trans.sets) || {} }, gram: { items: ST.grammar || {} } };
+    if (LANG === 'ja') P.jx = { ksrs: ST.ksrs || {}, kmy: ST.kmy || {}, kprog: ST.kprog || {}, vids: ST.vids || {}, vf: ST.vf || {} };
     for (const r of Object.values(ST.readings || {})) { const k = 'rd' + ([...r.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4); (P[k] = P[k] || { items: {} }).items[r.id] = r; }
     for (const w of Object.values(ST.words)) { const k = 'w' + (parseInt(w.id.slice(-2), 36) % 16 || 0).toString().padStart(2, '0'); (P[k] = P[k] || { items: {} }).items[w.id] = w; }
     return JSON.parse(JSON.stringify(P));
@@ -260,6 +267,7 @@ const Sync = {
     if (remote.tr) { ST.trans = ST.trans || { sets: {} }; pick(ST.trans.sets, remote.tr.items); }
     if (remote.meta && remote.meta.rstat) { ST.rstat = ST.rstat || {}; pick(ST.rstat, remote.meta.rstat); }
     for (const [k, p] of Object.entries(remote)) if (/^rd\d/.test(k)) { ST.readings = ST.readings || {}; pick(ST.readings, p.items); }
+    if (remote.jx) for (const f of ['ksrs', 'kmy', 'kprog', 'vids', 'vf']) { ST[f] = ST[f] || {}; pick(ST[f], remote.jx[f === 'vids' ? 'vids' : f]); }
     if (remote.gram) { ST.grammar = ST.grammar || {}; pick(ST.grammar, remote.gram.items); }
     for (const [k, p] of Object.entries(remote)) if (/^w\d/.test(k)) pick(ST.words, p.items);
     return changed;

@@ -1,21 +1,22 @@
 /* ===== Nhiều ngôn ngữ: chọn tiếng (nút cờ), cấu hình từng tiếng, công cụ tiếng Trung ===== */
 'use strict';
-const LANG = (() => { try { const l = localStorage.getItem('tv-lang'); return l === 'zh' || l === 'en' ? l : 'ko'; } catch (e) { return 'ko'; } })();
+const LANG = (() => { try { const l = localStorage.getItem('tv-lang'); return l === 'zh' || l === 'en' || l === 'ja' ? l : 'ko'; } catch (e) { return 'ko'; } })();
 const LANGS = {
   ko: { name: 'tiếng Hàn', flag: '🇰🇷', tts: 'ko-KR', voiceRe: /^ko/i, gtx: 'ko', lv: 'TOPIK', lvMax: 6, re: /[가-힣]/, store: 'state', part: '', brand: 'tiếng Hàn mỗi ngày', short: 'Tiếng Hàn', Name: 'Tiếng Hàn', ab: 'Hàn', unit: 'ngày', Unit: 'Ngày' },
   zh: { name: 'tiếng Trung', flag: '🇨🇳', tts: 'zh-CN', voiceRe: /^(zh[-_]CN|cmn|zh$|zh[-_]Hans)/i, gtx: 'zh-CN', lv: 'HSK', lvMax: 7, re: /[\u3400-\u9fff]/, store: 'state-zh', part: 'zh~', brand: 'tiếng Trung mỗi ngày', short: 'Tiếng Trung', Name: 'Tiếng Trung', ab: 'Trung', unit: 'bộ', Unit: 'Bộ' },
+  ja: { name: 'tiếng Nhật', flag: '🇯🇵', tts: 'ja-JP', voiceRe: /^ja/i, gtx: 'ja', lv: 'JLPT', lvMax: 5, re: /[\u3040-\u30ff\u3400-\u9fff]/, store: 'state-ja', part: 'ja~', brand: 'tiếng Nhật mỗi ngày', short: 'Tiếng Nhật', Name: 'Tiếng Nhật', ab: 'Nhật', unit: 'bộ', Unit: 'Bộ' },
   en: { name: 'tiếng Anh', flag: '🇬🇧', tts: 'en-US', voiceRe: /^en[-_](US|GB)/i, gtx: 'en', lv: 'CEFR', lvMax: 6, re: /[A-Za-z]/, store: 'state-en', part: 'en~', brand: 'tiếng Anh mỗi ngày', short: 'Tiếng Anh', Name: 'Tiếng Anh', ab: 'Anh', unit: 'bộ', Unit: 'Bộ' },
 };
 const LC = LANGS[LANG];
-const LANG_SOON = [['ja', '🇯🇵', 'tiếng Nhật']];
+const LANG_SOON = [];
 // Phần "thành ngữ" của từng tiếng (tiếng Anh: cụm động từ + cụm từ)
 // Tên các trang viết/nói của từng tiếng
 const XT = LANG === 'en' ? { mail: 'Writing', mailN: 'đề', mailS: 'IELTS Task 1, Task 2', spk: 'Speaking', spkN: 'đề', spkT: 'IELTS Speaking' } : { mail: 'Viết email', mailN: 'chủ đề', mailS: 'email mẫu, luyện dịch', spk: 'Đề thi nói', spkN: 'đề nghị luận', spkT: 'Đề thi nói HSK' };
 const IDM = LANG === 'en' ? { ic: '🧩', name: 'Cụm từ', one: 'cụm từ', sub: 'phrasal verbs · collocations' } : { ic: '🀄', name: 'Thành ngữ', one: 'thành ngữ', sub: 'HSK 6–9' };
 // Nhãn cấp độ của từ: TOPIK 1–6 hoặc HSK 1–9 (7 = HSK 7–9)
 const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-function lvLabel(n) { return LANG === 'zh' ? (n >= 8 ? 'Ngoài HSK' : n >= 7 ? 'HSK 7–9' : 'HSK ' + n) : LANG === 'en' ? (CEFR[n] || 'Khác') : 'TOPIK ' + n; }
-function lvList() { return LANG === 'zh' ? [1, 2, 3, 4, 5, 6, 7, 8] : LANG === 'en' ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6]; }
+function lvLabel(n) { return LANG === 'ja' ? (n >= 1 && n <= 5 ? 'N' + (6 - n) : 'Ngoài JLPT') : LANG === 'zh' ? (n >= 8 ? 'Ngoài HSK' : n >= 7 ? 'HSK 7–9' : 'HSK ' + n) : LANG === 'en' ? (CEFR[n] || 'Khác') : 'TOPIK ' + n; }
+function lvList() { return LANG === 'ja' ? [1, 2, 3, 4, 5, 6] : LANG === 'zh' ? [1, 2, 3, 4, 5, 6, 7, 8] : LANG === 'en' ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6]; }
 function setLang(l) {
   if (l === LANG) return;
   try { localStorage.setItem('tv-lang', l); } catch (e) { }
@@ -219,8 +220,167 @@ const EN = {
     return w;
   },
 };
-// Công cụ của tiếng đang học (Trung/Anh) – tiếng Hàn dùng mã riêng
-const LX = LANG === 'zh' ? ZH : LANG === 'en' ? EN : null;
+
+/* ---------- Tiếng Nhật: furigana, romaji, Hán Việt, JLPT, tách từ, tra từ ---------- */
+const JA_KJ = /[\u3400-\u9fff\uf900-\ufaff々〆ヶ]/;
+const JA_RO = (() => {
+  const b = { あ: 'a', い: 'i', う: 'u', え: 'e', お: 'o', か: 'ka', き: 'ki', く: 'ku', け: 'ke', こ: 'ko', さ: 'sa', し: 'shi', す: 'su', せ: 'se', そ: 'so', た: 'ta', ち: 'chi', つ: 'tsu', て: 'te', と: 'to', な: 'na', に: 'ni', ぬ: 'nu', ね: 'ne', の: 'no', は: 'ha', ひ: 'hi', ふ: 'fu', へ: 'he', ほ: 'ho', ま: 'ma', み: 'mi', む: 'mu', め: 'me', も: 'mo', や: 'ya', ゆ: 'yu', よ: 'yo', ら: 'ra', り: 'ri', る: 'ru', れ: 're', ろ: 'ro', わ: 'wa', ゐ: 'i', ゑ: 'e', を: 'o', ん: 'n', が: 'ga', ぎ: 'gi', ぐ: 'gu', げ: 'ge', ご: 'go', ざ: 'za', じ: 'ji', ず: 'zu', ぜ: 'ze', ぞ: 'zo', だ: 'da', ぢ: 'ji', づ: 'zu', で: 'de', ど: 'do', ば: 'ba', び: 'bi', ぶ: 'bu', べ: 'be', ぼ: 'bo', ぱ: 'pa', ぴ: 'pi', ぷ: 'pu', ぺ: 'pe', ぽ: 'po', ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o', ゔ: 'vu', ゎ: 'wa' };
+  const y = { ゃ: 'a', ゅ: 'u', ょ: 'o' };
+  const m = {}; Object.assign(m, b);
+  for (const k of 'きしちにひみりぎじびぴぢ') for (const [s, v] of Object.entries(y)) { const r = b[k]; m[k + s] = /^(sh|ch|j)/.test(r) ? r.slice(0, -1) + v : r.slice(0, -1) + 'y' + v; }
+  Object.assign(m, { てぃ: 'ti', でぃ: 'di', ふぁ: 'fa', ふぃ: 'fi', ふぇ: 'fe', ふぉ: 'fo', うぃ: 'wi', うぇ: 'we', うぉ: 'wo', ゔぁ: 'va', ゔぃ: 'vi', ゔぇ: 've', ゔぉ: 'vo', しぇ: 'she', じぇ: 'je', ちぇ: 'che', とぅ: 'tu', どぅ: 'du', つぁ: 'tsa' });
+  return m;
+})();
+const JA = {
+  dict: null, kana: null, kj: null, _base: null, _dict: null, max: 8,
+  isKanji: c => JA_KJ.test(c),
+  hasKanji: s => JA_KJ.test(s || ''),
+  hira: s => String(s || '').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)),
+  kata: s => String(s || '').replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)),
+  loadBase() {
+    return this._base || (this._base = fetch('ja/ja-kanji.txt').then(r => r.text()).then(t => {
+      const m = new Map(); for (const l of t.split('\n')) { const p = l.split('\t'); if (p[0]) m.set(p[0], { on: p[1], kun: p[2], hv: p[3], py: p[4], m: p[5] }); } this.kj = m;
+    }).catch(e => { console.warn('ja base', e); this._base = null; }));
+  },
+  loadDict() {
+    return this._dict || (this._dict = fetch('ja/ja-dict.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => {
+      const d = new Map(), kn = new Map(), st = new Map();
+      for (const l of t.split('\n')) {
+        const p = l.split('\t'); if (!p[0]) continue; const [w, k, lv, c, g] = p; const e = { w, k, lv: +lv || 0, c, g }; d.set(w, e);
+        const hk = this.hira(k); if (!kn.has(hk) || (e.lv && !kn.get(hk).lv)) kn.set(hk, e);
+        // gốc động từ / tính từ: 食べる → 食べ, 飲む → 飲, 高い → 高
+        if (this.hasKanji(w) && /[12i]/.test(c) && w.length > 1 && !this.hasKanji(w.slice(-1))) { const s = w.slice(0, -1), sk = k.slice(0, -1); if (!st.has(s)) st.set(s, []); st.get(s).push({ ...e, s, sk }); }
+      }
+      for (const a of st.values()) a.sort((x, y) => (y.lv > 0) - (x.lv > 0) || (x.lv || 9) - (y.lv || 9));
+      this.dict = d; this.kana = kn; this.stem = st; return d;
+    }).catch(e => { console.warn('ja dict', e); this._dict = null; }));
+  },
+  entry(w) { return (this.dict && (this.dict.get(w) || this.kana.get(this.hira(w)))) || null; },
+  // Romaji (Hepburn) từ kana
+  romaji(s) {
+    s = this.hira(s); let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i], two = s.slice(i, i + 2);
+      if (c === 'っ') { const n = JA_RO[s.slice(i + 1, i + 3)] || JA_RO[s[i + 1]] || ''; out += n ? (n.startsWith('ch') ? 't' : n[0]) : ''; continue; }
+      if (c === 'ー') { const v = out.match(/[aeiou]$/); out += v ? v[0] : '-'; continue; }
+      if (c === 'ん') { out += /^[aiueoy]/.test(JA_RO[s[i + 1]] || '') ? "n'" : 'n'; continue; }
+      if (JA_RO[two]) { out += JA_RO[two]; i++; continue; }
+      out += JA_RO[c] !== undefined ? JA_RO[c] : c;
+    }
+    return out;
+  },
+  // Romaji của câu: trợ từ は/へ/を → wa/e/o, cách nhau bằng dấu cách
+  romajiOf(text) { return this.tokens(text).map(t => t.p ? ({ は: 'wa', へ: 'e', を: 'o' }[t.t] || this.romaji(t.t)) : t.j ? this.romaji(t.r || t.t) : t.t.replace(/[。、！？「」]/g, m => ({ '。': '.', '、': ',', '！': '!', '？': '?' }[m] || ''))).join(' ').replace(/ ([.,!?])/g, '$1').replace(/\s+/g, ' ').trim(); },
+  // Furigana: [[chữ, cách đọc]] chỉ trên phần Kanji (食べる + たべる → 食[た] べる)
+  furi(t, r) {
+    r = this.hira(r); if (!r || !this.hasKanji(t)) return [[t, '']];
+    const parts = t.match(/[\u3400-\u9fff\uf900-\ufaff々〆ヶ]+|[^\u3400-\u9fff\uf900-\ufaff々〆ヶ]+/g);
+    const pat = parts.map(p => this.hasKanji(p) ? '(.+?)' : '(' + this.hira(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')').join('');
+    const m = new RegExp('^' + pat + '$').exec(r); if (!m) return [[t, r]];
+    return parts.map((p, i) => [p, this.hasKanji(p) ? m[i + 1] : '']);
+  },
+  rubyHtml(t, r) { return this.furi(t, r).map(([a, b]) => b ? `<ruby>${esc(a)}<rt>${esc(b)}</rt></ruby>` : esc(a)).join(''); },
+  // Tách câu: dùng bản tách sẵn (JA_FU, Claude tạo bằng MeCab cho nội dung có sẵn), không có thì tách theo từ điển
+  tokens(text) {
+    text = String(text || ''); const F = self.JA_FU && self.JA_FU[text];
+    if (F) return F.map(x => ({ t: x[0], r: x[1] || '', h: x[2] || x[0], j: /[\u3040-\u30ff\u3400-\u9fff々]/.test(x[0]), p: x[3] === 1 }));
+    return this.seg(text);
+  },
+  END: ['ませんでした', 'ましょう', 'ません', 'ました', 'なかった', 'ています', 'ている', 'てください', 'たい', 'ます', 'ない', 'まし', 'ませ', 'て', 'た', 'で', 'だ', 'ば', 'う', 'る'],
+  ROW: { う: 'わいうえおっ', く: 'かきくけこいっ', ぐ: 'がぎぐげごい', す: 'さしすせそ', つ: 'たちつてとっ', ぬ: 'なにぬねのん', ぶ: 'ばびぶべぼん', む: 'まみむめもん', る: 'らりるれろっ' },
+  SURU: ['しませんでした', 'しましょう', 'しませんか', 'しています', 'している', 'してください', 'しません', 'しました', 'したい', 'します', 'しない', 'して', 'した', 'する', 'できます', 'できる', 'させる', 'される'],
+  PART: ['から', 'まで', 'より', 'けど', 'ので', 'でも', 'は', 'が', 'を', 'に', 'へ', 'で', 'と', 'も', 'の', 'や', 'か', 'ね', 'よ'],
+  seg(text) {
+    const s = String(text || ''), out = []; let i = 0;
+    const isJ = c => /[\u3040-\u30ff\u3400-\u9fff々〆ヶ]/.test(c);
+    const ends = (j, list) => { for (const e of list) if (s.startsWith(e, j)) return e; return ''; };
+    while (i < s.length) {
+      const c = s[i];
+      if (!isJ(c)) { let j = i; while (j < s.length && !isJ(s[j])) j++; out.push({ t: s.slice(i, j), r: '', h: '', j: false }); i = j; continue; }
+      let hit = null; const take = h => { if (!hit || h.t.length > hit.t.length) hit = h; };
+      if (this.dict) for (let L = Math.min(this.max, s.length - i); L >= 1; L--) {
+        const w = s.slice(i, i + L);
+        if (!this.hasKanji(w) && !/^[\u30a0-\u30ff]+$/.test(w)) continue;
+        const e = this.dict.get(w) || (/^[\u30a0-\u30ff]+$/.test(w) ? this.kana.get(this.hira(w)) : null);
+        if (e) {
+          let j = i + L, r = this.hasKanji(w) ? e.k : '', h = e.w;
+          if (e.c === 's') { const f = ends(j, this.SURU); if (f) { r += r ? f : ''; j += f.length; h = e.w + 'する'; } }
+          take({ t: s.slice(i, j), r, h });
+        }
+        const sts = this.hasKanji(w) && this.stem && this.stem.get(w);
+        if (sts) for (const st of sts) {
+          let j = i + L, r = st.sk; const last = st.w.slice(-1);
+          if (st.c === '1') { const n = s[j] || ''; if (!(this.ROW[last] || '').includes(n) && n !== last) continue; r += n; j++; }
+          const e2 = ends(j, st.c === 'i' ? ['くなかった', 'くない', 'かった', 'くて', 'ければ', 'く', 'い', 'さ'] : st.c === '1' ? ['ませんでした', 'ましょう', 'ません', 'ました', 'ます', 'たい', 'て', 'た', 'で', 'だ', 'ない', 'なかった', 'ば', 'う', 'ください'] : this.END);
+          if (st.c === '2' && !e2) continue;
+          r += e2; j += e2.length;
+          if (/[てで]$/.test(e2)) { const a2 = ends(j, ['いませんでした', 'いました', 'いません', 'います', 'いる', 'いない', 'ください']); r += a2; j += a2.length; }
+          if (j > i + L) { take({ t: s.slice(i, j), r, h: st.w }); break; }
+        }
+        if (w === '来' && /[\u3040-\u309f]/.test(s[i + 1] || '')) { const n = s[i + 1]; const rd = /[るれ]/.test(n) ? 'く' : /[なよさ]/.test(n) ? 'こ' : 'き'; const e2 = ends(i + 1, ['る', ...this.END]); if (e2) take({ t: '来' + e2, r: rd + (e2 === 'る' ? 'る' : e2), h: '来る' }); }
+      }
+      if (!hit) { const f = ends(i, this.SURU); if (f && f.length > 1) hit = { t: f, r: '', h: 'する' }; }
+      if (!hit && /[\u3040-\u309f]/.test(c)) {
+        const p = ends(i, this.PART); const e = this.dict && (() => { for (let L = Math.min(6, s.length - i); L >= 2; L--) { const w = s.slice(i, i + L); if (/^[\u3040-\u309f]+$/.test(w) && this.kana.get(w)) return w; } return ''; })();
+        if (e && e.length > p.length) hit = { t: e, r: '', h: this.kana.get(e).w };
+        else if (p) { out.push({ t: p, r: '', h: p, j: true, p: true }); i += p.length; continue; }
+      }
+      if (!hit) { let j = i + 1; if (this.isKanji(c)) { while (j < s.length && this.isKanji(s[j])) j++; } else { while (j < s.length && /[\u3040-\u309f]/.test(s[j]) && !ends(j, this.PART)) j++; } hit = { t: s.slice(i, j), r: '', h: s.slice(i, j) }; }
+      out.push({ ...hit, j: true }); i += hit.t.length;
+    }
+    return out;
+  },
+  // Câu → HTML: từ có furigana, chạm để tra; tô từ đang học; dòng romaji bên dưới (ẩn khi tắt romaji)
+  // Câu có phần [ngữ pháp] trong ngoặc vuông: tô phần đó
+  markHtml(src) {
+    const rg = []; let plain = ''; String(src || '').split(/(\[.+?\])/).forEach(p => { if (/^\[.+\]$/.test(p)) { rg.push([plain.length, plain.length + p.length - 2]); plain += p.slice(1, -1); } else plain += p; });
+    return this.lookHtml(plain, '', rg);
+  },
+  lookHtml(text, word, rg) {
+    text = String(text || ''); const toks = this.tokens(text); let pos = 0;
+    const tw = String(word || '').replace(/[（(].*$/, '').trim(); const stem = tw.length > 1 && /[るういくすつぬむぶぐ]$/.test(tw) && this.hasKanji(tw) ? tw.slice(0, -1) : tw;
+    const html = toks.map(x => {
+      const a = pos; pos += x.t.length;
+      if (!x.j) return esc(x.t);
+      const hit = (rg && rg.some(([p, q]) => a < q && pos > p)) || tw && (x.h === tw || (stem && x.t.startsWith(stem) && this.hasKanji(stem)) || x.t === tw);
+      const inner = x.r ? this.rubyHtml(x.t, x.r) : esc(x.t);
+      return `<span class="rw" data-w="${esc(x.h || x.t)}" data-r="${esc(x.r || '')}">${hit ? '<mark>' + inner + '</mark>' : inner}</span>`;
+    }).join('');
+    return html + `<span class="roline">${esc(this.romajiOf(text))}</span>`;
+  },
+  kanaOf(word) { if (!this.hasKanji(word)) return this.hira(word) === word ? word : ''; const e = this.entry(word); if (e) return e.k; const t = this.tokens(word); return t.every(x => !this.hasKanji(x.t) || x.r) ? t.map(x => x.r || x.t).join('') : ''; },
+  hanviet(word) { return [...String(word || '')].filter(c => this.isKanji(c)).map(c => { const k = this.kj && this.kj.get(c); return k ? k.hv.split(',')[0] : ''; }).filter(Boolean).join(' '); },
+  level(word) { const e = this.entry(String(word || '').replace(/[（(].*$/, '').trim()); return e && e.lv ? e.lv : 0; },
+  CLS: { 1: 'động từ nhóm 1', 2: 'động từ nhóm 2', 3: 'động từ nhóm 3', i: 'tính từ đuôi い', n: 'tính từ đuôi な', s: 'danh từ (+する)' },
+  info(word, read) {
+    const e = this.entry(word); const k = read || (e && e.k) || this.kanaOf(word) || (this.hasKanji(word) ? '' : word);
+    return { word, kana: this.hasKanji(word) ? k : '', ro: this.romaji(k || word), lv: e ? e.lv : 0, cls: e ? this.CLS[e.c] || '' : '', def: e ? e.g : '', hv: this.hanviet(word),
+      chars: [...word].filter(c => this.isKanji(c)).map(c => ({ c, ...(this.kj && this.kj.get(c) || {}) })) };
+  },
+  fill(w) {
+    if (!w || !w.word) return w;
+    const k = w.word.replace(/[（(].*$/, '').trim();
+    if (this.hasKanji(k) && (!w.kana || (this.dict && !w.kanaFix && !w.jad))) { const r = this.kanaOf(k); if (r) w.kana = r; }
+    if (!w.hv && this.kj) w.hv = this.hanviet(k);
+    if (this.dict) w.jad = 1;
+    if (!w.topik) { const n = this.level(k); if (n) { w.topik = n; w.topikGuess = true; } }
+    return w;
+  },
+  // Romaji của một từ vựng
+  roOf(w) { return this.romaji(w.kana || (this.hasKanji(w.word) ? '' : w.word)); },
+};
+
+// Công cụ của tiếng đang học (Trung/Anh/Nhật) – tiếng Hàn dùng mã riêng
+const LX = LANG === 'zh' ? ZH : LANG === 'en' ? EN : LANG === 'ja' ? JA : null;
+if (LANG === 'ja') {
+  JA.loadBase();
+  setTimeout(() => JA.loadDict().then(d => {
+    if (!d || typeof ST === 'undefined' || !ST) return;
+    let n = 0; for (const w of Object.values(ST.words)) if (!w.del && !w.jad) { JA.fill(w); n++; }
+    if (n) save({ noSync: true });
+    if (!document.body.classList.contains('studying') && !(window.Modal && Modal.isOpen())) route();
+  }), 600);
+}
 if (LANG === 'en') {
   EN.loadBase();
   setTimeout(() => EN.loadDict().then(d => {

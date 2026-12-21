@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="lang.js"></script>
 <script>if (LANG === 'zh') { document.write('<script src="zh/zh-seed.js"><\/script><script src="zh/zh-write.js"><\/script><script src="zh/zh-speak.js"><\/script><script src="extra.js"><\/script>'); document.title = 'Chinh phục tiếng Trung mỗi ngày'; }
+if (LANG === 'ja') { document.write('<script src="ja/ja-kana.js"><\/script><script src="ja/ja-kanji100.js"><\/script><script src="ja/ja-strokes.js"><\/script><script src="ja/ja-seed.js"><\/script><script src="ja/ja-fu.js"><\/script><script src="extra.js"><\/script>'); document.title = 'Chinh phục tiếng Nhật mỗi ngày'; }
 if (LANG === 'en') { document.write('<script src="en/en-seed.js"><\/script><script src="en/en-write.js"><\/script><script src="en/en-speak.js"><\/script><script src="extra.js"><\/script>'); document.title = 'Chinh phục tiếng Anh mỗi ngày'; }</script>
 </head>
 <body>
@@ -24,30 +25,33 @@ if (LANG === 'en') { document.write('<script src="en/en-seed.js"><\/script><scri
   <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>Chinh phục</b><span id="brandsub">tiếng Hàn mỗi ngày</span></div></div>
   <div id="langbar"></div>
   <button data-tab="home" onclick="go('')"><span class="i">🏠</span>Trang chủ</button>
+  <button data-tab="kana" class="ja-only" onclick="go('kana')"><span class="i">あ</span>Bảng chữ cái</button>
   <button data-tab="vocab" onclick="go('vocab')"><span class="i">📚</span>Từ vựng</button>
-  <button data-tab="idiom" class="zh-only" onclick="go('idiom')"><span class="i x-ic">🀄</span><span class="x-idm">Thành ngữ</span></button>
-  <button data-tab="grammar" class="ko-only" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
+  <button data-tab="idiom" class="zh-only nja" onclick="go('idiom')"><span class="i x-ic">🀄</span><span class="x-idm">Thành ngữ</span></button>
+  <button data-tab="grammar" class="kj-only" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
   <button data-tab="read" class="ko-only" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
   <button data-tab="trans" class="ko-only" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
   <button data-tab="zread" class="zh-only" onclick="go('zread')"><span class="i">📰</span>Luyện đọc</button>
   <button data-tab="ztrans" class="zh-only" onclick="go('ztrans')"><span class="i">✍️</span>Luyện dịch</button>
-  <button data-tab="zmail" class="zh-only" onclick="go('zmail')"><span class="i">✉️</span><span class="x-mail">Viết email</span></button>
-  <button data-tab="zspeak" class="zh-only" onclick="go('zspeak')"><span class="i">🎤</span><span class="x-spk">Đề thi nói</span></button>
+  <button data-tab="zmail" class="zh-only nja" onclick="go('zmail')"><span class="i">✉️</span><span class="x-mail">Viết email</span></button>
+  <button data-tab="zspeak" class="zh-only nja" onclick="go('zspeak')"><span class="i">🎤</span><span class="x-spk">Đề thi nói</span></button>
+  <button data-tab="video" class="ja-only" onclick="go('video')"><span class="i">🎬</span>Video</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
   <button data-tab="library" onclick="go('library')"><span class="i">🔎</span>Thư viện</button>
   <button data-tab="settings" onclick="go('settings')"><span class="i">⚙️</span>Cài đặt <span id="syncdot" class="small"></span></button>
 </aside>
 <nav class="btm">
   <button data-tab="home" onclick="go('')"><span class="i">🏠</span>Trang chủ</button>
+  <button data-tab="kana" class="ja-only" onclick="go('kana')"><span class="i">あ</span>Bảng chữ cái</button>
   <button data-tab="vocab" onclick="go('vocab')"><span class="i">📚</span>Từ vựng</button>
-  <button data-tab="idiom" class="zh-only" onclick="go('idiom')"><span class="i x-ic">🀄</span><span class="x-idm">Thành ngữ</span></button>
-  <button data-tab="grammar" class="ko-only" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
+  <button data-tab="idiom" class="zh-only nja" onclick="go('idiom')"><span class="i x-ic">🀄</span><span class="x-idm">Thành ngữ</span></button>
+  <button data-tab="grammar" class="kj-only" onclick="go('grammar')"><span class="i">📖</span>Ngữ pháp</button>
   <button data-tab="read" class="ko-only" onclick="go('read')"><span class="i">📰</span>Luyện đọc</button>
   <button data-tab="trans" class="ko-only" onclick="go('trans')"><span class="i">✍️</span>Luyện dịch</button>
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
 </nav>
 <script>if (LANG === 'en') { document.querySelectorAll('.x-ic').forEach(e => e.textContent = IDM.ic); document.querySelectorAll('.x-idm').forEach(e => e.textContent = IDM.name); document.querySelectorAll('.x-mail').forEach(e => e.textContent = XT.mail); document.querySelectorAll('.x-spk').forEach(e => e.textContent = XT.spk); }</script>
-<script>const APP_VERSION = '3.2.0';</script>
+<script>const APP_VERSION = '3.3.0';</script>
 <script src="firebase-config.js"></script>
 <script src="topik-lex.js"></script>
 <script src="seed.js"></script>
@@ -56,7 +60,7 @@ if (LANG === 'en') { document.write('<script src="en/en-seed.js"><\/script><scri
 <script src="ui.js"></script>
 <script src="games.js"></script>
 <script src="lib.js"></script>
-<script src="gram-lib.js"></script>
+<script>document.write(LANG === 'ja' ? '<script src="ja/ja-gram.js"><\/script><script src="ja/ja.js"><\/script>' : '<script src="gram-lib.js"><\/script>')</script>
 <script src="grammar.js"></script>
 <script src="read-lib.js"></script>
 <script src="reading.js"></script>

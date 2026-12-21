@@ -70,13 +70,13 @@ async function loadState() {
   ST.settings.faces = Object.assign({}, DEFAULT_SETTINGS.faces, ST.settings.faces);
   ST.daily = ST.daily || {};
   if (!ST.settings.mig143) { ST.settings.hideExVi = true; ST.settings.mig143 = 1; ST.settings.u = Date.now(); }
-  if (LX) { await LX.loadBase(); zhSeed(); document.documentElement.classList.toggle('nopy', ST.settings.showPy === false); }
+  if (LX) { await LX.loadBase(); zhSeed(); document.documentElement.classList.toggle('nopy', ST.settings.showPy === false); document.documentElement.classList.toggle('noro', ST.settings.showRo === false); }
   if (dedupeDecks() | repairState()) save({ noSync: true });
 }
 // Tiếng Trung: thêm các bộ có sẵn (từ vựng chuyên ngành, thành ngữ) nếu chưa có; bộ chị đã xoá thì không thêm lại
 function zhSeed() {
   let n = 0;
-  for (const d of (LANG === 'en' ? self.EN_SEED : self.ZH_SEED) || []) {
+  for (const d of (LANG === 'en' ? self.EN_SEED : LANG === 'ja' ? self.JA_SEED : self.ZH_SEED) || []) {
     if (ST.decks[d.id]) continue;
     const dk = addDeck(d.name, d.words, true, d.id); Object.assign(dk, { cat: d.cat || '', kind: d.kind || '', seed: 1 }); n++;
   }
@@ -154,7 +154,7 @@ function makeWord(deckId, r, idx) {
     ex: (r.ex || []).map(e => ({ ko: e.ko || '', vi: e.vi || '' })), compounds: r.compounds || '', topik: r.topik || guessTopik(r.word),
     topikGuess: !r.topik, image: r.image || '', emoji: r.emoji || '', imgq: r.imgq || r.en || '', note: '', wrong: 0, srs: newSrs()
   });
-  if (r.py) { W.py = r.py; W.pyFix = 1; } if (r.ipa) { W.ipa = r.ipa; W.ipaFix = 1; } if (r.hv) W.hv = r.hv; if (r.origin) W.origin = r.origin;
+  if (r.py) { W.py = r.py; W.pyFix = 1; } if (r.ipa) { W.ipa = r.ipa; W.ipaFix = 1; } if (r.hv) W.hv = r.hv; if (r.kana) { W.kana = r.kana; W.kanaFix = 1; } if (r.origin) W.origin = r.origin;
   if (LX) { if (!r.topik) W.topik = 0; LX.fill(W); }
   return W;
 }
@@ -359,8 +359,8 @@ function setDeckDone(id, on) {
 const TTS = {
   voices: [],
   NOVELTY: /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bells|bubbles|jester|organ|whisper|zarvox|trinoids|bahh|boing|cellos|wobble|superstar|ralph|fred|junior|kathy|albert|bad news|good news/i,
-  MALE: /yunjian|yunxi|yunyang|li-mu|limu|minsu|민수|hyunsu|현수|injoon|인준|bongjin|봉진|gookmin|국민|daniel|alex|aaron|arthur|oliver|guy|davis|andrew|brian|christopher|roger|steffan|ryan|thomas|evan|nathan|male|eddy|grandpa|reed|rocko/i,
-  FEMALE: /tingting|ting-ting|lili|lilian|shasha|yu-shu|meijia|mei-jia|xiaoxiao|xiaoyi|huihui|yaoyao|yuna|유나|jian|지안|sora|소라|sunhi|선히|yuri|유리|seoyeon|서연|jiminn|jimin|지민|samantha|karen|moira|tessa|serena|kate|allison|ava|susan|victoria|zoe|nicky|martha|stephanie|jenny|aria|emma|michelle|libby|sonia|female|flo|grandma|sandy|shelley/i,
+  MALE: /otoya|hattori|keita|ichiro|daichi|naoki|yunjian|yunxi|yunyang|li-mu|limu|minsu|민수|hyunsu|현수|injoon|인준|bongjin|봉진|gookmin|국민|daniel|alex|aaron|arthur|oliver|guy|davis|andrew|brian|christopher|roger|steffan|ryan|thomas|evan|nathan|male|eddy|grandpa|reed|rocko/i,
+  FEMALE: /kyoko|o-ren|nanami|ayumi|haruka|sayaka|aoi|mayu|shiori|tingting|ting-ting|lili|lilian|shasha|yu-shu|meijia|mei-jia|xiaoxiao|xiaoyi|huihui|yaoyao|yuna|유나|jian|지안|sora|소라|sunhi|선히|yuri|유리|seoyeon|서연|jiminn|jimin|지민|samantha|karen|moira|tessa|serena|kate|allison|ava|susan|victoria|zoe|nicky|martha|stephanie|jenny|aria|emma|michelle|libby|sonia|female|flo|grandma|sandy|shelley/i,
   load() {
     if (!('speechSynthesis' in window)) return;
     const f = () => { this.voices = speechSynthesis.getVoices().filter(v => LC.voiceRe.test(v.lang)); };
@@ -415,7 +415,7 @@ const TTS = {
 
 /* ---------- Danh sách giọng (Cài đặt) ---------- */
 const VoiceList = {
-  sample: LANG === 'zh' ? '你好！今天也要加油学习中文。' : LANG === 'en' ? 'Hello! Let\'s keep learning English today.' : '안녕하세요. 오늘도 한국어 공부 화이팅!',
+  sample: LANG === 'ja' ? 'こんにちは。今日も日本語の勉強をがんばりましょう。' : LANG === 'zh' ? '你好！今天也要加油学习中文。' : LANG === 'en' ? 'Hello! Let\'s keep learning English today.' : '안녕하세요. 오늘도 한국어 공부 화이팅!',
   html() {
     try { const v = speechSynthesis.getVoices().filter(v => LC.voiceRe.test(v.lang)); if (v.length) TTS.voices = v; } catch (e) { }
     const S = ST.settings, r = TTS.ranked();

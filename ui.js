@@ -12,14 +12,16 @@ function route() {
   const [page, a, b] = h.split('/').map(decodeURIComponent);
   // Bản tiếng Trung chưa có Ngữ pháp / Luyện đọc / Luyện dịch (đợt 2) → về trang chủ
   if (LANG === 'ko' && /^z(read|trans|tset|tplay|mail|speak)$/.test(page)) { location.replace('#/'); return; }
-  if (LANG !== 'ko' && /^(grammar|gram|gplay|gdiff|read|readart|readplay|trans|tset|tplay|tmy)$/.test(page)) { location.replace('#/'); return; }
-  let tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', gdiff: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', trans: 'trans', tset: 'trans', tplay: 'trans', tmy: 'trans', idiom: 'idiom', zread: 'zread', ztrans: 'ztrans', ztset: 'ztrans', ztplay: 'ztrans', zmail: 'zmail', zspeak: 'zspeak', library: 'library', settings: 'settings' }[page || ''] || 'home';
+  if (LANG !== 'ko' && !(LANG === 'ja' && /^(grammar|gram|gplay)$/.test(page)) && /^(grammar|gram|gplay|gdiff|read|readart|readplay|trans|tset|tplay|tmy)$/.test(page)) { location.replace('#/'); return; }
+  if (LANG !== 'ja' && /^(kana|kchar|kmy|kplay|kcard|road|video|vplay)$/.test(page)) { location.replace('#/'); return; }
+  if (LANG === 'ja' && /^(idiom|zmail|zspeak)$/.test(page)) { location.replace('#/'); return; }
+  let tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', gdiff: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', trans: 'trans', tset: 'trans', tplay: 'trans', tmy: 'trans', idiom: 'idiom', zread: 'zread', ztrans: 'ztrans', ztset: 'ztrans', ztplay: 'ztrans', zmail: 'zmail', zspeak: 'zspeak', kana: 'kana', kchar: 'kana', kmy: 'kana', kplay: 'kana', kcard: 'kana', road: 'home', video: 'video', vplay: 'video', library: 'library', settings: 'settings' }[page || ''] || 'home';
   if (LANG !== 'ko' && (a === 'idiom' || (page === 'deck' && ST.decks[a]?.kind === 'idiom') || (page === 'word' && ST.words[a] && isIdiom(ST.words[a])))) tab = 'idiom';
   $$('.side [data-tab], .btm [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
-  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, idiom: IdiomPage, zread: () => ZRead(a), ztrans: () => ZTrans(), ztset: () => ZTSet(a), ztplay: () => ZTPlay(a), zmail: () => ZMail(a), zspeak: () => ZSpeak(a), library: Library, settings: Settings };
+  const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, idiom: IdiomPage, zread: () => ZRead(a), ztrans: () => ZTrans(), ztset: () => ZTSet(a), ztplay: () => ZTPlay(a), zmail: () => ZMail(a), zspeak: () => ZSpeak(a), kana: () => KanaHome(a), kchar: () => KanaChar(a, b), kmy: () => KanaMy(), kplay: () => KanaPlay(a, b), kcard: () => KanaCards(a), road: () => RoadPage(), video: () => VideoPage(a, b), vplay: () => VideoPlay(a), library: Library, settings: Settings };
   (R[page || ''] || Home)();
-  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay' || page === 'tplay' || page === 'ztplay');
+  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay' || page === 'tplay' || page === 'ztplay' || page === 'kplay' || page === 'kcard');
 }
 const go = h => { location.hash = h; };
 function toggleSide(on) { document.body.classList.toggle('side-open', on); }
@@ -52,14 +54,15 @@ function Home() {
       <button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>
       <div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ${LC.unit} · đổi số lượng trong Cài đặt</div>
     </div>
+    ${LANG === 'ja' ? roadCard() : ''}
     <div class="overview">
       <button class="ov" style="--c:#fbe7ee" onclick="go('vocab')"><span class="i">📚</span><b>Từ vựng</b><span>${decks.length} ${LC.unit} · ${words.filter(w => !isIdiom(w)).length} từ</span><span class="muted">${c.done} đã thuộc · ${c.learning} đang học</span></button>
-      ${LANG !== 'ko' ? idiomCard() : `<button class="ov" style="--c:#fdf0dc" onclick="go('grammar')"><span class="i">📖</span><b>Ngữ pháp</b><span>${G.length} ngữ pháp · TOPIK 1–6</span><span class="muted">${gDone} đã luyện đạt</span></button>`}
+      ${LANG === 'ja' ? jaCards() : LANG !== 'ko' ? idiomCard() : `<button class="ov" style="--c:#fdf0dc" onclick="go('grammar')"><span class="i">📖</span><b>Ngữ pháp</b><span>${G.length} ngữ pháp · TOPIK 1–6</span><span class="muted">${gDone} đã luyện đạt</span></button>`}
       <button class="ov" style="--c:#e6f4ea" onclick="go('practice')"><span class="i">🎮</span><b>Luyện tập</b><span>Trắc nghiệm, nối từ</span><span class="muted">dịch câu, nghe, gõ từ</span></button>
       ${LANG !== 'ko' ? `<button class="ov" style="--c:#f3e8fa" onclick="go('zread')"><span class="i">📰</span><b>Luyện đọc</b><span>${zReads().length} bài đọc</span><span class="muted">tra từ, nghe, dịch câu</span></button>
       <button class="ov" style="--c:#e3f3f1" onclick="go('ztrans')"><span class="i">💬</span><b>Luyện dịch</b><span>${zSets().length} bài</span><span class="muted">câu, đoạn văn, hội thoại</span></button>
-      <button class="ov" style="--c:#fdf5d6" onclick="go('zmail')"><span class="i">✉️</span><b>${XT.mail}</b><span>${ZH_MAIL().length} ${XT.mailN}</span><span class="muted">${XT.mailS}</span></button>
-      <button class="ov" style="--c:#fde7e2" onclick="go('zspeak')"><span class="i">🎤</span><b>${XT.spk}</b><span>${ZH_SPK().length} ${XT.spkN}</span><span class="muted">bấm giờ, ghi âm</span></button>` : ''}
+      ${LANG === 'ja' ? `<button class="ov" style="--c:#fdf5d6" onclick="go('video')"><span class="i">🎬</span><b>Video</b><span>${(typeof vidList === 'function' ? vidList() : []).length} video</span><span class="muted">bài giảng, luyện nghe</span></button>` : `<button class="ov" style="--c:#fdf5d6" onclick="go('zmail')"><span class="i">✉️</span><b>${XT.mail}</b><span>${ZH_MAIL().length} ${XT.mailN}</span><span class="muted">${XT.mailS}</span></button>
+      <button class="ov" style="--c:#fde7e2" onclick="go('zspeak')"><span class="i">🎤</span><b>${XT.spk}</b><span>${ZH_SPK().length} ${XT.spkN}</span><span class="muted">bấm giờ, ghi âm</span></button>`}` : ''}
       <button class="ov" style="--c:#e6eff9" onclick="go('library')"><span class="i">🔎</span><b>Thư viện</b><span>Tìm và sửa từ</span><span class="muted">lọc theo ngày, cấp, trạng thái</span></button>
     </div>`;
 }
@@ -97,7 +100,11 @@ let VQ = '';
 function wordMatch(w, q, qk) {
   const W = foldKo(w.word), F = foldKo(w.form);
   if (W === qk) return 100;
-  const isKo = LANG === 'zh' ? /[\u3400-\u9fff]/.test(qk) : LANG === 'en' ? /^[a-z' -]+$/i.test(VQ.trim()) && !/[À-ỹđĐ]/.test(VQ) : /[가-힣ㄱ-ㅎ]/.test(qk);
+  if (LANG === 'ja') {
+    const q2 = VQ.trim(); if (/[\u3040-\u30ff]/.test(q2)) { const h = JA.hira(q2), k = JA.hira(w.kana || ''), ww = JA.hira(w.word); if (k === h || ww === h) return 95; if (k.startsWith(h) || ww.startsWith(h)) return 70; if (k.includes(h) || ww.includes(h)) return 50; }
+    if (/^[a-z' -]+$/i.test(q2) && !/[À-ỹđĐ]/.test(q2)) { const r = JA.roOf(w).replace(/[^a-z]/g, ''), qq = q2.toLowerCase().replace(/[^a-z]/g, ''); if (qq && r === qq) return 90; if (qq.length >= 2 && r.startsWith(qq)) return 55; }
+  }
+  const isKo = LANG === 'ja' ? /[\u3400-\u9fff]/.test(qk) : LANG === 'zh' ? /[\u3400-\u9fff]/.test(qk) : LANG === 'en' ? /^[a-z' -]+$/i.test(VQ.trim()) && !/[À-ỹđĐ]/.test(VQ) : /[가-힣ㄱ-ㅎ]/.test(qk);
   if (LANG === 'zh' && w.py && /^[a-zA-Z\s\dāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+$/.test(VQ.trim())) {
     const pq = ZH.plain(VQ), pw = ZH.plain(w.py);
     if (pq && pw === pq) return 90; if (pq.length >= 2 && pw.startsWith(pq)) return 50;
@@ -575,6 +582,7 @@ const WordEdit = {
 function vocabDecks() { return decksSorted().filter(d => d.id !== NEW_DECK && d.kind !== 'idiom'); }
 // Pinyin + Hán Việt dưới chữ Hán trên mặt thẻ
 function zhSub(w) {
+  if (LANG === 'ja') { const ro = JA.roOf(w); return `${w.kana && JA.hasKanji(w.word) ? `<div class="pyline jaw">${esc(w.kana)}</div>` : ''}${ro ? `<div class="pyline roline">${esc(ro)}</div>` : ''}${w.hv ? `<div class="hvline">${esc(w.hv)}</div>` : ''}`; }
   if (LANG === 'en') { const ip = EN.ipaOf(w); return ip ? `<div class="pyline ipa">${esc(ip)}</div>` : ''; }
   return `${w.py ? `<div class="pyline">${esc(w.py)}</div>` : ''}${w.hv ? `<div class="hvline">${esc(w.hv)}</div>` : ''}`;
 }
@@ -584,10 +592,10 @@ function VocabPageZh() {
   const cats = {}; decks.forEach(d => (cats[d.cat || 'Bộ từ khác'] = cats[d.cat || 'Bộ từ khác'] || []).push(d));
   const Q = s => esc(s).replace(/'/g, '&#39;');
   app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
-    <div class="search"><input class="inp" id="vq" type="search" placeholder="🔎 ${LANG === 'en' ? 'Tìm bằng tiếng Anh hoặc tiếng Việt…' : 'Tìm bằng chữ Hán, pinyin hoặc tiếng Việt…'}" value="${esc(VQ)}" oninput="VQ=this.value;vocabSearch()" autocomplete="off"></div>
+    <div class="search"><input class="inp" id="vq" type="search" placeholder="🔎 ${LANG === 'ja' ? 'Tìm bằng chữ Nhật, romaji hoặc tiếng Việt…' : LANG === 'en' ? 'Tìm bằng tiếng Anh hoặc tiếng Việt…' : 'Tìm bằng chữ Hán, pinyin hoặc tiếng Việt…'}" value="${esc(VQ)}" oninput="VQ=this.value;vocabSearch()" autocomplete="off"></div>
     <div id="vres"></div>
     <div id="vmain">
-    <div class="row wrap small muted" style="margin:4px 2px 12px">${Object.keys(cats).length} ${LANG === 'en' ? 'chủ đề' : 'chuyên ngành'} · ${decks.length} bộ · ${words.length} từ <span class="grow"></span>${phonTog()}</div>
+    <div class="row wrap small muted" style="margin:4px 2px 12px">${Object.keys(cats).length} ${LANG === 'en' || LANG === 'ja' ? 'chủ đề' : 'chuyên ngành'} · ${decks.length} bộ · ${words.length} từ <span class="grow"></span>${phonTog()}</div>
     <button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ chị lưu khi tra từ' : 'Từ chị lưu khi tra từ sẽ nằm ở đây'}</span></button>
     ${Object.entries(cats).map(([c, ds]) => `<div class="cat-h"><h3>${esc(c)}</h3><span class="small muted">${ds.length} bộ · ${ds.reduce((a, d) => a + wordsOf(d.id).length, 0)} từ</span><span class="grow"></span><button class="btn sm ghost" onclick="Importer.pick(null, '${Q(c)}')">＋ Thêm bộ</button></div>
       <div class="sq-grid">${ds.map(deckCard).join('')}</div>`).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.</div>`}
@@ -596,10 +604,12 @@ function VocabPageZh() {
 }
 // Bật/tắt pinyin (tiếng Trung) hoặc đổi IPA Mỹ/Anh (tiếng Anh)
 function phonTog() {
+  if (LANG === 'ja') return `<span class="row" style="gap:10px"><label class="pytog"><input type="checkbox" ${ST.settings.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"> Furigana</label><label class="pytog"><input type="checkbox" ${ST.settings.showRo !== false ? 'checked' : ''} onchange="setRo(this.checked)"> Romaji</label></span>`;
   if (LANG === 'en') return `<span class="seg sm"><button class="${ST.settings.ipaUk ? '' : 'on'}" onclick="setUk(false)">IPA Mỹ</button><button class="${ST.settings.ipaUk ? 'on' : ''}" onclick="setUk(true)">IPA Anh</button></span>`;
   return `<label class="pytog"><input type="checkbox" ${ST.settings.showPy !== false ? 'checked' : ''} onchange="setPy(this.checked)"> Pinyin</label>`;
 }
 function setUk(on) { setS('ipaUk', !!on); route(); }
+function setRo(on) { setS('showRo', on); document.documentElement.classList.toggle('noro', !on); }
 function setPy(on) { setS('showPy', on); document.documentElement.classList.toggle('nopy', !on); }
 function idiomDecks() { return decksSorted().filter(d => d.kind === 'idiom'); }
 function idiomCard() {
