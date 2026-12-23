@@ -40,6 +40,16 @@ const ZX = {
   newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); },
 };
 
+/* ---------- Thẻ bài dạng hàng ngang, mỗi chủ đề một màu pastel ---------- */
+const TOPIC_PASTEL = [['#fdebf1', '#e58aa8'], ['#fff3df', '#e0a24a'], ['#e5f5ea', '#5fae7d'], ['#e7f0fc', '#6a95d6'], ['#f1e9fb', '#9b7bd0'], ['#fdeee4', '#df8a5c'], ['#e2f4f3', '#4fa8a2'], ['#f7f3d8', '#b8a43a']];
+const topicCol = {}; function topicColor(t) { if (!(t in topicCol)) topicCol[t] = TOPIC_PASTEL[Object.keys(topicCol).length % TOPIC_PASTEL.length]; return topicCol[t]; }
+function rowCard({ n, title, sub, meta, badge, onclick, col }) {
+  return `<button class="rrow" style="--bg:${col[0]};--ac:${col[1]}" onclick="${onclick}"><span class="rnum">${esc(String(n))}</span>
+    <span class="rbody2"><span class="rtt zhw">${esc(title)}</span>${sub ? `<span class="rsub">${esc(sub)}</span>` : ''}</span>
+    ${badge ? `<span class="rbadge">${badge}</span>` : ''}<span class="rmeta">${esc(meta || '')}</span><span class="rgo">›</span></button>`;
+}
+function topicHead(t, n, unit, col, extra) { return `<div class="cat-h rhead"><span class="rdot" style="background:${col[1]}"></span><h3>${esc(t)}</h3><span class="small muted">${n} ${unit}</span>${extra || ''}</div>`; }
+
 /* ---------- Luyện đọc ---------- */
 function zReads() { return Object.values(ST.readings || {}).filter(r => !r.del).sort((a, b) => (a.created || 0) - (b.created || 0)); }
 function ZRead(id) {
@@ -47,10 +57,8 @@ function ZRead(id) {
   const rs = zReads(); const tags = {}; rs.forEach(r => (tags[r.tag || 'Bài đọc khác'] = tags[r.tag || 'Bài đọc khác'] || []).push(r));
   app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
     <div class="note small">Chị dán bài đọc (báo, tài liệu chuyên ngành…) hoặc lấy chữ từ file PDF/txt. Khi đọc: chạm vào từ để xem ${LANG === 'en' ? 'phiên âm IPA, cấp độ' : 'pinyin, Hán Việt'}, nghĩa và lưu từ; chạm vào câu để nghe và xem bản dịch.</div>
-    ${Object.entries(tags).map(([t, list]) => `<div class="cat-h"><h3>${esc(t)}</h3><span class="small muted">${list.length} bài</span></div>
-      <div class="sq-grid">${list.map((r, i) => `<button class="rsq" style="--dc:${DECK_COLORS[i % DECK_COLORS.length]}" onclick="go('zread/${r.id}')">
-        ${(ST.rstat || {})[r.id] ? `<span class="due" style="background:#d9f0df;color:#3f8a55">✓ đã đọc</span>` : ''}
-        <span class="rno">Bài ${i + 1}</span><span class="rt zhw">${esc(r.title)}</span><span class="rtag">${ZX.sents(r.text).length} câu</span></button>`).join('')}</div>`).join('')
+    ${Object.entries(tags).map(([t, list]) => { const col = topicColor('r:' + t); return `${topicHead(t, list.length, 'bài', col)}
+      <div class="rlist">${list.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: (r.nw || []).length ? r.nw.length + ' từ mới' : '', meta: ZX.sents(r.text).length + ' câu', badge: (ST.rstat || {})[r.id] ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('')
       || `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`}`;
 }
 function ZReadArt(id) {
@@ -150,13 +158,23 @@ const ZReadEdit = {
 const ZT_KIND = { bai: ['📑', 'Dịch bài theo đoạn'], cau: ['💬', 'Dịch câu'], doan: ['📄', 'Dịch đoạn văn'], hoithoai: ['🗣️', 'Dịch hội thoại'] };
 function zSets() { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del && s.items && s.items.length).sort((a, b) => (a.created || 0) - (b.created || 0)); }
 function zStarList() { const S = ST.tstar || {}; const out = []; for (const s of zSets()) for (const it of s.items) if (S[s.id + ':' + it.n]) out.push({ ...it, set: s.id }); return out; }
+// Danh sách bài dịch: nhóm theo chủ đề (tag), mỗi chủ đề một màu
+function zTransRows(list, k) {
+  const g = {}; list.forEach(s => (g[s.tag || 'Khác'] = g[s.tag || 'Khác'] || []).push(s));
+  const many = Object.keys(g).length > 1;
+  return Object.entries(g).map(([t, L]) => { const col = topicColor('t:' + t); return `${many ? `<div class="rsubh" style="color:${col[1]}">${esc(t)} <span class="small muted">· ${L.length} bài</span></div>` : ''}<div class="rlist">${L.map((s, i) => {
+    const st = (ST.tstat || {})[s.id]; const bd = k === 'bai' ? ztbDone(s) : 0;
+    const badge = k === 'bai' ? (bd ? `✓ ${bd}/${s.items.length}` : '') : st ? st.best + '%' : '';
+    return rowCard({ n: i + 1, title: s.title, sub: many ? '' : s.tag || '', meta: s.items.length + ' ' + (k === 'cau' ? 'câu' : 'đoạn'), badge, onclick: `go('ztset/${s.id}')`, col });
+  }).join('')}</div>`; }).join('');
+}
 function ZTrans() {
   const sets = zSets(); const st = zStarList();
   app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="ZTImport.open()" title="Thêm bài dịch">＋</button>`)}
     <div class="note small">Chị tải lên câu, đoạn văn hoặc hội thoại có bản dịch. Khi luyện: gõ bản dịch, <b>Enter</b> xem đáp án và % giống, <b>Enter</b> lần nữa sang câu tiếp, <b>⌘</b> hoặc nút Viết lại để gõ lại. Bấm ☆ để đánh dấu câu cần ôn.</div>
     ${st.length ? `<button class="newdeck" onclick="go('ztplay/star')"><span class="dname">⭐ Câu đánh dấu</span><span class="dsub">${st.length} câu cần ôn lại</span></button>` : ''}
     ${Object.entries(ZT_KIND).map(([k, [ic, nm]]) => { const list = sets.filter(s => (s.kind || 'cau') === k); return `<div class="cat-h"><h3>${ic} ${nm}</h3><span class="small muted">${list.length} bài</span><span class="grow"></span><button class="btn sm ghost" onclick="ZTImport.open('${k}')">＋ Thêm</button></div>${k === 'bai' ? `<div class="small muted" style="margin:-4px 2px 8px">Dịch từng đoạn, không chấm điểm: xem đáp án, chỗ khác tô đỏ. Bật 💡 Gợi ý để chạm cụm từ chưa biết.</div>` : ''}
-      ${list.length ? `<div class="sq-grid">${list.map((s, i) => { const t = (ST.tstat || {})[s.id]; const bd = k === 'bai' ? ztbDone(s) : 0; return `<button class="rsq" style="--dc:${DECK_COLORS[i % DECK_COLORS.length]}" onclick="go('ztset/${s.id}')">${k === 'bai' ? (bd ? `<span class="due" style="background:#d9f0df;color:#3f8a55">✓ ${bd}/${s.items.length}</span>` : '') : t ? `<span class="due" style="background:#d9f0df;color:#3f8a55">${t.best}%</span>` : ''}<span class="rno">${esc(s.tag || '')}</span><span class="rt">${esc(s.title)}</span><span class="rtag">${s.items.length} ${k === 'cau' ? 'câu' : 'đoạn'}</span></button>`; }).join('')}</div>` : `<div class="small muted" style="margin:0 2px 8px">Chưa có bài.</div>`}`; }).join('')}`;
+      ${list.length ? zTransRows(list, k) : `<div class="small muted" style="margin:0 2px 8px">Chưa có bài.</div>`}`; }).join('')}`;
 }
 function ZTSet(id) {
   const s = (ST.trans && ST.trans.sets || {})[id]; if (!s) return go('ztrans');
