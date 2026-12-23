@@ -1,6 +1,8 @@
 /* ===== Trang luyện tập: trắc nghiệm, nối từ, dịch câu, nghe ===== */
 'use strict';
 const SOURCES = {
+  // Học hôm nay: từ mới học hôm nay + từ cũ đã ôn hôm nay
+  hn: ['📅 Học hôm nay', () => srsWords().filter(w => w.srs.last && w.srs.last >= dayStart())],
   new: ['Từ mới', () => todayNewWords()],
   lrn: ['Đang học', () => todayPlan().lrn],
   rev: ['Cần ôn', () => todayPlan().rev],
@@ -31,14 +33,14 @@ const GAMES = {
   type: ['⌨️', 'Gõ từ', 'Nhìn nghĩa, gõ lại từ ' + LC.name + '']
 };
 
-let practiceSrc = 'lrn';
+let practiceSrc = 'hn';
 function Practice() {
   const decks = decksSorted();
-  if (!srcWords(practiceSrc).length) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
+  if (!srcWords(practiceSrc).length && !(practiceSrc === 'hn' && Practice.picked)) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
   const n = srcWords(practiceSrc).length;
   app().innerHTML = `${topBar('Luyện tập & trò chơi')}
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chọn nhóm từ để luyện</div>
-      <div class="row wrap" style="gap:8px">${Object.entries(SOURCES).filter(([k, v]) => !v[2]).map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice()">${v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
+      <div class="row wrap" style="gap:8px">${Object.entries(SOURCES).filter(([k, v]) => !v[2]).map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice.picked=1;Practice()">${v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
       <select class="inp" style="margin-top:10px" onchange="if(this.value){practiceSrc=this.value;Practice()}"><option value="">…hoặc chọn một ${LC.unit}</option>${decks.map(d => `<option value="deck:${d.id}" ${practiceSrc === 'deck:' + d.id ? 'selected' : ''}>${esc(d.name)} (${wordsOf(d.id).length} từ)</option>`).join('')}</select>
     </div>
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2>${esc(srcName(practiceSrc))} <span class="cnt">${n} từ</span></h2></div>
@@ -71,7 +73,7 @@ function distract(w, words, key, n = 3) {
 }
 
 /* ---------- Trắc nghiệm nhiều dạng ---------- */
-const TODAY_SRC = ['new', 'lrn', 'rev', 'done', 'today', 'morning'];
+const TODAY_SRC = ['hn', 'new', 'lrn', 'rev', 'done', 'today', 'morning'];
 function Quiz(words, back, onlyType, mix, src) {
   const want = ST.settings.quizN ?? 10;
   const N = want ? want : words.length;
