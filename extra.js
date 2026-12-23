@@ -41,10 +41,10 @@ const ZX = {
 };
 
 /* ---------- Thẻ bài dạng hàng ngang, mỗi chủ đề một màu pastel ---------- */
-const TOPIC_PASTEL = [['#fdebf1', '#e58aa8'], ['#fff3df', '#e0a24a'], ['#e5f5ea', '#5fae7d'], ['#e7f0fc', '#6a95d6'], ['#f1e9fb', '#9b7bd0'], ['#fdeee4', '#df8a5c'], ['#e2f4f3', '#4fa8a2'], ['#f7f3d8', '#b8a43a']];
+const TOPIC_PASTEL = [['#fdf1f4', '#e9b4c2', '#b77489'], ['#fdf3ea', '#eec29f', '#b5815a'], ['#fcf7e6', '#e5cf8e', '#9c8545'], ['#eef4f8', '#b3cadb', '#6a8aa3'], ['#f8f1ec', '#d8bba6', '#94735d'], ['#fbefee', '#e6b0ab', '#a86c66'], ['#f9f4ee', '#dcc6ad', '#8f7860'], ['#f1f6f5', '#b8d3cf', '#6d918c']];
 const topicCol = {}; function topicColor(t) { if (!(t in topicCol)) topicCol[t] = TOPIC_PASTEL[Object.keys(topicCol).length % TOPIC_PASTEL.length]; return topicCol[t]; }
 function rowCard({ n, title, sub, meta, badge, onclick, col }) {
-  return `<button class="rrow" style="--bg:${col[0]};--ac:${col[1]}" onclick="${onclick}"><span class="rnum">${esc(String(n))}</span>
+  return `<button class="rrow" style="--bg:${col[0]};--ac:${col[1]}" onclick="${onclick}"><span class="rnum" style="color:${col[2]}">${esc(String(n))}</span>
     <span class="rbody2"><span class="rtt">${esc(String(title).normalize("NFC"))}</span>${sub ? `<span class="rsub">${esc(sub)}</span>` : ''}</span>
     ${badge ? `<span class="rbadge">${badge}</span>` : ''}<span class="rmeta">${esc(meta || '')}</span><span class="rgo">›</span></button>`;
 }
@@ -161,7 +161,7 @@ function zStarList() { const S = ST.tstar || {}; const out = []; for (const s of
 function zTransRows(list, k) {
   const g = {}; list.forEach(s => (g[s.tag || 'Khác'] = g[s.tag || 'Khác'] || []).push(s));
   const many = Object.keys(g).length > 1;
-  return Object.entries(g).map(([t, L]) => { const col = topicColor('t:' + t); return `${many ? `<div class="rsubh" style="color:${col[1]}">${esc(t)} <span class="small muted">· ${L.length} bài</span></div>` : ''}<div class="rlist">${L.map((s, i) => {
+  return Object.entries(g).map(([t, L]) => { const col = topicColor('t:' + t); return `${many ? `<div class="rsubh" style="color:${col[2]}">${esc(t)} <span class="small muted">· ${L.length} bài</span></div>` : ''}<div class="rlist">${L.map((s, i) => {
     const st = (ST.tstat || {})[s.id]; const bd = k === 'bai' ? ztbDone(s) : 0;
     const badge = k === 'bai' ? (bd ? `✓ ${bd}/${s.items.length}` : '') : st ? st.best + '%' : '';
     return rowCard({ n: i + 1, title: s.title, sub: many ? '' : s.tag || '', meta: s.items.length + ' ' + (k === 'cau' ? 'câu' : 'đoạn'), badge, onclick: `go('ztset/${s.id}')`, col });
