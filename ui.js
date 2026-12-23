@@ -171,10 +171,53 @@ function calcStreak() {
   return n;
 }
 
+/* ---------- Thẻ "Từ vựng mới": chỉ lưu để chọn và xuất file (không vào lịch ôn) ---------- */
+let NWTab = 'todo', NWSel = new Set();
+function NewWordsPage() {
+  const d = ST.decks[NEW_DECK]; const all = wordsOf(NEW_DECK);
+  const todo = all.filter(w => !w.exported), done = all.filter(w => w.exported).sort((a, b) => b.exported - a.exported || a.idx - b.idx);
+  const ws = NWTab === 'done' ? done : todo;
+  for (const id of [...NWSel]) if (!ws.some(w => w.id === id)) NWSel.delete(id);
+  const nBtn = n => `<button class="pill" onclick="NW.first(${n})" ${ws.length ? '' : 'disabled'}>${n} từ lâu nhất</button>`;
+  app().innerHTML = `
+    ${topBar(esc(d.name), 'vocab')}
+    <div class="note">Từ chị lưu khi tra ở trang <b>Luyện đọc</b>. Các từ ở đây chỉ để lưu và xuất file, <b>không vào lịch ôn tập</b>. Chọn từ rồi bấm Excel hoặc txt; từ đã xuất sẽ chuyển sang mục <b>Đã xuất</b>.</div>
+    <div class="filters" style="margin:10px 0"><button class="pill ${NWTab === 'todo' ? 'on' : ''}" onclick="NW.tab('todo')">Chưa xuất <span class="muted">${todo.length}</span></button><button class="pill ${NWTab === 'done' ? 'on' : ''}" onclick="NW.tab('done')">Đã xuất <span class="muted">${done.length}</span></button></div>
+    ${ws.length ? `<div class="card selbar nwbar">
+      <div class="row wrap" style="gap:6px"><button class="pill" onclick="NW.all(1)">✓ Chọn tất cả</button><button class="pill" onclick="NW.all(0)">✕ Bỏ chọn tất cả</button>${NWTab === 'todo' ? [20, 25, 30, 40].map(nBtn).join('') : ''}</div>
+      <div class="row wrap" style="gap:8px;margin-top:10px;align-items:center"><span class="small grow">Đã chọn <b id="selN">${NWSel.size}</b> từ</span>
+        <button class="btn sm primary" onclick="NW.go('xlsx')">⬇ Excel</button><button class="btn sm primary" onclick="NW.go('txt')">⬇ txt</button>
+        ${NWTab === 'done' ? `<button class="btn sm ghost" onclick="NW.back()">↩ Đưa về Chưa xuất</button>` : ''}<button class="btn sm ghost" onclick="NW.del()">🗑 Xoá</button></div>
+      <div class="small muted" style="margin-top:6px">File gồm 3 cột: Từ tiếng Hàn · Nghĩa tiếng Việt · Câu ví dụ tiếng Hàn.</div></div>
+      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`; }).join('')}</div>`
+    : NWTab === 'done' ? `<div class="card empty2"><b>Chưa xuất từ nào</b></div>`
+    : `<div class="card empty2"><b>${done.length ? 'Đã xuất hết các từ' : 'Chưa có từ nào'}</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
+}
+const NW = {
+  list() { const all = wordsOf(NEW_DECK); return NWTab === 'done' ? all.filter(w => w.exported) : all.filter(w => !w.exported); },
+  tab(t) { NWTab = t; NWSel.clear(); NewWordsPage(); },
+  all(on) { NWSel.clear(); if (on) this.list().forEach(w => NWSel.add(w.id)); NewWordsPage(); },
+  first(n) { NWSel.clear(); this.list().slice(0, n).forEach(w => NWSel.add(w.id)); NewWordsPage(); },
+  one(el, id) { NWSel.has(id) ? NWSel.delete(id) : NWSel.add(id); const on = NWSel.has(id); el.classList.toggle('picked', on); el.querySelector('.tick').textContent = on ? '✓' : ''; $('#selN').textContent = NWSel.size; },
+  picked() { return this.list().filter(w => NWSel.has(w.id)); },
+  go(fmt) {
+    const ws = this.picked(); if (!ws.length) return toast('Chị chọn ít nhất một từ nhé');
+    const dt = new Date(); const name = `Tu vung moi ${dt.getDate()}-${dt.getMonth() + 1}-${dt.getFullYear()}`;
+    Export.run3(ws, fmt, name);
+    const t = Date.now(); ws.forEach(w => { w.exported = t; touch(w); }); save(); NWSel.clear(); NewWordsPage();
+  },
+  back() { const ws = this.picked(); if (!ws.length) return toast('Chị chọn ít nhất một từ nhé'); ws.forEach(w => { delete w.exported; touch(w); }); save(); NWSel.clear(); toast(`Đã đưa ${ws.length} từ về Chưa xuất`); NewWordsPage(); },
+  del() {
+    const ws = this.picked(); if (!ws.length) return toast('Chị chọn ít nhất một từ nhé');
+    if (!confirm(`Xoá ${ws.length} từ đã chọn khỏi Từ vựng mới?`)) return;
+    ws.forEach(w => { w.del = 1; touch(w); }); save(); NWSel.clear(); toast(`Đã xoá ${ws.length} từ`); NewWordsPage();
+  }
+};
+
 /* ---------- Trang một ngày: lưới ô vuông ---------- */
 let deckSel = null; // Set id từ đang chọn để tải xuống
 function DeckPage(id) {
-  if (id === NEW_DECK) newDeck();
+  if (id === NEW_DECK) { newDeck(); return NewWordsPage(); }
   const d = ST.decks[id]; if (!d) return go('vocab');
   if (deckSel && deckSel.deck !== id) deckSel = null;
   const ws = wordsOf(id); const c = counts(ws); const sp = id === NEW_DECK;
@@ -326,7 +369,7 @@ function buildQueue(scope) {
   }
   let words;
   const evening = scope === 'evening';
-  if (scope === 'all' || evening) words = allWords();
+  if (scope === 'all' || evening) words = srsWords();
   else words = wordsOf(scope);
   const now = Date.now(); const L = limitsLeft();
   const deckOrder = {}; decksSorted().reverse().forEach((d, i) => deckOrder[d.id] = i);

@@ -403,6 +403,14 @@ const Export = {
     return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   },
   save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); },
+  // Xuất 3 cột cho thẻ "Từ vựng mới": từ · nghĩa Việt · câu ví dụ (tiếng đang học)
+  run3(ws, fmt, name) {
+    const base = (name || 'tu-vung').replace(/[\\/:*?"<>|]/g, ' ');
+    const rows = ws.map(w => [w.word, w.vi, (w.ex[0] || {}).ko || '']);
+    if (fmt === 'xlsx') { const H = this.HEAD, R = this.rows; this.HEAD = ['Từ ' + LC.name, 'Nghĩa tiếng Việt', 'Câu ví dụ ' + LC.name]; this.rows = () => rows; try { this.save(this.xlsx(ws, name), base + '.xlsx'); } finally { this.HEAD = H; this.rows = R; } }
+    else this.save(new Blob([rows.map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n')], { type: 'text/plain;charset=utf-8' }), base + '.txt');
+    toast(`Đã tải xuống ${ws.length} từ`);
+  },
   run(ws, fmt, name) {
     if (!ws.length) return toast('Chị chọn ít nhất một từ nhé');
     const base = (name || 'tu-vung').replace(/[\\/:*?"<>|]/g, ' ');

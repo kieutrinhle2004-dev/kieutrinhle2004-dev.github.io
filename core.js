@@ -147,6 +147,8 @@ function wordsOf(deckId) {
   return Object.values(ST.words).filter(w => !w.del && w.deck === deckId).sort((a, b) => a.idx - b.idx);
 }
 function allWords() { return Object.values(ST.words).filter(w => !w.del && ST.decks[w.deck] && !ST.decks[w.deck].del); }
+// Từ dùng cho lịch ôn: bỏ thẻ "Từ vựng mới" (chỉ để lưu và xuất file)
+function srsWords() { return allWords().filter(w => w.deck !== 'dnew'); }
 function newSrs() { return { state: 'new', due: 0, ivl: 0, ease: 2.5, step: 0, reps: 0, lapses: 0, first: 0, last: 0 }; }
 function makeWord(deckId, r, idx) {
   const W = touch({
@@ -298,7 +300,7 @@ function todayNewWords() {
   return pick.slice(0, need);
 }
 function todayPlan() {
-  const now = Date.now(), ds = dayStart(), words = allWords(), L = limitsLeft();
+  const now = Date.now(), ds = dayStart(), words = srsWords(), L = limitsLeft();
   const nw = todayNewWords();
   const touched = w => w.srs.last >= ds;
   // Đang học: từ mới học hôm nay + từ cũ hôm nay bị quên (bấm Lại) đang học lại
