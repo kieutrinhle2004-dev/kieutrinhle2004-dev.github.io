@@ -657,3 +657,7 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .rxsamp summary{cursor:pointer;color:var(--pink2);font-size:14.5px}
 .rxtool{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .rxsc{font-weight:700;color:var(--pink2)}
+.rxbank{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--bg2)}
+.rxchip{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:5px 12px;font-size:16px;cursor:pointer}
+.rxchip.used{opacity:.4;text-decoration:line-through}
+.rxin.next{border-color:var(--pink2)}

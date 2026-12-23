@@ -148,6 +148,7 @@ function ZBook(id, tab) {
     body = `<div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="ZX.play(ZReadArt.s, this, ZReadArt.mark)">🔊 Nghe cả bài</button>${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button></div>
       <div class="card rart"><h2 class="zhw center" style="margin:4px 0 6px">${esc(r.title)}</h2>
+      ${(r.pre || []).length ? `<div class="rpre"><b>课前思考</b><ol>${r.pre.map(q => `<li data-lk="${esc(q)}" data-lv="">${LX.lookHtml(q)}</li>`).join('')}</ol></div>` : ''}
       <div id="rbody" class="rbody zhbody look">${r.blocks.map(b => {
         if (b.img) return zbFig(b);
         if (b.h) return `<h3 class="rh zhw" data-lk="${esc(b.h)}" data-lv="">${LX.lookHtml(b.h)}</h3>`;
@@ -164,7 +165,7 @@ function ZBook(id, tab) {
     body = `${zrNwHtml(r)}${(r.pn || []).length ? `<div class="card rnw"><h3 style="margin:0 0 6px">Tên riêng <span class="small muted">(${r.pn.length})</span></h3><div class="nwlist">${r.pn.map((x, i) => `<div class="nwi" onclick="TTS.speak('${esc(x.w)}');this.querySelector('.nwd').classList.toggle('hid')"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(x.py || '')}</span><span class="nwv">${esc(x.vi)}</span><div class="nwd hid">${esc(x.def || '')}</div></div>`).join('')}</div></div>` : ''}`;
   } else if (t === 'ex') body = ZRX.html(r);
   app().innerHTML = `${topBar(esc(r.title), 'zread', `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
-    <div class="rtabs">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${v}</button>`).join('')}</div>
+    <div class="rtabs">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${(r.tabs || {})[k] || v}</button>`).join('')}</div>
     ${body}
     <div class="center" style="margin-top:12px"><button class="btn ${(ST.rstat || {})[id] ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${(ST.rstat || {})[id] ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
@@ -193,17 +194,22 @@ const ZRX = {
     const o = this.st(r.id);
     return r.ex.map((e, si) => {
       let q = '';
-      if (e.t === 'fill') q = e.q.map((x, qi) => { const parts = x.s.split('{}'); return `<li class="rxq">${parts.map((p, bi) => `${p ? `<span data-lk="${esc(p)}" data-lv="">${LX.lookHtml(p)}</span>` : ''}${bi < parts.length - 1 ? `<input class="rxin zhw" data-k="${si}-${qi}-${bi}" style="width:${Math.max(3, Math.max(...x.a[bi].map(a => a.length))) * 1.15 + 1.2}em" value="${esc(o.a[`${si}-${qi}-${bi}`] || '')}" oninput="ZRX.inp(this)" autocomplete="off" autocapitalize="off" spellcheck="false">` : ''}`).join('')}<div class="rxans"></div></li>`; }).join('');
+      if (e.t === 'fill') q = e.q.map((x, qi) => { const parts = x.s.split('{}'); return `<li class="rxq">${parts.map((p, bi) => `${p ? `<span data-lk="${esc(p)}" data-lv="">${LX.lookHtml(p)}</span>` : ''}${bi < parts.length - 1 ? `<input class="rxin zhw" data-k="${si}-${qi}-${bi}" style="width:${Math.max(3, Math.max(...x.a[bi].map(a => a.length))) * 1.15 + 1.2}em" value="${esc(o.a[`${si}-${qi}-${bi}`] || '')}" oninput="ZRX.inp(this)" onfocus="ZRX._f=this" autocomplete="off" autocapitalize="off" spellcheck="false">` : ''}`).join('')}<div class="rxans"></div></li>`; }).join('');
       else if (e.t === 'choice') q = e.q.map((x, qi) => `<li class="rxq"><div data-lk="${esc(x.s)}" data-lv="">${LX.lookHtml(x.s)}</div><div class="rxopts">${x.o.map((v, oi) => `<button class="rxo ${o.a[`${si}-${qi}`] === oi ? 'on' : ''}" data-k="${si}-${qi}" data-v="${oi}" onclick="ZRX.pick(this)"><b>${'ABCD'[oi]}.</b> <span class="zhw">${esc(v)}</span></button>`).join('')}</div><div class="rxans"></div></li>`).join('');
       else if (e.t === 'pick') q = `<div class="rxgrid">${e.q.map((x, qi) => `<div class="rxpk"><span class="rxch zhw" onclick="TTS.speak('${esc(x.s)}')">${esc(x.s)}</span><span class="rxpo">${e.o.map(v => `<button class="rxo ${o.a[`${si}-${qi}`] === v ? 'on' : ''}" data-k="${si}-${qi}" data-v="${esc(v)}" onclick="ZRX.pick(this)">${esc(v)}</button>`).join('')}</span><span class="rxans"></span></div>`).join('')}</div>`;
       else if (e.t === 'match') { const rs = this.shuf(e.q.map(x => x[1]), r.id + si); q = e.q.map((x, qi) => `<li class="rxq rxm"><span class="zhw" data-lk="${esc(x[0])}" data-lv="">${LX.lookHtml(x[0])}</span><span class="rxarrow">—</span><select class="zhw" data-k="${si}-${qi}" onchange="ZRX.inp(this)"><option value="">chọn…</option>${rs.map(v => `<option ${o.a[`${si}-${qi}`] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><div class="rxans"></div></li>`).join(''); }
       else if (e.t === 'qa') q = e.q.map((x, qi) => `<li class="rxq"><div data-lk="${esc(x.s)}" data-lv="">${LX.lookHtml(x.s)}</div><textarea class="rxta zhw" rows="3" data-k="${si}-${qi}" oninput="ZRX.inp(this)" placeholder="Viết câu trả lời…">${esc(o.a[`${si}-${qi}`] || '')}</textarea><details class="rxsamp"><summary>Đáp án tham khảo</summary><div data-lk="${esc(x.a)}" data-lv="">${LX.lookHtml(x.a)}</div></details></li>`).join('');
       const tool = e.t === 'qa' ? '' : `<div class="rxtool"><button class="btn sm primary" onclick="ZRX.check(${si})">Kiểm tra</button><button class="btn sm ghost" onclick="ZRX.reset(${si})">Làm lại</button><span class="rxsc" id="rxsc${si}"></span></div>`;
-      return `<div class="card rart rxsec look" id="rxs${si}"><h3 class="rxh zhw">${esc(e.h)}</h3>${e.t === 'pick' ? q : `<ol class="rxlist">${q}</ol>`}${tool}</div>`;
+      return `<div class="card rart rxsec look" id="rxs${si}"><h3 class="rxh zhw">${esc(e.h)}</h3>${(e.bank || []).length ? `<div class="rxbank">${e.bank.map(w => `<button class="rxchip zhw" onclick="ZRX.chip(this,${si})">${esc(w)}</button>`).join('')}</div>` : ''}${e.t === 'pick' ? q : `<ol class="rxlist">${q}</ol>`}${tool}</div>`;
     }).join('');
   },
-  after(r) { this.r = r; const o = this.st(r.id); r.ex.forEach((e, si) => { if (o.c[si]) this.check(si, true); }); },
-  inp(el) { const r = this.r, o = this.st(r.id); o.a[el.dataset.k] = el.value; const si = +el.dataset.k.split('-')[0]; if (o.c[si]) { delete o.c[si]; this.clear(si); } this.put(r.id, o); },
+  after(r) { this.r = r; this._f = null; const o = this.st(r.id); r.ex.forEach((e, si) => { if (o.c[si]) this.check(si, true); this.used(si); }); },
+  used(si) { const box = $(`#rxs${si}`); if (!box || !box.querySelector('.rxchip')) return; const vals = [...box.querySelectorAll('.rxin')].map(i => this.n(i.value)).filter(Boolean);
+    box.querySelectorAll('.rxchip').forEach(c => c.classList.toggle('used', vals.includes(this.n(c.textContent)))); },
+  chip(el, si) { const box = $(`#rxs${si}`); const all = [...box.querySelectorAll('.rxin')]; let inp = this._f && all.includes(this._f) ? this._f : all.find(i => !i.value); if (!inp) return;
+    inp.value = el.textContent; this.inp(inp); const nx = all.slice(all.indexOf(inp) + 1).find(i => !i.value) || all.find(i => !i.value); this._f = nx || null;
+    all.forEach(i => i.classList.toggle('next', i === nx)); },
+  inp(el) { const r = this.r, o = this.st(r.id); o.a[el.dataset.k] = el.value; const si = +el.dataset.k.split('-')[0]; this.used(si); if (o.c[si]) { delete o.c[si]; this.clear(si); } this.put(r.id, o); },
   pick(el) { const r = this.r, o = this.st(r.id); const k = el.dataset.k; const v = /^\d+$/.test(el.dataset.v) && r.ex[+k.split('-')[0]].t === 'choice' ? +el.dataset.v : el.dataset.v;
     o.a[k] = v; $$(`#rxs${k.split('-')[0]} .rxo[data-k="${k}"]`).forEach(b => b.classList.toggle('on', b === el)); const si = +k.split('-')[0]; if (o.c[si]) { delete o.c[si]; this.clear(si); } this.put(r.id, o); },
   clear(si) { $$(`#rxs${si} .ok,#rxs${si} .bad`).forEach(x => x.classList.remove('ok', 'bad')); $$(`#rxs${si} .rxans`).forEach(x => x.innerHTML = ''); const sc = $('#rxsc' + si); if (sc) sc.textContent = ''; },
@@ -212,14 +218,14 @@ const ZRX = {
     const box = $(`#rxs${si}`); if (!box) return;
     const mark = (el, good) => { el.classList.add(good ? 'ok' : 'bad'); };
     if (e.t === 'fill') e.q.forEach((x, qi) => {
-      const ins = [...box.querySelectorAll(`.rxin[data-k^="${si}-${qi}-"]`)]; const used = new Set(); let allOk = true;
+      const ins = [...box.querySelectorAll(`.rxin[data-k^="${si}-${qi}-"]`)]; const used = new Set(); let allOk = true; const wrong = [];
       ins.forEach((el, bi) => {
         const v = this.n(el.value); let good = false;
         if (x.any) { const j = x.a.findIndex((alts, aj) => !used.has(aj) && alts.some(a => this.n(a) === v)); if (j >= 0 && v) { used.add(j); good = true; } }
         else good = !!v && x.a[bi].some(a => this.n(a) === v);
-        tot++; if (good) ok++; else allOk = false; if (v) mark(el, good);
+        tot++; if (good) ok++; else { allOk = false; if (v) wrong.push(bi); } if (v) mark(el, good);
       });
-      if (!allOk && ins.some(el => this.n(el.value))) ins[0].closest('li').querySelector('.rxans').innerHTML = `Đáp án: <span class="zhw">${x.a.map(a => esc(a[0])).join('、')}</span>`;
+      if (!allOk && ins.some(el => this.n(el.value))) ins[0].closest('li').querySelector('.rxans').innerHTML = x.a.length > 2 ? (wrong.length ? `Đáp án: <span class="zhw">${wrong.map(bi => `chỗ ${bi + 1}: ${esc(x.a[bi][0])}`).join('　')}</span>` : '') : `Đáp án: <span class="zhw">${x.a.map(a => esc(a[0])).join('、')}</span>`;
     });
     else if (e.t === 'choice') e.q.forEach((x, qi) => {
       const v = o.a[`${si}-${qi}`]; tot++; const good = v === x.a; if (good) ok++;
@@ -248,7 +254,7 @@ async function ZReadImp(f) {
   j.sets.forEach((x, i) => {
     const id = String(x.id); const old = ST.readings[id] || { id, created: t0 + i };
     ST.readings[id] = { ...old, title: x.title, tag: x.tag || '', no: x.no || '', pre: x.pre || [], text: x.text, nw: x.nw || [], src: j.src || '', tv: old.text === x.text ? old.tv || [] : [], del: false, u: Date.now() };
-    for (const f of ['blocks', 'refs', 'notes', 'tip', 'pn', 'ex']) if (x[f]) ST.readings[id][f] = x[f];
+    for (const f of ['blocks', 'refs', 'notes', 'tip', 'pn', 'ex', 'tabs']) if (x[f]) ST.readings[id][f] = x[f];
     zrMkDeck(id, true); nw += (x.nw || []).length;
   });
   save(); Modal.close(); toast(`Đã thêm ${j.sets.length} bài đọc và ${nw} từ vựng`); go('zread');
