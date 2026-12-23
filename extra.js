@@ -41,7 +41,7 @@ const ZX = {
 };
 
 /* ---------- Thẻ bài dạng hàng ngang, mỗi chủ đề một màu pastel ---------- */
-const TOPIC_PASTEL = [['#fdf1f4', '#e9b4c2', '#b77489'], ['#fdf3ea', '#eec29f', '#b5815a'], ['#fcf7e6', '#e5cf8e', '#9c8545'], ['#eef4f8', '#b3cadb', '#6a8aa3'], ['#f8f1ec', '#d8bba6', '#94735d'], ['#fbefee', '#e6b0ab', '#a86c66'], ['#f9f4ee', '#dcc6ad', '#8f7860'], ['#f1f6f5', '#b8d3cf', '#6d918c']];
+const TOPIC_PASTEL = [['#fbe1e8', '#e39aae', '#b0607a'], ['#fce5d3', '#e9ad7f', '#a86c40'], ['#faefc8', '#dcbd62', '#8c7330'], ['#dde9f3', '#93b3cc', '#4f7493'], ['#f1e4da', '#cfa88b', '#86644c'], ['#f9e0dd', '#e09a93', '#9d5a53'], ['#f0e7da', '#d1b48f', '#82694c'], ['#dcece9', '#98c2bb', '#4f7d77']];
 const topicCol = {}; function topicColor(t) { if (!(t in topicCol)) topicCol[t] = TOPIC_PASTEL[Object.keys(topicCol).length % TOPIC_PASTEL.length]; return topicCol[t]; }
 function rowCard({ n, title, sub, meta, badge, onclick, col }) {
   return `<button class="rrow" style="--bg:${col[0]};--ac:${col[1]}" onclick="${onclick}"><span class="rnum" style="color:${col[2]}">${esc(String(n))}</span>
