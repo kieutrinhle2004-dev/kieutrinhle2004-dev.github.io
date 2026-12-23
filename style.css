@@ -446,7 +446,7 @@ ruby rt{font-size:.5em;color:var(--muted);font-weight:500;letter-spacing:0}
 html.nopy ruby rt{display:none}
 .pyline{color:var(--muted);font-size:17px;margin-top:2px;text-align:center}
 .hvline{color:#a0662e;font-size:14px;text-align:center;letter-spacing:.3px}
-.zhw{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
+.zhw{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Arial,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
 .cat-h{margin:18px 2px 8px;font-weight:800;color:var(--pink2);font-size:16px}
 .pytog{font-size:13px}
 /* 3.0: tên bộ tiếng Trung dài → xuống dòng, chữ nhỏ hơn; tiêu đề chuyên ngành một hàng */
@@ -573,11 +573,11 @@ html.lang-ja ruby { ruby-align: center; }
 
 /* Danh sách bài dạng hàng ngang (Luyện đọc / Luyện dịch) */
 .rlist{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.rrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;border-radius:14px;background:var(--bg);border:none;border-left:5px solid var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.05);cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;color:#3a3236;transition:transform .12s,box-shadow .12s}
+.rrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;border-radius:14px;background:var(--bg);border:none;border-left:5px solid var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.05);cursor:pointer;font-family:inherit;color:#3a3236;transition:transform .12s,box-shadow .12s}
 .rrow:hover{transform:translateX(3px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .rrow .rnum{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--ac);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
 .rrow .rbody2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.rrow .rtt{font-size:18px;font-weight:600;line-height:1.4;letter-spacing:.3px;word-break:normal;overflow-wrap:anywhere}
+.rrow .rtt{font-size:18px;font-weight:600;line-height:1.4;word-break:normal;overflow-wrap:anywhere}
 .rrow .rsub{font-size:13px;color:#8a7f84}
 .rrow .rmeta{flex:none;font-size:13px;color:#7d7276;background:rgba(255,255,255,.75);border-radius:10px;padding:3px 9px}
 .rrow .rbadge{flex:none;font-size:12.5px;color:#3f8a55;background:#d9f0df;border-radius:10px;padding:3px 9px}
@@ -585,3 +585,5 @@ html.lang-ja ruby { ruby-align: center; }
 .rhead{align-items:center;gap:8px}.rhead .rdot{width:10px;height:10px;border-radius:50%;flex:none}
 .rsubh{font-weight:600;font-size:14px;margin:6px 2px 6px}
 @media(max-width:480px){.rrow{padding:10px 12px;gap:10px}.rrow .rtt{font-size:16.5px}.rrow .rgo{display:none}}
+.rrow .rtt{font-family:inherit}
+html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}

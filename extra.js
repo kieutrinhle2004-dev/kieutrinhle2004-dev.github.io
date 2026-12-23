@@ -45,7 +45,7 @@ const TOPIC_PASTEL = [['#fdebf1', '#e58aa8'], ['#fff3df', '#e0a24a'], ['#e5f5ea'
 const topicCol = {}; function topicColor(t) { if (!(t in topicCol)) topicCol[t] = TOPIC_PASTEL[Object.keys(topicCol).length % TOPIC_PASTEL.length]; return topicCol[t]; }
 function rowCard({ n, title, sub, meta, badge, onclick, col }) {
   return `<button class="rrow" style="--bg:${col[0]};--ac:${col[1]}" onclick="${onclick}"><span class="rnum">${esc(String(n))}</span>
-    <span class="rbody2"><span class="rtt zhw">${esc(title)}</span>${sub ? `<span class="rsub">${esc(sub)}</span>` : ''}</span>
+    <span class="rbody2"><span class="rtt">${esc(String(title).normalize("NFC"))}</span>${sub ? `<span class="rsub">${esc(sub)}</span>` : ''}</span>
     ${badge ? `<span class="rbadge">${badge}</span>` : ''}<span class="rmeta">${esc(meta || '')}</span><span class="rgo">›</span></button>`;
 }
 function topicHead(t, n, unit, col, extra) { return `<div class="cat-h rhead"><span class="rdot" style="background:${col[1]}"></span><h3>${esc(t)}</h3><span class="small muted">${n} ${unit}</span>${extra || ''}</div>`; }
