@@ -61,10 +61,13 @@ function ZReadArt(id) {
     <div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="ZX.play(ZReadArt.s, this, ZReadArt.mark)">🔊 Nghe cả bài</button>${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button></div>
     <div class="card rart"><h2 class="zhw center" style="margin:4px 0 2px">${esc(r.title)}</h2>
+      ${(r.pre || []).length ? `<div class="rpre"><b>课前思考</b><ol>${r.pre.map(q => `<li data-lk="${esc(q)}" data-lv="">${LX.lookHtml(q)}</li>`).join('')}</ol></div>` : ''}
       <div id="rbody" class="rbody zhbody look">${P.map(p => `<p class="${p.sp ? 'rdl sp' + (spk.indexOf(p.sp) % 2) : ''}">${p.sp ? `<span class="rsp">${esc(p.sp)}</span>` : ''}<span class="rln">${p.ss.map(s => { const i = k++; return `<span class="rsent" data-i="${i}" data-lk="${esc(s)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${LX.lookHtml(s)}</span>${LANG === 'en' ? ' ' : ''}<span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join('')}</span></p>`).join('')}</div>
       <div class="small muted center" style="margin-top:10px">Chạm vào câu để nghe và xem bản dịch máy (che mờ, chạm để hiện) · chạm vào từ để tra</div></div>
+    ${zrNwHtml(r)}
     <div class="center" style="margin-top:12px"><button class="btn ${(ST.rstat || {})[id] ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${(ST.rstat || {})[id] ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
+  if ((r.nw || []).length) { const set = new Set(r.nw.map(x => x.w)); $$('#rbody .rw').forEach(el => set.has(el.dataset.w) && el.classList.add('nwk')); }
   ZReadArt.mark = i => { $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play'); };
   ZReadArt.sent = async i => {
     TTS.speak(sents[i]); const box = $('#rtr' + i); if (!box) return;
@@ -84,6 +87,40 @@ ZReadArt.toTrans = async id => {
   ST.trans.sets[sid] = { id: sid, kind: 'cau', title: r.title, tag: 'Từ bài đọc', items, mt: 1, created: Date.now(), u: Date.now() };
   save(); go('ztset/' + sid);
 };
+// Mục "Từ vựng bài này" (bài nhập từ file có r.nw = [{w, vi, def}])
+function zrNwHtml(r) {
+  const nw = r.nw || []; if (!nw.length) return '';
+  const dk = ST.decks['dk' + r.id] && !ST.decks['dk' + r.id].del ? 'dk' + r.id : '';
+  return `<div class="card rnw"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Từ vựng bài này <span class="small muted">(${nw.length} từ)</span></h3>
+      ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}</div>
+    <div class="small muted" style="margin:4px 0 8px">Từ gạch chân cam trong bài là từ mới. Chạm vào từ ở đây để nghe và xem giải nghĩa tiếng Trung của sách.</div>
+    <div class="nwlist">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(LX.pinyin(x.w))}</span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
+}
+function zrNwTap(id, i, el) { const x = ST.readings[id].nw[i]; TTS.speak(x.w); const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
+// Câu đầu tiên trong bài có chứa từ (làm ví dụ cho thẻ)
+function zrExample(text, w) { return ZX.sents(String(text)).find(s => s.includes(w)) || ''; }
+function zrDeckRows(r) { return (r.nw || []).map(x => { const ex = zrExample(r.text, x.w); return { word: x.w, vi: x.vi, ex: ex ? [{ ko: ex, vi: '' }] : [] }; }); }
+function zrMkDeck(id, quiet) {
+  const r = ST.readings[id]; const did = 'dk' + id; const rows = zrDeckRows(r);
+  const cur = ST.decks[did];
+  if (cur && !cur.del) mergeDeck(did, rows);
+  else if (cur) { cur.del = false; touch(cur); mergeDeck(did, rows); }
+  else { const d = addDeck((r.no ? 'Bài ' + r.no + ' ' : '') + r.title, rows, true, did); d.cat = r.tag || 'Từ vựng bài đọc'; touch(d); }
+  if (!quiet) { save(); toast('Đã tạo bộ từ vựng ' + rows.length + ' từ'); ZReadArt(id); }
+}
+// Nhập file bài đọc: {type:'tuvung-zh-doc', sets:[{id,title,tag,no,pre,text,nw:[{w,vi,def}]}]}
+async function ZReadImp(f) {
+  if (!f) return;
+  let j; try { j = JSON.parse(await f.text()); } catch (e) { return toast('File không đọc được'); }
+  if (!j || j.type !== 'tuvung-' + LANG + '-doc' || !Array.isArray(j.sets)) return toast('File này không phải file bài đọc');
+  ST.readings = ST.readings || {}; const t0 = Date.now(); let nw = 0;
+  j.sets.forEach((x, i) => {
+    const id = String(x.id); const old = ST.readings[id] || { id, created: t0 + i };
+    ST.readings[id] = { ...old, title: x.title, tag: x.tag || '', no: x.no || '', pre: x.pre || [], text: x.text, nw: x.nw || [], src: j.src || '', tv: old.text === x.text ? old.tv || [] : [], del: false, u: Date.now() };
+    zrMkDeck(id, true); nw += (x.nw || []).length;
+  });
+  save(); Modal.close(); toast(`Đã thêm ${j.sets.length} bài đọc và ${nw} từ vựng`); go('zread');
+}
 const ZReadEdit = {
   open(id) {
     const r = id ? ST.readings[id] : null; this.id = id;
@@ -92,6 +129,7 @@ const ZReadEdit = {
       <div class="field"><label>Tiêu đề</label><input class="inp" id="re_t" value="${esc(r ? r.title : '')}" placeholder="Ví dụ: 中国经济的新动能"></div>
       <div class="field"><label>${LANG === 'en' ? 'Chủ đề' : 'Chủ đề / chuyên ngành'}</label><input class="inp" id="re_tag" list="re_tags" value="${esc(r ? r.tag || '' : '')}" placeholder="${LANG === 'en' ? 'VD: Công việc' : 'VD: Kinh tế – Thương mại'}"><datalist id="re_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
       <div class="field"><label class="btn sm ghost">📄 Lấy chữ từ file PDF hoặc txt<input type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden onchange="ReadPdf.pick(this.files[0])"></label> <span id="re_fn" class="small muted"></span><div id="re_pdf" class="card" hidden style="margin-top:8px"></div></div>
+      ${r ? '' : `<div class="field"><label class="btn sm ghost">📦 Nhập file bài đọc Claude gửi (.json)<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label></div>`}
       <div class="field"><label>Nội dung (dòng "A：…" sẽ hiện thành hội thoại)</label><textarea class="inp" id="re_x" rows="9">${esc(r ? r.text : '')}</textarea></div>
       <div class="row"><button class="btn primary block grow" onclick="ZReadEdit.save()">Lưu</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>
       ${r ? `<hr class="sep"><button class="btn sm ghost" style="color:#c35f5f" onclick="ZReadEdit.del()">🗑 Xoá bài này</button>` : ''}`);
