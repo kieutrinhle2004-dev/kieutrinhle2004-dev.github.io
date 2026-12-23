@@ -405,6 +405,8 @@ const TTS = {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = LC.tts; try { if (vc) u.voice = vc; } catch (e) {} u.rate = rate || ST.settings.rate;
       let started = false; u.onstart = () => started = true;
+      // Giữ tham chiếu tới câu đang đọc: trình duyệt có thể dọn mất (GC) khi chị bấm/lật thẻ làm tiếng tắt giữa chừng
+      this._live = (this._live || []).filter(x => x !== u).concat(u).slice(-4); u.onend = u.onerror = () => { this._live = (this._live || []).filter(x => x !== u); };
       speechSynthesis.speak(u);
       const wait = vc && vc.localService === false ? 4000 : 1500;
       if (retry) setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); go(this.pick(vc && this.key(vc)), false); } }, wait);
