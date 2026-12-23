@@ -547,3 +547,16 @@ html.lang-ja ruby { ruby-align: center; }
 
 .snav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
 .snav .btn{min-width:110px}
+/* Dịch bài theo đoạn */
+.tbprompt{text-align:left;line-height:1.8;font-size:18px}
+.vh{border-bottom:2px dashed #e7a43a;cursor:pointer;position:relative}
+.vhp{display:inline-block;margin:2px 4px;padding:6px 10px;background:#fff6e3;border:1px solid #f0d49a;border-radius:10px;font-size:17px}
+.tbx{color:#c35f5f;background:#fbe4e4;border-radius:3px}
+.tbm{background:#fff0b8;border-radius:3px}
+.tbmine,.tbans{font-size:18px;line-height:1.8;margin:4px 0;white-space:normal;text-align:left}
+.tbans{font-weight:600}
+.tbok{color:#3f8a55;margin-left:6px}
+.tbdots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tbdots button{min-width:34px;height:30px;border-radius:15px;border:1px solid var(--line,#eadfe3);background:#fff;font-size:14px;cursor:pointer}
+.tbdots button.ok{background:#e5f4ea;color:#3f8a55;border-color:#bfe2cb}
+.tbdots button.on{background:var(--pink2,#f3a6bd);color:#fff;border-color:transparent}
