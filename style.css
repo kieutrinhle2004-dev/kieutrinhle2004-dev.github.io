@@ -602,3 +602,7 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .rsubh .small{font-size:14px;font-weight:500}
 .rrow .rtt{font-size:17px}
 @media(max-width:480px){.cat-h h3{font-size:20px}.rsubh{font-size:16.5px}.rrow .rtt{font-size:16px}}
+/* Kiss 23/12: thẻ hàng ngang cách nhau rộng hơn */
+.rlist{gap:14px;margin-bottom:22px}
+.rrow{padding:15px 18px}
+.rsubh{margin:18px 2px 10px}
