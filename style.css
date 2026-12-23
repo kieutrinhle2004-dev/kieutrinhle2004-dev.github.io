@@ -609,3 +609,51 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 /* Kiss 23/12: thẻ nổi hơn trên nền kem */
 .rrow{border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-left:5px solid var(--ac);box-shadow:0 2px 6px rgba(120,80,70,.10),0 1px 2px rgba(120,80,70,.08)}
 .rrow:hover{box-shadow:0 6px 16px rgba(120,80,70,.16)}
+
+/* Bài đọc theo sách: thẻ mục, hình, chú thích, bài tập (3.4.0) */
+.rtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:4px;-webkit-overflow-scrolling:touch}
+.rtabs button{flex:none;padding:8px 14px;border-radius:999px;background:var(--bg2);color:var(--muted);font-weight:600;font-size:15px}
+.rtabs button.on{background:#fff;color:var(--pink2);box-shadow:0 1px 5px rgba(120,80,70,.14)}
+.rh{font-size:20px;margin:18px 0 8px;text-align:center;color:var(--text)}
+.rh4{font-size:17.5px;margin:14px 0 6px;text-align:center}
+.rfig{margin:14px auto;text-align:center}
+.rfig img{max-width:100%;max-height:420px;border-radius:8px;cursor:zoom-in;background:#fff}
+.rfig figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.rfig .rfadd{display:none}
+.rfig.noimg img{display:none}
+.rfig.noimg .rfadd{display:inline-block;padding:6px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);cursor:pointer}
+.rzoom img{max-width:100%;max-height:78vh;display:block;margin:0 auto 8px}
+.rrefs p,.rart.look p{line-height:1.9}
+.rnotes{margin:0;padding-left:22px;font-size:16.5px;line-height:1.8}
+.rnotes li{margin-bottom:10px}
+.rnotes b{color:var(--pink2)}
+.rxsec{margin-bottom:12px}
+.rxh{font-size:18px;margin:0 0 8px}
+.rxlist{margin:0;padding-left:22px;font-size:17px;line-height:2.1}
+.rxq{margin-bottom:10px}
+.rxin{border:0;border-bottom:2px solid #d9c3b6;background:#fffaf6;font-size:16.5px;padding:2px 4px;margin:0 3px;border-radius:4px 4px 0 0;max-width:100%;text-align:center}
+.rxin:focus{outline:none;border-bottom-color:var(--pink2)}
+.rxin.ok,select.ok{border-color:#7fb08a;background:#eef7ef}
+.rxin.bad,select.bad{border-color:#d98a8a;background:#fbeeee}
+.rxans{font-size:14.5px;color:#9d5a53;line-height:1.6}
+.rxopts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+@media (max-width:600px){.rxopts{grid-template-columns:1fr}}
+.rxo{text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15.5px;line-height:1.5}
+.rxo.on{border-color:var(--pink2);background:#fdeef2}
+.rxo.ok{border-color:#7fb08a;background:#eef7ef}
+.rxo.bad{border-color:#d98a8a;background:#fbeeee}
+.rxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.rxpk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.rxch{font-size:26px;min-width:34px;text-align:center;cursor:pointer}
+.rxpo{display:flex;gap:4px;flex-wrap:wrap}
+.rxpo .rxo{padding:4px 8px;font-size:14px;text-align:center}
+.rxpk .rxans{display:none}
+.rxm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rxm select{font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.rxarrow{color:var(--muted)}
+.rxm .rxans{flex-basis:100%}
+.rxta{width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;line-height:1.6}
+.rxsamp{margin-top:4px;font-size:15.5px;line-height:1.8}
+.rxsamp summary{cursor:pointer;color:var(--pink2);font-size:14.5px}
+.rxtool{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.rxsc{font-weight:700;color:var(--pink2)}
