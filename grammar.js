@@ -253,7 +253,7 @@ function GramDiff(lv, id) {
   lv = +lv || 2; const dd = gramDiffs(lv);
   if (!id) {
     app().innerHTML = `${topBar('Phân biệt ngữ pháp', 'grammar/' + lv)}
-      <div class="note" style="margin:0 0 14px">Mỗi bài so sánh các ngữ pháp hay bị nhầm ở <b>TOPIK ${lv}</b>: đọc phần so sánh trước rồi làm câu hỏi chọn đáp án đúng.</div>
+
       <button class="btn primary block" style="margin-bottom:14px" onclick="go('gdiff/${lv}/mix')">🎯 Trộn tất cả (${Math.min(15, dd.reduce((a, d) => a + d.qs.length, 0))} câu ngẫu nhiên)</button>
       <div class="hub">${dd.map((d, i) => { const st = gramStat(d.id); return `<button class="game gm${i % 6}" onclick="go('gdiff/${lv}/${d.id}')"><span class="gi">⚖️</span><span class="gtx"><b class="ko">${esc(d.title)}</b><small>${esc(d.sub)} · ${d.qs.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</small></span><span class="gar">›</span></button>`; }).join('')}</div>`;
     return;

@@ -181,7 +181,7 @@ function NewWordsPage() {
   const nBtn = n => `<button class="pill" onclick="NW.first(${n})" ${ws.length ? '' : 'disabled'}>${n} từ lâu nhất</button>`;
   app().innerHTML = `
     ${topBar(esc(d.name), 'vocab')}
-    <div class="note">Từ chị lưu khi tra ở trang <b>Luyện đọc</b>. Các từ ở đây chỉ để lưu và xuất file, <b>không vào lịch ôn tập</b>. Chọn từ rồi bấm Excel hoặc txt; từ đã xuất sẽ chuyển sang mục <b>Đã xuất</b>.</div>
+
     <div class="filters" style="margin:10px 0"><button class="pill ${NWTab === 'todo' ? 'on' : ''}" onclick="NW.tab('todo')">Chưa xuất <span class="muted">${todo.length}</span></button><button class="pill ${NWTab === 'done' ? 'on' : ''}" onclick="NW.tab('done')">Đã xuất <span class="muted">${done.length}</span></button></div>
     ${ws.length ? `<div class="card selbar nwbar">
       <div class="row wrap" style="gap:6px"><button class="pill" onclick="NW.all(1)">✓ Chọn tất cả</button><button class="pill" onclick="NW.all(0)">✕ Bỏ chọn tất cả</button>${NWTab === 'todo' ? [20, 25, 30, 40].map(nBtn).join('') : ''}</div>
@@ -226,7 +226,7 @@ function DeckPage(id) {
     <div class="dstats"><span class="chip new">${c.new} mới</span><span class="chip lrn">${c.learning} đang học</span><span class="chip done">${c.done} đã thuộc</span>
       ${c.rev + c.lrn ? `<span class="chip tp">${c.rev + c.lrn} cần ôn hôm nay</span>` : ''}
     </div>
-    ${sp ? `<div class="note">Đây là các từ chị lưu khi tra trong trang <b>Luyện đọc</b>. Tải xuống rồi gửi em để em bổ sung thêm ví dụ, từ ghép và cấp ${LC.lv}.</div>` : `<button class="btn block ${d.done ? '' : 'ghost'} donebtn" style="margin-top:10px" onclick="toggleDeckDone('${id}')">${d.done ? '✓ ' + LC.Unit + ' này đã xong · bấm để bỏ đánh dấu' : '☐ Đánh dấu ' + LC.unit + ' này đã xong'}</button>
+    ${sp ? '' : `<button class="btn block ${d.done ? '' : 'ghost'} donebtn" style="margin-top:10px" onclick="toggleDeckDone('${id}')">${d.done ? '✓ ' + LC.Unit + ' này đã xong · bấm để bỏ đánh dấu' : '☐ Đánh dấu ' + LC.unit + ' này đã xong'}</button>
     ${d.done ? `<div class="small muted" style="margin:6px 2px 0">Các từ của ${LC.unit} này không tính là từ mới nữa, chỉ xuất hiện khi đến lịch ôn từ cũ.</div>` : ''}`}
     ${ws.length ? `<div class="modes">
       <button class="mode" onclick="go('study/${id}')"><span class="i">🎴</span>Flashcard</button>

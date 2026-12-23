@@ -68,7 +68,7 @@ function KanaHome(t) {
   if (!t) {
     const due = JK.due().length; const my = JK.my().length;
     app().innerHTML = `${topBar('Bảng chữ cái')}
-      <div class="note small">Người mới bắt đầu nên học <b>Hiragana</b> trước (khoảng 2 tuần), rồi <b>Katakana</b>, sau đó mới đến <b>Kanji</b>. Mỗi ngày học 2–3 hàng, luyện tập đến khi đạt 90% rồi mới sang hàng mới.</div>
+
       <div class="kbig">${['h', 'k', 'j'].map(x => { const T = JK.T[x], all = JK.ofType(x), rows = JK.rows(x); const done = rows.filter(r => JK.rowDone(r.id)).length;
         return `<button class="kcardb" style="--c:${T.c}" onclick="go('kana/${x}')"><span class="kic jaw">${T.ic}</span><b>${T.name}</b><span class="small">${T.sub}</span><span class="small muted">${all.length} chữ · ${JK.learned(all)} đã nhớ · ${done}/${rows.length} ${x === 'j' ? 'nhóm' : 'hàng'} đạt 90%</span></button>`; }).join('')}</div>
       <div class="hub" style="margin-top:14px">
@@ -300,7 +300,7 @@ function RoadPage() {
   const { S, cur } = roadData();
   const bar = p => `<span class="rbar"><i style="width:${p.n ? Math.round(p.done / p.n * 100) : 0}%"></i></span>`;
   app().innerHTML = `${topBar('Lộ trình học tiếng Nhật', '')}
-    <div class="note small">Lộ trình gợi ý cho người mới bắt đầu, mỗi ngày khoảng 30–45 phút. Tiến độ tự cập nhật khi chị luyện tập: mỗi hàng chữ đạt 90% là xong.</div>
+
     ${S.map(s => `<div class="card road ${s === cur ? 'cur' : ''} ${s.p && s.p.done >= s.p.n ? 'fin' : ''}"><div class="row" style="gap:10px;align-items:center"><span class="ric jaw">${s.ic}</span><div class="grow"><b>${esc(s.name)}</b><div class="small muted">${esc(s.time)}${s.p ? ' · ' + s.p.done + '/' + s.p.n : ''}${s.p && s.p.done >= s.p.n ? ' · ✓ Hoàn thành' : s === cur ? ' · Đang học' : ''}</div></div></div>
       <div class="small" style="margin:6px 0">${esc(s.desc)}</div>${s.p ? bar(s.p) : ''}
       ${s.id <= 2 ? `<div class="rsteps">${JK.rows(s.id === 1 ? 'h' : 'k').map(r => `<button class="rstep ${JK.rowDone(r.id) ? 'ok' : ''} ${s.next === r ? 'nx' : ''}" onclick="go('kplay/row:${r.id}')" title="${JK.best(r.id) ? 'Tốt nhất ' + JK.best(r.id) + '%' : 'Chưa luyện'}"><span class="jaw">${esc(r.name)}</span></button>`).join('')}</div>
@@ -337,7 +337,7 @@ function VideoPage(tab) {
       ${none.length ? `<div class="cat-h"><h3>Chưa xếp thư mục</h3><span class="small muted">${none.length} video</span></div><div class="vgrid">${none.map(vCard).join('')}</div>` : ''}`;
   } else {
     const L = V.filter(v => v.kind === 'ja').sort((a, b) => b.add - a.add);
-    body = `<div class="note small">Video tiếng Nhật để luyện nghe có phụ đề: bấm <b>🎧 Mở trong app luyện nghe</b> (chỉ dùng được trên Mac khi app luyện nghe đang mở). Ở đây vẫn xem được video bình thường.</div>${L.length ? `<div class="vgrid">${L.map(vCard).join('')}</div>` : ''}`;
+    body = `${L.length ? `<div class="vgrid">${L.map(vCard).join('')}</div>` : ''}`;
   }
   app().innerHTML = `${topBar('Video học tiếng Nhật', '')}
     <div class="card vadd"><div class="row wrap" style="gap:8px;align-items:center"><input class="inp grow" id="v_url" placeholder="Dán link YouTube…" style="min-width:220px" onkeydown="if(event.key==='Enter')VAdd.go()">

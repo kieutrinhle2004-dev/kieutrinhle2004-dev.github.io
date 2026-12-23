@@ -56,7 +56,7 @@ function ZRead(id) {
   if (id) return ZReadArt(id);
   const rs = zReads(); const tags = {}; rs.forEach(r => (tags[r.tag || 'Bài đọc khác'] = tags[r.tag || 'Bài đọc khác'] || []).push(r));
   app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
-    <div class="note small">Chị dán bài đọc (báo, tài liệu chuyên ngành…) hoặc lấy chữ từ file PDF/txt. Khi đọc: chạm vào từ để xem ${LANG === 'en' ? 'phiên âm IPA, cấp độ' : 'pinyin, Hán Việt'}, nghĩa và lưu từ; chạm vào câu để nghe và xem bản dịch.</div>
+
     ${Object.entries(tags).map(([t, list]) => { const col = topicColor('r:' + t); return `${topicHead(t, list.length, 'bài', col)}
       <div class="rlist">${list.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: (r.nw || []).length ? r.nw.length + ' từ mới' : '', meta: ZX.sents(r.text).length + ' câu', badge: (ST.rstat || {})[r.id] ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('')
       || `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`}`;
@@ -101,7 +101,6 @@ function zrNwHtml(r) {
   const dk = ST.decks['dk' + r.id] && !ST.decks['dk' + r.id].del ? 'dk' + r.id : '';
   return `<div class="card rnw"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Từ vựng bài này <span class="small muted">(${nw.length} từ)</span></h3>
       ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}</div>
-    <div class="small muted" style="margin:4px 0 8px">Từ gạch chân cam trong bài là từ mới. Chạm vào từ ở đây để nghe và xem giải nghĩa tiếng Trung của sách.</div>
     <div class="nwlist">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(LX.pinyin(x.w))}</span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
 }
 function zrNwTap(id, i, el) { const x = ST.readings[id].nw[i]; TTS.speak(x.w); const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
@@ -171,9 +170,9 @@ function zTransRows(list, k) {
 function ZTrans() {
   const sets = zSets(); const st = zStarList();
   app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="ZTImport.open()" title="Thêm bài dịch">＋</button>`)}
-    <div class="note small">Chị tải lên câu, đoạn văn hoặc hội thoại có bản dịch. Khi luyện: gõ bản dịch, <b>Enter</b> xem đáp án và % giống, <b>Enter</b> lần nữa sang câu tiếp, <b>⌘</b> hoặc nút Viết lại để gõ lại. Bấm ☆ để đánh dấu câu cần ôn.</div>
+
     ${st.length ? `<button class="newdeck" onclick="go('ztplay/star')"><span class="dname">⭐ Câu đánh dấu</span><span class="dsub">${st.length} câu cần ôn lại</span></button>` : ''}
-    ${Object.entries(ZT_KIND).map(([k, [ic, nm]]) => { const list = sets.filter(s => (s.kind || 'cau') === k); return `<div class="cat-h"><h3>${ic} ${nm}</h3><span class="small muted">${list.length} bài</span><span class="grow"></span><button class="btn sm ghost" onclick="ZTImport.open('${k}')">＋ Thêm</button></div>${k === 'bai' ? `<div class="small muted" style="margin:-4px 2px 8px">Dịch từng đoạn, không chấm điểm: xem đáp án, chỗ khác tô đỏ. Bật 💡 Gợi ý để chạm cụm từ chưa biết.</div>` : ''}
+    ${Object.entries(ZT_KIND).map(([k, [ic, nm]]) => { const list = sets.filter(s => (s.kind || 'cau') === k); return `<div class="cat-h"><h3>${ic} ${nm}</h3><span class="small muted">${list.length} bài</span><span class="grow"></span><button class="btn sm ghost" onclick="ZTImport.open('${k}')">＋ Thêm</button></div>
       ${list.length ? zTransRows(list, k) : `<div class="small muted" style="margin:0 2px 8px">Chưa có bài.</div>`}`; }).join('')}`;
 }
 function ZTSet(id) {
@@ -201,7 +200,7 @@ function ZTBaiSet(s) {
   const mark = (it, d) => ztbGet(s.id, it.n, d) ? `<span class="tbok">✓ ${d === 'vz' ? 'Việt→' + LC.ab : LC.ab + '→Việt'}</span>` : '';
   app().innerHTML = `${topBar(esc(s.title), 'ztrans', `<button class="iconbtn" onclick="ZTImport.edit('${s.id}')" title="Sửa">⋯</button>`)}
     ${s.src ? `<div class="small muted" style="margin:-4px 2px 8px">${esc(s.src)}</div>` : ''}
-    <div class="note small">Dịch từng đoạn. Bấm <b>Xem đáp án</b> (Enter) để so: chữ khác đáp án tô <b style="color:#c35f5f">đỏ</b>, chỗ còn thiếu tô <b style="background:#fff0b8">vàng</b> trong đáp án. Không chấm điểm. Bản dịch của chị được lưu lại.</div>
+
     <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztbai/${s.id}')">Việt → ${LC.ab}</button><button class="btn primary grow" onclick="ztDir='zv';go('ztbai/${s.id}')">${LC.ab} → Việt</button></div>
     <div class="card">${s.items.map((it, k) => `<div class="ztrow"><button class="star ${S[s.id + ':' + it.n] ? 'on' : ''}" onclick="ztStar('${s.id}',${it.n},this)">${S[s.id + ':' + it.n] ? '★' : '☆'}</button><div class="grow" style="cursor:pointer" onclick="ztbAt=${k};go('ztbai/${s.id}')"><div class="small muted">Đoạn ${k + 1} ${mark(it, 'vz')} ${mark(it, 'zv')}</div><div class="zhw" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.ko)}</div><div class="small muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
 }
@@ -274,7 +273,7 @@ function ZTBai(id) {
       <div class="card qbox">
         <div class="row" style="justify-content:space-between;gap:8px"><span class="small muted">${vz() ? 'Dịch sang ' + LC.name : 'Dịch sang tiếng Việt'} · Đoạn ${i + 1}/${items.length}</span>
           <span class="row" style="gap:6px"><button class="btn sm ${hintOn() ? 'primary' : 'ghost'}" onclick="ZTBai.hint()" title="Bật/tắt gợi ý">💡 Gợi ý: ${hintOn() ? 'Bật' : 'Tắt'}</button><button class="star ${on ? 'on' : ''}" onclick="ztStar('${s.id}',${it.n},this)" title="Đánh dấu">${on ? '★' : '☆'}</button></span></div>
-        ${hintOn() ? `<div class="small muted" style="margin-top:4px">${vz() ? (it.h && it.h.length ? 'Chạm vào cụm gạch chân để xem gợi ý.' : 'Đoạn này chưa có gợi ý từ vựng.') : 'Chạm vào từ để xem nghĩa và pinyin.'}</div>` : ''}
+        
         <div class="qprompt s tbprompt ${vz() ? '' : 'zhw'}">${prompt} ${vz() ? '' : `<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button>`}</div>
         <textarea class="inp ${vz() ? 'zhw' : ''}" id="zans" rows="6" style="margin-top:12px;font-size:18px" placeholder="${vz() ? 'Gõ bản dịch ' + LC.name + '…' : 'Gõ bản dịch tiếng Việt…'} (Enter để xem đáp án, Shift+Enter xuống dòng)">${esc(ztbGet(s.id, it.n, d))}</textarea>
         <div class="tbpk"><span class="small muted">Xem đáp án:</span>${ztbSents(vz() ? it.ko : it.vi, vz() && LANG !== 'en').map((x, j) => `<button class="btn sm ghost" onclick="ZTBai.peek(${j},this)">Câu ${j + 1}</button>`).join('')}<button class="btn sm ghost" onclick="ZTBai.check()">Cả đoạn</button></div>
@@ -461,7 +460,7 @@ function ZMail(i) {
   const L = ZH_MAIL();
   if (i == null || i === '') {
     app().innerHTML = `${topBar('Viết email công việc')}
-      <div class="note small">20 tình huống email hay gặp trong công việc. Mỗi bài có: tình huống, email mẫu (tra từ được), bản dịch, cụm từ hay dùng và bài luyện dịch email Việt → Trung.</div>
+
       <div class="sq-grid">${L.map((m, k) => `<button class="rsq" style="--dc:${DECK_COLORS[k % DECK_COLORS.length]}" onclick="go('zmail/${k}')"><span class="rno">Bài ${k + 1}</span><span class="rt">${esc(m.t)}</span><span class="rtag">${esc(m.g)}</span></button>`).join('')}</div>`;
     return;
   }
@@ -484,7 +483,7 @@ function ZSpeak(i) {
   const L = ZH_SPK();
   if (i == null || i === '') {
     app().innerHTML = `${topBar('Đề thi nói HSK')}
-      <div class="note small">${ZH_SPK().length} đề nghị luận kiểu HSK/HSKK cao cấp. Mỗi đề có dàn ý, bài nói mẫu kèm bản dịch, cụm từ hay dùng. Luyện: bấm giờ chuẩn bị rồi nói, có ghi âm để nghe lại.</div>
+
       <div class="sq-grid">${L.map((m, k) => `<button class="rsq" style="--dc:${DECK_COLORS[(k + 3) % DECK_COLORS.length]}" onclick="go('zspeak/${k}')"><span class="rno">Đề ${k + 1}${ZRec.has(k) ? ' · 🎙️' : ''}</span><span class="rt zhw">${esc(m.q)}</span><span class="rtag">${esc(m.g)}</span></button>`).join('')}</div>`;
     ZRec.scan().then(ch => ch && route());
     return;
@@ -591,7 +590,7 @@ function EWrite(i) {
     const grp = t => L.map((m, k) => [m, k]).filter(([m]) => m.task === t);
     const card = ([m, k]) => { const d = (ST.wdraft || {})[m.id]; return `<button class="rsq" style="--dc:${DECK_COLORS[k % DECK_COLORS.length]}" onclick="go('zmail/${k}')">${d && d.x ? `<span class="due" style="background:#e4edf8;color:#2f5f9e">✍️ ${EW_COUNT(d.x)} từ</span>` : ''}<span class="rno">${m.task === 1 ? 'Task 1' : 'Task 2'} · Đề ${k + 1}</span><span class="rt">${esc(m.t)}</span><span class="rtag">${esc(m.g)}</span></button>`; };
     app().innerHTML = `${topBar('IELTS Writing')}
-      <div class="note small">Mỗi đề có: đề bài, dàn ý, bài mẫu (band 6–6.5) kèm bản dịch, cụm từ hay dùng. Chị tự viết bài trong ô <b>Bài của tôi</b> (có đếm từ, bấm giờ, tự lưu) rồi so với bài mẫu. Có thêm bài luyện dịch bài mẫu Việt → Anh.</div>
+
       <div class="cat-h"><h3>Task 2 – Nghị luận (250 từ, 40 phút)</h3><span class="small muted">${grp(2).length} đề</span></div><div class="sq-grid">${grp(2).map(card).join('')}</div>
       <div class="cat-h"><h3>Task 1 (150 từ, 20 phút)</h3><span class="small muted">${grp(1).length} đề</span></div><div class="sq-grid">${grp(1).map(card).join('')}</div>`;
     return;
@@ -643,7 +642,7 @@ function ESpeak(i) {
   const PN = { 1: 'Part 1 – Giới thiệu và phỏng vấn', 2: 'Part 2 – Nói theo thẻ đề (1 phút chuẩn bị, 2 phút nói)', 3: 'Part 3 – Thảo luận' };
   if (i == null || i === '') {
     app().innerHTML = `${topBar('IELTS Speaking')}
-      <div class="note small">Mỗi đề có câu hỏi, câu trả lời mẫu (band 6–6.5) kèm bản dịch và cụm từ hay dùng. Luyện: bấm giờ chuẩn bị rồi nói, app ghi âm để chị nghe lại.</div>
+
       ${[1, 2, 3].map(p => { const g = L.map((m, k) => [m, k]).filter(([m]) => m.part === p); return `<div class="cat-h"><h3>${PN[p]}</h3><span class="small muted">${g.length} đề</span></div>
       <div class="sq-grid">${g.map(([m, k]) => `<button class="rsq" style="--dc:${DECK_COLORS[(k + p) % DECK_COLORS.length]}" onclick="go('zspeak/${k}')"><span class="rno">Part ${p}${ZRec.has(k) ? ' · 🎙️' : ''}</span><span class="rt">${esc(m.t || m.q)}</span><span class="rtag">${esc(m.g)}</span></button>`).join('')}</div>`; }).join('')}`;
     ZRec.scan().then(ch => ch && route());
