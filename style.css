@@ -587,3 +587,9 @@ html.lang-ja ruby { ruby-align: center; }
 @media(max-width:480px){.rrow{padding:10px 12px;gap:10px}.rrow .rtt{font-size:16.5px}.rrow .rgo{display:none}}
 .rrow .rtt{font-family:inherit}
 html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+
+.tbpk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.tbpk .btn.on{background:#fde2ea;border-color:#e58aa8;color:#b4557a}
+.tbpeek{margin-top:8px;padding:8px 12px;background:#f3f8ff;border-left:3px solid #6a95d6;border-radius:8px;font-size:18px;line-height:1.9}
+.tbans .rw.tbm,.tbpeek .rw.tbm{background:#fff0b8;border-radius:3px}
+.vhp .rw{cursor:pointer}

@@ -217,7 +217,28 @@ function ztbDiff(mine, ans, zh) {
   for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) dp[i][j] = a[i].k === b[j].k ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
   for (let i = 0, j = 0; i < m && j < n;) { if (a[i].k === b[j].k) { a[i].ok = b[j].ok = 1; i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
   const html = (L, cls) => L.map(x => x.k && !x.ok ? `<span class="${cls}">${esc(x.t)}</span>` : esc(x.t)).join('').replace(/\n/g, '<br>');
-  return { mine: html(A, 'tbx'), ans: html(B, 'tbm') };
+  const miss = []; B.forEach(x => { for (let c = 0; c < x.t.length; c++) miss.push(!!(x.k && !x.ok)); });
+  return { mine: html(A, 'tbx'), ans: html(B, 'tbm'), miss };
+}
+// Đáp án chữ Hán tra từ được (chạm/rê chuột → khung tra từ, lưu vào Từ vựng mới); miss = ký tự chị chưa có (tô vàng)
+function ztbLook(text, miss) {
+  let pos = 0;
+  return String(text).split('\n').map((line, li) => {
+    if (li) pos++;
+    const segs = LX.seg ? LX.seg(line) : [{ t: line, han: 1 }];
+    const html = segs.map(x => {
+      const s0 = pos; pos += x.t.length; const m = miss && miss.slice(s0, pos).some(Boolean);
+      if (!x.han) return m ? `<span class="tbm">${esc(x.t)}</span>` : esc(x.t);
+      return `<span class="rw${m ? ' tbm' : ''}" data-w="${esc(x.t)}"><ruby>${esc(x.t)}<rt>${esc(LX.pinyin(x.t))}</rt></ruby></span>`;
+    }).join('');
+    return `<span data-lk="${esc(line)}" data-lv="">${html}</span>`;
+  }).join('<br>');
+}
+// Tách đáp án thành câu (để xem từng câu)
+function ztbSents(t, zh) {
+  t = String(t).replace(/\n+/g, ' ').trim();
+  if (zh) return (t.match(/[^。！？!?；;]+[。！？!?；;]*[”’」』）)]*/g) || [t]).map(x => x.trim()).filter(Boolean);
+  return t.split(/(?<=[.!?…]["”’)]*)\s+/).map(x => x.trim()).filter(Boolean);
 }
 // Tô các cụm tiếng Việt có gợi ý (dài trước, không chồng nhau)
 function ztbHintHtml(vi, H) {
@@ -228,16 +249,17 @@ function ztbHintHtml(vi, H) {
     while ((at = low.indexOf(p, from)) >= 0) { if (!used.slice(at, at + p.length).some(Boolean)) { used.fill(1, at, at + p.length); marks.push([at, at + p.length, i]); break; } from = at + 1; }
   });
   marks.sort((x, y) => x[0] - y[0]); let out = '', c = 0;
-  for (const [s, e, i] of marks) { out += esc(vi.slice(c, s)) + `<span class="vh" onclick="ztbHint(this,${i})">${esc(vi.slice(s, e))}</span>`; c = e; }
+  for (const [s, e, i] of marks) { out += esc(vi.slice(c, s)) + `<span class="vh" onclick="ztbHint(this,${i},event)">${esc(vi.slice(s, e))}</span>`; c = e; }
   return (out + esc(vi.slice(c))).replace(/\n/g, '<br>');
 }
 let ztbAt = 0;
-function ztbHint(el, i) {
+function ztbHint(el, i, ev) {
+  if (ev && ev.target.closest && ev.target.closest('.vhp')) return;
   const H = ZTBai.cur && ZTBai.cur.h; if (!H || !H[i]) return; const [vi, z] = H[i];
   const old = el.querySelector('.vhp'); $$('.vhp').forEach(x => x.remove()); if (old) return;
   const py = LANG === 'zh' && LX.pinyin ? [...z.matchAll(/[\u3400-\u9fff]+/g)].map(m => LX.pinyin(m[0])).join(' ') : '';
   const p = document.createElement('span'); p.className = 'vhp';
-  p.innerHTML = `<b class="zhw">${esc(z)}</b>${py ? `<span class="small muted"> ${esc(py)}</span>` : ''} <button class="say" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(z)}">🔊</button>`;
+  p.innerHTML = `<b class="zhw look">${LANG === 'zh' ? ztbLook(z) : ZX.look(z)}</b>${py && ST.settings.showPy === false ? `<span class="small muted"> ${esc(py)}</span>` : ''} <button class="say" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(z)}">🔊</button>`;
   el.appendChild(p);
 }
 function ZTBai(id) {
@@ -255,6 +277,8 @@ function ZTBai(id) {
         ${hintOn() ? `<div class="small muted" style="margin-top:4px">${vz() ? (it.h && it.h.length ? 'Chạm vào cụm gạch chân để xem gợi ý.' : 'Đoạn này chưa có gợi ý từ vựng.') : 'Chạm vào từ để xem nghĩa và pinyin.'}</div>` : ''}
         <div class="qprompt s tbprompt ${vz() ? '' : 'zhw'}">${prompt} ${vz() ? '' : `<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button>`}</div>
         <textarea class="inp ${vz() ? 'zhw' : ''}" id="zans" rows="6" style="margin-top:12px;font-size:18px" placeholder="${vz() ? 'Gõ bản dịch ' + LC.name + '…' : 'Gõ bản dịch tiếng Việt…'} (Enter để xem đáp án, Shift+Enter xuống dòng)">${esc(ztbGet(s.id, it.n, d))}</textarea>
+        <div class="tbpk"><span class="small muted">Xem đáp án:</span>${ztbSents(vz() ? it.ko : it.vi, vz() && LANG !== 'en').map((x, j) => `<button class="btn sm ghost" onclick="ZTBai.peek(${j},this)">Câu ${j + 1}</button>`).join('')}<button class="btn sm ghost" onclick="ZTBai.check()">Cả đoạn</button></div>
+        <div id="zpeek"></div>
         <div id="zfb"></div>
         <div id="zbtn" class="row" style="margin-top:10px"><button class="btn primary block grow" onclick="ZTBai.check()">Xem đáp án <span class="kbd">Enter</span></button></div>
         <div class="snav"><button class="btn ghost" ${i ? '' : 'disabled'} onclick="ZTBai.to(${i - 1})">‹ Đoạn trước</button><button class="btn ghost" ${i + 1 < items.length ? '' : 'disabled'} onclick="ZTBai.to(${i + 1})">Đoạn sau ›</button></div>
@@ -262,6 +286,12 @@ function ZTBai(id) {
     shown = false; const a = $('#zans'); a.addEventListener('input', () => ZTBai.keep(false)); setTimeout(() => a.focus(), 50);
   };
   ZTBai.r = draw;
+  ZTBai.peek = (j, btn) => {
+    const it = items[i]; const zh = vz() && LANG !== 'en'; const x = ztbSents(vz() ? it.ko : it.vi, zh)[j]; const box = $('#zpeek');
+    if (box.dataset.j === String(j)) { box.dataset.j = ''; box.innerHTML = ''; $$('.tbpk .on').forEach(b => b.classList.remove('on')); return; }
+    box.dataset.j = j; $$('.tbpk .on').forEach(b => b.classList.remove('on')); btn && btn.classList.add('on');
+    box.innerHTML = `<div class="tbpeek ${vz() ? 'zhw look' : ''}"><span class="small muted">Câu ${j + 1}:</span> ${vz() ? (LANG === 'zh' ? ztbLook(x) : ZX.look(x)) : esc(x)} ${vz() ? `<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(x)}">🔊</button>` : ''}</div>`;
+  };
   ZTBai.keep = (force) => {
     const a = $('#zans'); if (!a) return; const it = items[i]; const key = ztbKey(s.id, it.n, vz() ? 'vz' : 'zv');
     ST.wdraft = ST.wdraft || {}; const o = ST.wdraft[key] || {}; const x = a.value.trim();
@@ -276,8 +306,8 @@ function ZTBai(id) {
     const zh = vz() && LANG === 'zh'; const ans = vz() ? it.ko : it.vi; const D = ztbDiff(mine, ans, zh);
     $('#zfb').innerHTML = `${mine ? `<div class="small muted" style="margin-top:12px">Bản của chị <span style="color:#c35f5f">(đỏ = khác đáp án)</span></div><div class="tbmine ${vz() ? 'zhw' : ''}">${D.mine}</div>` : ''}
       <div class="small muted" style="margin-top:12px">Đáp án ${mine ? '<span style="background:#fff0b8">(vàng = chị chưa có)</span>' : ''}</div>
-      <div class="tbans ${vz() ? 'zhw' : ''}">${mine ? D.ans : esc(ans).replace(/\n/g, '<br>')} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>`;
-    a.style.display = 'none';
+      <div class="tbans ${vz() ? 'zhw look' : ''}">${vz() && LANG === 'zh' ? ztbLook(ans, mine ? D.miss : null) : vz() ? ZX.lookMulti(ans) : mine ? D.ans : esc(ans).replace(/\n/g, '<br>')} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>`;
+    a.style.display = 'none'; $('#zpeek').innerHTML = ''; $('#zpeek').dataset.j = ''; $$('.tbpk .on').forEach(b => b.classList.remove('on'));
     $('#zbtn').innerHTML = `<button class="btn block grow ghost" onclick="ZTBai.retry()">✏️ Viết lại <span class="kbd">⌘</span></button><button class="btn block grow primary" onclick="ZTBai.check()">${i + 1 < items.length ? 'Đoạn tiếp theo' : 'Xong'} <span class="kbd">Enter</span></button>`;
     if (i + 1 >= items.length) $('#zbtn .primary').onclick = () => go('ztset/' + s.id);
   };
