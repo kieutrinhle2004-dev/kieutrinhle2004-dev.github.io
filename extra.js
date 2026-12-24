@@ -30,7 +30,7 @@ const ZX = {
       if (this.playing !== tok || i >= list.length) { if (this.playing === tok) this.stop(); return; }
       mark && mark(i);
       const u = new SpeechSynthesisUtterance(list[i]); u.lang = LC.tts; const v = TTS.pick(); if (v) try { u.voice = v; } catch (e) { }
-      u.rate = ST.settings.rate; const gen = ttsGen; u.onend = u.onerror = e => { if (TTS.external(e, gen) && again++ < 3) return setTimeout(() => { if (gen === ttsGen) next(); }, 60); again = 0; i++; next(); }; speechSynthesis.speak(u);
+      u.rate = ST.settings.rate; const gen = ttsGen; u.onend = u.onerror = e => { if (TTS.external(e, gen) && again++ < 8) return setTimeout(() => { if (gen === ttsGen) next(); }, Math.min(120 * again, 600)); again = 0; i++; next(); }; speechSynthesis.speak(u);
     };
     speechSynthesis.cancel(); next();
     this._btn = btn; this._mark = mark;

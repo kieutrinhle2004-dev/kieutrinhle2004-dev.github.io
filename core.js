@@ -417,7 +417,7 @@ const TTS = {
       u.onend = u.onerror = e => {
         this._live = (this._live || []).filter(x => x !== u);
         // Bị ngắt ngoài ý muốn (lật thẻ, bấm ví dụ…) → đọc tiếp từ chỗ đang dở
-        if (this.external(e, gen) && again < 3) { again++; text = text.slice(at).trim() || text; setTimeout(() => { if (gen === ttsGen) go(vc, false); }, 60); }
+        if (this.external(e, gen) && again < 8) { again++; text = text.slice(at).trim() || text; setTimeout(() => { if (gen === ttsGen) go(vc, false); }, Math.min(120 * again, 600)); }
       };
       speechSynthesis.speak(u);
       const wait = vc && vc.localService === false ? 4000 : 1500;
