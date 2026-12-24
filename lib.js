@@ -242,7 +242,11 @@ const Sync = {
   async logout() { await this.mod.logOut(); this.user = null; this.refreshBox(); },
   schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
   parts() {
-    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {}, tstar: ST.tstar || {}, wdraft: ST.wdraft || {} }, tr: { items: (ST.trans && ST.trans.sets) || {} }, gram: { items: ST.grammar || {} } };
+    const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {}, tstar: ST.tstar || {}, wdraft: ST.wdraft || {} }, tr: { items: {} }, gram: { items: ST.grammar || {} } };
+    // Câu dịch TOPIK 1–2 ở phần tr, TOPIK 3 trở lên ở tr3; trắc nghiệm và từ tham khảo chia nhỏ (mỗi phần Firestore ≤ 1MB)
+    for (const s of Object.values((ST.trans && ST.trans.sets) || {})) { const k = s.lv >= 3 ? 'tr3' : 'tr'; (P[k] = P[k] || { items: {} }).items[s.id] = s; }
+    for (const s of Object.values(ST.quiz || {})) { const k = 'qz' + (s.idx % 4); (P[k] = P[k] || { items: {} }).items[s.id] = s; }
+    for (const s of Object.values(ST.refv || {})) { const k = 'rv' + (s.idx % 2); (P[k] = P[k] || { items: {} }).items[s.id] = s; }
     if (LANG === 'ja') P.jx = { ksrs: ST.ksrs || {}, kmy: ST.kmy || {}, kprog: ST.kprog || {}, vids: ST.vids || {}, vf: ST.vf || {} };
     for (const r of Object.values(ST.readings || {})) { const k = 'rd' + ([...r.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4); (P[k] = P[k] || { items: {} }).items[r.id] = r; }
     for (const w of Object.values(ST.words)) { const k = 'w' + (parseInt(w.id.slice(-2), 36) % 16 || 0).toString().padStart(2, '0'); (P[k] = P[k] || { items: {} }).items[w.id] = w; }
@@ -264,7 +268,8 @@ const Sync = {
     if (remote.meta && remote.meta.tstar) { ST.tstar = ST.tstar || {}; pick(ST.tstar, remote.meta.tstar); }
     if (remote.meta && remote.meta.wdraft) { ST.wdraft = ST.wdraft || {}; pick(ST.wdraft, remote.meta.wdraft); }
     if (remote.meta && remote.meta.tstat) { ST.tstat = ST.tstat || {}; pick(ST.tstat, remote.meta.tstat); }
-    if (remote.tr) { ST.trans = ST.trans || { sets: {} }; pick(ST.trans.sets, remote.tr.items); }
+    for (const k of ['tr', 'tr3']) if (remote[k]) { ST.trans = ST.trans || { sets: {} }; pick(ST.trans.sets, remote[k].items); }
+    for (const [k, p] of Object.entries(remote)) { if (/^qz\d/.test(k)) pick(ST.quiz = ST.quiz || {}, p.items); if (/^rv\d/.test(k)) pick(ST.refv = ST.refv || {}, p.items); }
     if (remote.meta && remote.meta.rstat) { ST.rstat = ST.rstat || {}; pick(ST.rstat, remote.meta.rstat); }
     for (const [k, p] of Object.entries(remote)) if (/^rd\d/.test(k)) { ST.readings = ST.readings || {}; pick(ST.readings, p.items); }
     if (remote.jx) for (const f of ['ksrs', 'kmy', 'kprog', 'vids', 'vf']) { ST[f] = ST[f] || {}; pick(ST[f], remote.jx[f === 'vids' ? 'vids' : f]); }

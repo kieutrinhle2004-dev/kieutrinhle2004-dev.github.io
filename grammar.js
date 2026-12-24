@@ -37,7 +37,7 @@ function GrammarPage(lv) {
   const all = grammarList();
   const list = gramLv ? all.filter(g => g.lv === gramLv) : all;
   const sample = all.some(g => g.sample);
-  app().innerHTML = `${topBar('Ngữ pháp', '', `<button class="iconbtn" onclick="GramImport.pick()" title="Nhập ngữ pháp">＋</button>`)}
+  app().innerHTML = `${topBar('Ngữ pháp', '', `<button class="iconbtn" onclick="GramImport.pick()" title="Nhập ngữ pháp (txt hoặc file tài liệu .json)">＋</button>`)}
     <div class="search"><input class="inp" id="gq" type="search" placeholder="🔎 Tìm ngữ pháp bằng ${LC.name} hoặc tiếng Việt…" value="${esc(GQ)}" oninput="GQ=this.value;gramSearch()" autocomplete="off"></div>
     <div id="gres"></div>
     <div id="gmain">
@@ -91,7 +91,8 @@ function GramPage(id) {
       <h2 class="ko center" style="font-size:30px;margin:10px 0 4px">${esc(g.title)}</h2>
       <div class="center vi" style="font-size:19px;font-weight:600">${esc(g.mean)}</div>
       ${g.form ? `<div class="comp" style="margin-top:14px"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
-      ${g.explain ? `<div style="margin-top:12px;line-height:1.6">${esc(g.explain)}</div>` : ''}
+      ${g.explain ? `<div style="margin-top:12px;line-height:1.6;white-space:pre-line">${esc(g.explain)}</div>` : ''}
+      ${g.syn?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ngữ pháp có thể thay thế</h3></div><div class="row wrap" style="gap:8px">${g.syn.map(x => `<span class="pill ko">${esc(x)}</span>`).join('')}</div>` : ''}
       ${g.ex?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ví dụ</h3><button class="btn sm ghost" onclick="setS('hideExVi',!ST.settings.hideExVi);route()">${ST.settings.hideExVi ? 'Hiện' : 'Ẩn'} bản dịch</button></div><div class="exs">${g.ex.map(e => exHtmlGram(e, ST.settings.hideExVi)).join('')}</div>` : ''}
       ${s.n ? `<p class="small muted center">Đã luyện ${s.n} lần · tốt nhất ${s.best}%</p>` : ''}
     </div>
@@ -129,6 +130,11 @@ function GramPlay(scope) {
     qs.push({ t: 'mean', g, prompt: g.title, sub: 'Ngữ pháp này có nghĩa là gì?', ans: g.mean, opts: shuffle(mo) });
     const to = [g.title, ...others(g, x => x.title)].filter((v, k, a) => a.indexOf(v) === k).slice(0, 4);
     qs.push({ t: 'title', g, prompt: g.mean, sub: 'Chọn ngữ pháp đúng', ans: g.title, opts: shuffle(to) });
+    if (g.syn?.length) {
+      const ans = shuffle(g.syn)[0];
+      const rest = shuffle(all.filter(x => x.id !== g.id && x.syn).flatMap(x => x.syn)).filter(x => !g.syn.includes(x));
+      qs.push({ t: 'syn', g, prompt: g.title, sub: 'Ngữ pháp nào có thể thay thế?', ans, opts: shuffle([ans, ...new Set(rest)].slice(0, 4)) });
+    }
     const e = shuffle(blanks(g))[0];
     if (e) qs.push({ t: 'type', g, prompt: e.vi, sub: 'Dịch sang ' + LC.name + ', dùng ngữ pháp ' + g.title, ans: e.ko.replace(/[\[\]]/g, '') });
   }
@@ -141,7 +147,7 @@ function GramPlay(scope) {
       <div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
       <div class="card qbox">
         <div class="small muted">${esc(q.sub)}</div>
-        <div class="qprompt ${q.t === 'mean' ? '' : 's'} ${q.t === 'blank' || q.t === 'mean' ? 'ko' : ''}">${esc(q.prompt)}</div>
+        <div class="qprompt ${q.t === 'mean' ? '' : 's'} ${q.t === 'blank' || q.t === 'mean' || q.t === 'syn' ? 'ko' : ''}">${esc(q.prompt)}</div>
         ${q.t === 'type' ? `<textarea class="inp ko" id="gans" style="margin-top:12px;font-size:17px" placeholder="Gõ câu ${LC.name}…"></textarea><button class="btn primary block" style="margin-top:10px" onclick="GramPlay.check()">Xem đáp án</button>`
         : `<div class="opts">${q.opts.map(o => `<button class="opt ko" data-v="${esc(o)}" onclick="GramPlay.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="gfb" style="margin-top:12px"></div></div>`;
@@ -190,9 +196,9 @@ function GramPlay(scope) {
    Ví dụ dạng "câu Hàn – câu Việt"; phần ngữ pháp trong câu Hàn đặt trong [ ] (không bắt buộc). */
 const GramImport = {
   pick() {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,text/plain'; inp.multiple = true; inp.style.display = 'none';
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,.json,text/plain,application/json'; inp.multiple = true; inp.style.display = 'none';
     document.body.appendChild(inp);
-    inp.onchange = async () => { const rows = []; for (const f of inp.files) rows.push(...this.parse(await f.text())); inp.remove(); this.preview(rows); };
+    inp.onchange = async () => { const j = [...inp.files].find(f => /\.json$/i.test(f.name)); if (j) { inp.remove(); return KoPack.read(j); } const rows = []; for (const f of inp.files) rows.push(...this.parse(await f.text())); inp.remove(); this.preview(rows); };
     inp.click();
   },
   parse(text) {

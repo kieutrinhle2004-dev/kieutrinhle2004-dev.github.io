@@ -39,6 +39,7 @@ function Practice() {
   if (!srcWords(practiceSrc).length && !(practiceSrc === 'hn' && Practice.picked)) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
   const n = srcWords(practiceSrc).length;
   app().innerHTML = `${topBar('Luyện tập & trò chơi')}
+    ${LANG === 'ko' ? `<button class="diffcard" onclick="go('quiz')"><span class="gi">📝</span><span class="gtx"><b>Trắc nghiệm từ vựng TOPIK II</b><small>${quizSets().length ? quizSets().reduce((a, s) => a + s.items.length, 0) + ' câu, mỗi bộ 50 câu' : 'Nhập file tài liệu để làm bài'}</small></span><span class="gar">›</span></button>` : ''}
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chọn nhóm từ để luyện</div>
       <div class="row wrap" style="gap:8px">${Object.entries(SOURCES).filter(([k, v]) => !v[2]).map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice.picked=1;Practice()">${v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
       <select class="inp" style="margin-top:10px" onchange="if(this.value){practiceSrc=this.value;Practice()}"><option value="">…hoặc chọn một ${LC.unit}</option>${decks.map(d => `<option value="deck:${d.id}" ${practiceSrc === 'deck:' + d.id ? 'selected' : ''}>${esc(d.name)} (${wordsOf(d.id).length} từ)</option>`).join('')}</select>

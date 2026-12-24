@@ -44,7 +44,7 @@ function trOrderAns(ko) {
 function trKindSeg(back) {
   return `<div class="seg tseg" style="margin:0 0 12px"><button class="${TR.kind !== 'order' ? 'on' : ''}" onclick="TR.kind='type';${back}">✏️ Gõ câu dịch</button><button class="${TR.kind === 'order' ? 'on' : ''}" onclick="TR.kind='order';${back}">🧩 Sắp xếp câu</button></div>`;
 }
-function trSets() { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del).sort((a, b) => a.lv - b.lv || a.idx - b.idx); }
+function trSets(dir) { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del && (s.dir || 'vk') === (dir || 'vk')).sort((a, b) => a.lv - b.lv || a.idx - b.idx); }
 function trSet(id) { return ((ST.trans && ST.trans.sets) || {})[id]; }
 function myRev() { return (ST.myrev = ST.myrev || {}); }
 function trStars() { return (ST.tstar = ST.tstar || {}); }
@@ -92,12 +92,12 @@ function TransHome(lv) {
   const sets = trSets(); const has = sets.length;
   const mine = Object.keys(myRev()).filter(id => trSet(id));
   if (lv) return TransLevel(+lv);
-  app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="TrImport.pick()" title="Nhập dữ liệu câu dịch">＋</button>`)}
+  app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="KoPack.pick()" title="Nhập dữ liệu câu dịch">＋</button>`)}
     <div class="search"><input class="inp" id="tq" type="search" placeholder="🔎 Tìm ngữ pháp hoặc câu (tiếng Hàn, tiếng Việt)…" value="${esc(TR.q)}" oninput="TR.q=this.value;trSearch()" autocomplete="off"></div>
     <div id="tres"></div>
     <div id="tmain">
-      <div class="seg tseg" style="margin:6px 0 14px"><button class="${TR.mode === 'sent' ? 'on' : ''}" onclick="TR.mode='sent';TransHome()">Dịch câu</button><button class="${TR.mode === 'read' ? 'on' : ''}" onclick="TR.mode='read';TransHome()">Dịch bài đọc</button></div>
-      ${TR.mode === 'read' ? trReadList() : `
+      <div class="seg tseg" style="margin:6px 0 14px"><button class="${TR.mode === 'sent' ? 'on' : ''}" onclick="TR.mode='sent';TransHome()">Việt → Hàn</button><button class="${TR.mode === 'kv' ? 'on' : ''}" onclick="TR.mode='kv';TransHome()">Hàn → Việt</button><button class="${TR.mode === 'read' ? 'on' : ''}" onclick="TR.mode='read';TransHome()">Dịch bài đọc</button></div>
+      ${TR.mode === 'kv' ? kvList() : TR.mode === 'read' ? trReadList() : `
       <button class="diffcard" onclick="go('tmy')"><span class="gi">⭐</span><span class="gtx"><b>Ôn tập của tôi</b><small>${mine.length ? `${mine.filter(id => myRev()[id].st !== 'done').length} chưa học · ${mine.filter(id => myRev()[id].st === 'done').length} đã ôn` : 'Bấm ＋ trên thẻ ngữ pháp để thêm vào đây'}</small></span><span class="gar">›</span></button>
       ${has ? '' : `<div class="note" style="margin-bottom:14px">Chưa có câu dịch. Bấm <b>＋</b> ở góc trên để nhập file dữ liệu em gửi (chỉ cần làm một lần, sau đó tự đồng bộ sang điện thoại).</div>`}
       <div class="sq-grid">${[1, 2, 3, 4, 5, 6].map(n => { const ss = sets.filter(s => s.lv === n); const c = ss.reduce((a, s) => a + s.items.length, 0);
@@ -300,7 +300,8 @@ async function TransPlay(src) {
     const it = items[i];
     if (kind === 'order') return TransPlay.ocheck(it);
     const mine = $('#tans').value.trim(); if (!mine) return toast('Chị gõ câu trả lời trước nhé');
-    const sim = Math.max(...trAlts(it.ko).map(a => similarity(mine, a))); const auto = sim >= 0.9;
+    const noSp = t => t.replace(/(^|\s)(A|B|가|나)\s*:\s*/g, '$1');
+    const sim = Math.max(...trAlts(it.ko).map(a => similarity(noSp(mine), noSp(a)))); const auto = sim >= 0.9;
     $('#tbtns').style.display = 'none'; $('#tans').readOnly = true; $('#tans').style.borderColor = auto ? 'var(--green)' : 'var(--red)';
     // Chấm tự động (giống ≥ 90% là đúng); lần viết lại không đổi kết quả lần đầu
     if (!it.retry) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
