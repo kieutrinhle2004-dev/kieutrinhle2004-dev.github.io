@@ -686,3 +686,6 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .nwview button{white-space:nowrap}
 @media (max-width:640px){.nwview button{padding:5px 10px;font-size:13px}}
 .witem .tplus{position:static;flex:none}
+
+.pron{color:var(--muted);font-weight:400;font-size:14px;line-height:1.3}
+.face .pron{font-size:22px;text-align:center}

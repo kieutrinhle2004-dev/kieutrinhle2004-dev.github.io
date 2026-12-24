@@ -21,7 +21,10 @@ function route() {
   window.scrollTo(0, 0);
   const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, kvplay: () => KVPlay(a), quiz: () => QuizHome(), qplay: () => QuizPlay(a), refv: () => RefVocab(a), idiom: IdiomPage, zread: () => ZRead(a), ztrans: () => ZTrans(), ztset: () => ZTSet(a), ztplay: () => ZTPlay(a), ztbai: () => ZTBai(a), zmail: () => ZMail(a), zspeak: () => ZSpeak(a), kana: () => KanaHome(a), kchar: () => KanaChar(a, b), kmy: () => KanaMy(), kplay: () => KanaPlay(a, b), kcard: () => KanaCards(a), road: () => RoadPage(), video: () => VideoPage(a, b), vplay: () => VideoPlay(a), library: Library, settings: Settings };
   (R[page || ''] || Home)();
-  document.body.classList.toggle('studying', page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard');
+  const studying = page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard';
+  document.body.classList.toggle('studying', studying);
+  // vào ôn / luyện tập = hôm nay có học (dùng cho lịch ôn)
+  if (studying && !today().p) { today().p = 1; save(); }
 }
 const go = h => { location.hash = h; };
 function toggleSide(on) { document.body.classList.toggle('side-open', on); }
@@ -190,7 +193,7 @@ function NewWordsPage() {
         <button class="btn sm primary" onclick="NW.go('xlsx')">⬇ Excel</button><button class="btn sm primary" onclick="NW.go('txt')">⬇ txt</button>
         ${NWTab === 'done' ? `<button class="btn sm ghost" onclick="NW.back()">↩ Đưa về Chưa xuất</button>` : ''}<button class="btn sm ghost" onclick="NW.del()">🗑 Xoá</button></div>
       <div class="small muted" style="margin-top:6px">File gồm 3 cột: Từ tiếng Hàn · Nghĩa tiếng Việt · Câu ví dụ tiếng Hàn.</div></div>
-      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`; }).join('')}</div>`
+      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${esc(w.vi)}</span></button>`; }).join('')}</div>`
     : NWTab === 'done' ? `<div class="card empty2"><b>Chưa xuất từ nào</b></div>`
     : `<div class="card empty2"><b>${done.length ? 'Đã xuất hết các từ' : 'Chưa có từ nào'}</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
 }
@@ -244,7 +247,7 @@ function DeckPage(id) {
 function selSquare(w) {
   const on = deckSel.has(w.id);
   return `<button class="wsq ${on ? 'picked' : ''}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>
-    <span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`;
+    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${esc(w.vi)}</span></button>`;
 }
 function deckSelToggle(id) { deckSel = deckSel ? null : Object.assign(new Set(), { deck: id }); DeckPage(id); }
 function deckSelAll(id, on) { deckSel.clear(); if (on) wordsOf(id).forEach(w => deckSel.add(w.id)); DeckPage(id); }
@@ -256,12 +259,12 @@ function wordPic(w) {
 function wordSquare(w) {
   const st = status(w);
   return `<button class="wsq" onclick="go('word/${w.id}')"><span class="dot ${st}" title="${STATUS_TXT[st]}"></span>
-    <span class="w ko">${esc(w.word)}</span><span class="m">${esc(w.vi)}</span></button>`;
+    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${esc(w.vi)}</span></button>`;
 }
 function wordRow(w) {
   const st = status(w);
   return `<button class="witem" onclick="go('word/${w.id}')">
-    <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${esc(w.vi)}</div></span>
+    <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div>${pronHtml(w.word)}<div class="m">${esc(w.vi)}</div></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
       <span class="chip ${st}">${STATUS_TXT[st]}</span>${w.topik ? `<span class="chip tp">${lvLabel(w.topik)}</span>` : ''}
     </span></button>`;
@@ -281,7 +284,7 @@ function WordPage(id) {
         <div class="face back">${renderFace(w, F.back)}</div>
       </div></div>
       <div class="catrow">${['new', 'lrn', 'rev', 'done'].map(c => `<button class="pill cat-${c} ${todayCat(w) === c ? 'on' : ''}" onclick="WordPage.cat('${c}')">${CAT_TXT[c]}</button>`).join('')}</div>
-      <p class="small muted center" style="margin:0 0 4px">${todayCat(w) === 'later' ? '<span class="chip">Chưa đến hạn</span> ' : ''}${status(w) === 'done' ? '<span class="chip done">Đã thuộc</span> ' : ''}Lần ôn tới: ${w.srs.state === 'new' ? 'Chưa học' : w.srs.due <= Date.now() ? 'Đến hạn ôn' : new Date(w.srs.due).toLocaleDateString('vi-VN')}${w.srs.lapses ? ` · quên ${w.srs.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
+      <p class="small muted center" style="margin:0 0 4px">${todayCat(w) === 'later' ? '<span class="chip">Chưa đến hạn</span> ' : ''}${status(w) === 'done' ? '<span class="chip done">Đã thuộc</span> ' : ''}Lần ôn tới: ${w.srs.state === 'new' ? 'Chưa học' : dueOf(w.srs) <= Date.now() ? 'Đến hạn ôn' : new Date(dueOf(w.srs)).toLocaleDateString('vi-VN')}${w.srs.lapses ? ` · quên ${w.srs.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
       <div class="pager">
         <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
         <button class="btn primary" onclick="WordPage.flip()">⟲ Lật thẻ</button>
@@ -345,7 +348,7 @@ function picHtml(w) {
 function renderFace(w, fields, opts = {}) {
   const parts = [];
   const set = new Set(fields);
-  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(w) : ''}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}`);
+  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${pronHtml(w.word)}${LANG !== 'ko' ? zhSub(w) : ''}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}`);
   if (set.has('vi') && w.vi) parts.push(`<div class="vi">${esc(w.vi)}</div>`);
   if (set.has('vi') && w.origin) parts.push(`<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
   if (set.has('zh') && w.zh) parts.push(`<div class="zh">${esc(w.zh)}</div>`);
@@ -355,6 +358,8 @@ function renderFace(w, fields, opts = {}) {
   if (set.has('compounds') && w.compounds) parts.push(`<div class="comp"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>`);
   return `<div class="mid">${parts.join('')}</div>`;
 }
+// Cách đọc khi có biến âm, hiện dưới từ (chỉ tiếng Hàn)
+function pronHtml(word) { const p = LANG === 'ko' ? KoPron.of(word) : ''; return p ? `<div class="pron ko">[${esc(p)}]</div>` : ''; }
 function exHtml(w) {
   const hid = ST.settings.hideExVi;
   return `<div class="exs">${w.ex.map(e => `<div class="ex" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}" onclick="event.stopPropagation();const v=this.querySelector('.v');v&&v.classList.toggle('hid')"><div class="row" style="align-items:flex-start"><div class="k ko grow">${typeof exLookHtml === 'function' ? exLookHtml(e.ko, w.word) : highlight(e.ko, w.word)}</div><button class="say exsay" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div>
@@ -365,7 +370,7 @@ function exHtml(w) {
 function buildQueue(scope) {
   if (scope === 'idiom') {   // thành ngữ: giới hạn mới riêng, ôn hết các câu đến hạn
     const ws = allWords().filter(isIdiom), now = Date.now();
-    return { learn: ws.filter(w => w.srs.state === 'learning'), rev: ws.filter(w => w.srs.state === 'review' && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due),
+    return { learn: ws.filter(w => w.srs.state === 'learning'), rev: ws.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort((a, b) => dueOf(a.srs, now) - dueOf(b.srs, now)),
       nw: ws.filter(w => w.srs.state === 'new').sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft()), cram: [] };
   }
   let words;
@@ -375,12 +380,12 @@ function buildQueue(scope) {
   const now = Date.now(); const L = limitsLeft();
   const deckOrder = {}; decksSorted().reverse().forEach((d, i) => deckOrder[d.id] = i);
   const learn = words.filter(w => w.srs.state === 'learning');
-  let rev = words.filter(w => w.srs.state === 'review' && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due);
+  let rev = words.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort((a, b) => dueOf(a.srs, now) - dueOf(b.srs, now));
   if (evening) rev.sort((a, b) => firstToday(b) - firstToday(a));
   rev = rev.slice(0, L.r);
   const nw = evening ? [] : scope === 'all' ? todayNewWords() : words.filter(w => w.srs.state === 'new').sort((a, b) => (deckOrder[a.deck] - deckOrder[b.deck]) || a.idx - b.idx).slice(0, L.n);
   // Buổi tối: ôn thêm các từ học sáng nay (không làm thay đổi lịch, trừ khi bấm "Lại")
-  const cram = evening ? shuffle(words.filter(w => firstToday(w) && w.srs.state === 'review' && w.srs.due > now)) : [];
+  const cram = evening ? shuffle(words.filter(w => firstToday(w) && w.srs.state === 'review' && dueOf(w.srs, now) > now)) : [];
   return { learn, rev, nw, cram };
 }
 
@@ -591,7 +596,7 @@ const WordView = {
   open(id) {
     const w = ST.words[id]; if (!w) return;
     const st = status(w), s = w.srs;
-    const next = s.state === 'new' ? 'Chưa học' : s.due <= Date.now() ? 'Đến hạn ôn' : new Date(s.due).toLocaleDateString('vi-VN');
+    const next = s.state === 'new' ? 'Chưa học' : dueOf(s) <= Date.now() ? 'Đến hạn ôn' : new Date(dueOf(s)).toLocaleDateString('vi-VN');
     Modal.open(`<div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['word', 'vi', 'zh', 'en', 'topik'])}</div>
       ${w.ex.length ? exHtml(w) : ''}
       ${w.compounds ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>` : ''}

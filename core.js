@@ -125,7 +125,7 @@ function repairState() {
     if (d.del || !d.done) continue;
     let k = 0;
     for (const w of wordsOf(d.id)) if (w.srs.state === 'new') {
-      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, fromDone: 1, first: w.srs.first || 1 };
+      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, since: Date.now(), fromDone: 1, first: w.srs.first || 1 };
       touch(w); k++; n++;
     }
   }
@@ -259,6 +259,16 @@ function answer(w, g) {
   touch(w); save();
   return prev;
 }
+/* Lịch ôn chỉ tính những ngày chị có học: ngày nghỉ (không vào ôn) thì hạn lùi lại một ngày. Áp dụng từ 24/12/2026. */
+const SKIP_FROM = new Date(2026, 11, 24, 12).getTime();
+function studiedOn(k) { const d = ST.daily[k]; return !!d && (d.t > 0 || d.n > 0 || d.r > 0 || d.p > 0); }
+function dueOf(s, now = Date.now()) {
+  if (s.state !== 'review') return s.due;
+  const td = dayStart(now);
+  let k = 0;
+  for (let d = Math.max(dayStart(Math.max(s.last || 0, s.since || 0)) + DAY, dayStart(SKIP_FROM)); d < td; d += DAY) if (!studiedOn(dayKey(d))) k++;
+  return s.due + k * DAY;
+}
 function counts(words) {
   const now = Date.now(); const c = { new: 0, lrn: 0, rev: 0, total: words.length, done: 0, learning: 0 };
   for (const w of words) {
@@ -266,7 +276,7 @@ function counts(words) {
     if (st === 'done') c.done++; else if (st === 'lrn') c.learning++;
     if (s.state === 'new') c.new++;
     else if (s.state === 'learning' && s.due <= now + 20 * MIN) c.lrn++;
-    else if (s.state === 'review' && s.due <= now) c.rev++;
+    else if (s.state === 'review' && dueOf(s, now) <= now) c.rev++;
   }
   return c;
 }
@@ -306,7 +316,7 @@ function todayPlan() {
   // Đang học: từ mới học hôm nay + từ cũ hôm nay bị quên (bấm Lại) đang học lại
   const lrn = words.filter(w => firstToday(w) || (touched(w) && w.srs.state === 'learning')).sort((a, b) => a.srs.due - b.srs.due);
   // Cần ôn: từ cũ đến hạn, chưa ôn hôm nay, tối đa theo cài đặt
-  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && w.srs.due <= now).sort((a, b) => a.srs.due - b.srs.due).slice(0, L.r);
+  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && dueOf(w.srs, now) <= now).sort((a, b) => dueOf(a.srs, now) - dueOf(b.srs, now)).slice(0, L.r);
   // Đã ôn: từ cũ ôn hôm nay và đã nhớ
   const done = words.filter(w => touched(w) && !firstToday(w) && w.srs.state === 'review');
   return { nw, lrn, rev, done };
@@ -319,7 +329,7 @@ function todayCat(w) {
   if (s.state === 'new') return 'new';
   if (firstToday(w) || (s.last >= ds && s.state === 'learning')) return 'lrn';
   if (s.last >= ds) return 'done';
-  if (s.due <= Date.now()) return 'rev';
+  if (dueOf(s) <= Date.now()) return 'rev';
   return 'later';
 }
 function setTodayCat(w, cat) {
@@ -334,7 +344,7 @@ function setTodayCat(w, cat) {
   } else {
     if (s.first >= ds || !s.first) s.first = ds - 1;
     s.state = 'review'; s.step = 0; s.ivl = Math.max(1, s.ivl || 0); s.reps = Math.max(1, s.reps || 0);
-    if (cat === 'rev') { s.due = now - 1000; s.last = Math.min(s.last || 0, ds - 1); }
+    if (cat === 'rev') { s.since = now; s.due = now - 1000; s.last = Math.min(s.last || 0, ds - 1); }
     else { s.last = now; s.due = ds + s.ivl * DAY; }
     w.srs = s;
   }
@@ -348,7 +358,7 @@ function setDeckDone(id, on) {
   for (const w of wordsOf(id)) {
     if (on && (w.srs.state === 'new' || w.srs.state === 'learning')) {
       const wasNew = w.srs.state === 'new';
-      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, fromDone: wasNew ? 1 : w.srs.fromDone };
+      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, since: Date.now(), fromDone: wasNew ? 1 : w.srs.fromDone };
       if (wasNew && !w.srs.first) w.srs.first = 1;
       touch(w); k++;
     } else if (!on && w.srs.fromDone && (w.srs.reps || 0) === 0) { w.srs = newSrs(); touch(w); k++; }

@@ -60,7 +60,7 @@ function Play(game, src) {
 function markWrong(w) {
   w.wrong = (w.wrong || 0) + 1;
   // sai trong bài tập → đưa về "cần ôn" hôm nay (không xoá tiến độ)
-  if (w.srs.state === 'review' && w.srs.due > Date.now()) w.srs.due = Date.now();
+  if (w.srs.state === 'review' && dueOf(w.srs) > Date.now()) { w.srs.due = Date.now(); w.srs.since = Date.now(); }
   touch(w); save();
 }
 function pool(words) { const all = allWords(); return all.length >= 4 ? all : words; }
