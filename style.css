@@ -649,7 +649,7 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .rxpo .rxo{padding:4px 8px;font-size:14px;text-align:center}
 .rxpk .rxans{display:none}
 .rxm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rxm select{font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.rxm select{max-width:100%;min-width:0;font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .rxarrow{color:var(--muted)}
 .rxm .rxans{flex-basis:100%}
 .rxta{width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;line-height:1.6}
