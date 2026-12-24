@@ -173,9 +173,9 @@ function Quiz(words, back, onlyType, mix, src) {
     if ($('#nextq')) { e.preventDefault(); e.stopPropagation(); Quiz.next(); }
     else if (e.target.id === 'ans' && e.target.tagName === 'TEXTAREA') { e.preventDefault(); Quiz.check(); }
   };
-  document.addEventListener('keydown', qkey, true); cleanup = () => document.removeEventListener('keydown', qkey, true);
+  document.addEventListener('keydown', qkey, true); cleanup = () => { alive = false; document.removeEventListener('keydown', qkey, true); };
   // Câu nối từ trong bài trắc nghiệm
-  let msel = null, mbad = 0;
+  let msel = null, mbad = 0, alive = true;
   function renderMatch() {
     const set = qs[i].set; msel = null; mbad = 0;
     app().innerHTML = `${topBar('Nối từ', back, `<span class="muted">${i + 1}/${qs.length}</span>`)}
@@ -186,15 +186,14 @@ function Quiz(words, back, onlyType, mix, src) {
       <div id="fb" style="margin-top:12px"></div></div>`;
   }
   Quiz.mtap = el => {
-    if (el.classList.contains('ok') || $('#nextq')) return;
+    if (el.classList.contains('ok')) return;
     if (el.dataset.s === 'k') TTS.speak(el.textContent);
     if (!msel || msel.dataset.s === el.dataset.s) { $$('.tile.sel').forEach(x => x.classList.remove('sel')); msel = el; el.classList.add('sel'); return; }
     if (msel.dataset.id === el.dataset.id) {
       msel.classList.add('ok'); el.classList.add('ok'); msel = null;
       if ($$('.tile:not(.ok)').length === 0) {
-        const ok = mbad === 0; if (ok) score++;
-        $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c98a3c'}">${ok ? '✓ Nối đúng hết!' : `Xong · nối sai ${mbad} lần`}</div><button class="btn primary block" style="margin-top:12px" id="nextq" onclick="Quiz.next()">Tiếp tục</button>`;
-        setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
+        if (mbad === 0) score++;
+        const at = i; setTimeout(() => { if (alive && i === at) Quiz.next(); }, 700);
       }
     } else {
       mbad++; const a = msel; a.classList.add('bad'); el.classList.add('bad');
@@ -213,28 +212,37 @@ function Quiz(words, back, onlyType, mix, src) {
 }
 
 /* ---------- Nối từ ---------- */
+// Chạy liền một mạch: cặp nối đúng biến mất, từ mới lấp vào chỗ trống cho tới hết, không chia lượt
 function Match(words, back) {
   const all = shuffle(words.filter(w => w.vi));
-  const PER = 5; let round = 0, sel = null, start = Date.now(), mistakes = 0, timer;
-  const rounds = []; for (let k = 0; k < all.length; k += PER) rounds.push(all.slice(k, k + PER));
-  if (rounds.length > 1 && rounds[rounds.length - 1].length < 3) { const last = rounds.pop(); rounds[rounds.length - 1].push(...last); }
+  const PER = 5; let queue = [], done = 0, sel = null, start = Date.now(), mistakes = 0, timer, alive = true;
+  const tile = (w, s) => `<button class="tile ${s === 'k' ? 'ko' : ''}" data-id="${w.id}" data-s="${s}" onclick="Match.tap(this)">${esc(s === 'k' ? w.word : w.vi)}</button>`;
   function render() {
-    if (round >= rounds.length) return finish();
-    const set = rounds[round];
-    const L = shuffle(set), R = shuffle(set);
+    queue = [...all]; const set = queue.splice(0, PER);
+    if (!set.length) return finish();
     app().innerHTML = `${topBar('Nối từ', back, `<span class="muted" id="tm">0s</span>`)}
-      <div class="progress"><i style="width:${round / rounds.length * 100}%"></i></div>
-      <p class="small muted center">Chạm một từ ${LC.name} rồi chạm nghĩa của nó · lượt ${round + 1}/${rounds.length}</p>
-      <div class="match"><div class="col">${L.map(w => `<button class="tile ko" data-id="${w.id}" data-s="k" onclick="Match.tap(this)">${esc(w.word)}</button>`).join('')}</div>
-      <div class="col">${R.map(w => `<button class="tile" data-id="${w.id}" data-s="v" onclick="Match.tap(this)">${esc(w.vi)}</button>`).join('')}</div></div>`;
+      <div class="progress"><i id="mbar" style="width:0%"></i></div>
+      <p class="small muted center">Chạm một từ ${LC.name} rồi chạm nghĩa của nó · <span id="mcnt">0/${all.length}</span></p>
+      <div class="match"><div class="col">${shuffle(set).map(w => tile(w, 'k')).join('')}</div>
+      <div class="col">${shuffle(set).map(w => tile(w, 'v')).join('')}</div></div>`;
+  }
+  // Chờ trống ít nhất 2 chỗ rồi mới lấp, để cặp mới không lộ đáp án
+  function refill() {
+    if (!alive) return;
+    const gapK = $$('.tile.ok[data-s="k"]'), gapV = $$('.tile.ok[data-s="v"]');
+    if (!queue.length || gapK.length < Math.min(2, queue.length)) return;
+    const next = queue.splice(0, gapK.length);
+    const put = (gaps, s) => shuffle([...gaps]).slice(0, next.length).forEach((g, k) => g.outerHTML = tile(next[k], s));
+    put(gapK, 'k'); put(gapV, 'v');
   }
   Match.tap = el => {
     if (el.classList.contains('ok')) return;
     if (el.dataset.s === 'k') TTS.speak(el.textContent);
     if (!sel || sel.dataset.s === el.dataset.s) { $$('.tile.sel').forEach(x => x.classList.remove('sel')); sel = el; el.classList.add('sel'); return; }
     if (sel.dataset.id === el.dataset.id) {
-      sel.classList.add('ok'); el.classList.add('ok'); sel = null;
-      if ($$('.tile:not(.ok)').length === 0) { round++; setTimeout(render, 350); }
+      sel.classList.remove('sel'); sel.classList.add('ok'); el.classList.add('ok'); sel = null;
+      done++; $('#mbar').style.width = done / all.length * 100 + '%'; $('#mcnt').textContent = done + '/' + all.length;
+      if (done === all.length) setTimeout(() => alive && finish(), 350); else setTimeout(refill, 350);
     } else {
       mistakes++; const a = sel; a.classList.add('bad'); el.classList.add('bad');
       markWrong(ST.words[a.dataset.s === 'k' ? a.dataset.id : el.dataset.id]);
@@ -249,7 +257,7 @@ function Match(words, back) {
       <div class="row" style="justify-content:center"><button class="btn primary" onclick="route()">Chơi lại</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
   }
   timer = setInterval(() => { const t = $('#tm'); if (t) t.textContent = Math.round((Date.now() - start) / 1000) + 's'; }, 1000);
-  cleanup = () => clearInterval(timer);
+  cleanup = () => { alive = false; clearInterval(timer); };
   render();
 }
 
