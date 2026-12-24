@@ -692,3 +692,6 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 
 .kbook .zhw,.kbook .rbody,.kbook .rxq{word-break:keep-all;overflow-wrap:anywhere}
 .kbook .nwp:empty{display:none}
+.nwcards .nwi{padding-top:42px}.nwcards .nwi .nww{max-width:100%;word-break:keep-all;overflow-wrap:anywhere}.nwrows .nwi{padding-right:56px}
+.nwi .tplus{top:8px;right:8px}
+@media (max-width:640px){.nwcards .nwi{padding:42px 6px 14px}.nwcards .nwi .nww{font-size:25px}}
