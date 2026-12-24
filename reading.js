@@ -152,12 +152,12 @@ function ReadArticle(id) {
   ReadArticle.playAll = () => {
     if (playing) { playing = false; speechSynthesis.cancel(); $('#rplay').textContent = '🔊 Nghe cả bài'; $$('.rsent.play').forEach(x => x.classList.remove('play')); return; }
     playing = true; $('#rplay').textContent = '⏹ Dừng';
-    let i = 0;
+    let i = 0, again = 0;
     const next = () => {
       if (!playing || i >= sents.length) { playing = false; const b = $('#rplay'); if (b) b.textContent = '🔊 Nghe cả bài'; $$('.rsent.play').forEach(x => x.classList.remove('play')); return; }
       $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play');
       const u = new SpeechSynthesisUtterance(sents[i].replace(/[“”"]/g, '')); u.lang = 'ko-KR'; const v = TTS.pick(); if (v) try { u.voice = v; } catch (e) { }
-      u.rate = ST.settings.rate; u.onend = () => { i++; next(); }; u.onerror = () => { i++; next(); };
+      u.rate = ST.settings.rate; const gen = ttsGen; u.onend = () => { again = 0; i++; next(); }; u.onerror = e => { if (TTS.external(e, gen) && again++ < 3) return setTimeout(() => { if (gen === ttsGen) next(); }, 60); again = 0; i++; next(); };
       speechSynthesis.speak(u);
     };
     speechSynthesis.cancel(); next();

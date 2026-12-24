@@ -25,12 +25,12 @@ const ZX = {
   playing: null,
   play(list, btn, mark) {
     if (this.playing) { this.stop(); return; }
-    let i = 0; const tok = this.playing = {}; if (btn) btn.textContent = '⏹ Dừng';
+    let i = 0, again = 0; const tok = this.playing = {}; if (btn) btn.textContent = '⏹ Dừng';
     const next = () => {
       if (this.playing !== tok || i >= list.length) { if (this.playing === tok) this.stop(); return; }
       mark && mark(i);
       const u = new SpeechSynthesisUtterance(list[i]); u.lang = LC.tts; const v = TTS.pick(); if (v) try { u.voice = v; } catch (e) { }
-      u.rate = ST.settings.rate; u.onend = u.onerror = () => { i++; next(); }; speechSynthesis.speak(u);
+      u.rate = ST.settings.rate; const gen = ttsGen; u.onend = u.onerror = e => { if (TTS.external(e, gen) && again++ < 3) return setTimeout(() => { if (gen === ttsGen) next(); }, 60); again = 0; i++; next(); }; speechSynthesis.speak(u);
     };
     speechSynthesis.cancel(); next();
     this._btn = btn; this._mark = mark;

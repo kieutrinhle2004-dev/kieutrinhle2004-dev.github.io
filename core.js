@@ -358,8 +358,12 @@ function setDeckDone(id, on) {
 }
 
 /* ---------- Phát âm tiếng Hàn ---------- */
+// Đếm số lần CHÍNH APP tắt tiếng, để phân biệt với việc trình duyệt / tiện ích tự ngắt khi chị bấm chuột
+let ttsGen = 0;
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) { const stop = speechSynthesis.cancel.bind(speechSynthesis); speechSynthesis.cancel = () => { ttsGen++; stop(); }; }
 const TTS = {
   voices: [],
+  external(e, gen) { return !!e && (e.error === 'interrupted' || e.error === 'canceled') && gen === ttsGen; },
   NOVELTY: /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bells|bubbles|jester|organ|whisper|zarvox|trinoids|bahh|boing|cellos|wobble|superstar|ralph|fred|junior|kathy|albert|bad news|good news/i,
   MALE: /otoya|hattori|keita|ichiro|daichi|naoki|yunjian|yunxi|yunyang|li-mu|limu|minsu|민수|hyunsu|현수|injoon|인준|bongjin|봉진|gookmin|국민|daniel|alex|aaron|arthur|oliver|guy|davis|andrew|brian|christopher|roger|steffan|ryan|thomas|evan|nathan|male|eddy|grandpa|reed|rocko/i,
   FEMALE: /kyoko|o-ren|nanami|ayumi|haruka|sayaka|aoi|mayu|shiori|tingting|ting-ting|lili|lilian|shasha|yu-shu|meijia|mei-jia|xiaoxiao|xiaoyi|huihui|yaoyao|yuna|유나|jian|지안|sora|소라|sunhi|선히|yuri|유리|seoyeon|서연|jiminn|jimin|지민|samantha|karen|moira|tessa|serena|kate|allison|ava|susan|victoria|zoe|nicky|martha|stephanie|jenny|aria|emma|michelle|libby|sonia|female|flo|grandma|sandy|shelley/i,
@@ -403,12 +407,18 @@ const TTS = {
     if (!('speechSynthesis' in window) || !text) return;
     text = String(text).replace(/\(.*?\)/g, '').replace(/^[-~]|[A-Z]-/g, '').replace(/[.?!…~"“”]/g, ' ').trim();
     speechSynthesis.cancel();
+    let again = 0;
     const go = (vc, retry) => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = LC.tts; try { if (vc) u.voice = vc; } catch (e) {} u.rate = rate || ST.settings.rate;
-      let started = false; u.onstart = () => started = true;
+      let started = false, at = 0; u.onstart = () => started = true; u.onboundary = e => at = e.charIndex;
       // Giữ tham chiếu tới câu đang đọc: trình duyệt có thể dọn mất (GC) khi chị bấm/lật thẻ làm tiếng tắt giữa chừng
-      this._live = (this._live || []).filter(x => x !== u).concat(u).slice(-4); u.onend = u.onerror = () => { this._live = (this._live || []).filter(x => x !== u); };
+      this._live = (this._live || []).filter(x => x !== u).concat(u).slice(-4); const gen = ttsGen;
+      u.onend = u.onerror = e => {
+        this._live = (this._live || []).filter(x => x !== u);
+        // Bị ngắt ngoài ý muốn (lật thẻ, bấm ví dụ…) → đọc tiếp từ chỗ đang dở
+        if (this.external(e, gen) && again < 3) { again++; text = text.slice(at).trim() || text; setTimeout(() => { if (gen === ttsGen) go(vc, false); }, 60); }
+      };
       speechSynthesis.speak(u);
       const wait = vc && vc.localService === false ? 4000 : 1500;
       if (retry) setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); go(this.pick(vc && this.key(vc)), false); } }, wait);
