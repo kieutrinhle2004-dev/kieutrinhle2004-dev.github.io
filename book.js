@@ -15,7 +15,7 @@ function zrExample(text, w) { const st = LANG === 'ko' ? nwStem(w.split(' ').pop
 // Bài đọc theo sách dùng chung cho tiếng Hàn và các tiếng khác
 function bkLook(t) { return LX ? LX.lookHtml(t) : exLookHtml(t, ''); }
 function bkPron(w) { if (LX) return LX.pinyin(w); const p = KoPron.of(w); return p ? '[' + p + ']' : ''; }
-function bkSents(t) { return LANG === 'ko' ? String(t).split('\n').flatMap(p => p.match(/[^.?!…]+(?:[.?!…]+["”’'\)]*|$)/g) || []).map(x => x.trim()).filter(Boolean) : ZX.sents(t); }
+function bkSents(t) { return LANG === 'ko' ? String(t).split('\n').flatMap(p => p.match(/(?:[^.?!…]|\.(?=\d))+(?:[.?!…]+["”’'\)]*|$)/g) || []).map(x => x.trim()).filter(Boolean) : ZX.sents(t); }
 function zrDeckRows(r) { return (r.nw || []).map(x => { const ex = zrExample(r.text, x.w); return { word: x.w, vi: x.vi, ex: ex ? [{ ko: ex, vi: '' }] : [] }; }); }
 function zrMkDeck(id, quiet) {
   const r = ST.readings[id]; const did = 'dk' + id; const rows = zrDeckRows(r);
