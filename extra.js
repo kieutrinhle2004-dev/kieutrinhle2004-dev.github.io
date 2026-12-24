@@ -101,9 +101,11 @@ function zrNwHtml(r) {
   const nw = r.nw || []; if (!nw.length) return '';
   const dk = ST.decks['dk' + r.id] && !ST.decks['dk' + r.id].del ? 'dk' + r.id : '';
   return `<div class="card rnw"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Từ vựng bài này <span class="small muted">(${nw.length} từ)</span></h3>
-      ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}</div>
-    <div class="nwlist">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(LX.pinyin(x.w))}</span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
+      <div class="row" style="gap:8px;align-items:center"><span class="nwview"><button class="${nwView() === 'card' ? 'on' : ''}" onclick="nwView('card')">▦ Thẻ</button><button class="${nwView() === 'list' ? 'on' : ''}" onclick="nwView('list')">☰ Danh sách</button></span>
+      ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}</div></div>
+    <div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(LX.pinyin(x.w))}</span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
 }
+function nwView(v) { if (!v) return localStorage.getItem('tv-nwview') || 'card'; localStorage.setItem('tv-nwview', v); document.querySelectorAll('.nwlist').forEach(l => { l.classList.toggle('nwrows', v === 'list'); l.classList.toggle('nwcards', v !== 'list'); }); document.querySelectorAll('.nwview button').forEach(b => b.classList.toggle('on', (b.textContent.includes('Thẻ') ? 'card' : 'list') === v)); }
 function zrNwTap(id, i, el) { const x = ST.readings[id].nw[i]; TTS.speak(x.w); const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
 // Câu đầu tiên trong bài có chứa từ (làm ví dụ cho thẻ)
 function zrExample(text, w) { return ZX.sents(String(text)).find(s => s.includes(w)) || ''; }
@@ -162,7 +164,7 @@ function ZBook(id, tab) {
   } else if (t === 'tip') {
     body = `<div class="card rart look rbody zhbody">${r.tip.map(p => zbLookP(p)).join('')}</div>`;
   } else if (t === 'vocab') {
-    body = `${zrNwHtml(r)}${(r.pn || []).length ? `<div class="card rnw"><h3 style="margin:0 0 6px">Tên riêng <span class="small muted">(${r.pn.length})</span></h3><div class="nwlist">${r.pn.map((x, i) => `<div class="nwi" onclick="TTS.speak('${esc(x.w)}');this.querySelector('.nwd').classList.toggle('hid')"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(x.py || '')}</span><span class="nwv">${esc(x.vi)}</span><div class="nwd hid">${esc(x.def || '')}</div></div>`).join('')}</div></div>` : ''}`;
+    body = `${zrNwHtml(r)}${(r.pn || []).length ? `<div class="card rnw"><h3 style="margin:0 0 6px">Tên riêng <span class="small muted">(${r.pn.length})</span></h3><div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${r.pn.map((x, i) => `<div class="nwi" onclick="TTS.speak('${esc(x.w)}');this.querySelector('.nwd').classList.toggle('hid')"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(x.py || '')}</span><span class="nwv">${esc(x.vi)}</span><div class="nwd hid">${esc(x.def || '')}</div></div>`).join('')}</div></div>` : ''}`;
   } else if (t === 'ex') body = ZRX.html(r);
   app().innerHTML = `${topBar(esc(r.title), 'zread', `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
     <div class="rtabs">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${(r.tabs || {})[k] || v}</button>`).join('')}</div>

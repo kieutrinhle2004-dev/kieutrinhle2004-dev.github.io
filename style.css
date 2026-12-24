@@ -661,3 +661,27 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .rxchip{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:5px 12px;font-size:16px;cursor:pointer}
 .rxchip.used{opacity:.4;text-decoration:line-through}
 .rxin.next{border-color:var(--pink2)}
+/* Từ vựng bài đọc: dạng thẻ / danh sách dọc (3.4.2) */
+.card.rnw{color:var(--text);font-weight:400}
+.card.rnw h3{color:var(--text)}
+.nwview{display:inline-flex;background:var(--bg2);border-radius:999px;padding:3px;gap:2px}
+.nwview button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.nwview button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.nwlist.nwcards,.nwlist.nwrows{display:grid;gap:14px;margin-top:14px}
+.nwlist.nwcards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.nwlist.nwrows{grid-template-columns:1fr}
+.nwcards .nwi,.nwrows .nwi{display:flex;flex-direction:column;position:relative;background:#fff;border:1px solid #f0e3de;border-radius:16px;box-shadow:0 1px 4px rgba(120,80,70,.06);cursor:pointer;color:#4a403c;font-weight:400}
+.nwcards .nwi{align-items:center;text-align:center;padding:22px 14px 16px;gap:4px}
+.nwrows .nwi{align-items:flex-start;text-align:left;padding:14px 18px 14px 50px;gap:3px}
+.nwcards .nwi .nwn,.nwrows .nwi .nwn{position:absolute;left:12px;top:10px;color:#c9b8b2;font-size:12px}
+.nwrows .nwi .nwn{top:20px;left:18px;font-size:14px}
+.nwcards .nwi .nww{font-size:32px;font-weight:700;color:#3d3330;line-height:1.25}
+.nwrows .nwi .nww{font-size:26px;font-weight:700;color:#3d3330;line-height:1.3}
+.nwcards .nwi .nwp,.nwrows .nwi .nwp{font-size:15px;color:#b07d6e}
+.nwcards .nwi .nwv,.nwrows .nwi .nwv{font-size:15px;color:#5a504a;line-height:1.45}
+.nwcards .nwi .nwd,.nwrows .nwi .nwd{font-size:13px;color:#8a7f78;margin-top:4px}
+.nwcards .nwi .nwd.hid,.nwrows .nwi .nwd.hid{display:none}
+.nwcards .nwi:hover,.nwrows .nwi:hover{border-color:#ecc9c9}
+@media (max-width:640px){.nwlist.nwcards{grid-template-columns:1fr 1fr;gap:10px}.nwcards .nwi .nww{font-size:28px}.nwcards .nwi{padding:20px 8px 14px}}
+.nwview button{white-space:nowrap}
+@media (max-width:640px){.nwview button{padding:5px 10px;font-size:13px}}
