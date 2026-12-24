@@ -689,3 +689,6 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 
 .pron{color:var(--muted);font-weight:400;font-size:14px;line-height:1.3}
 .face .pron{font-size:22px;text-align:center}
+
+.kbook .zhw,.kbook .rbody,.kbook .rxq{word-break:keep-all;overflow-wrap:anywhere}
+.kbook .nwp:empty{display:none}
