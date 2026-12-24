@@ -61,7 +61,7 @@ function ReadHome(lv) {
     app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
       <div class="sq-grid">${[1, 2, 3, 4, 5, 6].map(n => { const k = all.filter(r => r.lv === n).length; return `<button class="gsq lv${n}" onclick="go('read/${n}')"><span class="gt" style="font-size:26px">TOPIK ${n}</span><span class="m">${TOPIK_LV_NAME[n]}</span><span class="chip tp">${k} bài</span></button>`; }).join('')}</div>
       ${books.length ? `<h3 class="rsubh">Sách đọc</h3><div class="sq-grid">${books.map((b, i) => { const l = all.filter(r => r.book === b); const d = l.filter(r => (ST.rstat || {})[r.id]).length; return `<button class="gsq lv${(i + 3) % 6 + 1}" onclick="go('read/${b}')"><span class="gt" style="font-size:22px">Yonsei ${b.slice(1)}</span><span class="m ko">연세 한국어 읽기</span><span class="chip tp">${d}/${l.length} bài</span></button>`; }).join('')}</div>` : ''}
-      <div class="center" style="margin-top:16px"><button class="btn ghost sm" onclick="ReadEdit.open()">＋ Thêm bài đọc (dán chữ hoặc file PDF)</button>
+      <div class="center" style="margin-top:16px"><button class="btn ghost sm" onclick="ReadEdit.open()">＋ Thêm bài đọc (dán chữ hoặc file)</button>
       <label class="btn ghost sm" style="margin-left:8px">📦 Nhập file sách đọc<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label></div>`;
     return;
   }
@@ -224,9 +224,9 @@ const ReadEdit = {
       <div class="field"><label>Tiêu đề</label><input class="inp ko" id="re_t" value="${esc(r ? r.title : '')}" placeholder="Ví dụ: 한국의 설날"></div>
       <div class="field"><label>Cấp TOPIK</label><select class="inp" id="re_lv">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${(r ? r.lv : lv || 3) === n ? 'selected' : ''}>TOPIK ${n} · ${TOPIK_LV_NAME[n]}</option>`).join('')}</select></div>
       <div class="field"><label>Link nguồn (không bắt buộc)</label><input class="inp" id="re_src" value="${esc(r ? r.src || '' : '')}" placeholder="https://…"></div>
-      <div class="field"><label>Lấy chữ từ file PDF (hoặc txt)</label>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="$('#re_file').click()">📄 Chọn file PDF</button><span id="re_fn" class="small muted grow"></span></div>
-        <input type="file" id="re_file" accept=".pdf,.txt,application/pdf,text/plain" hidden onchange="ReadPdf.pick(this.files[0])">
+      <div class="field"><label>Lấy chữ từ file PDF / txt, hoặc nhập file sách đọc (.json)</label>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="$('#re_file').click()">📄 Chọn file PDF hoặc JSON</button><span id="re_fn" class="small muted grow"></span></div>
+        <input type="file" id="re_file" accept=".pdf,.txt,.json,application/pdf,text/plain,application/json" hidden onchange="ReadPdf.pick(this.files[0])">
         <div id="re_pdf" class="pdfbox" hidden></div></div>
       <div class="field"><label>Nội dung bài (dán chữ copy trên web, hoặc chữ lấy từ file sẽ hiện ở đây để chị sửa)</label><textarea class="inp ko" id="re_x" rows="8">${esc(r ? r.text : '')}</textarea></div>
       <div class="small muted">Câu hỏi đọc hiểu: chị gửi bài cho em để em soạn, hoặc thêm sau.</div>
@@ -254,6 +254,7 @@ const ReadPdf = {
   },
   async pick(f) {
     if (!f) return;
+    if (/\.json$/i.test(f.name)) { Modal.close(); return ZReadImp(f); }
     const box = $('#re_pdf'); this.name = f.name.replace(/\.(pdf|txt)$/i, '');
     $('#re_fn').textContent = f.name;
     if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
