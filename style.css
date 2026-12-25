@@ -698,3 +698,16 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 /* thẻ TOPIK ở Luyện dịch: số ngữ pháp và số câu thành 2 dòng, thẻ dài hơn */
 .gsq:has(.chip.two){gap:6px}
 .chip.two{white-space:nowrap;text-align:center;line-height:1.6;border-radius:14px;padding:5px 10px}
+
+/* Khung tra từ: mọi dòng thẳng lề trái, cỡ chữ đều */
+.wlpop{width:300px;padding:14px 16px;font-size:15px;line-height:1.5;text-align:left}
+.wlpop.sheet{width:auto}
+.wlpop .pyline,.wlpop .hvline{text-align:left}
+.wlpop .say,.wlpop .iconbtn{width:34px;height:34px;font-size:15px;flex:none}
+.wlpop .btn.block{margin-top:12px !important}
+.wl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.wl-head b{font-size:28px;line-height:1.25;margin-right:10px}
+.wl-py{font-size:16px;color:var(--muted);white-space:nowrap}
+.wl-btns{display:flex;gap:8px;flex:none}
+.wl-sub{display:flex;align-items:center;gap:8px;margin-top:2px}
+.wlpop #wlm:empty{display:none}

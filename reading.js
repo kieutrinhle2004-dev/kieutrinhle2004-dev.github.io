@@ -510,9 +510,8 @@ const WLook = {
     const I = ZH.info(tok); const mine = allWords().find(w => w.word === tok);
     const def = I.def.split(/;\s*/).slice(0, 3).join('; ');
     pop.hidden = false;
-    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="zhw" style="font-size:26px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak('${esc(tok)}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
-      <div class="pyline" style="font-size:17px;margin:0">${esc(I.py)}</div>
-      <div class="small" style="margin-top:2px">${I.hv ? `<span class="hvline" style="display:inline">${esc(I.hv)}</span>` : ''}${I.hsk ? ` <span class="chip tp">${lvLabel(I.hsk)}</span>` : ''}</div>
+    pop.innerHTML = `<div class="wl-head"><div><b class="zhw">${esc(tok)}</b><span class="wl-py">${esc(I.py)}</span></div><span class="wl-btns"><button class="say" onclick="TTS.speak('${esc(tok)}')">🔊</button><button class="iconbtn" onclick="WLook.close()">✕</button></span></div>
+      ${I.hv || I.hsk ? `<div class="wl-sub">${I.hv ? `<span class="hvline">${esc(I.hv)}</span>` : ''}${I.hsk ? `<span class="chip tp">${lvLabel(I.hsk)}</span>` : ''}</div>` : ''}
       ${def ? `<div style="margin-top:6px">${esc(def)}</div>` : ''}
       <div id="wlm" class="muted small" style="margin-top:4px">${def ? '' : 'Đang tra…'}</div>
       ${I.chars.length ? `<div class="small zhchars" style="margin-top:6px">${I.chars.map(c => `<div><b class="zhw">${esc(c.c)}</b> ${esc(c.py)}${c.hv ? ' · ' + esc(c.hv) : ''}${c.def ? ' — ' + esc(c.def.split(/;\s*/)[0].slice(0, 40)) : ''}</div>`).join('')}</div>` : ''}
@@ -521,7 +520,7 @@ const WLook = {
     this.place(el);
     const m = await trVi(tok).catch(() => '');
     if (this.cur !== t0) return; const mm = $('#wlm');
-    if (mm) mm.textContent = m ? 'Google: ' + m : def ? '' : '(không tra được, cần mạng)';
+    if (mm) mm.textContent = def ? '' : m || '(không tra được, cần mạng)';
     if (!def && m) this._cur.mean = m;
     if (!pop.classList.contains('sheet')) this.place(el);
   },
