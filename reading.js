@@ -581,3 +581,28 @@ const WLook = {
   }
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => WLook.init()); else WLook.init();
+
+/* ---------- Trang đọc: đóng bản dịch, ngừng đọc ---------- */
+(() => {
+  const stopRead = () => {
+    const b = document.querySelector('#zrplay,#rplay');
+    if (b && b.textContent.includes('Dừng')) b.click(); else if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $$('.rsent.play').forEach(x => x.classList.remove('play'));
+  };
+  const close = box => { box.style.display = 'none'; box.classList.add('hid'); };
+  document.addEventListener('click', e => {
+    if (!e.target.closest) return;
+    // Bản dịch: chạm lần 1 hiện rõ, chạm lần nữa thì đóng
+    const box = e.target.closest('.rtr');
+    if (box) { e.stopPropagation(); if (box.classList.contains('hid')) box.classList.remove('hid'); else close(box); return; }
+    // Chạm lại câu đang mở bản dịch: đóng và ngừng đọc
+    const s = e.target.closest('.rsent'); if (!s || e.target.closest('.rw')) return;
+    const tr = document.getElementById('rtr' + s.dataset.i);
+    if (tr && tr.style.display === 'block') { e.stopPropagation(); close(tr); stopRead(); }
+  }, true);
+  // Nút nổi "Dừng đọc", chỉ hiện khi đang phát ở trang đọc
+  const btn = document.createElement('button'); btn.id = 'ttsstop'; btn.className = 'btn'; btn.textContent = '⏹ Dừng đọc'; btn.hidden = true;
+  btn.onclick = e => { e.stopPropagation(); stopRead(); btn.hidden = true; };
+  document.body.appendChild(btn);
+  if ('speechSynthesis' in window) setInterval(() => { btn.hidden = !((speechSynthesis.speaking || speechSynthesis.pending) && document.querySelector('.rsent')); }, 300);
+})();
