@@ -281,12 +281,16 @@ function dueOf(s, now = Date.now()) {
   for (let d = Math.max(dayStart(Math.max(s.last || 0, s.since || 0)) + DAY, dayStart(SKIP_FROM)); d < td; d += DAY) if (!studiedOn(dayKey(d))) k++;
   return s.due + k * DAY;
 }
-// Thứ tự ôn từ cũ: đã bấm Lại → đã bấm Khó → từ khoảng cách 1–2 ngày (chưa thuộc) → các từ còn lại theo hạn ôn
-function hardRank(s) { return s.hard || (s.ivl <= 2 ? 3 : 4); }
+// Thứ tự ôn từ cũ. Nhóm ưu tiên (buổi gần nhất đứng trước): đã bấm Lại, đã bấm Khó, từ mới vừa học. Sau đó là các từ còn lại theo hạn ôn
+function prioRank(s) {
+  if (s.hard) return s.hard;
+  // từ mới mới học một buổi (chưa ôn lại lần nào); !v: chấm bằng bản cũ nên lấy mọi từ còn ở khoảng 1–2 ngày
+  if (s.ivl <= 2 && (!s.v || dayStart(s.last || 0) === dayStart(s.first || 0))) return 3;
+  return 4;
+}
 function byRevPriority(a, b) {
-  const ra = hardRank(a.srs), rb = hardRank(b.srs);
-  // Trong nhóm chưa thuộc: từ mới ôn gần đây nhất (hôm qua) đứng trước
-  return ra - rb || (ra < 4 ? dayStart(b.srs.last || 0) - dayStart(a.srs.last || 0) : 0) || dueOf(a.srs) - dueOf(b.srs);
+  const ra = prioRank(a.srs), rb = prioRank(b.srs);
+  return (ra === 4) - (rb === 4) || (ra < 4 ? dayStart(b.srs.last || 0) - dayStart(a.srs.last || 0) || ra - rb : 0) || dueOf(a.srs) - dueOf(b.srs);
 }
 function counts(words) {
   const now = Date.now(); const c = { new: 0, lrn: 0, rev: 0, total: words.length, done: 0, learning: 0 };
@@ -306,7 +310,7 @@ function learnedNewToday() { return allWords().filter(w => firstToday(w) && !w.s
 function idiomLeft() { return Math.max(0, (ST.settings.idiomPerDay ?? 10) - allWords().filter(w => firstToday(w) && isIdiom(w)).length); }
 function reviewedOldToday() { const ds = dayStart(); return allWords().filter(w => w.srs.last >= ds && !firstToday(w)).length; }
 function limitsLeft() {
-  return { n: Math.max(0, ST.settings.newPerDay - learnedNewToday()), r: Math.max(0, ST.settings.revPerDay - reviewedOldToday()) };
+  return { n: Math.max(0, ST.settings.newPerDay - learnedNewToday()), r: Math.max(0, ST.settings.revPerDay + (today().xr || 0) - reviewedOldToday()) };
 }
 function firstToday(w) { return w.srs.first && w.srs.first >= dayStart(); }
 
@@ -335,10 +339,11 @@ function todayPlan() {
   // Đang học: từ mới học hôm nay + từ cũ hôm nay bị quên (bấm Lại) đang học lại
   const lrn = words.filter(w => firstToday(w) || (touched(w) && w.srs.state === 'learning')).sort((a, b) => a.srs.due - b.srs.due);
   // Cần ôn: từ cũ đến hạn, chưa ôn hôm nay, tối đa theo cài đặt
-  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && dueOf(w.srs, now) <= now).sort(byRevPriority).slice(0, L.r);
+  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && dueOf(w.srs, now) <= now).sort(byRevPriority);
+  const over = Math.max(0, rev.length - L.r); rev.length = Math.min(rev.length, L.r);   // phần vượt giới hạn vẫn còn hạn, tự chuyển sang hôm sau
   // Đã ôn: từ cũ ôn hôm nay và đã nhớ
   const done = words.filter(w => touched(w) && !firstToday(w) && w.srs.state === 'review');
-  return { nw, lrn, rev, done };
+  return { nw, lrn, rev, done, over };
 }
 
 /* ---------- Nhóm của một từ hôm nay (chỉnh tay được) ---------- */

@@ -55,6 +55,7 @@ function Home() {
         <button class="stat okd" onclick="go('today/done')"><b>${P.done.length}</b><span>Đã ôn</span></button>
       </div>
       <button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>
+      ${P.over ? `<button class="btn block ghost" style="margin-top:8px" onclick="today().xr=(today().xr||0)+${P.over};save();go('study/all')">📚 Hôm nay còn ${P.over} từ cần ôn, hãy ôn thêm nhé</button>` : ''}
       <div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ${LC.unit} · đổi số lượng trong Cài đặt</div>
     </div>
     ${LANG === 'ja' ? roadCard() : ''}
@@ -449,7 +450,9 @@ function Study(scope) {
     const F = ST.settings.faces[dir()];
     if (!cur) {
       const left = Q.learn.length ? `<p class="muted">Còn ${Q.learn.length} từ đang học sẽ đến lượt sau ít phút nữa.</p>` : '';
+      const over = scope === 'idiom' ? 0 : (scope === 'all' || scope === 'evening' ? srsWords() : wordsOf(scope)).filter(w => w.srs.state === 'review' && dueOf(w.srs) <= Date.now()).length;
       app().innerHTML = `${topBar(title, back)}<div class="card done-box"><div class="big">🌸</div><h2>Xong phần hôm nay rồi!</h2>${left}
+        ${over ? `<p>Hôm nay còn <b>${over}</b> từ cần ôn, hãy ôn thêm nhé.</p><button class="btn primary" style="margin-bottom:10px" onclick="Study.moreRev(${over})">📚 Ôn thêm ${over} từ</button>` : ''}
         <p class="muted">Hôm nay: ${today().n} từ mới · ${today().r} lượt ôn</p>
         <div class="row wrap" style="justify-content:center;gap:8px">
           ${!['all', 'evening', 'idiom'].includes(scope) ? `<button class="btn" onclick="Study.more()">＋ Học thêm 10 từ mới</button><button class="btn ghost" onclick="go('study/browse:${scope}')">👀 Lật xem tự do</button>` : ''}
@@ -523,6 +526,7 @@ function Study(scope) {
   };
   Study.flipDir = () => { ST.settings.dir = dir() === 'kv' ? 'vk' : 'kv'; touch(ST.settings); save(); flipped = false; render(); toast(dir() === 'kv' ? 'Chiều thẻ: ' + LC.ab + ' → Việt' : 'Chiều thẻ: Việt → ' + LC.ab + ''); };
   Study.rerender = () => render();
+  Study.moreRev = n => { const t = today(); t.xr = (t.xr || 0) + n; save(); Q = buildQueue(scope); next(); };
   Study.more = () => {
     extraNew += 10;
     const t = today(); t.n = Math.max(0, t.n - 10);   // nới giới hạn từ mới hôm nay thêm 10

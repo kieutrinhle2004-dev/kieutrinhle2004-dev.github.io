@@ -118,7 +118,7 @@ function GramPlay(scope) {
   const pool = all.length >= 4 ? all : GRAMMAR_SEED;
   const blanks = g => (g.ex || []).filter(e => /\[.+?\]/.test(e.ko));
   const others = (g, f) => shuffle(pool.filter(x => x.id !== g.id)).map(f).filter(Boolean);
-  // Câu hỏi: điền chỗ trống (chọn), chọn nghĩa, chọn ngữ pháp theo nghĩa, sắp xếp/gõ lại câu
+  // Câu hỏi: điền chỗ trống (chọn), ngữ pháp thay thế, dịch câu
   const qs = [];
   for (const g of shuffle(focus)) {
     for (const e of shuffle(blanks(g))) {
@@ -126,10 +126,6 @@ function GramPlay(scope) {
       const opts = [ans]; for (const o of others(g, x => { const b = blanks(x)[0]; return b && b.ko.match(/\[(.+?)\]/)[1]; })) { if (opts.length >= 4) break; if (!opts.includes(o)) opts.push(o); }
       qs.push({ t: 'blank', g, prompt: e.ko.replace(/\[.+?\]/, '＿＿＿'), sub: e.vi, ans, opts: shuffle(opts) });
     }
-    const mo = [g.mean, ...others(g, x => x.mean)].filter((v, k, a) => a.indexOf(v) === k).slice(0, 4);
-    qs.push({ t: 'mean', g, prompt: g.title, sub: 'Ngữ pháp này có nghĩa là gì?', ans: g.mean, opts: shuffle(mo) });
-    const to = [g.title, ...others(g, x => x.title)].filter((v, k, a) => a.indexOf(v) === k).slice(0, 4);
-    qs.push({ t: 'title', g, prompt: g.mean, sub: 'Chọn ngữ pháp đúng', ans: g.title, opts: shuffle(to) });
     if (g.syn?.length) {
       const ans = shuffle(g.syn)[0];
       const rest = shuffle(all.filter(x => x.id !== g.id && x.syn).flatMap(x => x.syn)).filter(x => !g.syn.includes(x));
