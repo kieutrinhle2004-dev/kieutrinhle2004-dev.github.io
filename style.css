@@ -743,3 +743,38 @@ html.lang-zh .face .ex .k{font-size:25px}
 .nwrows .nwi .ndel{top:50%;transform:translateY(-50%);right:52px}
 .nwrows .nwi .tplus{top:50%;transform:translateY(-50%)}
 .rnwrow .ndel{border:0;background:none;color:#b07d6e;font-size:15px;padding:6px 8px;cursor:pointer}
+
+/* Thẻ cấu trúc câu + bài tập ôn (mục Tư liệu) */
+.ps-seg{display:flex;gap:6px;margin-bottom:12px}
+.ps-seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px;font-weight:700;color:#8a6f64}
+.ps-seg button.on{background:var(--pink2);border-color:var(--pink2);color:#fff}
+.ps-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ps-sec{margin:18px 0 10px;font-size:19px}
+.ps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.ps-grid{grid-template-columns:1fr}}
+.ps-card{background:#fffdf9;border:1px solid #f0e3de;border-radius:16px;box-shadow:0 1px 4px rgba(120,80,70,.06);color:#4a403c}
+.ps-card.open{grid-column:1/-1}
+.ps-card.ok{background:#f7f5ee}
+.ps-top{padding:18px 16px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.ps-top b{font-size:23px;line-height:1.35}
+.ps-py{font-size:14px;color:#b07d6e}
+.ps-in{padding:0 18px 16px;border-top:1px dashed #eaddd6;font-size:19px;line-height:1.8}
+.ps-in ol{padding-left:22px;margin:8px 0 12px}
+.ps-in li{margin-bottom:8px}
+.ps-expl{background:#fbf3ea;border-radius:10px;padding:8px 12px}
+.ps-coll{color:#8a5a4c}
+.ps-menu{display:grid;gap:12px}
+.ps-menu button{text-align:left;background:#fffdf9;border:1px solid #f0e3de;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:4px;color:#4a403c}
+.ps-menu b{font-size:19px}.ps-menu span{font-size:14px;color:#8a7f78}
+.ps-q{display:flex;flex-direction:column;gap:14px}
+.ps-ask{font-size:21px;line-height:1.9}
+.ps-gap{color:#c0607a;font-weight:700;padding:0 2px}
+.ps-opts{display:grid;gap:8px}
+.ps-opts button,.ps-tk{border:1px solid #eaddd6;background:#fff;border-radius:12px;padding:12px 14px;font-size:19px;color:#3d3330}
+.ps-opts button.right,.ps-fb.right{background:#e8f1e6;border-color:#b9d3b4}
+.ps-opts button.wrong,.ps-fb.wrong{background:#fbe9e7;border-color:#eabdb8}
+.ps-fb{border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.8}
+.ps-line,.ps-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;align-items:center}
+.ps-line{border-bottom:2px dashed #eaddd6;padding-bottom:10px}
+.ps-tk{padding:8px 12px}
+.ps-tk:disabled{opacity:.25}

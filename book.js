@@ -78,7 +78,7 @@ function ZBook(id, tab) {
   } else if (t === 'notes') {
     body = `<div class="card rart look"><ol class="rnotes">${r.notes.map(n => `<li><b class="zhw" data-lk="${esc(n.t)}" data-lv="">${bkLook(n.t)}</b><div data-lk="${esc(n.d)}" data-lv="">${bkLook(n.d)}</div></li>`).join('')}</ol></div>`;
   } else if (t === 'refs') {
-    body = `<div class="card rart look rbody zhbody rrefs">${zbBlocks(r.refs)}</div>`;
+    body = LANG === 'zh' && PS.parse(r.refs) ? PS.html(r) : `<div class="card rart look rbody zhbody rrefs">${zbBlocks(r.refs)}</div>`;
   } else if (t === 'tip') {
     body = `<div class="card rart look rbody zhbody">${r.tip.map(p => zbLookP(p)).join('')}</div>`;
   } else if (t === 'vocab') {
