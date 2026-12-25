@@ -338,7 +338,9 @@ const Sync = {
       for (const [k, v] of Object.entries(loc)) if (firstEver || canon(v) !== canon(raw[k] || null)) push[LC.part + k] = v;
       for (const group of SyncPack.batches(push)) await this.mod.push(this.user.uid, group);
       this.last = Date.now();
-      if (changed) { save({ noSync: true }); if (!document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
+      // đang gõ thì không vẽ lại trang, kẻo mất ô nhập và bàn phím (iPad)
+      const typing = document.activeElement && document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]');
+      if (changed) { save({ noSync: true }); if (!typing && !document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
     } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }
     this.busy = false; this.refreshBox();
   }
