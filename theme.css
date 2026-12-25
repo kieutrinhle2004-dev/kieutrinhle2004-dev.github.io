@@ -238,3 +238,12 @@ button.th-st.now{color:#fff}
 .dq{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .dq .th-quote{font-size:21px;letter-spacing:0;font-family:inherit;line-height:1.5}
 .dq .th-vi{font-size:13px}
+
+/* Mưa rơi, tuyết rơi (chọn trong Cài đặt) */
+#fx.rain i{top:-40px;width:1.6px;height:calc(24px * var(--s));border-radius:2px;background:linear-gradient(rgba(96,130,176,0),rgba(96,130,176,.8));clip-path:none;opacity:.75;animation-name:fxrain}
+#fx.snow i{width:calc(9px * var(--s));height:calc(9px * var(--s));border-radius:50%;background:#fff;box-shadow:0 0 3px 1.5px rgba(128,164,210,.65);opacity:.95;animation-name:fxsnow}
+html.th.dk #fx.rain i{background:linear-gradient(rgba(190,212,245,0),rgba(190,212,245,.75))}
+html.th.dk #fx.snow i{box-shadow:0 0 5px 1px rgba(255,255,255,.55)}
+@keyframes fxrain{from{transform:translate(0,-6vh) rotate(12deg)}to{transform:translate(-24vh,108vh) rotate(12deg)}}
+@keyframes fxsnow{0%{transform:translate(0,-4vh)}25%{transform:translate(calc(var(--x) * .35),24vh)}50%{transform:translate(0,52vh)}75%{transform:translate(calc(var(--x) * -.35),80vh)}100%{transform:translate(0,108vh)}}
+.th-pick .switch{flex-wrap:wrap}

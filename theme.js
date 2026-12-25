@@ -33,6 +33,9 @@
   const MENUS = [['left', 'Bên trái'], ['top', 'Phía trên']];
   const menuId = () => pref().menu === 'top' ? 'top' : 'left';
   const on = () => themeId() !== 'classic';
+  // Hiệu ứng rơi ở trang chủ (mọi tiếng, mọi mẫu). Chưa chọn thì theo mẫu; mẫu "Hiện tại" mặc định không rơi
+  const FXS = [['petal', 'Hoa'], ['leaf', 'Lá'], ['snow', 'Tuyết'], ['rain', 'Mưa'], ['off', 'Dừng']];
+  const fxId = () => FXS.some(f => f[0] === pref().fx) ? pref().fx : on() ? INFO[themeId()].fx : 'off';
   const art = name => `art/${themeId()}-${name}.svg`;
   const heroArt = (id = themeId()) => `art/${id}-${isDark() ? 'd' : 'l'}.svg`;
 
@@ -42,9 +45,9 @@
   const zk = typeof ZT_KIND === 'undefined' ? [] : Object.values(ZT_KIND).map(k => ({ k, ic: k[0] }));
   let shown = '', brand0 = null;
   function apply() {
-    const id = themeId(), th = on(), dk = th && isDark(), k = id + dk + menuId();
+    const id = themeId(), th = on(), dk = th && isDark(), k = id + dk + menuId() + fxId();
     root.classList.toggle('mtop', th && menuId() === 'top');
-    if (typeof ST !== 'undefined' && ST) try { localStorage.setItem(KEY, JSON.stringify({ theme: id, mode: modeId(), menu: menuId() })); } catch (e) { }
+    if (typeof ST !== 'undefined' && ST) try { localStorage.setItem(KEY, JSON.stringify({ theme: id, mode: modeId(), menu: menuId(), fx: pref().fx })); } catch (e) { }
     if (k === shown) return; shown = k;
     THEMES.forEach(t => root.classList.toggle('th-' + t[0], th && t[0] === id));
     root.classList.toggle('th', th); root.classList.toggle('dk', dk);
@@ -58,14 +61,21 @@
     zk.forEach(z => z.k[0] = th ? '' : z.ic);
     makeFx();
   }
-  /* cánh hoa / lá rơi ở trang chủ */
+  /* hoa, lá, mưa hoặc tuyết rơi ở trang chủ */
   function makeFx() {
     let box = document.getElementById('fx');
     if (!box) { box = document.createElement('div'); box.id = 'fx'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
-    if (!on()) { box.innerHTML = ''; return; }
-    const I = INFO[themeId()];
-    box.className = I.fx; box.style.setProperty('--fx', I.fxc);
-    box.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37 + 11) % 101}%;--s:${.6 + (i % 5) * .16};--x:${(i % 2 ? 1 : -1) * (30 + (i * 13) % 90)}px;animation-duration:${11 + (i * 7) % 10}s;animation-delay:-${(i * 2.9) % 17}s"></i>`).join('');
+    const f = fxId();
+    if (f === 'off') { box.innerHTML = ''; return; }
+    // màu theo mẫu nếu đúng kiểu của mẫu, không thì hồng cho hoa, cam đỏ cho lá
+    const I = on() ? INFO[themeId()] : null;
+    box.className = f; box.style.setProperty('--fx', I && I.fx === f ? I.fxc : f === 'leaf' ? '#d8603a' : '#f28ca6');
+    const n = f === 'rain' ? 70 : f === 'snow' ? 55 : 22;
+    box.innerHTML = Array.from({ length: n }, (_, i) => {
+      const size = .6 + (i % 5) * .16, x = (i % 2 ? 1 : -1) * (30 + (i * 13) % 90);
+      const time = f === 'rain' ? .8 + (i * 7) % 10 / 14 : (f === 'snow' ? 9 : 11) + (i * 7) % 10;
+      return `<i style="left:${(i * 37 + i * i * 3 + 11) % 118}%;--s:${size};--x:${x}px;animation-duration:${time}s;animation-delay:-${(i * 2.9) % 17}s"></i>`;
+    }).join('');
   }
   const side = document.querySelector('.side');
   const fit = () => root.style.setProperty('--th-top', side.offsetHeight + 'px');
@@ -234,10 +244,11 @@
     const head = document.querySelector('#app header.top'); if (!head) return;
     head.insertAdjacentHTML('afterend', `<div class="section-t"><h3>Giao diện</h3></div><div class="card th-pick">
       <div class="th-list">${THEMES.map(([k, n]) => `<button class="${k === themeId() ? 'on' : ''}" data-theme="${k}">${k === 'classic' ? '<span class="classic"></span>' : `<span class="${INFO[k].round ? 'round' : ''}" style="background-image:url(${heroArt(k)})"></span>`}<b>${n}</b></button>`).join('')}</div>
+      <div class="switch"><span>Hiệu ứng rơi</span><div class="th-seg">${FXS.map(([k, n]) => `<button class="${k === fxId() ? 'on' : ''}" data-fx="${k}">${n}</button>`).join('')}</div></div>
       ${on() ? `<div class="switch"><span>Nền</span><div class="th-seg">${MODES.map(([k, n]) => `<button class="${k === modeId() ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div></div><div class="switch th-menu"><span>Thanh menu</span><div class="th-seg">${MENUS.map(([k, n]) => `<button class="${k === menuId() ? 'on' : ''}" data-menu="${k}">${n}</button>`).join('')}</div></div>` : ''}</div>`);
     document.querySelector('#app .th-pick').addEventListener('click', e => {
-      const b = e.target.closest('[data-theme],[data-mode],[data-menu]'); if (!b) return;
-      if (b.dataset.theme) setS('theme', b.dataset.theme); else if (b.dataset.menu) setS('menu', b.dataset.menu); else setS('mode', b.dataset.mode);
+      const b = e.target.closest('[data-theme],[data-mode],[data-menu],[data-fx]'); if (!b) return;
+      if (b.dataset.theme) setS('theme', b.dataset.theme); else if (b.dataset.fx) setS('fx', b.dataset.fx); else if (b.dataset.menu) setS('menu', b.dataset.menu); else setS('mode', b.dataset.mode);
       const y = window.scrollY; apply(); Settings(); window.scrollTo(0, y);
     });
   };
