@@ -722,3 +722,10 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 #llist .witem .m{white-space:normal;margin-top:4px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #llist .witem .pyline,#llist .witem .pron{text-align:center}
 @media (max-width:640px){#llist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#llist .witem .w{font-size:22px}}
+
+/* Câu ví dụ tiếng Trung: dùng phông chữ Hán giản thể (không dùng phông tiếng Hàn), chữ to hơn */
+html.lang-zh .ko{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
+html.lang-zh .ex .k{font-size:23px;font-weight:500;line-height:1.7;letter-spacing:.5px}
+html.lang-zh .ex .v{font-size:16px}
+html.lang-zh .face .ex .k{font-size:25px}
+@media(max-width:480px){html.lang-zh .ex .k,html.lang-zh .face .ex .k{font-size:22px}}
