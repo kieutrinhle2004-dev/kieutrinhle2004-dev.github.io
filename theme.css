@@ -224,7 +224,7 @@ html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big) .wsq .m{display:b
 @media(max-width:480px){html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big):not(.wm-idiom){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big):not(.wm-idiom) .wsq .w{font-size:31px}}
 
 /* Câu động lực mỗi ngày: không hiện pinyin trên câu (chạm chữ để xem) */
-.th-quote rt{display:none}
+html.lang-zh .th-quote rt{display:none}
 .th-quote .rw{cursor:pointer}
 .th-save{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:2px 10px;font:inherit;font-size:13px;margin-left:6px;cursor:pointer;white-space:nowrap}
 
@@ -234,3 +234,7 @@ html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big) .wsq .m{display:b
 button.th-st{cursor:pointer;font:inherit;color:var(--text)}
 button.th-st.now{color:#fff}
 .vg-more{margin:0 0 6px}
+.th-quote.long{font-size:23px;letter-spacing:0;line-height:1.45}
+.dq{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.dq .th-quote{font-size:21px;letter-spacing:0;font-family:inherit;line-height:1.5}
+.dq .th-vi{font-size:13px}

@@ -10,13 +10,13 @@
   }[LANG];
   const MODES = [['light', 'Sáng'], ['dark', 'Tối'], ['auto', 'Theo máy']];
   const INFO = {
-    cung: { quote: '学而时习之', vi: 'Học, rồi thường xuyên ôn lại', brand: 'Hán Cung', seal: '汉', fx: 'petal', fxc: '#d9564c' },
-    mac: { quote: '书山有路勤为径', vi: 'Núi sách có đường, siêng năng là lối đi', brand: 'Mặc Hương', seal: '墨', fx: 'petal', fxc: '#c23a30', round: true },
-    son: { quote: '千里之行，始于足下', vi: 'Đường xa nghìn dặm bắt đầu từ một bước chân', brand: 'Sơn Thuỷ', seal: '山', fx: 'leaf', fxc: '#d8603a' },
-    anhdao: { quote: '一期一会', vi: 'Mỗi ngày học là một lần gặp gỡ', brand: 'Sakura', seal: '桜', fx: 'petal', fxc: '#f28ca6' },
-    hanok: { quote: '천 리 길도 한 걸음부터', vi: 'Đường nghìn dặm bắt đầu từ một bước chân', brand: 'Hanok', seal: '한', fx: 'leaf', fxc: '#d7191f' },
-    london: { quote: 'Practice makes perfect', vi: 'Có công mài sắt, có ngày nên kim', brand: 'London', seal: 'A', fx: 'petal', fxc: '#ee9ab0' },
-    washi: { quote: '七転び八起き', vi: 'Ngã bảy lần, đứng dậy tám lần', brand: 'Wagokoro', seal: '和', fx: 'petal', fxc: '#ee8da6', round: true },
+    cung: { brand: 'Hán Cung', seal: '汉', fx: 'petal', fxc: '#d9564c' },
+    mac: { brand: 'Mặc Hương', seal: '墨', fx: 'petal', fxc: '#c23a30', round: true },
+    son: { brand: 'Sơn Thuỷ', seal: '山', fx: 'leaf', fxc: '#d8603a' },
+    anhdao: { brand: 'Sakura', seal: '桜', fx: 'petal', fxc: '#f28ca6' },
+    hanok: { brand: 'Hanok', seal: '한', fx: 'leaf', fxc: '#d7191f' },
+    london: { brand: 'London', seal: 'A', fx: 'petal', fxc: '#ee9ab0' },
+    washi: { brand: 'Wagokoro', seal: '和', fx: 'petal', fxc: '#ee8da6', round: true },
   };
   const NAVCH = LANG === 'ko' ? { home: '집', vocab: '말', grammar: '문', read: '읽', trans: '역', practice: '연', library: '책', settings: '설' }
     : LANG === 'en' ? { home: 'H', vocab: 'V', idiom: 'P', zread: 'R', ztrans: 'T', zmail: 'W', zspeak: 'S', practice: 'Q', library: 'L', settings: 'O' }
@@ -152,15 +152,6 @@
   }
 
   /* ---------- Trang chủ ---------- */
-  // Câu động lực của hôm nay (web tiếng Trung): đổi theo ngày, chạm chữ để tra, lưu được cả câu
-  const dayQuote = () => { const d = new Date(); return ZH_QUOTES[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % ZH_QUOTES.length]; };
-  function dayQuoteHtml() {
-    const [q, vi] = dayQuote();
-    // có từ điển rồi mới tách được từ cho đúng
-    if (!ZH.dict) ZH.loadDict().then(() => { const el = $('.th-quote[data-lk]'); if (el) el.innerHTML = ZH.lookHtml(el.dataset.lk); });
-    return `<p class="th-quote look" data-lk="${esc(q)}" data-lv="${esc(vi)}">${ZH.lookHtml(q)}</p><p class="th-vi">${esc(vi)} <button class="th-save" onclick="saveDayQuote()">＋ Lưu câu</button></p>`;
-  }
-  window.saveDayQuote = () => { const [q, vi] = dayQuote(); ReadAdd.open({ word: q, vi, ex: { ko: q, vi }, src: '' }); };
   const baseHome = Home;
   Home = function () {
     if (!on()) return baseHome();
@@ -176,7 +167,7 @@
     <section class="th-hero ${I.round ? 'round' : ''}">
       <div class="th-art" style="background-image:url(${heroArt()})"></div>
       <div class="th-txt">
-        ${LANG === 'zh' ? dayQuoteHtml() : `<p class="th-quote">${I.quote}</p><p class="th-vi">${I.vi}</p>`}
+        ${dayQuoteHtml()}
         <h2>${hello}</h2>
         <div class="th-today">${[['new', P.nw, 'từ mới'], ['lrn', P.lrn, 'đang học'], ['rev', P.rev, 'cần ôn'], ['done', P.done, 'đã ôn']].map(([k, l, n]) => `<button onclick="go('today/${k}')"><b>${l.length}</b><span>${n}</span></button>`).join('')}</div>
         <button class="th-go" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? 'Học hôm nay' : 'Hôm nay đã xong'}</button>

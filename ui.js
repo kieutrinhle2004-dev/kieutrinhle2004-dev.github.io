@@ -44,6 +44,7 @@ function Home() {
   app().innerHTML = `
     ${topBar('Chinh phục ' + LC.name + ' mỗi ngày')}
     <div class="hero">
+      <div class="dq">${dayQuoteHtml()}</div>
       <h2>${hello}</h2>
       <div class="muted small">Hôm nay: ${ST.settings.newPerDay} từ mới · ${ST.settings.revPerDay} từ cần ôn${streak > 1 ? ` · 🔥 ${streak} ngày liên tiếp` : ''}</div>
       <div class="stats four">
