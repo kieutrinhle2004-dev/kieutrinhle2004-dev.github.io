@@ -4,6 +4,7 @@ const app = () => $('#app');
 let cleanup = null;
 
 function route() {
+  Remember.leave();
   if (cleanup) { cleanup(); cleanup = null; }
   if (Modal.isOpen()) { Modal.onClose = null; Modal.close(); }
   window.speechSynthesis && speechSynthesis.cancel();
@@ -21,12 +22,52 @@ function route() {
   window.scrollTo(0, 0);
   const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, kvplay: () => KVPlay(a), quiz: () => QuizHome(), qplay: () => QuizPlay(a), refv: () => RefVocab(a), idiom: IdiomPage, zread: () => ZRead(a), ztrans: () => ZTrans(), ztset: () => ZTSet(a), ztplay: () => ZTPlay(a), ztbai: () => ZTBai(a), zmail: () => ZMail(a), zspeak: () => ZSpeak(a), kana: () => KanaHome(a), kchar: () => KanaChar(a, b), kmy: () => KanaMy(), kplay: () => KanaPlay(a, b), kcard: () => KanaCards(a), road: () => RoadPage(), video: () => VideoPage(a, b), vplay: () => VideoPlay(a), library: Library, settings: Settings };
   (R[page || ''] || Home)();
+  Remember.enter(h, tab);
   const studying = page === 'study' || page === 'play' || page === 'gplay' || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard';
   document.body.classList.toggle('studying', studying);
   // vào ôn / luyện tập = hôm nay có học (dùng cho lịch ôn)
   if (studying && !today().p) { today().p = 1; save(); }
 }
 const go = h => { location.hash = h; };
+
+/* ---------- Nhớ chỗ đang làm dở: mỗi mục trong menu mở lại đúng trang, đúng vị trí, bản dịch đang mở ---------- */
+const Remember = {
+  cur: null, timers: [],
+  get m() {
+    if (!this._m) { try { this._m = JSON.parse(localStorage.getItem('tv-last-' + LANG)) || {}; } catch (e) { this._m = {}; } this._m.tab = this._m.tab || {}; this._m.page = this._m.page || {}; }
+    return this._m;
+  },
+  write() { try { localStorage.setItem('tv-last-' + LANG, JSON.stringify(this.m)); } catch (e) { } },
+  key(h) { const b = /^(zread|readart)\/(.+)/.exec(h); return b && window.ZBook && ZBook.last === b[2] ? h + '|' + ZBook.tab : h; },
+  // Gọi trước khi vẽ lại: ghi vị trí cuộn và các bản dịch đang mở của trang hiện tại
+  leave() {
+    this.stop(); if (this.cur === null) return;
+    const open = [...document.querySelectorAll('.rtr')].filter(x => x.style.display === 'block').map(x => ({ id: x.id, t: x.textContent === 'Đang dịch…' ? '' : x.textContent, hid: x.classList.contains('hid') }));
+    const k = this.key(this.cur); delete this.m.page[k];
+    this.m.page[k] = { y: Math.round(window.scrollY), open };
+    const keys = Object.keys(this.m.page); if (keys.length > 150) delete this.m.page[keys[0]];
+    this.write();
+  },
+  enter(h, tab) { this.cur = h; this.m.tab[tab] = h; this.write(); this.restore(); },
+  restore() {
+    const s = this.m.page[this.key(this.cur)]; if (!s) return;
+    for (const o of s.open || []) { const x = document.getElementById(o.id); if (!x || !o.t) continue; x.textContent = o.t; x.style.display = 'block'; x.classList.toggle('hid', o.hid); }
+    if (!s.y) return;
+    const to = () => window.scrollTo(0, s.y);
+    to(); this.timers = [60, 250, 700].map(t => setTimeout(to, t)); // trang tải chậm thì cuộn lại
+  },
+  stop() { this.timers.forEach(clearTimeout); this.timers = []; }
+};
+for (const ev of ['wheel', 'touchstart', 'mousedown', 'keydown']) window.addEventListener(ev, () => Remember.stop(), { passive: true });
+window.addEventListener('pagehide', () => Remember.leave());
+document.addEventListener('visibilitychange', () => { if (document.hidden) Remember.leave(); });
+// Bấm mục khác trong menu → về đúng chỗ đang xem ở mục đó; bấm lại mục đang mở → về trang đầu của mục
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.side [data-tab], .btm [data-tab]');
+  if (!b || b.classList.contains('on')) return;
+  const h = Remember.m.tab[b.dataset.tab]; if (!h) return;
+  e.stopPropagation(); e.preventDefault(); go(h);
+}, true);
 function toggleSide(on) { document.body.classList.toggle('side-open', on); }
 
 function topBar(title, back, right = '') {

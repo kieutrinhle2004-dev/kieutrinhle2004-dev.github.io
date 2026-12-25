@@ -56,7 +56,9 @@ function zbBlocks(list) {
 const ZB_TABS = [['doc', 'Bài đọc'], ['notes', 'Chú thích'], ['refs', 'Tư liệu'], ['tip', 'Gợi ý'], ['vocab', 'Từ vựng'], ['ex', 'Bài tập']];
 function ZBook(id, tab) {
   const r = withNw(ST.readings[id]); ZBook.id = id;
-  if (tab) ZBook.tab = tab; if (ZBook.last !== id) { ZBook.last = id; if (!tab) ZBook.tab = 'doc'; }
+  if (tab) Remember.leave();
+  if (tab) ZBook.tab = tab; if (ZBook.last !== id) { ZBook.last = id; if (!tab) ZBook.tab = localStorage.getItem('tv-bktab-' + id) || 'doc'; }
+  localStorage.setItem('tv-bktab-' + id, ZBook.tab);
   const has = { doc: 1, notes: (r.notes || []).length, refs: (r.refs || []).length, tip: (r.tip || []).length, vocab: (r.nw || []).length + (r.pn || []).length, ex: (r.ex || []).length };
   const t = has[ZBook.tab] ? ZBook.tab : 'doc'; bkStop(); const ko = LANG === 'ko';
   let body = '', sents = [];
@@ -97,6 +99,7 @@ function ZBook(id, tab) {
   if (t === 'ex') ZRX.after(r);
   RImg.fill(app());
   window.scrollTo(0, 0);
+  if (tab) Remember.restore();
   cleanup = () => bkStop();
 }
 
