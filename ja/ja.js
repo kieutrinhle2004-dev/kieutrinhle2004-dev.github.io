@@ -60,7 +60,7 @@ const KBOX = [0, 1, 2, 4, 8, 16, 32];   // số ngày tới lần ôn sau theo h
 function jaCards() {
   const all = ['h', 'k', 'j'].flatMap(t => JK.ofType(t)); const n = JK.learned(all); const G = grammarList(); const gDone = G.filter(g => gramStat(g.id).ok).length;
   return `<button class="ov" style="--c:#efe5fa" onclick="go('kana')"><span class="i jaw">あ</span><b>Bảng chữ cái</b><span>Hiragana · Katakana · Kanji</span><span class="muted">${n}/${all.length} chữ đã nhớ</span></button>
-    <button class="ov" style="--c:#fdf0dc" onclick="go('grammar')"><span class="i">📖</span><b>Ngữ pháp</b><span>${G.length} ngữ pháp · N5</span><span class="muted">${gDone} đã luyện đạt</span></button>`;
+    <button class="ov" style="--c:#fdf0dc" onclick="go('grammar')"><span class="i">📖</span><b>Ngữ pháp</b><span>${G.length} ngữ pháp · Minna</span><span class="muted">${gDone} đã luyện đạt</span></button>`;
 }
 
 /* ---------- Trang Bảng chữ cái ---------- */

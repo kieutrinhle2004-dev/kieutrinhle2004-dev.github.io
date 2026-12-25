@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="lang.js"></script>
 <script>if (LANG === 'zh') { document.write('<script src="zh/zh-seed.js"><\/script><script src="zh/zh-write.js"><\/script><script src="zh/zh-speak.js"><\/script><script src="extra.js"><\/script>'); document.title = 'Chinh phục tiếng Trung mỗi ngày'; }
-if (LANG === 'ja') { document.write('<script src="ja/ja-kana.js"><\/script><script src="ja/ja-kanji100.js"><\/script><script src="ja/ja-strokes.js"><\/script><script src="ja/ja-seed.js"><\/script><script src="ja/ja-fu.js"><\/script><script src="extra.js"><\/script>'); document.title = 'Chinh phục tiếng Nhật mỗi ngày'; }
+if (LANG === 'ja') { document.write('<script src="ja/ja-kana.js"><\/script><script src="ja/ja-kanji100.js"><\/script><script src="ja/ja-strokes.js"><\/script><script src="ja/ja-seed.js"><\/script><script src="ja/ja-minna.js"><\/script><script src="ja/ja-fu.js"><\/script><script src="extra.js"><\/script>'); document.title = 'Chinh phục tiếng Nhật mỗi ngày'; }
 if (LANG === 'en') { document.write('<script src="en/en-seed.js"><\/script><script src="en/en-write.js"><\/script><script src="en/en-speak.js"><\/script><script src="extra.js"><\/script>'); document.title = 'Chinh phục tiếng Anh mỗi ngày'; }</script>
 </head>
 <body>
@@ -51,7 +51,7 @@ if (LANG === 'en') { document.write('<script src="en/en-seed.js"><\/script><scri
   <button data-tab="practice" onclick="go('practice')"><span class="i">🎮</span>Luyện tập</button>
 </nav>
 <script>if (LANG === 'en') { document.querySelectorAll('.x-ic').forEach(e => e.textContent = IDM.ic); document.querySelectorAll('.x-idm').forEach(e => e.textContent = IDM.name); document.querySelectorAll('.x-mail').forEach(e => e.textContent = XT.mail); document.querySelectorAll('.x-spk').forEach(e => e.textContent = XT.spk); }</script>
-<script>const APP_VERSION = '3.8.4';</script>
+<script>const APP_VERSION = '3.9.0';</script>
 <script src="firebase-config.js"></script>
 <script src="topik-lex.js"></script>
 <script src="seed.js"></script>
