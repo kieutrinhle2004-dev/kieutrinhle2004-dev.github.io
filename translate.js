@@ -101,7 +101,7 @@ function TransHome(lv) {
       <button class="diffcard" onclick="go('tmy')"><span class="gi">⭐</span><span class="gtx"><b>Ôn tập của tôi</b><small>${mine.length ? `${mine.filter(id => myRev()[id].st !== 'done').length} chưa học · ${mine.filter(id => myRev()[id].st === 'done').length} đã ôn` : 'Bấm ＋ trên thẻ ngữ pháp để thêm vào đây'}</small></span><span class="gar">›</span></button>
       ${has ? '' : `<div class="note" style="margin-bottom:14px">Chưa có câu dịch. Bấm <b>＋</b> ở góc trên để nhập file dữ liệu em gửi (chỉ cần làm một lần, sau đó tự đồng bộ sang điện thoại).</div>`}
       <div class="sq-grid">${[1, 2, 3, 4, 5, 6].map(n => { const ss = sets.filter(s => s.lv === n); const c = ss.reduce((a, s) => a + s.items.length, 0);
-        return `<button class="gsq lv${n}" onclick="go('trans/${n}')"><span class="gt" style="font-size:26px">TOPIK ${n}</span><span class="m">${TOPIK_LV_NAME[n]}</span><span class="chip tp">${ss.length ? `${ss.length} ngữ pháp · ${c} câu` : 'chưa có'}</span></button>`; }).join('')}</div>`}
+        return `<button class="gsq lv${n}" onclick="go('trans/${n}')"><span class="gt" style="font-size:26px">TOPIK ${n}</span><span class="m">${TOPIK_LV_NAME[n]}</span><span class="chip tp two">${ss.length ? `${ss.length} ngữ pháp<br>${c} câu` : 'chưa có'}</span></button>`; }).join('')}</div>`}
     </div>`;
   if (TR.q) trSearch();
 }

@@ -695,3 +695,6 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 /* Từ vựng mới + Từ vựng tham khảo trên một dòng */
 .nd-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .nd-row .newdeck{margin:0;height:100%}
+/* thẻ TOPIK ở Luyện dịch: số ngữ pháp và số câu thành 2 dòng, thẻ dài hơn */
+.gsq:has(.chip.two){aspect-ratio:4/5}
+.chip.two{white-space:nowrap;text-align:center;line-height:1.6;border-radius:14px;padding:5px 10px}
