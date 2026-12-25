@@ -302,7 +302,7 @@ const Sync = {
     const pick = (loc, rem) => { for (const [id, r] of Object.entries(rem || {})) { const l = loc[id]; if (!l || (r.u || 0) > (l.u || 0)) { loc[id] = r; changed = true; } } };
     if (remote.meta) {
       pick(ST.decks, remote.meta.decks);
-      const rs = remote.meta.settings; if (rs && (rs.u || 0) > (ST.settings.u || 0)) { ST.settings = Object.assign({}, DEFAULT_SETTINGS, rs); changed = true; }
+      const rs = remote.meta.settings; if (rs && (ST.fresh || (rs.u || 0) > (ST.settings.u || 0))) { ST.settings = Object.assign({}, DEFAULT_SETTINGS, rs); changed = true; }
       for (const [k, d] of Object.entries(remote.meta.daily || {})) {
         const l = ST.daily[k] || (ST.daily[k] = { n: 0, r: 0, t: 0, ok: 0 });
         for (const f of ['n', 'r', 't', 'ok', 'p', 'ms']) if ((d[f] || 0) > (l[f] || 0)) { l[f] = d[f]; changed = true; }
@@ -330,6 +330,7 @@ const Sync = {
       for (const [k, v] of Object.entries(all)) { if (LC.part ? k.startsWith(LC.part) : !k.includes('~')) raw[k.slice(LC.part.length)] = v; }
       const firstEver = !Object.keys(raw).length;
       let changed = this.merge(SyncPack.join(raw));
+      if (ST.fresh) { delete ST.fresh; save({ noSync: true }); }
       if (dedupeDecks() | repairState()) changed = true;
       const enc = {}; for (const [k, v] of Object.entries(this.parts())) enc[k] = SyncPack.enc(v);
       const loc = SyncPack.split(enc), push = {};

@@ -62,23 +62,25 @@ async function loadState() {
   try { await IDB.open(); ST = await IDB.get(LC.store); } catch (e) { console.warn('IDB', e); }
   if (!ST) { try { ST = JSON.parse(localStorage.getItem('tuvung-' + LC.store)); } catch (_) { } }
   if (!ST) {
-    ST = { v: 1, decks: {}, words: {}, daily: {}, settings: { ...DEFAULT_SETTINGS } };
-    if (LANG === 'ko' && self.SEED_DECKS) for (const d of self.SEED_DECKS) addDeck(d.name, d.words, true, 'seed' + deckNum(d.name));
+    ST = { v: 1, decks: {}, words: {}, daily: {}, settings: { ...DEFAULT_SETTINGS, mig143: 1 }, fresh: 1 };
+    if (LANG === 'ko' && self.SEED_DECKS) for (const d of self.SEED_DECKS) { addDeck(d.name, d.words, true, 'seed' + deckNum(d.name)); asSeed('seed' + deckNum(d.name)); }
     save({ noSync: true });
   }
   ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
   ST.settings.faces = Object.assign({}, DEFAULT_SETTINGS.faces, ST.settings.faces);
   ST.daily = ST.daily || {};
-  if (!ST.settings.mig143) { ST.settings.hideExVi = true; ST.settings.mig143 = 1; ST.settings.u = Date.now(); }
+  if (!ST.settings.mig143) { ST.settings.hideExVi = true; ST.settings.mig143 = 1; if (ST.settings.u) ST.settings.u = Date.now(); }
   if (LX) { await LX.loadBase(); zhSeed(); document.documentElement.classList.toggle('nopy', ST.settings.showPy === false); document.documentElement.classList.toggle('noro', ST.settings.showRo === false); }
   if (dedupeDecks() | repairState()) save({ noSync: true });
 }
+// Bộ có sẵn do máy tự tạo: đánh dấu cũ nhất để khi đồng bộ, tiến độ đã học luôn được giữ
+function asSeed(id) { ST.decks[id].u = 1; wordsOf(id).forEach(w => w.u = 1); }
 // Tiếng Trung: thêm các bộ có sẵn (từ vựng chuyên ngành, thành ngữ) nếu chưa có; bộ chị đã xoá thì không thêm lại
 function zhSeed() {
   let n = 0;
   for (const d of (LANG === 'en' ? self.EN_SEED : LANG === 'ja' ? self.JA_SEED : self.ZH_SEED) || []) {
     if (ST.decks[d.id]) continue;
-    const dk = addDeck(d.name, d.words, true, d.id); Object.assign(dk, { cat: d.cat || '', kind: d.kind || '', seed: 1 }); n++;
+    const dk = addDeck(d.name, d.words, true, d.id); Object.assign(dk, { cat: d.cat || '', kind: d.kind || '', seed: 1 }); asSeed(d.id); n++;
   }
   if (n) save({ noSync: true });
 }
