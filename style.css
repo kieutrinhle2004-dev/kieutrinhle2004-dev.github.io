@@ -729,3 +729,8 @@ html.lang-zh .ex .k{font-size:23px;font-weight:500;line-height:1.7;letter-spacin
 html.lang-zh .ex .v{font-size:16px}
 html.lang-zh .face .ex .k{font-size:25px}
 @media(max-width:480px){html.lang-zh .ex .k,html.lang-zh .face .ex .k{font-size:22px}}
+
+/* Thành ngữ: âm Hán Việt và nghĩa tiếng Việt nằm ở hai dòng riêng */
+.vhv,.vmean{display:block}
+.vhv{font-size:.82em;font-weight:500;color:#a0662e;line-height:1.4}
+.vmean{font-weight:inherit;margin-top:3px}

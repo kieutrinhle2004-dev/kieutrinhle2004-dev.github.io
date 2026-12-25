@@ -105,7 +105,7 @@ function Quiz(words, back, onlyType, mix, src) {
     if (t === 'match') return renderMatch();
     let body = '', opts = [];
     if (t === 'ko2vi') { body = `<div class="qprompt ko">${esc(w.word)}</div>`; opts = shuffle([w.vi, ...distract(w, words, 'vi')]); }
-    if (t === 'vi2ko') { body = `<div class="qprompt s">${esc(w.vi)}</div>`; opts = shuffle([w.word, ...distract(w, words, 'word')]); }
+    if (t === 'vi2ko') { body = `<div class="qprompt s">${viHtml(w.vi)}</div>`; opts = shuffle([w.word, ...distract(w, words, 'word')]); }
     if (t === 'listen') { body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button><div class="muted small">Chạm để nghe lại</div>`; opts = shuffle([w.word, ...distract(w, words, 'word')]); setTimeout(() => TTS.speak(w.word), 250); }
     if (t === 'blank') {
       const e = qs[i].e; const b = blankSentence(e.ko, w.word);
@@ -113,7 +113,7 @@ function Quiz(words, back, onlyType, mix, src) {
       opts = shuffle([w.word, ...distract(w, words, 'word')]);
     }
     if (t === 'trans') body = `<div class="qprompt s">${esc(qs[i].e.vi)}</div><div class="muted small">Gợi ý: dùng từ “${esc(w.word)}”</div>`;
-    if (t === 'type') body = `<div class="qprompt s">${esc(w.vi)}</div>`;
+    if (t === 'type') body = `<div class="qprompt s">${viHtml(w.vi)}</div>`;
     app().innerHTML = `${topBar(T[t], back, `<span class="muted">${i + 1}/${qs.length}</span>`)}
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
       <div class="card qbox"><button class="qstar abs ${w.star ? 'on' : ''}" title="Đánh dấu từ này cần ôn lại" onclick="Quiz.star(this)">${w.star ? '★' : '☆'}</button>${body}
@@ -182,7 +182,7 @@ function Quiz(words, back, onlyType, mix, src) {
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
       <div class="card qbox"><p class="small muted center" style="margin-top:0">Chạm một từ ${LC.name} rồi chạm nghĩa của nó</p>
       <div class="match"><div class="col">${shuffle(set).map(w => `<button class="tile ko" data-id="${w.id}" data-s="k" onclick="Quiz.mtap(this)">${esc(w.word)}</button>`).join('')}</div>
-      <div class="col">${shuffle(set).map(w => `<button class="tile" data-id="${w.id}" data-s="v" onclick="Quiz.mtap(this)">${esc(w.vi)}</button>`).join('')}</div></div>
+      <div class="col">${shuffle(set).map(w => `<button class="tile" data-id="${w.id}" data-s="v" onclick="Quiz.mtap(this)">${viHtml(w.vi)}</button>`).join('')}</div></div>
       <div id="fb" style="margin-top:12px"></div></div>`;
   }
   Quiz.mtap = el => {
@@ -216,7 +216,7 @@ function Quiz(words, back, onlyType, mix, src) {
 function Match(words, back) {
   const all = shuffle(words.filter(w => w.vi));
   const PER = 5; let queue = [], done = 0, sel = null, start = Date.now(), mistakes = 0, timer, alive = true;
-  const tile = (w, s) => `<button class="tile ${s === 'k' ? 'ko' : ''}" data-id="${w.id}" data-s="${s}" onclick="Match.tap(this)">${esc(s === 'k' ? w.word : w.vi)}</button>`;
+  const tile = (w, s) => `<button class="tile ${s === 'k' ? 'ko' : ''}" data-id="${w.id}" data-s="${s}" onclick="Match.tap(this)">${s === 'k' ? esc(w.word) : viHtml(w.vi)}</button>`;
   function render() {
     queue = [...all]; const set = queue.splice(0, PER);
     if (!set.length) return finish();

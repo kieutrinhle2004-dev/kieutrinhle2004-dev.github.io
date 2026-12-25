@@ -123,7 +123,7 @@ function vocabSearch() {
   main.hidden = true;
   const res = allWords().map(w => [w, wordMatch(w, q, qk)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 200);
   box.innerHTML = `<div class="small muted" style="margin:8px 2px 10px">${res.length ? `Tìm thấy <b>${res.length}${res.length === 200 ? '+' : ''}</b> từ` : 'Không tìm thấy từ nào'} cho “${esc(VQ.trim())}”</div>
-    <div class="wlist">${res.map(([w]) => `<button class="witem" onclick="go('word/${w.id}')"><span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${esc(w.vi)}</div></span><span class="chip new">${esc((ST.decks[w.deck] || {}).name || '')}</span></button>`).join('')}</div>`;
+    <div class="wlist">${res.map(([w]) => `<button class="witem" onclick="go('word/${w.id}')"><span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${viHtml(w.vi)}</div></span><span class="chip new">${esc((ST.decks[w.deck] || {}).name || '')}</span></button>`).join('')}</div>`;
 }
 // Chọn nhiều ngày để tải xuống
 const ExportPick = {
@@ -186,7 +186,7 @@ function NewWordsPage() {
         <button class="btn sm primary" onclick="NW.go('xlsx')">⬇ Excel</button><button class="btn sm primary" onclick="NW.go('txt')">⬇ txt</button>
         ${NWTab === 'done' ? `<button class="btn sm ghost" onclick="NW.back()">↩ Đưa về Chưa xuất</button>` : ''}<button class="btn sm ghost" onclick="NW.del()">🗑 Xoá</button></div>
       <div class="small muted" style="margin-top:6px">File gồm 3 cột: Từ tiếng Hàn · Nghĩa tiếng Việt · Câu ví dụ tiếng Hàn.</div></div>
-      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${esc(w.vi)}</span></button>`; }).join('')}</div>`
+      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`; }).join('')}</div>`
     : NWTab === 'done' ? `<div class="card empty2"><b>Chưa xuất từ nào</b></div>`
     : `<div class="card empty2"><b>${done.length ? 'Đã xuất hết các từ' : 'Chưa có từ nào'}</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
 }
@@ -240,7 +240,7 @@ function DeckPage(id) {
 function selSquare(w) {
   const on = deckSel.has(w.id);
   return `<button class="wsq ${on ? 'picked' : ''}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>
-    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${esc(w.vi)}</span></button>`;
+    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`;
 }
 function deckSelToggle(id) { deckSel = deckSel ? null : Object.assign(new Set(), { deck: id }); DeckPage(id); }
 function deckSelAll(id, on) { deckSel.clear(); if (on) wordsOf(id).forEach(w => deckSel.add(w.id)); DeckPage(id); }
@@ -252,12 +252,12 @@ function wordPic(w) {
 function wordSquare(w) {
   const st = status(w);
   return `<button class="wsq" onclick="go('word/${w.id}')"><span class="dot ${st}" title="${STATUS_TXT[st]}"></span>
-    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${esc(w.vi)}</span></button>`;
+    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`;
 }
 function wordRow(w) {
   const st = status(w);
   return `<button class="witem" onclick="go('word/${w.id}')">
-    <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div>${pronHtml(w.word)}<div class="m">${esc(w.vi)}</div></span>
+    <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div>${pronHtml(w.word)}<div class="m">${viHtml(w.vi)}</div></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
       <span class="chip ${st}">${STATUS_TXT[st]}</span>${w.topik ? `<span class="chip tp">${lvLabel(w.topik)}</span>` : ''}
     </span></button>`;
@@ -338,14 +338,19 @@ if (LANG === 'en') FIELD_NAMES.en = 'Định nghĩa tiếng Anh';
 function picHtml(w) {
   return `<div class="pic" data-pic="${w.id}">${w.image ? `<img src="${esc(w.image)}" alt="" onerror="this.parentNode.textContent='${esc(w.emoji || '🖼️')}'">` : esc(w.emoji || '🖼️')}</div>`;
 }
+// Thành ngữ tiếng Trung: "Hán Việt — nghĩa" hiện thành hai dòng riêng
+function viHtml(v) {
+  const s = String(v || ''), i = LANG === 'zh' ? s.indexOf(' — ') : -1;
+  return i < 0 ? esc(s) : `<small class="vhv">${esc(s.slice(0, i))}</small><b class="vmean">${esc(s.slice(i + 3))}</b>`;
+}
 function renderFace(w, fields, opts = {}) {
   const parts = [];
   const set = new Set(fields);
-  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${pronHtml(w.word)}${LANG !== 'ko' ? zhSub(w) : ''}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}`);
-  if (set.has('vi') && w.vi) parts.push(`<div class="vi">${esc(w.vi)}</div>`);
+  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${pronHtml(w.word)}${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}`);
+  if (set.has('vi') && w.vi) parts.push(`<div class="vi">${viHtml(w.vi)}</div>`);
   if (set.has('vi') && w.origin) parts.push(`<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
   if (set.has('zh') && w.zh) parts.push(`<div class="zh">${esc(w.zh)}</div>`);
-  if (set.has('en') && w.en) parts.push(`<div class="en">${esc(w.en)}</div>`);
+  if (set.has('en') && w.en && !(LANG === 'zh' && isIdiom(w))) parts.push(`<div class="en">${esc(w.en)}</div>`);
   if (set.has('topik') && w.topik) parts.push(`<span class="chip tp">${lvLabel(w.topik)}${w.topikGuess ? ' (gợi ý)' : ''}</span>`);
   if (set.has('ex') && w.ex.length) parts.push(exHtml(w));
   if (set.has('compounds') && w.compounds) parts.push(`<div class="comp"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>`);

@@ -94,7 +94,7 @@ const Importer = {
           if (!r.topik) r.topik = guessTopik(r.word);
           try {
             const q = r.word.replace(/\(.*?\)/g, '').replace(/^[A-Z]?-/i, '');
-            if (!r.en && LANG !== 'en') r.en = (await translate(q, 'en')).toLowerCase();
+            if (!r.en && LANG !== 'en' && Importer.kind !== 'idiom') r.en = (await translate(q, 'en')).toLowerCase();
             if (!r.vi && LANG === 'en') r.vi = await translate(q, 'vi');
             if (!r.zh && LANG === 'ko') r.zh = await translate(q, 'zh-CN');
             for (const e of r.ex) if (e.ko && !e.vi) e.vi = await translate(e.ko, 'vi');
