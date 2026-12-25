@@ -281,9 +281,13 @@ function dueOf(s, now = Date.now()) {
   for (let d = Math.max(dayStart(Math.max(s.last || 0, s.since || 0)) + DAY, dayStart(SKIP_FROM)); d < td; d += DAY) if (!studiedOn(dayKey(d))) k++;
   return s.due + k * DAY;
 }
-// Thứ tự ôn từ cũ: từ đã bấm Lại → từ đã bấm Khó → các từ còn lại theo hạn ôn
-function hardRank(s) { return s.hard || (s.lapses && s.ivl <= 2 ? 2 : 3); }   // dữ liệu cũ: từng quên và khoảng cách còn ngắn
-function byRevPriority(a, b) { return hardRank(a.srs) - hardRank(b.srs) || dueOf(a.srs) - dueOf(b.srs); }
+// Thứ tự ôn từ cũ: đã bấm Lại → đã bấm Khó → từ khoảng cách 1–2 ngày (chưa thuộc) → các từ còn lại theo hạn ôn
+function hardRank(s) { return s.hard || (s.ivl <= 2 ? 3 : 4); }
+function byRevPriority(a, b) {
+  const ra = hardRank(a.srs), rb = hardRank(b.srs);
+  // Trong nhóm chưa thuộc: từ mới ôn gần đây nhất (hôm qua) đứng trước
+  return ra - rb || (ra < 4 ? dayStart(b.srs.last || 0) - dayStart(a.srs.last || 0) : 0) || dueOf(a.srs) - dueOf(b.srs);
+}
 function counts(words) {
   const now = Date.now(); const c = { new: 0, lrn: 0, rev: 0, total: words.length, done: 0, learning: 0 };
   for (const w of words) {

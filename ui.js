@@ -412,7 +412,7 @@ function Study(scope) {
     if (!S || S.day !== dayKey()) return false;
     const st = k => w => w.srs.state === k;
     // Hàng đợi đã lưu, bỏ các từ đã học ở nơi khác; từ đang học lấy lại theo trạng thái thật
-    Q = { learn: Q.learn, rev: ws(S.Q.rev).filter(st('review')), nw: ws(S.Q.nw).filter(st('new')), cram: ws(S.Q.cram) };
+    Q = { learn: Q.learn, rev: Q.rev, nw: ws(S.Q.nw).filter(st('new')), cram: ws(S.Q.cram) };
     history = (S.hist || []).map(snapIn).filter(Boolean); redo = (S.redo || []).map(snapIn).filter(Boolean); newRun = S.newRun || 0;
     const c = S.cur && ST.words[S.cur];
     if (!c || c.del) return false;
