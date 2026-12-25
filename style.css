@@ -197,8 +197,8 @@ body.studying .menu-btn{display:none}
 .gsq.lv1,.gsq.lv2{background:linear-gradient(160deg,#fff,#fde9ef)}
 .gsq.lv3,.gsq.lv4{background:linear-gradient(160deg,#fff,#fdf0dc)}
 .gsq.lv5,.gsq.lv6{background:linear-gradient(160deg,#fff,#e6eff9)}
-.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:12px}
-.pager .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin-top:12px}
+.pager .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;display:block}
 .detail{padding:20px}
 .pill{white-space:nowrap;flex:none}
 /* Bỏ hình ảnh ở phần từ vựng, chữ to (11/12) */
