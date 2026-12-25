@@ -711,3 +711,14 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .wl-btns{display:flex;gap:8px;flex:none}
 .wl-sub{display:flex;align-items:center;gap:8px;margin-top:2px}
 .wlpop #wlm:empty{display:none}
+
+/* Thư viện: thẻ lưới dọc, 3 cột (điện thoại 2 cột) */
+#llist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#llist>p,#llist>.empty{grid-column:1/-1}
+#llist .witem{flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:10px;padding:18px 12px 12px;min-height:160px}
+#llist .witem>span:first-child{flex:none;width:100%;overflow-wrap:anywhere}
+#llist .witem>span:last-child{flex-direction:row !important;flex-wrap:wrap;justify-content:center;align-items:center !important;gap:6px !important}
+#llist .witem .w{font-size:25px;line-height:1.35}
+#llist .witem .m{white-space:normal;margin-top:4px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#llist .witem .pyline,#llist .witem .pron{text-align:center}
+@media (max-width:640px){#llist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#llist .witem .w{font-size:22px}}
