@@ -92,6 +92,7 @@ function GramPage(id) {
       <div class="center vi" style="font-size:19px;font-weight:600">${esc(g.mean)}</div>
       ${g.form ? `<div class="comp" style="margin-top:14px"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
       ${g.explain ? `<div style="margin-top:12px;line-height:1.6;white-space:pre-line">${esc(g.explain)}</div>` : ''}
+      ${gramDrill(g)}
       ${g.syn?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ngữ pháp có thể thay thế</h3></div><div class="row wrap" style="gap:8px">${g.syn.map(x => `<span class="pill ko">${esc(x)}</span>`).join('')}</div>` : ''}
       ${g.ex?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ví dụ</h3><button class="btn sm ghost" onclick="setS('hideExVi',!ST.settings.hideExVi);route()">${ST.settings.hideExVi ? 'Hiện' : 'Ẩn'} bản dịch</button></div><div class="exs">${g.ex.map(e => exHtmlGram(e, ST.settings.hideExVi)).join('')}</div>` : ''}
       ${s.n ? `<p class="small muted center">Đã luyện ${s.n} lần · tốt nhất ${s.best}%</p>` : ''}
@@ -104,6 +105,28 @@ function GramPage(id) {
   swipe($('#gd'), d => { const t = d > 0 ? next : prev; if (t) go('gram/' + t.id); });
   const key = e => { if (Modal.isOpen()) return; if (e.key === 'ArrowLeft' && prev) go('gram/' + prev.id); if (e.key === 'ArrowRight' && next) go('gram/' + next.id); };
   document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
+}
+
+/* ---------- Câu luyện dịch của từng ngữ pháp (lấy từ trang Luyện dịch) ---------- */
+function gramSents(g) {
+  if (typeof trSets !== 'function' || LANG !== 'ko') return [];
+  const out = [], seen = new Set();
+  for (const s of trSets()) if (trGram(s)?.id === g.id) for (const it of s.items) if (it.vi && it.ko && !seen.has(it.vi)) { seen.add(it.vi); out.push(it); }
+  return out;
+}
+let gdShow = 10, gdId = null;
+function gramDrill(g) {
+  if (gdId !== g.id) { gdId = g.id; gdShow = 10; }
+  const list = gramSents(g); if (!list.length) return '';
+  return `<div class="section-t" style="margin-top:16px"><h3>Dịch câu <span class="cnt">${list.length}</span></h3></div>
+    ${list.slice(0, gdShow).map((it, k) => `<div class="gd-s"><div class="gd-vi">${k + 1}. ${esc(it.vi)}</div>
+      <input class="inp ko" placeholder="Gõ câu ${LC.name}… (Enter để xem đáp án)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();gramPeek(this)}">
+      <div class="gd-a ko" hidden>${esc(it.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko.split('/')[0])}">🔊</button></div></div>`).join('')}
+    ${list.length > gdShow ? `<button class="btn ghost block" onclick="gdShow+=10;route()">Xem thêm ${Math.min(10, list.length - gdShow)} câu</button>` : ''}`;
+}
+function gramPeek(inp) {
+  const a = inp.nextElementSibling; if (!a.hidden) { const all = [...document.querySelectorAll('.gd-s .inp')]; all[all.indexOf(inp) + 1]?.focus(); return; }
+  a.hidden = false;
 }
 
 /* ---------- Luyện tập ngữ pháp ---------- */
@@ -120,7 +143,18 @@ function GramPlay(scope) {
   const others = (g, f) => shuffle(pool.filter(x => x.id !== g.id)).map(f).filter(Boolean);
   // Câu hỏi: điền chỗ trống (chọn), ngữ pháp thay thế, dịch câu
   const qs = [];
+  const extra = typeof GRAM_EX !== 'undefined' ? GRAM_EX : {};
+  const one = focus.length === 1;
+  const trans = (g, e) => ({ t: 'type', g, prompt: e.vi, sub: 'Dịch sang ' + LC.name + ', dùng ngữ pháp ' + g.title, ans: e.ko.replace(/[\[\]]/g, '') });
   for (const g of shuffle(focus)) {
+    const x = extra[g.id];
+    if (x) {   // có bài soạn sẵn: chia từ → điền từ → dịch câu
+      const conj = shuffle(x.conj).slice(0, one ? 99 : 1).map(c => ({ t: 'conj', g, prompt: c.w, sub: 'Chia từ theo: ' + x.form, ans: c.a }));
+      const fill = shuffle(x.fill).slice(0, one ? 99 : 1).map(f => ({ t: 'fill', g, prompt: f.s.replace(/\[.+?\]/, '＿＿＿'), sub: f.vi, hint: f.w, ans: f.s.match(/\[(.+?)\]/)[1], full: f.s.replace(/[\[\]]/g, '') }));
+      const sents = shuffle(gramSents(g)).slice(0, one ? 8 : 1);
+      qs.push(...conj, ...fill, ...(sents.length ? sents : shuffle(blanks(g)).slice(0, 1)).map(e => trans(g, e)));
+      continue;
+    }
     for (const e of shuffle(blanks(g))) {
       const ans = e.ko.match(/\[(.+?)\]/)[1];
       const opts = [ans]; for (const o of others(g, x => { const b = blanks(x)[0]; return b && b.ko.match(/\[(.+?)\]/)[1]; })) { if (opts.length >= 4) break; if (!opts.includes(o)) opts.push(o); }
@@ -131,10 +165,10 @@ function GramPlay(scope) {
       const rest = shuffle(all.filter(x => x.id !== g.id && x.syn).flatMap(x => x.syn)).filter(x => !g.syn.includes(x));
       qs.push({ t: 'syn', g, prompt: g.title, sub: 'Ngữ pháp nào có thể thay thế?', ans, opts: shuffle([ans, ...new Set(rest)].slice(0, 4)) });
     }
-    const e = shuffle(blanks(g))[0];
-    if (e) qs.push({ t: 'type', g, prompt: e.vi, sub: 'Dịch sang ' + LC.name + ', dùng ngữ pháp ' + g.title, ans: e.ko.replace(/[\[\]]/g, '') });
+    const sents = gramSents(g);
+    for (const e of (sents.length ? shuffle(sents).slice(0, one ? 8 : 1) : shuffle(blanks(g)).slice(0, 1))) qs.push(trans(g, e));
   }
-  const Q = focus.length === 1 ? shuffle(qs) : shuffle(qs).slice(0, 12);
+  const Q = one ? (extra[focus[0].id] ? qs : shuffle(qs)) : shuffle(qs).slice(0, 15);
   let i = 0, score = 0; const res = {};
   function render() {
     if (i >= Q.length) return finish();
@@ -143,17 +177,27 @@ function GramPlay(scope) {
       <div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
       <div class="card qbox">
         <div class="small muted">${esc(q.sub)}</div>
-        <div class="qprompt ${q.t === 'mean' ? '' : 's'} ${q.t === 'blank' || q.t === 'mean' || q.t === 'syn' ? 'ko' : ''}">${esc(q.prompt)}</div>
-        ${q.t === 'type' ? `<textarea class="inp ko" id="gans" style="margin-top:12px;font-size:17px" placeholder="Gõ câu ${LC.name}…"></textarea><button class="btn primary block" style="margin-top:10px" onclick="GramPlay.check()">Xem đáp án</button>`
+        <div class="qprompt ${q.t === 'mean' ? '' : 's'} ${q.t !== 'type' ? 'ko' : ''}">${esc(q.prompt)}</div>
+        ${q.t === 'conj' || q.t === 'fill' ? `${q.hint ? `<div class="small muted">Từ cho sẵn: <b class="ko">${esc(q.hint)}</b></div>` : ''}<input class="inp ko" id="gin" autocomplete="off" placeholder="Gõ đáp án… (Enter)" style="margin-top:12px;font-size:19px;text-align:center" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();document.querySelector('#gfb #nextq')?GramPlay.next():GramPlay.input()}"><button class="btn primary block" style="margin-top:10px" id="gchk" onclick="GramPlay.input()">Kiểm tra</button>`
+        : q.t === 'type' ? `<textarea class="inp ko" id="gans" style="margin-top:12px;font-size:17px" placeholder="Gõ câu ${LC.name}…"></textarea><button class="btn primary block" style="margin-top:10px" onclick="GramPlay.check()">Xem đáp án</button>`
         : `<div class="opts">${q.opts.map(o => `<button class="opt ko" data-v="${esc(o)}" onclick="GramPlay.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="gfb" style="margin-top:12px"></div></div>`;
+    $('#gin')?.focus({ preventScroll: true });
   }
+  GramPlay.input = () => {
+    const q = Q[i], el = $('#gin'); if (!el || el.readOnly) return;
+    const n = x => String(x).replace(/[\s\p{P}]/gu, '');
+    const ok = q.ans.split('/').some(a => n(a) === n(el.value)) || (!!q.full && n(q.full) === n(el.value));
+    el.readOnly = true; el.style.borderColor = ok ? 'var(--green)' : 'var(--red)'; $('#gchk').style.display = 'none';
+    fb(ok, `<div class="ko" style="font-size:19px;font-weight:600;margin-bottom:6px">${esc(q.full || q.ans.split('/').join(' · '))}</div>`);
+    if (q.full) TTS.speak(q.full);
+  };
   function fb(ok, extra = '') {
     const q = Q[i]; if (ok) score++;
     const r = res[q.g.id] = res[q.g.id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++;
     $('#gfb').innerHTML = `${extra}<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="small" style="margin-top:4px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)}</div>
-      <button class="btn primary block" style="margin-top:12px" onclick="GramPlay.next()">Tiếp tục</button>`;
+      <button class="btn primary block" style="margin-top:12px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
   }
   GramPlay.pick = el => {
     if ($('.opt.ok,.opt.bad')) return;

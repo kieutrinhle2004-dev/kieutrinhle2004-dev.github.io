@@ -755,6 +755,7 @@ window.addEventListener('keydown', e => {
     const ans = document.querySelector('#gfb .ko')?.textContent || '';
     return run(() => GramPlay.self(similarity(g.value, ans) >= 0.85 ? 1 : 0));
   }
+  if (document.getElementById('gin') && !document.getElementById('nextq')) return run(() => GramPlay.input());
   for (const q of ['#nextq', '#tnext', '[onclick="GramPlay.next()"]', '[onclick="TransPlay.check()"]', '[onclick="Trans.check()"]', '[onclick="Quiz.check()"]', '[onclick="KVPlay.check()"]']) {
     const b = document.querySelector('#app ' + q) || document.querySelector(q);
     if (b && b.offsetParent && !b.disabled) return run(() => b.click());

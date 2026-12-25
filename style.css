@@ -695,3 +695,4 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .nwcards .nwi{padding-top:42px}.nwcards .nwi .nww{max-width:100%;word-break:keep-all;overflow-wrap:anywhere}.nwrows .nwi{padding-right:56px}
 .nwi .tplus{top:8px;right:8px}
 @media (max-width:640px){.nwcards .nwi{padding:42px 6px 14px}.nwcards .nwi .nww{font-size:25px}}
+.gd-s{margin-bottom:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}.gd-vi{margin-bottom:8px}.gd-s .inp{width:100%}.gd-a{margin-top:8px;font-weight:600}
