@@ -75,6 +75,17 @@ function topBar(title, back, right = '') {
   return `<header class="top"><button class="menu-btn" onclick="toggleSide(true)" aria-label="Mở menu">☰</button>${back ? `<button class="back" onclick="${back === true ? 'history.back()' : `go('${back}')`}">‹</button>` : ''}<h1>${title}</h1>${right}</header>`;
 }
 
+/* ---------- Ôn thêm: khen rồi cho chọn số từ ---------- */
+const MoreRev = {
+  html(over, fn) {
+    const steps = [10, 20, 30, 40].filter(n => n < over);
+    return `<div class="more-rev"><h3>Giỏi quá! 🎉</h3><p>Hôm nay còn <b>${over}</b> từ cần ôn. Ôn thêm nhé?</p>
+      <div class="mr-grid">${steps.map(n => `<button onclick="${fn}(${n})">Thêm ${n} từ</button>`).join('')}<button class="all" onclick="${fn}(${over})">Ôn hết ${over} từ</button></div></div>`;
+  },
+  open(over) { Modal.open(this.html(over, 'MoreRev.go') + '<button class="btn ghost block" style="margin-top:10px" onclick="Modal.close()">Để sau</button>'); },
+  go(n) { Modal.close(); today().xr = (today().xr || 0) + n; save(); go('study/all'); }
+};
+
 /* ---------- Trang chủ ---------- */
 function Home() {
   const P = todayPlan();
@@ -96,7 +107,7 @@ function Home() {
         <button class="stat okd" onclick="go('today/done')"><b>${P.done.length}</b><span>Đã ôn</span></button>
       </div>
       <button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>
-      ${P.over ? `<button class="btn block ghost" style="margin-top:8px" onclick="today().xr=(today().xr||0)+${P.over};save();go('study/all')">📚 Hôm nay còn ${P.over} từ cần ôn, hãy ôn thêm nhé</button>` : ''}
+      ${P.over ? `<button class="btn block ghost" style="margin-top:8px" onclick="MoreRev.open(${P.over})">📚 Hôm nay còn ${P.over} từ cần ôn, hãy ôn thêm nhé</button>` : ''}
       ${LANG === 'zh' ? `<button class="btn block ghost" style="margin-top:8px" onclick="NewPick.open()">🗂 Từ mới lấy từ: ${esc(newPickLabel())} · Chọn</button>` : ''}
       ${LANG === 'zh' ? '' : `<div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ${LC.unit} · đổi số lượng trong Cài đặt</div>`}
     </div>
@@ -491,7 +502,7 @@ function Study(scope) {
       const left = Q.learn.length ? `<p class="muted">Còn ${Q.learn.length} từ đang học sẽ đến lượt sau ít phút nữa.</p>` : '';
       const over = scope === 'idiom' ? 0 : (scope === 'all' || scope === 'evening' ? srsWords() : wordsOf(scope)).filter(w => w.srs.state === 'review' && dueOf(w.srs) <= Date.now()).length;
       app().innerHTML = `${topBar(title, back)}<div class="card done-box"><div class="big">🌸</div><h2>Xong phần hôm nay rồi!</h2>${left}
-        ${over ? `<p>Hôm nay còn <b>${over}</b> từ cần ôn, hãy ôn thêm nhé.</p><button class="btn primary" style="margin-bottom:10px" onclick="Study.moreRev(${over})">📚 Ôn thêm ${over} từ</button>` : ''}
+        ${over ? MoreRev.html(over, 'Study.moreRev') : ''}
         <p class="muted">Hôm nay: ${today().n} từ mới · ${today().r} lượt ôn</p>
         <div class="row wrap" style="justify-content:center;gap:8px">
           ${!['all', 'evening', 'idiom'].includes(scope) ? `<button class="btn" onclick="Study.more()">＋ Học thêm 10 từ mới</button><button class="btn ghost" onclick="go('study/browse:${scope}')">👀 Lật xem tự do</button>` : ''}

@@ -778,3 +778,10 @@ html.lang-zh .face .ex .k{font-size:25px}
 .ps-line{border-bottom:2px dashed #eaddd6;padding-bottom:10px}
 .ps-tk{padding:8px 12px}
 .ps-tk:disabled{opacity:.25}
+
+/* Ôn thêm */
+.more-rev{text-align:center;margin-bottom:12px}
+.more-rev h3{margin:4px 0;font-size:24px}
+.mr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mr-grid button{border:1px solid #eaddd6;background:#fffdf9;border-radius:14px;padding:14px;font-size:17px;font-weight:700;color:#4a403c}
+.mr-grid .all{grid-column:1/-1;background:var(--pink2);border-color:var(--pink2);color:#fff}
