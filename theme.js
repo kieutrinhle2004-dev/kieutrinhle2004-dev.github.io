@@ -152,6 +152,15 @@
   }
 
   /* ---------- Trang chủ ---------- */
+  // Câu động lực của hôm nay (web tiếng Trung): đổi theo ngày, chạm chữ để tra, lưu được cả câu
+  const dayQuote = () => { const d = new Date(); return ZH_QUOTES[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % ZH_QUOTES.length]; };
+  function dayQuoteHtml() {
+    const [q, vi] = dayQuote();
+    // có từ điển rồi mới tách được từ cho đúng
+    if (!ZH.dict) ZH.loadDict().then(() => { const el = $('.th-quote[data-lk]'); if (el) el.innerHTML = ZH.lookHtml(el.dataset.lk); });
+    return `<p class="th-quote look" data-lk="${esc(q)}" data-lv="${esc(vi)}">${ZH.lookHtml(q)}</p><p class="th-vi">${esc(vi)} <button class="th-save" onclick="saveDayQuote()">＋ Lưu câu</button></p>`;
+  }
+  window.saveDayQuote = () => { const [q, vi] = dayQuote(); ReadAdd.open({ word: q, vi, ex: { ko: q, vi }, src: '' }); };
   const baseHome = Home;
   Home = function () {
     if (!on()) return baseHome();
@@ -167,7 +176,7 @@
     <section class="th-hero ${I.round ? 'round' : ''}">
       <div class="th-art" style="background-image:url(${heroArt()})"></div>
       <div class="th-txt">
-        <p class="th-quote">${I.quote}</p><p class="th-vi">${I.vi}</p>
+        ${LANG === 'zh' ? dayQuoteHtml() : `<p class="th-quote">${I.quote}</p><p class="th-vi">${I.vi}</p>`}
         <h2>${hello}</h2>
         <div class="th-today">${[['new', P.nw, 'từ mới'], ['lrn', P.lrn, 'đang học'], ['rev', P.rev, 'cần ôn'], ['done', P.done, 'đã ôn']].map(([k, l, n]) => `<button onclick="go('today/${k}')"><b>${l.length}</b><span>${n}</span></button>`).join('')}</div>
         <button class="th-go" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? 'Học hôm nay' : 'Hôm nay đã xong'}</button>
