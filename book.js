@@ -13,7 +13,8 @@ function nwView(v) { if (!v) return localStorage.getItem('tv-nwview') || 'card';
 function zrNwTap(id, i, el) { const x = readById(id).nw[i]; TTS.speak(x.w); const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
 function zrNwAdd(id, i, btn) {
   const r = readById(id), x = r.nw[i], d = newDeck(), ws = wordsOf(d.id);
-  if (ws.some(w => w.word === x.w)) return toast('Từ này đã có trong Từ vựng mới');
+  const had = ws.filter(w => w.word === x.w);
+  if (had.length) { had.forEach(w => { w.del = true; touch(w); }); save(); btn.classList.remove('on'); btn.textContent = '＋'; return toast('Đã bỏ “' + x.w + '” khỏi Từ vựng mới'); }
   const ex = zrExample(r.text, x.w);
   const w = makeWord(d.id, { word: x.w, vi: x.vi, ex: ex ? [{ ko: ex, vi: '' }] : [] }, ws.length);
   ST.words[w.id] = w; touch(d); save(); btn.classList.add('on'); btn.textContent = '✓'; toast('Đã thêm “' + x.w + '” vào Từ vựng mới');

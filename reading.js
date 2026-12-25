@@ -45,7 +45,7 @@ function nwRefresh(id) {
   const set = new Set((r.nw || []).map(x => x.w)); $$('#rbody .rw[data-w]').forEach(el => el.classList.toggle('nwk', set.has(el.dataset.w)));
 }
 function koNwBox(nw) {
-  return nw.length ? `<div class="card rnwbox"><h3 style="margin:0 0 8px">Từ mới trong bài</h3>${nw.map((e, k) => { const has = allWords().some(w => w.word === e.w); return `<div class="rnwrow"><b class="ko">${esc(e.w)}</b><span class="grow">${esc(e.vi)}</span>${e.w.startsWith('-') ? '' : `<button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.w)}">🔊</button>`}${has ? '<span class="small" style="color:#3f8a55">✓ đã có</span>' : `<button class="btn sm ghost" onclick="ReadArticle.addNw(${k})">＋</button>`}<button class="ndel" title="Xoá khỏi bài này" onclick="artDel(artId(),${k})">✕</button></div>`; }).join('')}
+  return nw.length ? `<div class="card rnwbox"><h3 style="margin:0 0 8px">Từ mới trong bài</h3>${nw.map((e, k) => { const has = allWords().some(w => w.word === e.w), inNew = has && wordsOf(NEW_DECK).some(w => w.word === e.w); return `<div class="rnwrow"><b class="ko">${esc(e.w)}</b><span class="grow">${esc(e.vi)}</span>${e.w.startsWith('-') ? '' : `<button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.w)}">🔊</button>`}${inNew ? `<button class="btn sm ghost" style="color:#3f8a55" onclick="ReadArticle.dropNw(${k})">✓ đã thêm</button>` : has ? '<span class="small" style="color:#3f8a55">✓ đã có</span>' : `<button class="btn sm ghost" onclick="ReadArticle.addNw(${k})">＋</button>`}<button class="ndel" title="Xoá khỏi bài này" onclick="artDel(artId(),${k})">✕</button></div>`; }).join('')}
       <button class="btn sm block" style="margin-top:8px" onclick="ReadArticle.addAllNw()">＋ Thêm tất cả vào Từ vựng mới</button></div>` : '';
 }
 const RSPK = /^([^\s:：]{1,8})\s*[:：]\s*/;
@@ -229,6 +229,7 @@ function ReadArticle(id) {
   const nwSave = e => { const d = newDeck(); const ws = wordsOf(d.id); if (ws.some(w => w.word === e.w) || allWords().some(w => w.word === e.w)) return 0; const ex = nwSent(e);
     const w = makeWord(d.id, { word: e.w, vi: e.vi, ex: ex.ko ? [ex] : [] }, ws.length); ST.words[w.id] = w; touch(d); return 1; };
   ReadArticle.addNw = k => { const e = r.nw[k]; if (nwSave(e)) { save(); toast('Đã thêm “' + e.w + '” vào Từ vựng mới'); } route(); };
+  ReadArticle.dropNw = k => { const e = r.nw[k]; wordsOf(NEW_DECK).filter(w => w.word === e.w).forEach(w => { w.del = true; touch(w); }); save(); toast('Đã bỏ “' + e.w + '” khỏi Từ vựng mới'); route(); };
   ReadArticle.addAllNw = () => { let n = 0; for (const e of r.nw) if (!e.w.startsWith('-')) n += nwSave(e); save(); toast(n ? `Đã thêm ${n} từ vào Từ vựng mới` : 'Các từ này đã có trong từ vựng'); route(); };
   const outside = e => { if (!pop.hidden && !e.target.closest('#rpop') && !e.target.closest('.rw')) ReadArticle.closePop(); };
   document.addEventListener('click', outside);
