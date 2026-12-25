@@ -138,6 +138,7 @@ function ReadArticle(id) {
   app().innerHTML = `${topBar('TOPIK ' + r.lv, 'read/' + r.lv, `${r.lib ? '' : `<button class="iconbtn" onclick="ReadEdit.open('${r.id}')" title="Sửa bài">✎</button>`}`)}
     <div class="rtool">
       <button class="btn sm" id="rplay" onclick="ReadArticle.playAll()">🔊 Nghe cả bài</button>
+      <button class="btn sm ghost" id="trall" onclick="trAll()">Dịch cả bài</button>
       <button class="pill ${readOpt.look ? 'on' : ''}" onclick="readOpt.look=!readOpt.look;this.classList.toggle('on');$('#rbody').classList.toggle('look',readOpt.look)">🔍 Tra từ</button>
       <button class="pill ${readOpt.space ? 'on' : ''}" onclick="readOpt.space=!readOpt.space;this.classList.toggle('on');$('#rbody').classList.toggle('spaced',readOpt.space)">↔ Khoảng cách</button>
     </div>
@@ -662,3 +663,31 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   document.body.appendChild(btn);
   if ('speechSynthesis' in window) setInterval(() => { btn.hidden = !((speechSynthesis.speaking || speechSynthesis.pending) && document.querySelector('.rsent')); }, 300);
 })();
+
+/* ---------- Hiện / ẩn bản dịch cả bài ---------- */
+const trBoxes = () => [...document.querySelectorAll('#rbody .rtr')];
+const trShown = x => x.style.display === 'block' && !x.classList.contains('hid') && !!x.textContent;
+function trSync() { const b = document.querySelector('#trall'); if (b) b.textContent = trBoxes().length && trBoxes().every(trShown) ? 'Ẩn dịch' : 'Dịch cả bài'; }
+let trRun = 0;
+async function trAll() {
+  const run = ++trRun, b = $('#trall'), boxes = trBoxes();
+  if (b.textContent === 'Ẩn dịch') { boxes.forEach(x => { x.style.display = 'none'; x.classList.add('hid'); }); b.textContent = 'Dịch cả bài'; return; }
+  b.textContent = 'Ẩn dịch';
+  const id = artId(), tv = (id && readById(id).tv) || [];
+  const todo = boxes.map(box => {
+    const i = +box.id.slice(3), s = document.querySelector(`#rbody .rsent[data-i="${i}"]`);
+    box.style.display = 'block'; box.classList.remove('hid');
+    if (box.textContent && box.textContent !== 'Đang dịch…') return null;
+    box.textContent = tv[i] || 'Đang dịch…';
+    if (tv[i] || !s) return null;
+    const c = s.cloneNode(true); c.querySelectorAll('rt').forEach(x => x.remove());
+    return { box, text: s.dataset.lk || c.textContent };
+  }).filter(Boolean);
+  // Dịch lần lượt từng câu; bấm "Ẩn dịch" hoặc rời trang thì dừng
+  for (const { box, text } of todo) {
+    if (run !== trRun || !box.isConnected) break;
+    box.textContent = await trVi(text).catch(() => '(cần mạng để dịch)') || '(cần mạng để dịch)';
+  }
+  if (run !== trRun) todo.forEach(({ box }) => { if (box.textContent === 'Đang dịch…') box.textContent = ''; });
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#rbody')) setTimeout(trSync, 50); });

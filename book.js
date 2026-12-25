@@ -64,7 +64,7 @@ function ZBook(id, tab) {
   let body = '', sents = [];
   if (t === 'doc') {
     let k = 0;
-    body = `<div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="${ko ? 'bkPlay(this)' : 'ZX.play(ZReadArt.s, this, ZReadArt.mark)'}">🔊 Nghe cả bài</button>${ko ? '' : `${ZX.pyBtn()}
+    body = `<div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="${ko ? 'bkPlay(this)' : 'ZX.play(ZReadArt.s, this, ZReadArt.mark)'}">🔊 Nghe cả bài</button><button class="btn sm ghost" id="trall" onclick="trAll()">Dịch cả bài</button>${ko ? '' : `${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button>`}</div>
       <div class="card rart"><h2 class="zhw center" style="margin:4px 0 6px">${esc(r.title)}</h2>
       ${(r.pre || []).length ? `<div class="rpre"><b>${ko ? 'Trước khi đọc' : '课前思考'}</b><ol>${r.pre.map(q => `<li data-lk="${esc(q)}" data-lv="">${bkLook(q)}</li>`).join('')}</ol></div>` : ''}

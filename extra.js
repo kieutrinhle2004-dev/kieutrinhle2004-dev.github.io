@@ -67,7 +67,7 @@ function ZReadArt(id) {
   const P = ZX.paras(r.text); const sents = P.flatMap(p => p.ss); let k = 0;
   const spk = [...new Set(P.map(p => p.sp).filter(Boolean))];
   app().innerHTML = `${topBar(esc(r.title), 'zread', `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
-    <div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="ZX.play(ZReadArt.s, this, ZReadArt.mark)">🔊 Nghe cả bài</button>${ZX.pyBtn()}
+    <div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="ZX.play(ZReadArt.s, this, ZReadArt.mark)">🔊 Nghe cả bài</button><button class="btn sm ghost" id="trall" onclick="trAll()">Dịch cả bài</button>${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button></div>
     <div class="card rart"><h2 class="zhw center" style="margin:4px 0 2px">${esc(r.title)}</h2>
       ${(r.pre || []).length ? `<div class="rpre"><b>课前思考</b><ol>${r.pre.map(q => `<li data-lk="${esc(q)}" data-lv="">${LX.lookHtml(q)}</li>`).join('')}</ol></div>` : ''}

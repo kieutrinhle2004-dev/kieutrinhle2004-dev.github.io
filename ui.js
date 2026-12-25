@@ -52,6 +52,7 @@ const Remember = {
   restore() {
     const s = this.m.page[this.key(this.cur)]; if (!s) return;
     for (const o of s.open || []) { const x = document.getElementById(o.id); if (!x || !o.t) continue; x.textContent = o.t; x.style.display = 'block'; x.classList.toggle('hid', o.hid); }
+    trSync();
     if (!s.y) return;
     const to = () => window.scrollTo(0, s.y);
     to(); this.timers = [60, 250, 700].map(t => setTimeout(to, t)); // trang tải chậm thì cuộn lại
