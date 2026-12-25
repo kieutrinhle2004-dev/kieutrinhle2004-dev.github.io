@@ -240,9 +240,9 @@ button.th-st.now{color:#fff}
 .dq .th-vi{font-size:13px}
 
 /* Mưa rơi, tuyết rơi (chọn trong Cài đặt) */
-#fx.rain i{top:-40px;width:1.6px;height:calc(24px * var(--s));border-radius:2px;background:linear-gradient(rgba(96,130,176,0),rgba(96,130,176,.8));clip-path:none;opacity:.75;animation-name:fxrain}
+#fx.rain i{top:-60px;width:1.4px;height:calc(38px * var(--s));border-radius:2px;background:linear-gradient(rgba(96,130,176,0),rgba(96,130,176,.65));clip-path:none;opacity:.7;animation-name:fxrain}
 html.th.dk #fx.rain i{background:linear-gradient(rgba(190,212,245,0),rgba(190,212,245,.75))}
-@keyframes fxrain{from{transform:translate(0,-6vh) rotate(12deg)}to{transform:translate(-24vh,108vh) rotate(12deg)}}
+@keyframes fxrain{from{transform:translate(0,-8vh) rotate(7deg)}to{transform:translate(-14vh,108vh) rotate(7deg)}}
 .th-pick .switch{flex-wrap:wrap}
 
 /* Bông tuyết sáu cánh: ba kiểu */

@@ -70,10 +70,10 @@
     // màu theo mẫu nếu đúng kiểu của mẫu, không thì hồng cho hoa, cam đỏ cho lá
     const I = on() ? INFO[themeId()] : null;
     box.className = f; box.style.setProperty('--fx', I && I.fx === f ? I.fxc : f === 'leaf' ? '#d8603a' : '#f28ca6');
-    const n = f === 'rain' ? 70 : f === 'snow' ? 34 : 22;
+    const n = f === 'rain' ? 48 : f === 'snow' ? 34 : 22;
     box.innerHTML = Array.from({ length: n }, (_, i) => {
       const size = .6 + (i % 5) * .16, x = (i % 2 ? 1 : -1) * (30 + (i * 13) % 90);
-      const time = f === 'rain' ? .8 + (i * 7) % 10 / 14 : (f === 'snow' ? 9 : 11) + (i * 7) % 10;
+      const time = f === 'rain' ? 3.2 + (i * 7) % 10 / 5 : (f === 'snow' ? 9 : 11) + (i * 7) % 10;
       return `<i style="left:${(i * 37 + i * i * 3 + 11) % 118}%;--s:${size};--x:${x}px;animation-duration:${time}s;animation-delay:-${(i * 2.9) % 17}s"></i>`;
     }).join('');
   }
