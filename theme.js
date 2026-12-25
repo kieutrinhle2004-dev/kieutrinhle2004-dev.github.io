@@ -182,7 +182,9 @@
   // tiếng Hàn: phần Từ vựng không chèn hình, chỉ đổi màu
   const baseCard = deckCard;
   deckCard = function (d) {
-    if (!on() || LANG === 'ko') return baseCard(d);
+    if (!on()) return baseCard(d);
+    // Hàn: ô ngày ghi chữ DAY nhỏ phía trên số
+    if (LANG === 'ko') return baseCard(d).replace(/(class="dname"[^>]*>)Day (\d+)</, '$1<small>DAY</small>$2<');
     const ws = wordsOf(d.id); const c = counts(ws); const due = c.rev + c.lrn; const total = ws.length || 1;
     const keys = d.kind === 'idiom' ? ['idiom', 'trans', 'read'] : ['vocab', 'read', 'trans', 'idiom'];
     const n = Math.max(0, decksSorted().filter(x => (x.kind === 'idiom') === (d.kind === 'idiom') && x.id !== NEW_DECK).findIndex(x => x.id === d.id));
