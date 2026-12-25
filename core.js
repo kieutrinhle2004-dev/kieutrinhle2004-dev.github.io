@@ -333,7 +333,18 @@ function todayNewWords() {
     const more = seededShuffle(pool.filter(w => !pick.includes(w)), dayKey() + ':' + pool.length).slice(0, need - pick.length);
     pick = pick.concat(more); t.pick = pick.map(w => w.id);
   }
-  return pick.slice(0, need);
+  return withIdioms(pick.slice(0, need));
+}
+// Tiếng Trung: "Học hôm nay" gộp cả thành ngữ mới (số lượng theo cài đặt riêng), xen 2 từ 1 thành ngữ
+function newIdioms() {
+  return allWords().filter(w => isIdiom(w) && w.srs.state === 'new' && !ST.decks[w.deck].done)
+    .sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft());
+}
+function withIdioms(words) {
+  if (LANG !== 'zh') return words;
+  const idm = newIdioms(), out = [];
+  for (let i = 0, j = 0; i < words.length || j < idm.length;) { out.push(...words.slice(i, i += 2)); if (j < idm.length) out.push(idm[j++]); }
+  return out;
 }
 function todayPlan() {
   const now = Date.now(), ds = dayStart(), words = srsWords(), L = limitsLeft();
