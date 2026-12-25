@@ -184,16 +184,17 @@ body.on-home #fx{display:block}
 #fx.leaf i{width:calc(16px * var(--s));height:calc(16px * var(--s));border-radius:0;clip-path:polygon(50% 0,62% 34%,100% 30%,72% 58%,84% 100%,50% 74%,16% 100%,28% 58%,0 30%,38% 34%)}
 @keyframes fxfall{from{transform:translate(0,-4vh) rotate(0)}to{transform:translate(var(--x),108vh) rotate(420deg)}}
 @media(min-width:861px){html.th-london .side button .i{display:none}}
-/* --- Hanok: trang Từ vựng, thẻ nổi như mái nhà, không dùng hình --- */
-html.th-hanok.lang-ko .sq-grid:not(.words){gap:20px 16px}
-html.th-hanok.lang-ko .deck.sq,html.th-hanok.lang-ko .nd-row .newdeck{--tone:color-mix(in srgb,var(--dc,#f6dcc4) 45%,#c98d63);border:2px solid var(--tone);border-radius:18px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.75),0 5px 0 color-mix(in srgb,var(--tone) 55%,transparent),0 14px 24px rgba(86,58,38,.2);transition:transform .18s,box-shadow .18s}
-html.th-hanok.lang-ko .deck.sq{background:linear-gradient(165deg,rgba(255,255,255,.95) 15%,color-mix(in srgb,var(--dc,#f6dcc4) 100%,transparent) 70%,color-mix(in srgb,var(--dc,#f6dcc4) 70%,#e7b48c));padding-top:24px}
-html.th-hanok.lang-ko .deck.sq::before{content:"";position:absolute;left:0;right:0;top:0;height:13px;background:radial-gradient(circle at 7px 8px,#8b98b0 0 3.2px,transparent 3.8px) 0 0/14px 13px repeat-x,linear-gradient(#56647f,#3f4b63)}
-html.th-hanok.lang-ko .deck.sq .due{top:22px}
-html.th-hanok.lang-ko .nd-row .newdeck{--dc:#f8d9c4;background:linear-gradient(120deg,#fff,#fbe3d2)}
-html.th-hanok.lang-ko .deck.sq:hover,html.th-hanok.lang-ko .nd-row .newdeck:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 4px rgba(255,255,255,.75),0 7px 0 color-mix(in srgb,var(--tone) 55%,transparent),0 20px 30px rgba(86,58,38,.24)}
-html.th-hanok.dk.lang-ko .deck.sq,html.th-hanok.dk.lang-ko .nd-row .newdeck{--tone:color-mix(in srgb,var(--dc,#888) 40%,#4a5068);box-shadow:inset 0 0 0 4px rgba(255,255,255,.05),0 5px 0 rgba(0,0,0,.35),0 14px 24px rgba(0,0,0,.35)}
-html.th-hanok.dk.lang-ko .deck.sq{background:linear-gradient(165deg,var(--card) 35%,color-mix(in srgb,var(--dc,#888) 28%,var(--card)))}
-html.th-hanok.dk.lang-ko .nd-row .newdeck{background:linear-gradient(120deg,var(--card),var(--pinkbg))}
+/* --- Hanok: trang Từ vựng, ô pastel trong theo màu trời, hoa hồng đào, men ngọc (không viền, không hình) --- */
+html.th-hanok.lang-ko .sq-grid:not(.words){gap:18px 16px}
+html.th-hanok.lang-ko .deck.sq,html.th-hanok.lang-ko .nd-row .newdeck{--g:#d3e8f6;border:0;border-radius:24px;background:radial-gradient(120% 90% at 15% 0,#fff 0,rgba(255,255,255,.55) 35%,transparent 75%),var(--g);box-shadow:0 10px 22px color-mix(in srgb,var(--g) 55%,rgba(96,110,140,.45));transition:transform .18s,box-shadow .18s}
+html.th-hanok.lang-ko .sq-grid .deck.sq:nth-child(3n+2){--g:#fddccb}
+html.th-hanok.lang-ko .sq-grid .deck.sq:nth-child(3n){--g:#d2ece5}
+html.th-hanok.lang-ko .nd-row .newdeck:nth-child(1){--g:#fddccb}
+html.th-hanok.lang-ko .deck.sq .bar{background:rgba(255,255,255,.75)}
+html.th-hanok.lang-ko .deck.sq .due{background:rgba(255,255,255,.85)}
+html.th-hanok.lang-ko .deck.sq:hover,html.th-hanok.lang-ko .nd-row .newdeck:hover{transform:translateY(-4px)}
 @media(min-width:481px){html.th-hanok.lang-ko .deck.sq .dname{font-size:31px}}
+html.th-hanok.dk.lang-ko .deck.sq,html.th-hanok.dk.lang-ko .nd-row .newdeck{background:color-mix(in srgb,var(--g) 17%,var(--card));box-shadow:0 10px 22px rgba(0,0,0,.35)}
+html.th-hanok.dk.lang-ko .deck.sq .bar{background:var(--bg2)}
+html.th-hanok.dk.lang-ko .deck.sq .due{background:var(--bg2)}
 html.th-hanok.dk.lang-ko .deck.sq.isdone .dname{color:#86d69d}
