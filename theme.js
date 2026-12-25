@@ -14,7 +14,7 @@
     mac: { quote: '书山有路勤为径', vi: 'Núi sách có đường, siêng năng là lối đi', brand: 'Mặc Hương', seal: '墨', fx: 'petal', fxc: '#c23a30', round: true },
     son: { quote: '千里之行，始于足下', vi: 'Đường xa nghìn dặm bắt đầu từ một bước chân', brand: 'Sơn Thuỷ', seal: '山', fx: 'leaf', fxc: '#d8603a' },
     anhdao: { quote: '一期一会', vi: 'Mỗi ngày học là một lần gặp gỡ', brand: 'Sakura', seal: '桜', fx: 'petal', fxc: '#f28ca6' },
-    hanok: { quote: '천 리 길도 한 걸음부터', vi: 'Đường nghìn dặm bắt đầu từ một bước chân', brand: 'Hanok', seal: '한', fx: 'leaf', fxc: '#e8743f' },
+    hanok: { quote: '천 리 길도 한 걸음부터', vi: 'Đường nghìn dặm bắt đầu từ một bước chân', brand: 'Hanok', seal: '한', fx: 'leaf', fxc: '#d7191f' },
     london: { quote: 'Practice makes perfect', vi: 'Có công mài sắt, có ngày nên kim', brand: 'London', seal: 'A', fx: 'petal', fxc: '#ee9ab0' },
     washi: { quote: '七転び八起き', vi: 'Ngã bảy lần, đứng dậy tám lần', brand: 'Wagokoro', seal: '和', fx: 'petal', fxc: '#ee8da6', round: true },
   };
