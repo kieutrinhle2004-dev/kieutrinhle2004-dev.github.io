@@ -260,7 +260,7 @@ const Sync = {
       const rs = remote.meta.settings; if (rs && (rs.u || 0) > (ST.settings.u || 0)) { ST.settings = Object.assign({}, DEFAULT_SETTINGS, rs); changed = true; }
       for (const [k, d] of Object.entries(remote.meta.daily || {})) {
         const l = ST.daily[k] || (ST.daily[k] = { n: 0, r: 0, t: 0, ok: 0 });
-        for (const f of ['n', 'r', 't', 'ok', 'p']) if ((d[f] || 0) > (l[f] || 0)) { l[f] = d[f]; changed = true; }
+        for (const f of ['n', 'r', 't', 'ok', 'p', 'ms']) if ((d[f] || 0) > (l[f] || 0)) { l[f] = d[f]; changed = true; }
       }
     }
     if (remote.meta && remote.meta.gstat) { ST.gstat = ST.gstat || {}; pick(ST.gstat, remote.meta.gstat); }
