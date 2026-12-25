@@ -84,10 +84,12 @@ function VocabPage() {
     <div id="vres"></div>
     <div id="vmain">
     <div class="row wrap small muted" style="margin:4px 2px 12px">${decks.length} ngày · ${words.length} từ</div>
+    <div class="nd-row">
     <button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ lưu khi luyện đọc' : 'Từ chị lưu khi luyện đọc sẽ nằm ở đây'}</span></button>
     <button class="newdeck" onclick="go('refv')"><span class="dname">Từ vựng tham khảo</span><span class="dsub">${refGroups().length ? refGroups().reduce((a, g) => a + g.words.length, 0) + ' từ Hán Hàn' : 'Từ Hán Hàn'}</span></button>
+    </div>
     <div class="sq-grid">${decks.map(deckCard).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.</div>`}</div>
-    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt, Excel, CSV (mỗi file hoặc mỗi trang tính là một ngày)</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống Excel, CSV, txt</button></div></div>`;
+    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div></div>`;
   if (VQ) vocabSearch();
 }
 let VQ = '';
@@ -683,7 +685,7 @@ function VocabPageZh() {
     <button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ chị lưu khi tra từ' : 'Từ chị lưu khi tra từ sẽ nằm ở đây'}</span></button>
     ${Object.entries(cats).map(([c, ds]) => `<div class="cat-h"><h3>${esc(c)}</h3><span class="small muted">${ds.length} bộ · ${ds.reduce((a, d) => a + wordsOf(d.id).length, 0)} từ</span><span class="grow"></span><button class="btn sm ghost" onclick="Importer.pick(null, '${Q(c)}')">＋ Thêm bộ</button></div>
       <div class="sq-grid">${ds.map(deckCard).join('')}</div>`).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.</div>`}
-    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file txt, Excel, CSV (mỗi file hoặc mỗi trang tính là một bộ)</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống Excel, CSV, txt</button></div></div>`;
+    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div></div>`;
   if (VQ) vocabSearch();
 }
 // Bật/tắt pinyin (tiếng Trung) hoặc đổi IPA Mỹ/Anh (tiếng Anh)
