@@ -216,3 +216,9 @@ html.th #app .wm-idiom .wsq .m b{display:block;font-weight:500;font-size:15.5px;
 html.th #app .wm-idiom.wm-list .wsq{align-items:center}
 html.th #app .wm-idiom.wm-list .wsq .m{flex:1}
 html.th #app .wm-idiom.wm-list .wsq .m b{border:0;margin:0;padding:0}
+/* --- thẻ từ vựng tiếng Trung: to hơn, 4 chữ một dòng, nghĩa hiện đủ --- */
+html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big):not(.wm-idiom){grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big):not(.wm-idiom) .wsq{aspect-ratio:auto;min-height:180px;overflow:visible;padding:20px 10px}
+html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big):not(.wm-idiom) .wsq .w{font-size:34px;line-height:1.3}
+html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big) .wsq .m{display:block;overflow:visible;-webkit-line-clamp:unset;font-size:15px}
+@media(max-width:480px){html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big):not(.wm-idiom){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.th.lang-zh #app .sq-grid.words:not(.wm-list):not(.wm-big):not(.wm-idiom) .wsq .w{font-size:31px}}
