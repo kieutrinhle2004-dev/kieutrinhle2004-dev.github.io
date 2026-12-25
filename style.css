@@ -737,3 +737,9 @@ html.lang-zh .face .ex .k{font-size:25px}
 
 #ttsstop{position:fixed;right:16px;bottom:calc(76px + var(--safe-b));z-index:60;background:var(--pink2);color:#fff;border-radius:999px;padding:11px 18px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #ttsstop[hidden]{display:none}
+
+/* Nút xoá từ khỏi từ vựng bài đọc */
+.nwi .ndel{position:absolute;top:48px;right:12px;width:28px;height:28px;border:0;border-radius:50%;background:#f7eeea;color:#b07d6e;font-size:13px;cursor:pointer}
+.nwrows .nwi .ndel{top:50%;transform:translateY(-50%);right:52px}
+.nwrows .nwi .tplus{top:50%;transform:translateY(-50%)}
+.rnwrow .ndel{border:0;background:none;color:#b07d6e;font-size:15px;padding:6px 8px;cursor:pointer}

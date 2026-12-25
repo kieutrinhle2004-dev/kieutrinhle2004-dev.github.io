@@ -6,7 +6,48 @@ function readList() {
   const lib = RLIB().map(r => ({ ...r, lib: 1 }));
   return [...lib, ...mine.sort((a, b) => (a.created || 0) - (b.created || 0))];
 }
-function readById(id) { return (ST.readings || {})[id] || (RLIB().find(r => r.id === id) && { ...(RLIB().find(r => r.id === id)), lib: 1 }); }
+function readById(id) { const r = (ST.readings || {})[id] || (RLIB().find(r => r.id === id) && { ...(RLIB().find(r => r.id === id)), lib: 1 }); return r && withNw(r); }
+/* ---------- Từ vựng của bài đọc: chị thêm / xoá (lưu ST.wdraft['nw:'+id], đồng bộ được) ---------- */
+function nwEdit(id) { return (ST.wdraft || {})['nw:' + id] || { add: [], del: [] }; }
+function nwOf(r) { const e = nwEdit(r.id), hidden = new Set(e.del); return [...(r.nw || []).filter(x => !hidden.has(x.w)), ...e.add.filter(a => !(r.nw || []).some(x => x.w === a.w))]; }
+function withNw(r) { return (ST.wdraft || {})['nw:' + r.id] ? { ...r, nw: nwOf(r) } : r; }
+function nwPut(id, e) { ST.wdraft = ST.wdraft || {}; ST.wdraft['nw:' + id] = { ...e, u: Date.now() }; }
+// Đang ở trang một bài đọc thì trả về id bài
+function artId() { const m = location.hash.match(/^#\/?(?:zread|readart)\/([^/]+)/); return m && readById(m[1]) ? m[1] : ''; }
+function artBtn(w, mine, newBtn) {
+  const id = artId(); if (!id) return mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : newBtn;
+  return (readById(id).nw || []).some(x => x.w === w) ? '<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng bài này</div>' : '<button class="btn sm primary block" style="margin-top:10px" data-art="1">＋ Thêm vào từ vựng bài này</button>';
+}
+function artAdd(id, word, vi) {
+  const e = nwEdit(id), base = ((ST.readings || {})[id] || RLIB().find(r => r.id === id) || {}).nw || [];
+  const add = base.some(x => x.w === word) || e.add.some(a => a.w === word) ? e.add : [...e.add, { w: word, vi }];
+  nwPut(id, { add, del: e.del.filter(x => x !== word) });
+  const did = 'dk' + id, d = ST.decks[did];
+  if (!d || d.del) zrMkDeck(id, true);
+  else if (!wordsOf(did).some(w => w.word === word)) {
+    const x = readById(id).nw.find(n => n.w === word) || { vi }, ex = zrExample(readById(id).text, word);
+    const w = makeWord(did, { word, vi: x.vi, ex: ex ? [{ ko: ex, vi: '' }] : [] }, wordsOf(did).length); ST.words[w.id] = w; touch(d);
+  }
+  save(); toast('Đã thêm “' + word + '” vào từ vựng bài này'); nwRefresh(id);
+}
+function artDel(id, i) {
+  const x = readById(id).nw[i]; if (!x || !confirm('Xoá “' + x.w + '” khỏi từ vựng bài này?')) return;
+  const e = nwEdit(id); nwPut(id, { add: e.add.filter(a => a.w !== x.w), del: [...new Set([...e.del, x.w])] });
+  wordsOf('dk' + id).filter(w => w.word === x.w).forEach(w => { w.del = true; touch(w); });
+  save(); nwRefresh(id);
+}
+// Cập nhật tại chỗ, không vẽ lại trang để không mất bản dịch đang mở và không ngắt đọc
+function nwRefresh(id) {
+  const r = readById(id);
+  if (LANG === 'ko' && !r.blocks) { if (ReadArticle.nwBox) ReadArticle.nwBox(r.nw || []); return; }
+  const html = zrNwHtml(r), old = $('.card.rnw');
+  if (old) old.outerHTML = html; else if (!r.blocks) { const a = $('.card.rart'); a && a.insertAdjacentHTML('afterend', html); }
+  const set = new Set((r.nw || []).map(x => x.w)); $$('#rbody .rw[data-w]').forEach(el => el.classList.toggle('nwk', set.has(el.dataset.w)));
+}
+function koNwBox(nw) {
+  return nw.length ? `<div class="card rnwbox"><h3 style="margin:0 0 8px">Từ mới trong bài</h3>${nw.map((e, k) => { const has = allWords().some(w => w.word === e.w); return `<div class="rnwrow"><b class="ko">${esc(e.w)}</b><span class="grow">${esc(e.vi)}</span>${e.w.startsWith('-') ? '' : `<button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.w)}">🔊</button>`}${has ? '<span class="small" style="color:#3f8a55">✓ đã có</span>' : `<button class="btn sm ghost" onclick="ReadArticle.addNw(${k})">＋</button>`}<button class="ndel" title="Xoá khỏi bài này" onclick="artDel(artId(),${k})">✕</button></div>`; }).join('')}
+      <button class="btn sm block" style="margin-top:8px" onclick="ReadArticle.addAllNw()">＋ Thêm tất cả vào Từ vựng mới</button></div>` : '';
+}
 const RSPK = /^([^\s:：]{1,8})\s*[:：]\s*/;
 // Đoạn văn: [{sp: tên người nói hoặc '', ss: [câu]}]
 function readParas(text) {
@@ -106,8 +147,7 @@ function ReadArticle(id) {
       <div id="rbody" class="rbody ko ${readOpt.look ? 'look' : ''} ${readOpt.space ? 'spaced' : ''}">${html}</div>
       <div class="small muted center" style="margin-top:10px">Bấm vào một câu để nghe và xem bản dịch (bản dịch che mờ, chạm để hiện)${readOpt.look ? ' · rê chuột hoặc chạm vào từ để tra nghĩa' : ''}</div>
     </div>
-    ${r.nw && r.nw.length ? `<div class="card rnwbox"><h3 style="margin:0 0 8px">Từ mới trong bài</h3>${r.nw.map((e, k) => { const has = allWords().some(w => w.word === e.w); return `<div class="rnwrow"><b class="ko">${esc(e.w)}</b><span class="grow">${esc(e.vi)}</span>${e.w.startsWith('-') ? '' : `<button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.w)}">🔊</button>`}${has ? '<span class="small" style="color:#3f8a55">✓ đã có</span>' : `<button class="btn sm ghost" onclick="ReadArticle.addNw(${k})">＋</button>`}</div>`; }).join('')}
-      <button class="btn sm block" style="margin-top:8px" onclick="ReadArticle.addAllNw()">＋ Thêm tất cả vào Từ vựng mới</button></div>` : ''}
+    <div id="rnwslot">${koNwBox(r.nw || [])}</div>
     <div class="row" style="gap:10px;margin-top:12px">
       <button class="btn primary block grow" onclick="go('readplay/${r.id}/cloze')">✏️ Điền từ</button>
       <button class="btn primary block grow" onclick="go('readplay/${r.id}/qa')">📝 Đọc hiểu${r.qs && r.qs.length ? ` (${r.qs.length})` : ''}</button>
@@ -125,7 +165,8 @@ function ReadArticle(id) {
     pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak('${esc(tok).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="ReadArticle.closePop()">✕</button></span></div>
       <div id="rpm" class="muted">Đang tra…</div>
       ${base !== tok ? `<div class="small" style="margin-top:6px">Từ gốc (đoán): <b class="ko">${esc(base)}</b> <span id="rpb" class="muted"></span></div>` : ''}
-      ${mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : `<button class="btn sm primary block" style="margin-top:10px" onclick="ReadArticle.add()">＋ Thêm vào Từ vựng mới</button>`}`;
+      ${artBtn(base, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="ReadArticle.add()">＋ Thêm vào Từ vựng mới</button>')}`;
+    const ab = pop.querySelector('[data-art]'); if (ab) ab.onclick = async e => { e.stopPropagation(); ReadArticle.closePop(); artAdd(r.id, base, (await trVi(base).catch(() => '')) || ''); };
     place(el);
     const t0 = el;
     const m = await trVi(tok).catch(() => '(không tra được, cần mạng)');
@@ -178,6 +219,10 @@ function ReadArticle(id) {
     const c = ReadArticle._cur; if (!c) return; ReadArticle.closePop();
     const exvi = await trVi(c.sent).catch(() => '');
     ReadAdd.open({ word: c.base, vi: c.mean || '', ex: { ko: c.sent, vi: exvi }, src: r.title });
+  };
+  ReadArticle.nwBox = nw => {
+    r.nw = nw; $('#rnwslot').innerHTML = koNwBox(nw);
+    $$('#rbody .rsent').forEach(el => { const t = [...el.childNodes].filter(n => n.textContent.trim()); const hit = nwMarks(t.map(n => n.textContent), nw); t.forEach((n, i) => n.classList && n.classList.toggle('rnw', hit.has(i))); });
   };
   const nwSent = e => { const st = nwStem(e.w.split(' ')[0]); const k = sents.findIndex(x => x.includes(st) || (st.length >= 3 && x.includes(st.slice(0, -1)))); return k < 0 ? { ko: '', vi: '' } : { ko: sents[k], vi: tv[k] || '' }; };
   const nwSave = e => { const d = newDeck(); const ws = wordsOf(d.id); if (ws.some(w => w.word === e.w) || allWords().some(w => w.word === e.w)) return 0; const ex = nwSent(e);
@@ -490,7 +535,8 @@ const WLook = {
     pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak('${esc(tok).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
       <div id="wlm" class="muted">Đang tra…</div>
       ${base !== tok ? `<div class="small" style="margin-top:6px">Từ gốc (đoán): <b class="ko">${esc(base)}</b> <span id="wlb" class="muted"></span></div>` : ''}
-      ${mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : `<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>`}`;
+      ${artBtn(base, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
+    this.artWire(pop);
     this.place(el);
     const t0 = el;
     const m = await trVi(tok).catch(() => '(không tra được, cần mạng)');
@@ -515,7 +561,8 @@ const WLook = {
       ${def ? `<div style="margin-top:6px">${esc(def)}</div>` : ''}
       <div id="wlm" class="muted small" style="margin-top:4px">${def ? '' : 'Đang tra…'}</div>
       ${I.chars.length ? `<div class="small zhchars" style="margin-top:6px">${I.chars.map(c => `<div><b class="zhw">${esc(c.c)}</b> ${esc(c.py)}${c.hv ? ' · ' + esc(c.hv) : ''}${c.def ? ' — ' + esc(c.def.split(/;\s*/)[0].slice(0, 40)) : ''}</div>`).join('')}</div>` : ''}
-      ${mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : `<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>`}`;
+      ${artBtn(tok, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
+    this.artWire(pop);
     this._cur = { tok, base: tok, sent, sentVi, mean: def };
     this.place(el);
     const m = await trVi(tok).catch(() => '');
@@ -541,7 +588,8 @@ const WLook = {
       ${I.def ? `<div class="small muted" style="margin-top:2px">EN: ${esc(I.def)}</div>` : ''}
       ${I.chars.length ? `<div class="small zhchars" style="margin-top:6px">${I.chars.map(c => `<div><b class="jaw">${esc(c.c)}</b> ${c.hv ? esc(c.hv.split(',')[0].toUpperCase()) : ''}${c.on ? ' · On: ' + esc(c.on.split(',').slice(0, 2).join('、')) : ''}${c.kun ? ' · Kun: ' + esc(c.kun.split(',').slice(0, 2).join('、')) : ''}</div>`).join('')}</div>` : ''}
       ${surf && surf !== tok ? `<div class="small muted" style="margin-top:4px">Trong câu: ${esc(surf)}</div>` : ''}
-      ${mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : `<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>`}`;
+      ${artBtn(tok, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
+    this.artWire(pop);
     this._cur = { tok, base: tok, sent, sentVi, mean: '' };
     this.place(el);
     const m = await trVi(tok).catch(() => '');
@@ -564,7 +612,8 @@ const WLook = {
       <div class="small ipa" style="margin-top:2px">${I.ipa ? `<span class="${uk ? 'muted' : ''}">🇺🇸 ${esc(I.ipa)}</span>` : ''}${I.ipaUk && I.ipaUk !== I.ipa ? ` &nbsp;<span class="${uk ? '' : 'muted'}">🇬🇧 ${esc(I.ipaUk)}</span>` : ''}${I.lv ? ` <span class="chip tp">${lvLabel(I.lv)}</span>` : ''}</div>
       <div id="wlm" style="margin-top:6px">Đang tra…</div>
       ${base !== lw ? `<div class="small" style="margin-top:6px">Từ gốc: <b>${esc(base)}</b> <span class="ipa muted">${esc(I.bipa)}</span> <span id="wlb" class="muted"></span></div>` : ''}
-      ${mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : `<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>`}`;
+      ${artBtn(base, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
+    this.artWire(pop);
     this._cur = { tok: lw, base, sent, sentVi, mean: '' };
     this.place(el);
     const m = await trVi(tok).catch(() => '');
@@ -572,6 +621,13 @@ const WLook = {
     let mb = ''; if (base !== lw) { mb = await trVi(base).catch(() => ''); const bb = $('#wlb'); if (this.cur === t0 && bb) bb.textContent = mb ? '— ' + mb : ''; }
     this._cur.mean = base !== lw ? (mb || m) : m;
     if (!pop.classList.contains('sheet')) this.place(el);
+  },
+  artWire(pop) {
+    const b = pop.querySelector('[data-art]'); if (!b) return;
+    b.onclick = async e => {
+      e.stopPropagation(); const c = this._cur, id = artId(); if (!c || !id) return; this.close();
+      artAdd(id, c.base, c.mean || (await trVi(c.base).catch(() => '')) || '');
+    };
   },
   close() { if (!this.pop) return; this.pop.hidden = true; this.cur = null; $$('.rw.on').forEach(x => x.classList.remove('on')); },
   async add() {

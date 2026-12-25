@@ -58,11 +58,11 @@ function ZRead(id) {
   app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
 
     ${Object.entries(tags).map(([t, list]) => { const col = topicColor('r:' + t); return `${topicHead(t, list.length, 'bài', col)}
-      <div class="rlist">${list.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: (r.nw || []).length ? r.nw.length + ' từ mới' : '', meta: ZX.sents(r.text).length + ' câu', badge: (ST.rstat || {})[r.id] ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('')
+      <div class="rlist">${list.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: ZX.sents(r.text).length + ' câu', badge: (ST.rstat || {})[r.id] ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('')
       || `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`}`;
 }
 function ZReadArt(id) {
-  const r = (ST.readings || {})[id]; if (!r || r.del) return go('zread');
+  const r = readById(id); if (!r || r.del) return go('zread');
   if (r.blocks) return ZBook(id);
   const P = ZX.paras(r.text); const sents = P.flatMap(p => p.ss); let k = 0;
   const spk = [...new Set(P.map(p => p.sp).filter(Boolean))];

@@ -7,12 +7,12 @@ function zrNwHtml(r) {
   return `<div class="card rnw"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Từ vựng bài này <span class="small muted">(${nw.length} từ)</span></h3>
       <div class="row" style="gap:8px;align-items:center"><span class="nwview"><button class="${nwView() === 'card' ? 'on' : ''}" onclick="nwView('card')">▦ Thẻ</button><button class="${nwView() === 'list' ? 'on' : ''}" onclick="nwView('list')">☰ Danh sách</button></span>
       ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}</div></div>
-    <div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><button class="tplus ${mine.has(x.w) ? 'on' : ''}" onclick="event.stopPropagation();zrNwAdd('${r.id}',${i},this)" title="Thêm vào Từ vựng mới">${mine.has(x.w) ? '✓' : '＋'}</button><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(bkPron(x.w))}</span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
+    <div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><button class="tplus ${mine.has(x.w) ? 'on' : ''}" onclick="event.stopPropagation();zrNwAdd('${r.id}',${i},this)" title="Thêm vào Từ vựng mới">${mine.has(x.w) ? '✓' : '＋'}</button><button class="ndel" title="Xoá khỏi bài này" onclick="event.stopPropagation();artDel('${r.id}',${i})">✕</button><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(bkPron(x.w))}</span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
 }
 function nwView(v) { if (!v) return localStorage.getItem('tv-nwview') || 'card'; localStorage.setItem('tv-nwview', v); document.querySelectorAll('.nwlist').forEach(l => { l.classList.toggle('nwrows', v === 'list'); l.classList.toggle('nwcards', v !== 'list'); }); document.querySelectorAll('.nwview button').forEach(b => b.classList.toggle('on', (b.textContent.includes('Thẻ') ? 'card' : 'list') === v)); }
-function zrNwTap(id, i, el) { const x = ST.readings[id].nw[i]; TTS.speak(x.w); const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
+function zrNwTap(id, i, el) { const x = readById(id).nw[i]; TTS.speak(x.w); const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
 function zrNwAdd(id, i, btn) {
-  const r = ST.readings[id], x = r.nw[i], d = newDeck(), ws = wordsOf(d.id);
+  const r = readById(id), x = r.nw[i], d = newDeck(), ws = wordsOf(d.id);
   if (ws.some(w => w.word === x.w)) return toast('Từ này đã có trong Từ vựng mới');
   const ex = zrExample(r.text, x.w);
   const w = makeWord(d.id, { word: x.w, vi: x.vi, ex: ex ? [{ ko: ex, vi: '' }] : [] }, ws.length);
@@ -22,11 +22,11 @@ function zrNwAdd(id, i, btn) {
 function zrExample(text, w) { const st = LANG === 'ko' ? nwStem(w.split(' ').pop()) : w; return bkSents(String(text)).find(s => s.includes(st)) || ''; }
 // Bài đọc theo sách dùng chung cho tiếng Hàn và các tiếng khác
 function bkLook(t) { return LX ? LX.lookHtml(t) : exLookHtml(t, ''); }
-function bkPron(w) { if (LX) return LX.pinyin(w); const p = KoPron.of(w); return p ? '[' + p + ']' : ''; }
+function bkPron(w) { if (LANG === 'ja') return JA.dict ? JA.info(w).kana || '' : ''; if (LANG === 'en') return EN.ipaM ? EN.info(w).ipa || '' : ''; if (LX) return LX.pinyin(w); const p = KoPron.of(w); return p ? '[' + p + ']' : ''; }
 function bkSents(t) { return LANG === 'ko' ? String(t).split('\n').flatMap(p => p.match(/(?:[^.?!…]|\.(?=\d))+(?:[.?!…]+["”’'\)]*|$)/g) || []).map(x => x.trim()).filter(Boolean) : ZX.sents(t); }
 function zrDeckRows(r) { return (r.nw || []).map(x => { const ex = zrExample(r.text, x.w); return { word: x.w, vi: x.vi, ex: ex ? [{ ko: ex, vi: '' }] : [] }; }); }
 function zrMkDeck(id, quiet) {
-  const r = ST.readings[id]; const did = 'dk' + id; const rows = zrDeckRows(r);
+  const r = readById(id); const did = 'dk' + id; const rows = zrDeckRows(r);
   const cur = ST.decks[did];
   if (cur && !cur.del) mergeDeck(did, rows);
   else if (cur) { cur.del = false; touch(cur); mergeDeck(did, rows); }
@@ -55,7 +55,7 @@ function zbBlocks(list) {
 }
 const ZB_TABS = [['doc', 'Bài đọc'], ['notes', 'Chú thích'], ['refs', 'Tư liệu'], ['tip', 'Gợi ý'], ['vocab', 'Từ vựng'], ['ex', 'Bài tập']];
 function ZBook(id, tab) {
-  const r = ST.readings[id]; ZBook.id = id;
+  const r = withNw(ST.readings[id]); ZBook.id = id;
   if (tab) ZBook.tab = tab; if (ZBook.last !== id) { ZBook.last = id; if (!tab) ZBook.tab = 'doc'; }
   const has = { doc: 1, notes: (r.notes || []).length, refs: (r.refs || []).length, tip: (r.tip || []).length, vocab: (r.nw || []).length + (r.pn || []).length, ex: (r.ex || []).length };
   const t = has[ZBook.tab] ? ZBook.tab : 'doc'; bkStop(); const ko = LANG === 'ko';
