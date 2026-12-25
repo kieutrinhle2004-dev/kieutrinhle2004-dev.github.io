@@ -785,3 +785,18 @@ html.lang-zh .face .ex .k{font-size:25px}
 .mr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .mr-grid button{border:1px solid #eaddd6;background:#fffdf9;border-radius:14px;padding:14px;font-size:17px;font-weight:700;color:#4a403c}
 .mr-grid .all{grid-column:1/-1;background:var(--pink2);border-color:var(--pink2);color:#fff}
+
+/* Flashcard: cách đọc và dạng từ chung một dòng */
+.face .wsub{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+.face .wsub>*{margin:0}
+/* Màn hình thấp (MacBook): thu gọn thẻ để đỡ phải kéo xuống */
+@media (min-width:700px) and (max-height:820px){
+  .face{padding-top:10px;padding-bottom:6px}
+  .face .mid{gap:3px}
+  .face .mid .bigword{font-size:52px;line-height:1.1}
+  .face .mid .vi{font-size:22px}
+  .face .mid .zh{font-size:22px}
+  .face .mid .en{font-size:18px}
+  .face .mid .ex{padding-top:3px;padding-bottom:3px;margin-top:0;margin-bottom:0}
+  .face .pron{font-size:19px}
+}

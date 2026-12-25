@@ -399,7 +399,7 @@ function viHtml(v) {
 function renderFace(w, fields, opts = {}) {
   const parts = [];
   const set = new Set(fields);
-  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${pronHtml(w.word)}${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}`);
+  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
   if (set.has('vi') && w.vi) parts.push(`<div class="vi">${viHtml(w.vi)}</div>`);
   if (set.has('vi') && w.origin) parts.push(`<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
   if (set.has('zh') && w.zh) parts.push(`<div class="zh">${esc(w.zh)}</div>`);
