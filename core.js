@@ -253,6 +253,10 @@ function answer(w, g) {
   const prev = JSON.parse(JSON.stringify(w.srs));
   w.srs = schedule(w.srs, g, now);
   w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now;
+  // Nhớ từ chưa thuộc (Lại = 1, Khó = 2): trong cùng ngày giữ mức nặng nhất, ngày sau bấm Được/Dễ thì bỏ
+  const day = dayStart(now);
+  if (g <= 2) { if (w.srs.hardDay !== day || g < w.srs.hard) w.srs.hard = g; w.srs.hardDay = day; }
+  else if (w.srs.hardDay !== day) { delete w.srs.hard; delete w.srs.hardDay; }
   if (!w.srs.first) w.srs.first = now;
   const t = today(); t.t++; if (g > 1) t.ok++;
   if (wasNew) t.n++; else if (prev.state === 'review') t.r++;
@@ -269,6 +273,9 @@ function dueOf(s, now = Date.now()) {
   for (let d = Math.max(dayStart(Math.max(s.last || 0, s.since || 0)) + DAY, dayStart(SKIP_FROM)); d < td; d += DAY) if (!studiedOn(dayKey(d))) k++;
   return s.due + k * DAY;
 }
+// Thứ tự ôn từ cũ: từ đã bấm Lại → từ đã bấm Khó → các từ còn lại theo hạn ôn
+function hardRank(s) { return s.hard || (s.lapses && s.ivl <= 2 ? 2 : 3); }   // dữ liệu cũ: từng quên và khoảng cách còn ngắn
+function byRevPriority(a, b) { return hardRank(a.srs) - hardRank(b.srs) || dueOf(a.srs) - dueOf(b.srs); }
 function counts(words) {
   const now = Date.now(); const c = { new: 0, lrn: 0, rev: 0, total: words.length, done: 0, learning: 0 };
   for (const w of words) {
@@ -316,7 +323,7 @@ function todayPlan() {
   // Đang học: từ mới học hôm nay + từ cũ hôm nay bị quên (bấm Lại) đang học lại
   const lrn = words.filter(w => firstToday(w) || (touched(w) && w.srs.state === 'learning')).sort((a, b) => a.srs.due - b.srs.due);
   // Cần ôn: từ cũ đến hạn, chưa ôn hôm nay, tối đa theo cài đặt
-  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && dueOf(w.srs, now) <= now).sort((a, b) => dueOf(a.srs, now) - dueOf(b.srs, now)).slice(0, L.r);
+  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && dueOf(w.srs, now) <= now).sort(byRevPriority).slice(0, L.r);
   // Đã ôn: từ cũ ôn hôm nay và đã nhớ
   const done = words.filter(w => touched(w) && !firstToday(w) && w.srs.state === 'review');
   return { nw, lrn, rev, done };

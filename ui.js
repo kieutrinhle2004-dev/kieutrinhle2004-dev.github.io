@@ -370,7 +370,7 @@ function exHtml(w) {
 function buildQueue(scope) {
   if (scope === 'idiom') {   // thành ngữ: giới hạn mới riêng, ôn hết các câu đến hạn
     const ws = allWords().filter(isIdiom), now = Date.now();
-    return { learn: ws.filter(w => w.srs.state === 'learning'), rev: ws.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort((a, b) => dueOf(a.srs, now) - dueOf(b.srs, now)),
+    return { learn: ws.filter(w => w.srs.state === 'learning'), rev: ws.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort(byRevPriority),
       nw: ws.filter(w => w.srs.state === 'new').sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft()), cram: [] };
   }
   let words;
@@ -380,7 +380,7 @@ function buildQueue(scope) {
   const now = Date.now(); const L = limitsLeft();
   const deckOrder = {}; decksSorted().reverse().forEach((d, i) => deckOrder[d.id] = i);
   const learn = words.filter(w => w.srs.state === 'learning');
-  let rev = words.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort((a, b) => dueOf(a.srs, now) - dueOf(b.srs, now));
+  let rev = words.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort(byRevPriority);
   if (evening) rev.sort((a, b) => firstToday(b) - firstToday(a));
   rev = rev.slice(0, L.r);
   const nw = evening ? [] : scope === 'all' ? todayNewWords() : words.filter(w => w.srs.state === 'new').sort((a, b) => (deckOrder[a.deck] - deckOrder[b.deck]) || a.idx - b.idx).slice(0, L.n);
