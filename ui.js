@@ -402,7 +402,7 @@ function renderFace(w, fields, opts = {}) {
   if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
   if (set.has('vi') && w.vi) parts.push(`<div class="vi">${viHtml(w.vi)}</div>`);
   if (set.has('vi') && w.origin) parts.push(`<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
-  if (set.has('zh') && w.zh) parts.push(`<div class="zh">${esc(w.zh)}</div>`);
+  if (set.has('zh') && w.zh) parts.push(`<div class="zh" lang="zh-CN">${esc(w.zh)}</div>`);
   if (set.has('en') && w.en && !(LANG === 'zh' && isIdiom(w))) parts.push(`<div class="en">${esc(w.en)}</div>`);
   if (set.has('topik') && w.topik) parts.push(`<span class="chip tp">${lvLabel(w.topik)}${w.topikGuess ? ' (gợi ý)' : ''}</span>`);
   if (set.has('ex') && w.ex.length) parts.push(exHtml(w));

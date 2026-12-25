@@ -800,3 +800,6 @@ html.lang-zh .face .ex .k{font-size:25px}
   .face .mid .ex{padding-top:3px;padding-bottom:3px;margin-top:0;margin-bottom:0}
   .face .pron{font-size:19px}
 }
+
+/* Chữ Trung trong web tiếng Hàn dùng phông tiếng Trung, không dùng phông Hàn */
+.face .zh{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
