@@ -178,11 +178,6 @@ nav.tabs{display:none}
   .menu-btn{display:inline-flex;align-items:center;justify-content:center}
 }
 body.studying .menu-btn{display:none}
-/* ===== Thẻ tổng quan trang chủ ===== */
-.overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.ov{aspect-ratio:1;background:var(--c,#fff);border-radius:22px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-size:13.5px}
-.ov .i{font-size:34px;margin-bottom:auto}
-.ov b{font-size:19px}
 /* ===== Lưới ô vuông ===== */
 .sq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .deck.sq{aspect-ratio:1;min-height:0}

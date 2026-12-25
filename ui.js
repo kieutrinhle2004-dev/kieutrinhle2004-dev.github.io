@@ -35,12 +35,10 @@ function topBar(title, back, right = '') {
 
 /* ---------- Trang chủ ---------- */
 function Home() {
-  const words = allWords(); const c = counts(words);
   const P = todayPlan();
   const hour = new Date().getHours();
   const hello = hour < 4 ? 'Chào buổi tối 🌙' : hour < 11 ? 'Chào buổi sáng ☀️' : hour < 17 ? 'Chào buổi chiều 🌤️' : 'Chào buổi tối 🌙';
   const streak = calcStreak();
-  const decks = vocabDecks(); const G = grammarList(); const gDone = G.filter(g => gramStat(g.id).ok).length;
   const now = Date.now(); const lrnDue = P.lrn.filter(w => w.srs.state === 'learning' && w.srs.due <= now + 20 * MIN).length;
   const todo = P.nw.length + P.rev.length + lrnDue;
   app().innerHTML = `
@@ -59,17 +57,7 @@ function Home() {
       ${LANG === 'zh' ? `<button class="btn block ghost" style="margin-top:8px" onclick="NewPick.open()">🗂 Từ mới lấy từ: ${esc(newPickLabel())} · Chọn</button>` : ''}
       ${LANG === 'zh' ? '' : `<div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ${LC.unit} · đổi số lượng trong Cài đặt</div>`}
     </div>
-    ${LANG === 'ja' ? roadCard() : ''}
-    <div class="overview">
-      <button class="ov" style="--c:#fbe7ee" onclick="go('vocab')"><span class="i">📚</span><b>Từ vựng</b><span>${decks.length} ${LC.unit} · ${words.filter(w => !isIdiom(w)).length} từ</span><span class="muted">${c.done} đã thuộc · ${c.learning} đang học</span></button>
-      ${LANG === 'ja' ? jaCards() : LANG !== 'ko' ? idiomCard() : `<button class="ov" style="--c:#fdf0dc" onclick="go('grammar')"><span class="i">📖</span><b>Ngữ pháp</b><span>${G.length} ngữ pháp · TOPIK 1–6</span><span class="muted">${gDone} đã luyện đạt</span></button>`}
-      <button class="ov" style="--c:#e6f4ea" onclick="go('practice')"><span class="i">🎮</span><b>Luyện tập</b><span>Trắc nghiệm, nối từ</span><span class="muted">dịch câu, nghe, gõ từ</span></button>
-      ${LANG !== 'ko' ? `<button class="ov" style="--c:#f3e8fa" onclick="go('zread')"><span class="i">📰</span><b>Luyện đọc</b><span>${zReads().length} bài đọc</span><span class="muted">tra từ, nghe, dịch câu</span></button>
-      <button class="ov" style="--c:#e3f3f1" onclick="go('ztrans')"><span class="i">💬</span><b>Luyện dịch</b><span>${zSets().length} bài</span><span class="muted">câu, đoạn văn, hội thoại</span></button>
-      ${LANG === 'ja' ? `<button class="ov" style="--c:#fdf5d6" onclick="go('video')"><span class="i">🎬</span><b>Video</b><span>${(typeof vidList === 'function' ? vidList() : []).length} video</span><span class="muted">bài giảng, luyện nghe</span></button>` : `<button class="ov" style="--c:#fdf5d6" onclick="go('zmail')"><span class="i">✉️</span><b>${XT.mail}</b><span>${ZH_MAIL().length} ${XT.mailN}</span><span class="muted">${XT.mailS}</span></button>
-      <button class="ov" style="--c:#fde7e2" onclick="go('zspeak')"><span class="i">🎤</span><b>${XT.spk}</b><span>${ZH_SPK().length} ${XT.spkN}</span><span class="muted">bấm giờ, ghi âm</span></button>`}` : ''}
-      <button class="ov" style="--c:#e6eff9" onclick="go('library')"><span class="i">🔎</span><b>Thư viện</b><span>Tìm và sửa từ</span><span class="muted">lọc theo ngày, cấp, trạng thái</span></button>
-    </div>`;
+    ${LANG === 'ja' ? roadCard() : ''}`;
 }
 
 /* ---------- Danh sách từ hôm nay theo nhóm ---------- */
@@ -708,10 +696,6 @@ function setUk(on) { setS('ipaUk', !!on); route(); }
 function setRo(on) { setS('showRo', on); document.documentElement.classList.toggle('noro', !on); }
 function setPy(on) { setS('showPy', on); document.documentElement.classList.toggle('nopy', !on); }
 function idiomDecks() { return decksSorted().filter(d => d.kind === 'idiom'); }
-function idiomCard() {
-  const I = allWords().filter(isIdiom); const c = counts(I);
-  return `<button class="ov" style="--c:#fdf0dc" onclick="go('idiom')"><span class="i">${IDM.ic}</span><b>${IDM.name}</b><span>${I.length} ${IDM.one} · ${IDM.sub}</span><span class="muted">${c.done} đã thuộc · ${c.rev + c.lrn} cần ôn</span></button>`;
-}
 function IdiomPage() {
   const ds = idiomDecks(); const I = allWords().filter(isIdiom); const c = counts(I);
   const Qn = buildQueue('idiom'); const todo = Qn.nw.length + Qn.rev.length + Qn.learn.filter(w => w.srs.due <= Date.now() + 20 * MIN).length;

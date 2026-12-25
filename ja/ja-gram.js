@@ -41,7 +41,7 @@ const GRAM_LIB_TXT = {
 9|Nがあります・分かります|có / hiểu N|N + が + あります・分かります|Các động từ này dùng が, không dùng を.|お金[が]あります。|Tôi có tiền.|英語[が]分かります。|Tôi hiểu tiếng Anh.|約束[が]あります。|Tôi có hẹn.
 9|Nが好き・嫌い・上手・下手です|thích / ghét / giỏi / kém N|N + が + 好き・嫌い・上手・下手 + です|Đối tượng của sở thích, khả năng đi với が.|音楽[が好きです]。|Tôi thích nhạc.|姉は料理[が上手です]。|Chị tôi nấu ăn giỏi.|私は歌[が下手です]。|Tôi hát dở.
 9|S1から、S2|vì S1 nên S2|Câu 1 + から、Câu 2|から đứng sau mệnh đề nguyên nhân.|時間がありません[から]、タクシーで行きます。|Vì không có thời gian nên đi taxi.|用事があります[から]、帰ります。|Vì bận nên tôi về.|暑いです[から]、窓を開けます。|Vì nóng nên mở cửa sổ.
-9|どうして|tại sao|どうして + Câu + か|Trả lời bằng ...からです.|[どうして]休みましたか。|Sao bạn nghỉ?|[どうして]日本語を勉強しますか。|Sao bạn học tiếng Nhật?|熱がありました[から]です。|Vì tôi bị sốt.
+9|どうして|tại sao|どうして + Câu + か|Trả lời bằng ...からです.|[どうして]休みましたか。|Sao bạn nghỉ?|[どうして]日本語を勉強しますか。|Sao bạn học tiếng Nhật?|熱があった[から]です。|Vì tôi bị sốt.
 10|PlaceにNがあります・います|ở ... có N|nơi + に + N + が + あります / います|あります cho đồ vật, cây cối; います cho người, động vật.|机の上に本[があります]。|Trên bàn có sách.|公園に子供[がいます]。|Trong công viên có trẻ em.|庭に犬[がいます]。|Trong vườn có chó.
 10|NはPlaceにあります・います|N ở ...|N + は + nơi + に + あります / います|Khi N là chủ đề đã biết.|東京ディズニーランド[は]千葉県[にあります]。|Disneyland Tokyo ở tỉnh Chiba.|ミラーさんは事務所[にいます]。|Anh Miller ở văn phòng.|猫はベッドの下[にいます]。|Mèo ở dưới giường.
 10|N1の上・下・前・後ろ...|vị trí tương đối|N1 + の + từ chỉ vị trí + に|Ghép từ chỉ vị trí sau N1 bằng の.|銀行[の隣]にスーパーがあります。|Cạnh ngân hàng có siêu thị.|箱[の中]に手紙があります。|Trong hộp có thư.|駅[の前]で会います。|Gặp trước ga.
@@ -78,7 +78,7 @@ const GRAM_LIB_TXT = {
 19|V1たり、V2たりします|nào là V1, nào là V2|V1た + り、V2た + り + します|Liệt kê vài hành động tiêu biểu.|日曜日は掃除し[たり]、洗濯し[たり]します。|Chủ nhật dọn dẹp, giặt giũ...|休みの日は本を読ん[だり]、泳い[だり]します。|Ngày nghỉ đọc sách, bơi...|昨日は買い物し[たり]、映画を見[たり]しました。|Hôm qua mua sắm, xem phim...
 19|Aく / Aに / Nに なります|trở nên ...|Aい→く / Aな・N + に + なります|Sự thay đổi trạng thái.|寒[くなりました]。|Trời lạnh rồi.|日本語が上手[になりました]。|Tiếng Nhật đã giỏi lên.|今年二十五歳[になります]。|Năm nay tôi 25 tuổi.
 20|Thể thường|cách nói thân mật|Vる・Vない・Vた・Vなかった / Aい / Aな・Nだ|Dùng với bạn bè, gia đình, trong nhật ký. です→だ; か bỏ, lên giọng.|明日、来[る]？|Mai cậu đến không?|ううん、行か[ない]。|Không, không đi.|今日は暇[だ]。|Hôm nay rảnh.
-20|Vて / Aくて (lược trợ từ, い)|văn nói rút gọn|bỏ は・を・へ; Vている → Vてる|Trong hội thoại thân mật thường bỏ trợ từ và chữ い.|ご飯[、]食べる？|Ăn cơm không?|今、何し[てる]の？|Đang làm gì thế?|そのカレー、美味しい？|Cà ri đó ngon không?
+20|Lược trợ từ, lược い|văn nói rút gọn|bỏ は・を・へ; Vている → Vてる|Trong hội thoại thân mật thường bỏ trợ từ và chữ い.|ご飯、[食べる]？|Ăn cơm không?|今、何し[てる]の？|Đang làm gì thế?|そのカレー、美味しい？|Cà ri đó ngon không?
 21|S(thể thường)と思います|tôi nghĩ là ...|thể thường + と思います|Phán đoán hoặc ý kiến. Aな・N thêm だ.|明日は雨が降る[と思います]。|Tôi nghĩ mai mưa.|日本は物価が高い[と思います]。|Tôi thấy giá ở Nhật đắt.|彼は親切だ[と思います]。|Tôi nghĩ anh ấy tốt.
 21|「S」/ thể thường と言います|nói rằng ...|「trích」+ と / thể thường + と言います|Trích dẫn trực tiếp hoặc gián tiếp.|寝る前に「お休みなさい」[と言います]。|Trước khi ngủ nói "chúc ngủ ngon".|田中さんは明日来る[と言いました]。|Anh Tanaka nói mai đến.|先生は試験は簡単だ[と言いました]。|Thầy nói thi dễ.
 21|S(thể thường)でしょう？|... đúng không?|thể thường (Aな・N bỏ だ) + でしょう|Xác nhận, mong người nghe đồng ý.|明日パーティーに行く[でしょう]？|Mai cậu đi tiệc nhỉ?|北海道は寒かった[でしょう]？|Hokkaido lạnh lắm đúng không?|この本、面白い[でしょう]？|Sách này hay đúng không?
