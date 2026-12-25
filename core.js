@@ -215,15 +215,23 @@ function status(w) {
 const STATUS_TXT = { new: 'Mới', lrn: 'Đang học', done: 'Đã thuộc' };
 function fuzz(ivl) { if (ivl < 3) return ivl; const f = Math.max(1, Math.round(ivl * 0.05)); return ivl + Math.round((Math.random() * 2 - 1) * f); }
 
+// Từ cũ đã bấm Lại ở buổi trước: hôm nay ôn lại theo các bước như từ mới (vẫn tính là từ cũ)
+function relearnToday(s, now = Date.now()) {
+  if (s.state !== 'review') return false;
+  if (s.hard) return s.hard === 1 && s.hardDay < dayStart(now);
+  return !s.v && !!s.lapses && s.ivl <= 1 && s.last < dayStart(now);   // !v: chấm bằng bản cũ, chưa ghi nút đã bấm → đoán theo số lần quên
+}
+
 // Trả về lịch mới (không thay đổi thẻ) — dùng cả để hiện nhãn trên nút
 function schedule(s, g, now = Date.now()) {
   const n = { ...s };
-  const learning = s.state === 'new' || s.state === 'learning';
+  const again = relearnToday(s, now);
+  const learning = s.state === 'new' || s.state === 'learning' || again;
   if (g === 1) {                       // Lại → ôn như từ mới
     if (s.state === 'review') { n.lapses = (s.lapses || 0) + 1; n.ease = Math.max(1.3, s.ease - 0.2); }
     n.state = 'learning'; n.step = 0; n.ivl = 0; n.due = now + STEPS[0] * MIN;
   } else if (learning) {
-    const step = s.state === 'new' ? 0 : s.step;
+    const step = s.state === 'new' || again ? 0 : s.step;
     if (g === 2) { n.state = 'learning'; n.step = step; n.due = now + (step === 0 ? Math.round((STEPS[0] + STEPS[1]) / 2) : STEPS[step]) * MIN; }
     else if (g === 3) {
       if (step + 1 >= STEPS.length) { n.state = 'review'; n.ivl = 1; n.due = dayStart(now) + DAY; }
@@ -252,7 +260,7 @@ function answer(w, g) {
   const now = Date.now(), wasNew = w.srs.state === 'new';
   const prev = JSON.parse(JSON.stringify(w.srs));
   w.srs = schedule(w.srs, g, now);
-  w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now;
+  w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now; w.srs.v = 1;
   // Nhớ từ chưa thuộc (Lại = 1, Khó = 2): trong cùng ngày giữ mức nặng nhất, ngày sau bấm Được/Dễ thì bỏ
   const day = dayStart(now);
   if (g <= 2) { if (w.srs.hardDay !== day || g < w.srs.hard) w.srs.hard = g; w.srs.hardDay = day; }
