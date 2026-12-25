@@ -696,3 +696,4 @@ html.lang-zh .rrow .rtt{font-family:-apple-system,BlinkMacSystemFont,"Helvetica 
 .nwi .tplus{top:8px;right:8px}
 @media (max-width:640px){.nwcards .nwi{padding:42px 6px 14px}.nwcards .nwi .nww{font-size:25px}}
 .gd-s{margin-bottom:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}.gd-vi{margin-bottom:8px}.gd-s .inp{width:100%}.gd-a{margin-top:8px;font-weight:600}
+.npk{max-height:55vh;overflow:auto}.npk-c{font-weight:700;margin:10px 0 4px}.npk-i{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}.npk-i input{width:18px;height:18px;accent-color:var(--pink2)}.npk-i .grow{flex:1;min-width:0}

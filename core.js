@@ -320,11 +320,14 @@ function seededShuffle(arr, seed) {
   const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; };
   const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
 }
+// Bản tiếng Trung: Kiss chọn bộ từ để lấy từ mới (không chọn gì = lấy từ mọi bộ)
+function newPickDecks() { return LANG === 'zh' ? (ST.settings.newDecks || []).filter(id => ST.decks[id] && !ST.decks[id].del) : []; }
+function inNewPick(id) { const s = newPickDecks(); return !s.length || s.includes(id); }
 // Từ mới hôm nay: chọn ngẫu nhiên từ tất cả các ngày chưa đánh dấu xong, giữ cố định trong ngày
 function todayNewWords() {
   const t = today(); const need = limitsLeft().n;
   // Không lấy từ thẻ "Từ vựng mới" (dnew): chị sẽ chuyển các từ đó vào ngày sau
-  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done && w.deck !== 'dnew' && ST.decks[w.deck].kind !== 'idiom');
+  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done && w.deck !== 'dnew' && ST.decks[w.deck].kind !== 'idiom' && inNewPick(w.deck));
   let pick = (t.pick || []).map(id => ST.words[id]).filter(w => w && pool.includes(w));
   if (pick.length < need) {
     const more = seededShuffle(pool.filter(w => !pick.includes(w)), dayKey() + ':' + pool.length).slice(0, need - pick.length);

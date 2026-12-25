@@ -56,7 +56,8 @@ function Home() {
       </div>
       <button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>
       ${P.over ? `<button class="btn block ghost" style="margin-top:8px" onclick="today().xr=(today().xr||0)+${P.over};save();go('study/all')">📚 Hôm nay còn ${P.over} từ cần ôn, hãy ôn thêm nhé</button>` : ''}
-      <div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ${LC.unit} · đổi số lượng trong Cài đặt</div>
+      ${LANG === 'zh' ? `<button class="btn block ghost" style="margin-top:8px" onclick="NewPick.open()">🗂 Từ mới lấy từ: ${esc(newPickLabel())} · Chọn</button>` : ''}
+      ${LANG === 'zh' ? '' : `<div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ${LC.unit} · đổi số lượng trong Cài đặt</div>`}
     </div>
     ${LANG === 'ja' ? roadCard() : ''}
     <div class="overview">
@@ -761,3 +762,23 @@ window.addEventListener('keydown', e => {
     if (b && b.offsetParent && !b.disabled) return run(() => b.click());
   }
 });
+
+/* ---------- Chọn bộ từ cho "Từ mới hôm nay" (bản tiếng Trung) ---------- */
+function newPickLabel() {
+  const s = newPickDecks(); if (!s.length) return 'tất cả các bộ';
+  return s.length === 1 ? ST.decks[s[0]].name : s.length + ' bộ đã chọn';
+}
+const NewPick = {
+  open() {
+    const sel = new Set(newPickDecks()), cats = {};
+    vocabDecks().forEach(d => (cats[d.cat || 'Bộ từ khác'] = cats[d.cat || 'Bộ từ khác'] || []).push(d));
+    const left = d => wordsOf(d.id).filter(w => w.srs.state === 'new').length;
+    Modal.open(`<h3>Lấy từ mới từ bộ nào?</h3><div class="npk">${Object.entries(cats).map(([c, ds]) => `<div class="npk-c">${esc(c)}</div>${ds.filter(d => !d.done && left(d)).map(d => `<label class="npk-i"><input type="checkbox" value="${d.id}" ${sel.has(d.id) ? 'checked' : ''}><span class="grow">${esc(d.name)}</span><span class="small muted">${left(d)} từ mới</span></label>`).join('')}`).join('')}</div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn primary block grow" onclick="NewPick.save()">Lưu</button><button class="btn ghost block grow" onclick="NewPick.save(true)">Lấy từ tất cả</button></div>`);
+    document.querySelectorAll('.npk-c').forEach(h => { if (!h.nextElementSibling || h.nextElementSibling.classList.contains('npk-c')) h.remove(); });
+  },
+  save(all) {
+    ST.settings.newDecks = all ? [] : [...document.querySelectorAll('.npk input:checked')].map(x => x.value);
+    ST.settings.u = Date.now(); delete today().pick; save(); Modal.close(); route();
+  }
+};
