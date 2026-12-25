@@ -729,3 +729,30 @@ function IdiomPage() {
     <div class="section-t"><h3>Các bộ ${IDM.one} <span class="cnt">${I.length}</span></h3><button class="btn sm ghost" onclick="Importer.pick(null, null, 'idiom')">＋ Nhập thêm</button></div>
     <div class="sq-grid">${ds.map(deckCard).join('') || `<div class="empty"><div class="big">${IDM.ic}</div>Chưa có ${IDM.one}.</div>`}</div>`;
 }
+
+/* ---------- Enter = xem đáp án, Enter lần nữa = câu tiếp (mọi màn bài tập chưa tự bắt phím) ---------- */
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.defaultPrevented || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.repeat || Modal.isOpen()) return;
+  const t = e.target instanceof Element ? e.target : document.body;
+  if (t.closest('button:not(.opt),a,select,summary')) return;   // ô đáp án đã chọn vẫn cho Enter sang câu
+  const run = f => { e.preventDefault(); f(); };
+  const sec = t.closest('.rxsec');   // bài tập trong sách đọc
+  if (sec) {
+    const sample = t.matches('textarea') && t.closest('li')?.querySelector('.rxsamp');
+    const chk = t.matches('input') && sec.querySelector('.rxtool .btn.primary');
+    if (sample) run(() => { sample.open = true; });
+    else if (chk) run(() => chk.click());
+    return;
+  }
+  const g = document.getElementById('gans');   // luyện ngữ pháp: dịch câu
+  if (g && !document.querySelector('[onclick="GramPlay.next()"]')) {
+    const self = document.querySelector('[onclick="GramPlay.self(1)"]');
+    if (!self) return run(() => GramPlay.check());
+    const ans = document.querySelector('#gfb .ko')?.textContent || '';
+    return run(() => GramPlay.self(similarity(g.value, ans) >= 0.85 ? 1 : 0));
+  }
+  for (const q of ['#nextq', '#tnext', '[onclick="GramPlay.next()"]', '[onclick="TransPlay.check()"]', '[onclick="Trans.check()"]', '[onclick="Quiz.check()"]', '[onclick="KVPlay.check()"]']) {
+    const b = document.querySelector('#app ' + q) || document.querySelector(q);
+    if (b && b.offsetParent && !b.disabled) return run(() => b.click());
+  }
+});

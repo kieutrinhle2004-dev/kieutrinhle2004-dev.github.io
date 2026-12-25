@@ -329,7 +329,7 @@ function ZTPlay(src) {
   };
   const key = e => {
     if (Modal.isOpen() || !$('#zans')) return;
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ZTPlay.check(); }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ZTPlay.check(); }
     else if (e.key === 'Meta' && shown) { e.preventDefault(); ZTPlay.retry(); }
   };
   document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);

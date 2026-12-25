@@ -243,7 +243,7 @@ function KanaPlay(sc) {
     app().innerHTML = `${head}<div class="card center">
       <div class="qsub">${esc(q.sub)}</div>
       ${q.t === 'hear' ? `<button class="say" style="width:72px;height:72px;font-size:30px;margin:10px auto" onclick="TTS.speak('${q.say}')">🔊</button>` : `<div class="kq jaw ${q.big ? 'sm' : ''}">${esc(q.prompt)}</div>`}
-      ${q.t === 'type' ? `<input class="inp" id="kans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: ka, shi, tsu…" style="text-align:center;font-size:20px;max-width:260px;margin:8px auto" onkeydown="if(event.key==='Enter')kCheck(this.value)"><div><button class="btn primary" onclick="kCheck($('#kans').value)">Kiểm tra</button></div>`
+      ${q.t === 'type' ? `<input class="inp" id="kans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: ka, shi, tsu…" style="text-align:center;font-size:20px;max-width:260px;margin:8px auto" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();kCheck(this.value)}"><div><button class="btn primary" onclick="kCheck($('#kans').value)">Kiểm tra</button></div>`
         : `<div class="kopts">${q.opts.map(o => `<button class="btn kopt ${q.t === 'hear' || q.t === 'kanji' || q.t === 'read' ? 'jaw' : ''}" onclick="kCheck(this.dataset.v,this)" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
       <div id="kfb" class="kfb"></div></div>`;
     if (q.t === 'hear') setTimeout(() => TTS.speak(q.say), 200);

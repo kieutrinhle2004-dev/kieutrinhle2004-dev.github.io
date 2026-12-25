@@ -228,7 +228,7 @@ async function TransPlay(src) {
   if (!VIW.set) { await viWordsLoad(); }
   let ord = null; // { ans, pool:[{t,used}], pick:[idx] }
   const tkey = e => {
-    if (Modal.isOpen() || !$('#tfb')) return;
+    if (Modal.isOpen() || !$('#tfb') || e.defaultPrevented) return;
     if (e.key === 'Meta' && $('#tnext')) { e.preventDefault(); kind === 'order' ? (ord && TransPlay.oretry && TransPlay.oretry()) : TransPlay.retry(); }
     else if (e.key === 'Enter' && $('#tnext') && document.activeElement && document.activeElement.id !== 'tans' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); $('#tnext').click(); }
   };
@@ -257,7 +257,7 @@ async function TransPlay(src) {
         <div id="tfb" style="margin-top:12px"></div></div>`;
     const ta = $('#tans');
     if (ta) { ta.focus({ preventScroll: true });
-      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#tnext') ? $('#tnext').click() : TransPlay.check(); } }); }
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#tnext') ? $('#tnext').click() : TransPlay.check(); } }); }
     else TransPlay.odraw();
     $('#tvi').addEventListener('click', async e => {
       const w = e.target.closest('.tw'); if (!w || !TR.look) return;
@@ -299,7 +299,7 @@ async function TransPlay(src) {
     if ($('#tnext')) return;
     const it = items[i];
     if (kind === 'order') return TransPlay.ocheck(it);
-    const mine = $('#tans').value.trim(); if (!mine) return toast('Chị gõ câu trả lời trước nhé');
+    const mine = $('#tans').value.trim();   // ô trống vẫn xem được đáp án
     const noSp = t => t.replace(/(^|\s)(A|B|가|나)\s*:\s*/g, '$1');
     const sim = Math.max(...trAlts(it.ko).map(a => similarity(noSp(mine), noSp(a)))); const auto = sim >= 0.9;
     $('#tbtns').style.display = 'none'; $('#tans').readOnly = true; $('#tans').style.borderColor = auto ? 'var(--green)' : 'var(--red)';
