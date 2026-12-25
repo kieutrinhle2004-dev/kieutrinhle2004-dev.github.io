@@ -216,6 +216,51 @@ async function restore(inp) {
 }
 
 /* ---------- Đồng bộ qua tài khoản Google (Firebase) ---------- */
+/* Máy chủ đồng bộ không nhận mảng lồng mảng, mỗi phần tối đa 1MB, mỗi lần gửi tối đa 10MB */
+const SyncPack = {
+  MAX: 700000,
+  enc(v) {
+    if (Array.isArray(v)) return v.map(x => Array.isArray(x) ? { _arr: this.enc(x) } : this.enc(x));
+    if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) if (k !== '') o[k] = this.enc(x); return o; }
+    return v;
+  },
+  dec(v) {
+    if (Array.isArray(v)) return v.map(x => this.dec(x));
+    if (v && typeof v === 'object') { if (Array.isArray(v._arr)) return this.dec(v._arr); const o = {}; for (const [k, x] of Object.entries(v)) o[k] = this.dec(x); return o; }
+    return v;
+  },
+  size: v => new TextEncoder().encode(JSON.stringify(v)).length,
+  // phần quá lớn → chia thành k, k_1, k_2…
+  split(P) {
+    const out = {};
+    for (const [k, v] of Object.entries(P)) {
+      if (!v.items || this.size(v) <= this.MAX) { out[k] = v; continue; }
+      let i = 0, n = 0, cur = {};
+      const flush = () => { out[i ? k + '_' + i : k] = { items: cur }; i++; cur = {}; n = 0; };
+      for (const [id, it] of Object.entries(v.items)) { const z = this.size(it) + id.length + 8; if (n && n + z > this.MAX) flush(); cur[id] = it; n += z; }
+      flush();
+    }
+    return out;
+  },
+  // gộp các mảnh lại, mục nào mới hơn thì giữ
+  join(P) {
+    const out = {};
+    for (const [key, raw] of Object.entries(P)) {
+      const k = key.replace(/_\d+$/, ''), v = this.dec(raw);
+      if (!v.items) { out[k] = v; continue; }
+      const t = out[k] || (out[k] = { items: {} });
+      for (const [id, it] of Object.entries(v.items)) if (!t.items[id] || (it.u || 0) > (t.items[id].u || 0)) t.items[id] = it;
+    }
+    return out;
+  },
+  batches(P) {
+    const out = []; let cur = {}, n = 0;
+    for (const [k, v] of Object.entries(P)) { const z = this.size(v); if (n && n + z > 4e6) { out.push(cur); cur = {}; n = 0; } cur[k] = v; n += z; }
+    if (n) out.push(cur);
+    return out;
+  }
+};
+
 const Sync = {
   mod: null, user: null, busy: false, last: 0, hashes: {}, err: '', timer: null,
   enabled() { return !!(self.FIREBASE_CONFIG && self.FIREBASE_CONFIG.apiKey); },
@@ -281,14 +326,17 @@ const Sync = {
     if (!this.user || this.busy || !navigator.onLine) return;
     this.busy = true; this.err = ''; this.refreshBox();
     try {
-      const all = await this.mod.pull(this.user.uid), remote = {};
-      for (const [k, v] of Object.entries(all)) { if (LC.part ? k.startsWith(LC.part) : !k.includes('~')) remote[k.slice(LC.part.length)] = v; }
-      const firstEver = !Object.keys(remote).length;
-      let changed = this.merge(remote);
+      const all = await this.mod.pull(this.user.uid), raw = {};
+      for (const [k, v] of Object.entries(all)) { if (LC.part ? k.startsWith(LC.part) : !k.includes('~')) raw[k.slice(LC.part.length)] = v; }
+      const firstEver = !Object.keys(raw).length;
+      let changed = this.merge(SyncPack.join(raw));
       if (dedupeDecks() | repairState()) changed = true;
-      const loc = this.parts(), push = {};
-      for (const [k, v] of Object.entries(loc)) { const s = JSON.stringify(v); if (firstEver || s !== JSON.stringify(remote[k] || null)) push[k] = v; }
-      if (Object.keys(push).length) await this.mod.push(this.user.uid, Object.fromEntries(Object.entries(push).map(([k, v]) => [LC.part + k, v])));
+      const enc = {}; for (const [k, v] of Object.entries(this.parts())) enc[k] = SyncPack.enc(v);
+      const loc = SyncPack.split(enc), push = {};
+      // so sánh không phụ thuộc thứ tự khoá, để không gửi lại phần không đổi
+      const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => a[0] < b[0] ? -1 : 1)) : v);
+      for (const [k, v] of Object.entries(loc)) if (firstEver || canon(v) !== canon(raw[k] || null)) push[LC.part + k] = v;
+      for (const group of SyncPack.batches(push)) await this.mod.push(this.user.uid, group);
       this.last = Date.now();
       if (changed) { save({ noSync: true }); if (!document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
     } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }
