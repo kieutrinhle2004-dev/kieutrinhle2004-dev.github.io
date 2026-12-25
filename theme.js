@@ -30,6 +30,8 @@
   const themeId = () => THEMES.some(t => t[0] === pref().theme) ? pref().theme : THEMES[0][0];
   const modeId = () => MODES.some(m => m[0] === pref().mode) ? pref().mode : 'light';
   const isDark = () => modeId() === 'dark' || (modeId() === 'auto' && !!(sys && sys.matches));
+  const MENUS = [['left', 'Bên trái'], ['top', 'Phía trên']];
+  const menuId = () => pref().menu === 'top' ? 'top' : 'left';
   const on = () => themeId() !== 'classic';
   const art = name => `art/${themeId()}-${name}.svg`;
   const heroArt = (id = themeId()) => `art/${id}-${isDark() ? 'd' : 'l'}.svg`;
@@ -40,8 +42,9 @@
   const zk = typeof ZT_KIND === 'undefined' ? [] : Object.values(ZT_KIND).map(k => ({ k, ic: k[0] }));
   let shown = '', brand0 = null;
   function apply() {
-    const id = themeId(), th = on(), dk = th && isDark(), k = id + dk;
-    if (typeof ST !== 'undefined' && ST) try { localStorage.setItem(KEY, JSON.stringify({ theme: id, mode: modeId() })); } catch (e) { }
+    const id = themeId(), th = on(), dk = th && isDark(), k = id + dk + menuId();
+    root.classList.toggle('mtop', th && menuId() === 'top');
+    if (typeof ST !== 'undefined' && ST) try { localStorage.setItem(KEY, JSON.stringify({ theme: id, mode: modeId(), menu: menuId() })); } catch (e) { }
     if (k === shown) return; shown = k;
     THEMES.forEach(t => root.classList.toggle('th-' + t[0], th && t[0] === id));
     root.classList.toggle('th', th); root.classList.toggle('dk', dk);
@@ -219,10 +222,10 @@
     const head = document.querySelector('#app header.top'); if (!head) return;
     head.insertAdjacentHTML('afterend', `<div class="section-t"><h3>Giao diện</h3></div><div class="card th-pick">
       <div class="th-list">${THEMES.map(([k, n]) => `<button class="${k === themeId() ? 'on' : ''}" data-theme="${k}">${k === 'classic' ? '<span class="classic"></span>' : `<span class="${INFO[k].round ? 'round' : ''}" style="background-image:url(${heroArt(k)})"></span>`}<b>${n}</b></button>`).join('')}</div>
-      ${on() ? `<div class="switch"><span>Nền</span><div class="th-seg">${MODES.map(([k, n]) => `<button class="${k === modeId() ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div></div>` : ''}</div>`);
+      ${on() ? `<div class="switch"><span>Nền</span><div class="th-seg">${MODES.map(([k, n]) => `<button class="${k === modeId() ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div></div><div class="switch th-menu"><span>Thanh menu</span><div class="th-seg">${MENUS.map(([k, n]) => `<button class="${k === menuId() ? 'on' : ''}" data-menu="${k}">${n}</button>`).join('')}</div></div>` : ''}</div>`);
     document.querySelector('#app .th-pick').addEventListener('click', e => {
-      const b = e.target.closest('[data-theme],[data-mode]'); if (!b) return;
-      if (b.dataset.theme) setS('theme', b.dataset.theme); else setS('mode', b.dataset.mode);
+      const b = e.target.closest('[data-theme],[data-mode],[data-menu]'); if (!b) return;
+      if (b.dataset.theme) setS('theme', b.dataset.theme); else if (b.dataset.menu) setS('menu', b.dataset.menu); else setS('mode', b.dataset.mode);
       const y = window.scrollY; apply(); Settings(); window.scrollTo(0, y);
     });
   };
