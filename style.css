@@ -803,3 +803,7 @@ html.lang-zh .face .ex .k{font-size:25px}
 
 /* Chữ Trung trong web tiếng Hàn dùng phông tiếng Trung, không dùng phông Hàn */
 .face .zh{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+
+/* Khung tra từ: bộ đang chứa từ + bỏ/thêm Từ vựng mới */
+.vbox{margin-top:8px}
+.vb-in{color:#3f8a55;font-size:14px;line-height:1.5;margin-bottom:8px}

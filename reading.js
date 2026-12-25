@@ -14,9 +14,33 @@ function withNw(r) { return (ST.wdraft || {})['nw:' + r.id] ? { ...r, nw: nwOf(r
 function nwPut(id, e) { ST.wdraft = ST.wdraft || {}; ST.wdraft['nw:' + id] = { ...e, u: Date.now() }; }
 // Đang ở trang một bài đọc thì trả về id bài
 function artId() { const m = location.hash.match(/^#\/?(?:zread|readart)\/([^/]+)/); return m && readById(m[1]) ? m[1] : ''; }
+// Khung tra từ: từ đang nằm ở bộ nào, bỏ / thêm lại vào Từ vựng mới
+const VBox = {
+  src: null, keys: [],
+  matches() { const k = new Set(this.keys); return allWords().filter(w => k.has(w.word.toLowerCase())); },
+  html() {
+    const list = this.matches(); if (list.length) this.src = list.find(w => w.deck !== NEW_DECK) || list[0];
+    const inNew = list.some(w => w.deck === NEW_DECK);
+    const names = [...new Set(list.map(w => ST.decks[w.deck].name))];
+    return `<div class="vbox">${list.length ? `<div class="vb-in">✓ Có trong bộ: <b>${names.map(esc).join(' · ')}</b><div>${esc(this.src.vi)}</div></div>` : ''}
+      <button class="btn sm block ${inNew ? 'ghost' : 'primary'}" onclick="event.stopPropagation();VBox.toggle(this)">${inNew ? '✕ Bỏ khỏi Từ vựng mới' : '＋ Thêm vào Từ vựng mới'}</button></div>`;
+  },
+  toggle(btn) {
+    const old = this.matches().filter(w => w.deck === NEW_DECK), x = this.src;
+    if (old.length) { old.forEach(w => { w.del = true; touch(w); }); toast('Đã bỏ “' + x.word + '” khỏi Từ vựng mới'); }
+    else {
+      const d = newDeck(), w = makeWord(d.id, { word: x.word, vi: x.vi, zh: x.zh, en: x.en, ex: x.ex, form: x.form, compounds: x.compounds, topik: x.topik, py: x.py, ipa: x.ipa, hv: x.hv, kana: x.kana }, wordsOf(d.id).length);
+      ST.words[w.id] = w; touch(d); toast('Đã thêm “' + x.word + '” vào Từ vựng mới');
+    }
+    save(); btn.closest('.vbox').outerHTML = this.html();
+  }
+};
 function artBtn(w, mine, newBtn) {
-  const id = artId(); if (!id) return mine ? `<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng: ${esc(mine.vi)}</div>` : newBtn;
-  return (readById(id).nw || []).some(x => x.w === w) ? '<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng bài này</div>' : '<button class="btn sm primary block" style="margin-top:10px" data-art="1">＋ Thêm vào từ vựng bài này</button>';
+  VBox.keys = [w, mine && mine.word].filter(Boolean).map(x => x.toLowerCase()); VBox.src = null;
+  const found = VBox.matches(), id = artId();
+  if (!id) return found.length ? VBox.html() : newBtn;
+  const box = found.some(x => x.deck === NEW_DECK) ? VBox.html() : found.length ? `<div class="vbox"><div class="vb-in">✓ Có trong bộ: <b>${[...new Set(found.map(x => ST.decks[x.deck].name))].map(esc).join(' · ')}</b><div>${esc(found[0].vi)}</div></div></div>` : '';
+  return box + ((readById(id).nw || []).some(x => x.w === w) ? '<div class="small" style="margin-top:6px;color:#3f8a55">✓ Đã có trong từ vựng bài này</div>' : '<button class="btn sm primary block" style="margin-top:10px" data-art="1">＋ Thêm vào từ vựng bài này</button>');
 }
 function artAdd(id, word, vi) {
   const e = nwEdit(id), base = ((ST.readings || {})[id] || RLIB().find(r => r.id === id) || {}).nw || [];
