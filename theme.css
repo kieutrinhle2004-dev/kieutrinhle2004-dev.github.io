@@ -206,3 +206,13 @@ html.th-hanok.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);borde
 html.th-hanok.lang-ko #app :is(.gsq,.rsq) .gt,html.th-hanok.lang-ko #app .rsq .rno{color:var(--pink2)}
 html.th-hanok.lang-ko #app .rsq::before{display:none}
 html.th-hanok.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#66738c}
+/* --- lưới thành ngữ tiếng Trung: ô rộng, chữ vừa, đủ nghĩa --- */
+html.th #app .sq-grid.words.wm-idiom:not(.wm-list):not(.wm-big){grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+html.th #app .wm-idiom:not(.wm-big) .wsq{aspect-ratio:auto;justify-content:flex-start;overflow:visible;gap:8px;padding:20px 16px 18px;border:1px solid var(--line)}
+html.th #app .wm-idiom:not(.wm-list):not(.wm-big) .wsq .w{font-size:32px;line-height:1.35;text-wrap:balance}
+html.th #app .wm-idiom .wsq .m{display:block;overflow:visible;-webkit-line-clamp:unset;font-size:15px;line-height:1.45}
+html.th #app .wm-idiom .wsq .m small{display:block;font-size:13.5px;color:var(--muted)}
+html.th #app .wm-idiom .wsq .m b{display:block;font-weight:500;font-size:15.5px;color:var(--text);margin-top:6px;padding-top:7px;border-top:1px solid var(--line)}
+html.th #app .wm-idiom.wm-list .wsq{align-items:center}
+html.th #app .wm-idiom.wm-list .wsq .m{flex:1}
+html.th #app .wm-idiom.wm-list .wsq .m b{border:0;margin:0;padding:0}

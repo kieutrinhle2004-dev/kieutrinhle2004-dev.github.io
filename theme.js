@@ -80,6 +80,16 @@
   function plain() {
     if (!on()) return;
     document.querySelectorAll('#app .mode .i').forEach((e, i) => { if (e.textContent !== MODECH[i % 4]) e.textContent = MODECH[i % 4]; });
+    // lưới thành ngữ (đa số từ dài): ô rộng, hiện đủ nghĩa; tách âm Hán Việt và nghĩa thành hai dòng
+    if (LANG === 'zh') document.querySelectorAll('#app .sq-grid.words').forEach(g => {
+      const W = [...g.querySelectorAll('.wsq .w')]; if (!W.length || W.filter(e => e.textContent.length >= 4).length * 2 <= W.length) return;
+      if (!g.classList.contains('wm-idiom')) g.classList.add('wm-idiom');
+      g.querySelectorAll('.wsq .m').forEach(m => {
+        const i = m.textContent.indexOf(' — '); if (m.firstElementChild || i < 0) return;
+        const a = document.createElement('small'), b = document.createElement('b');
+        a.textContent = m.textContent.slice(0, i); b.textContent = m.textContent.slice(i + 3); m.replaceChildren(a, b);
+      });
+    });
     // chỉ bỏ hình khi nút còn chữ
     document.querySelectorAll('#app .btn, #app .empty .big, #app .switch b, #app b.th-nostk, #app .card > b').forEach(b => {
       if (!strip(b.textContent).trim()) return;
