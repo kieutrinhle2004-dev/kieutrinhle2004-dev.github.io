@@ -33,6 +33,7 @@ function zrDropDeck(id) {
 function zrMkDeck(id, quiet) {
   const r = readById(id); const did = 'dk' + id; const rows = zrDeckRows(r);
   const cur = ST.decks[did];
+  if (cur) for (const w of wordsOf(did)) if (w.ex.some(e => e.vi)) rows.forEach(r => { if (r.word === w.word) r.ex = []; });   // chị đã bổ sung ví dụ có dịch thì giữ
   if (cur && !cur.del) mergeDeck(did, rows);
   else if (cur) { cur.del = false; touch(cur); mergeDeck(did, rows); }
   else { const d = addDeck((r.no ? 'Bài ' + r.no + ' ' : '') + r.title, rows, true, did); d.cat = r.tag || 'Từ vựng bài đọc'; touch(d); }
