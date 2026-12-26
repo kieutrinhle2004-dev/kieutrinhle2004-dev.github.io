@@ -265,7 +265,9 @@ async function TransPlay(src) {
       $$('.tw.on').forEach(x => x.classList.remove('on')); w.classList.add('on');
       const word = w.textContent.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ''); if (!word) return;
       const pop = $('#tpop'); pop.hidden = false; pop.innerHTML = `<b>${esc(word)}</b> → <span class="ko" id="tpk">…</span> <button class="iconbtn sm" onclick="TransPlay.closePop()">✕</button>`;
-      const k = await trKo(word).catch(() => '(cần mạng)'); if ($('#tpk')) $('#tpk').textContent = k;
+      const got = await KoLemma.match(word, items[i].ko).catch(() => null);
+      if (!w.classList.contains('on') || !$('#tpk')) return;
+      $('#tpk').textContent = got === null ? '(cần mạng)' : got.length ? got.join(' · ') : 'không có từ riêng trong đáp án';
     });
   };
   TransPlay.closePop = () => { const p = $('#tpop'); if (p) p.hidden = true; $$('.tw.on').forEach(x => x.classList.remove('on')); };
@@ -293,8 +295,8 @@ async function TransPlay(src) {
     ta.readOnly = false; ta.value = ''; ta.style.borderColor = ''; $('#tfb').innerHTML = ''; $('#tbtns').style.display = ''; items[i].retry = true; ta.focus();
   };
   TransPlay.hint = () => {
-    const it = items[i]; const toks = [...new Set(it.ko.replace(/[.,?!"“”~]/g, ' ').split(/\s+/).filter(Boolean))];
-    $('#thint').innerHTML = `<div class="small muted" style="margin:8px 0 4px">Các từ trong đáp án (đã xáo trộn):</div>${shuffle(toks).map(t => `<span class="hchip ko">${esc(t)}</span>`).join('')}`;
+    const it = items[i]; const toks = KoLemma.words(it.ko);
+    $('#thint').innerHTML = `<div class="small muted" style="margin:8px 0 4px">Các từ trong đáp án, dạng nguyên thể (đã xáo trộn):</div>${shuffle(toks).map(t => `<span class="hchip ko">${esc(t)}</span>`).join('')}`;
   };
   TransPlay.check = () => {
     if ($('#tnext')) return;
@@ -357,6 +359,80 @@ async function TransPlay(src) {
   render();
 }
 const TKCACHE = (() => { try { return JSON.parse(localStorage.getItem('tk-cache') || '{}'); } catch (e) { return {}; } })();
+/* ---------- Tra nghĩa theo đáp án: đưa từ trong câu tiếng Hàn về dạng nguyên thể ---------- */
+const KoLemma = {
+  PART: ['에서는', '에게서', '에서', '에게', '한테', '께서', '까지', '부터', '처럼', '보다', '으로', '이랑', '하고', '이나', '에는', '밖에', '마다', '와', '과', '랑', '은', '는', '이', '가', '을', '를', '에', '도', '만', '의', '로', '나'],
+  EXTRA: ('시다 짜다 달다 하다 있다 없다 이다 아니다 가다 오다 보다 먹다 마시다 자다 살다 알다 모르다 주다 받다 사다 팔다 놀다 만들다 읽다 듣다 걷다 묻다 쓰다 서다 앉다 눕다 돕다 입다 벗다 신다 잡다 찾다 웃다 울다 타다 내리다 열다 닫다 켜다 끄다 배우다 가르치다 기다리다 만나다 보내다 쉬다 뛰다 날다 씻다 찍다 치다 춤추다 부르다 고르다 다니다 나가다 나오다 들어가다 들어오다 올라가다 내려가다 돌아가다 돌아오다 가져가다 가져오다 도와주다 말다 싶다 않다 못하다 좋다 싫다 크다 작다 많다 적다 길다 짧다 높다 낮다 비싸다 싸다 덥다 춥다 쉽다 어렵다 맵다 예쁘다 바쁘다 아프다 배고프다 기쁘다 슬프다 새롭다 가깝다 멀다 빠르다 느리다 늦다 이르다 같다 다르다 그렇다 이렇다 저렇다 어떻다 낫다 짓다 붓다 젓다 늘다 줄다 벌다 걸다 들다 일어나다 일어서다 지내다 끝나다 시작되다 잊다 잃다 남다 넘다 되다').split(' '),
+  _known: null, _pred: null,
+  known() {
+    if (!this._known) this._known = new Set([...Object.keys(self.TOPIK_LEX || {}), ...allWords().map(w => w.word), ...this.EXTRA]);
+    return this._known;
+  },
+  // các dạng biến đổi của gốc động/tính từ (so theo từng chữ cái Hàn)
+  stems(word) {
+    const s = word.slice(0, -1).normalize('NFD'), out = [s], cut = s.slice(0, -1), end = s.slice(-1), O = '\u110B';
+    if (end === '\u11AF') out.push(cut);                                   // ㄹ rụng
+    if (end === '\u11B8') out.push(cut + O + '\u116E', cut + O + '\u1169', cut + O + '\u116F', cut + O + '\u116A'); // ㅂ → 우
+    if (end === '\u11AE') out.push(cut + '\u11AF', cut + '\u11AF\u110B\u1173', cut + '\u11AF\u110B\u1165'); // ㄷ → ㄹ
+    if (end === '\u11BA') out.push(cut + O + '\u1165', cut + O + '\u1161', cut + O + '\u1173'); // ㅅ rụng
+    if (end === '\u11C2') out.push(cut, cut.slice(0, -1) + '\u1162');      // ㅎ
+    if (end === '\u1173') { out.push(cut + '\u1165', cut + '\u1161');       // ㅡ rụng
+      if (cut.endsWith('\u1105')) { const b = cut.slice(0, -1); out.push(b + '\u11AF\u1105\u1165', b + '\u11AF\u1105\u1161'); } } // 르
+    const vv = { '\u1175': '\u1167', '\u1169': '\u116A', '\u116E': '\u116F', '\u116C': '\u116B' }[end];
+    if (vv) out.push(cut + vv);                                            // 시어 → 셔, 오아 → 와
+    if (word.endsWith('하다')) out.push(cut + '\u1162');                   // 하 → 해
+    return out;
+  },
+  lemma(tok) {
+    const w = tok.replace(/[^가-힣]/g, ''); if (!w) return '';
+    const K = this.known();
+    if (K.has(w)) return w;
+    const bare = this.PART.filter(p => w.length > p.length && w.endsWith(p)).map(p => w.slice(0, -p.length));
+    const noun = bare.find(b => K.has(b)); if (noun) return noun;
+    if (!this._pred) this._pred = [...K].filter(x => x.length > 1 && x.endsWith('다') && /^[가-힣]+$/.test(x)).map(x => ({ w: x, v: this.stems(x) }));
+    const n = w.normalize('NFD'); let best = '', len = 0;
+    for (const p of this._pred) for (const v of p.v) if (n.startsWith(v)) { const sc = v.length + (v === p.v[0] ? 0.5 : 0); if (sc > len) { best = p.w; len = sc; } }
+    if (best && len >= 2) return best;
+    const h = w.search(/(합니|해요|해서|했|하고|하는|하지|하면|할|한$)/); if (h > 0) return w.slice(0, h) + '하다';
+    const g = guessBase(w); return g;
+  },
+  words(sentence) { return [...new Set(sentence.split(/[\/]/)[0].replace(/(^|\s)(A|B|가|나)\s*:/g, ' ').split(/\s+/).map(t => this.lemma(t)).filter(Boolean))]; },
+  // các nghĩa tiếng Việt của một từ: từ vựng của chị + từ điển của Google
+  async meanings(w) {
+    const mine = allWords().find(x => x.word === w); const out = mine && mine.vi ? [mine.vi] : [];
+    const K = 'lm:' + w; let g = TKCACHE[K];
+    if (!g) {
+      try {
+        const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=vi&dt=t&dt=bd&q=' + encodeURIComponent(w));
+        const j = await r.json();
+        g = [(j[0] || []).map(x => x[0]).join(''), ...(j[1] || []).flatMap(p => p[1] || [])].join(', ');
+        TKCACHE[K] = g; try { localStorage.setItem('tk-cache', JSON.stringify(TKCACHE)); } catch (e) { }
+      } catch (e) { g = ''; }
+    }
+    if (g) out.push(g);
+    return out.join(', ');
+  },
+  // cụm tiếng Việt được chạm ↔ (các) từ trong đáp án
+  async match(phrase, sentence) {
+    const syl = t => (t.toLowerCase().normalize('NFC').match(/\p{L}+/gu) || []);
+    const want = syl(phrase), list = this.words(sentence);
+    const found = await Promise.all(list.map(async (w, at) => {
+      const senses = (await this.meanings(w)).split(/[,;\/()]+/).map(syl).filter(a => a.length);
+      let hit = [], score = 0;
+      for (const s of senses) { const h = want.filter(x => s.includes(x)); const sc = h.length + h.length / s.length; if (sc > score) { hit = h; score = sc; } }
+      return { w, at, hit, score };
+    }));
+    const need = new Set(want), pick = [];
+    for (const f of found.sort((a, b) => b.score - a.score)) if (f.hit.some(x => need.has(x))) { pick.push(f); f.hit.forEach(x => need.delete(x)); }
+    if (!pick.length) {   // nghĩa không trùng chữ: so bản dịch Việt → Hàn với các từ trong đáp án
+      const k = await trKo(phrase).catch(() => '');
+      const near = list.filter(w => k && (k.includes(w) || (w.length > 1 && k.includes(w.replace(/(하다|다)$/, '')) && w.replace(/(하다|다)$/, ''))));
+      return near;
+    }
+    return pick.sort((a, b) => a.at - b.at).map(f => f.w);
+  }
+};
+
 async function trKo(w) {
   const k = w.toLowerCase(); if (TKCACHE[k]) return TKCACHE[k];
   const v = await translate(w, 'ko', 'vi'); TKCACHE[k] = v; try { localStorage.setItem('tk-cache', JSON.stringify(TKCACHE)); } catch (e) { } return v;
