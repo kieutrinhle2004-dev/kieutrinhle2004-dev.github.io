@@ -335,7 +335,8 @@ function WordPage(id) {
         <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
         <button class="btn primary" onclick="WordPage.flip()">⟲ Lật thẻ</button>
         <button class="btn" ${next ? `onclick="go('word/${next.id}')"` : 'disabled'}>${next ? esc(next.word) : ''} ›</button>
-      </div>`;
+      </div><div id="wnote"></div>`;
+    Note.mount($('#wnote'), w.word);
     swipe($('#fc'), d => { const t = d > 0 ? next : prev; if (t) go('word/' + t.id); });
   };
   WordPage.flip = () => { flipped = !flipped; $('#fc').classList.toggle('flip', flipped); };
