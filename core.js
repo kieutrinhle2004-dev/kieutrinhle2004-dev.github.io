@@ -20,7 +20,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const MIN = 60e3, DAY = 864e5;
 
 const DEFAULT_SETTINGS = {
-  newPerDay: 20, revPerDay: 200, dayStartHour: 4, eveningHour: 17,
+  newPerDay: 20, revPerDay: 200, dayStartHour: 0, eveningHour: 17,
   faces: {
     view: { front: ['word'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
     kv: { front: ['word'], back: ['word', 'vi', 'zh', 'en', 'ex', 'compounds', 'topik'] },
@@ -198,15 +198,15 @@ function guessTopik(word) {
   return 0;
 }
 
-/* ---------- Ngày học (bắt đầu lúc 4 giờ sáng như Anki) ---------- */
+/* ---------- Ngày học (bắt đầu lúc 0 giờ) ---------- */
 function dayStart(ts = Date.now()) {
-  const h = ST.settings.dayStartHour;
+  const h = 0;   // ngày mới bắt đầu lúc 0 giờ (Kiss 26/12; trước là 4 giờ sáng)
   const d = new Date(ts - h * 3600e3); d.setHours(0, 0, 0, 0);
   return d.getTime() + h * 3600e3;
 }
 function dayKey(ts = Date.now()) { const d = new Date(dayStart(ts)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function today() { const k = dayKey(); return ST.daily[k] || (ST.daily[k] = { n: 0, r: 0, t: 0, ok: 0 }); }
-function isEvening() { return new Date().getHours() >= ST.settings.eveningHour || new Date().getHours() < ST.settings.dayStartHour; }
+function isEvening() { return new Date().getHours() >= ST.settings.eveningHour || new Date().getHours() < 4; }
 
 /* ---------- SRS kiểu Anki ---------- */
 const STEPS = [1, 10];         // phút
@@ -283,7 +283,7 @@ function dueOf(s, now = Date.now()) {
   const td = dayStart(now);
   let k = 0;
   for (let d = Math.max(dayStart(Math.max(s.last || 0, s.since || 0)) + DAY, dayStart(SKIP_FROM)); d < td; d += DAY) if (!studiedOn(dayKey(d))) k++;
-  return s.due + k * DAY;
+  return dayStart(s.due) + k * DAY;   // hạn ôn tính từ 0 giờ của ngày đó (lịch cũ đặt lúc 4 giờ cũng vậy)
 }
 // Thứ tự ôn từ cũ. Nhóm ưu tiên (buổi gần nhất đứng trước): đã bấm Lại, đã bấm Khó, từ mới vừa học. Sau đó là các từ còn lại theo hạn ôn
 function prioRank(s) {

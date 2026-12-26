@@ -149,7 +149,7 @@ function kDays(t) { const d = Math.round((t - Date.now()) / 864e5); return d <= 
 function kGrade(ch, ok) {
   ST.ksrs = ST.ksrs || {}; const s = ST.ksrs[ch] || { box: 0, n: 0 };
   s.n = (s.n || 0) + 1;
-  if (ok) { s.box = Math.min(KBOX.length - 1, (s.box || 0) + 1); const d = new Date(); d.setHours(4, 0, 0, 0); s.due = KBOX[s.box] ? d.getTime() + KBOX[s.box] * 864e5 : Date.now(); }
+  if (ok) { s.box = Math.min(KBOX.length - 1, (s.box || 0) + 1); const d = new Date(); d.setHours(0, 0, 0, 0); s.due = KBOX[s.box] ? d.getTime() + KBOX[s.box] * 864e5 : Date.now(); }
   else { s.box = 0; s.due = Date.now(); }
   s.u = Date.now(); ST.ksrs[ch] = s; if (typeof logStudy === 'function') logStudy();
   save();
