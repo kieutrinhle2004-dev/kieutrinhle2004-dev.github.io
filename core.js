@@ -325,6 +325,15 @@ function seededShuffle(arr, seed) {
 // Bản tiếng Trung: Kiss chọn bộ từ để lấy từ mới (không chọn gì = lấy từ mọi bộ)
 function newPickDecks() { return LANG === 'zh' ? (ST.settings.newDecks || []).filter(id => ST.decks[id] && !ST.decks[id].del) : []; }
 function inNewPick(id) { const s = newPickDecks(); return !s.length || s.includes(id); }
+// Thành ngữ mới lấy từ bộ nào. Chưa chọn (auto): lấy từ mọi bộ, trừ khi đã chọn riêng bài từ vựng.
+// 'all' = mọi bộ; danh sách = đúng các bộ đó (rỗng = không học thành ngữ mới)
+function idiomPick() {
+  if (LANG !== 'zh') return 'all';
+  const v = ST.settings.newIdiomDecks;
+  if (Array.isArray(v)) return v.filter(id => ST.decks[id] && !ST.decks[id].del);
+  return v === 'all' || !newPickDecks().length ? 'all' : [];
+}
+function inIdiomPick(id) { const s = idiomPick(); return s === 'all' || s.includes(id); }
 // Từ mới hôm nay: chọn ngẫu nhiên từ tất cả các ngày chưa đánh dấu xong, giữ cố định trong ngày
 function todayNewWords() {
   const t = today(); const need = limitsLeft().n;
@@ -339,11 +348,11 @@ function todayNewWords() {
 }
 // Tiếng Trung: "Học hôm nay" gộp cả thành ngữ mới (số lượng theo cài đặt riêng), xen 2 từ 1 thành ngữ
 function newIdioms() {
-  return allWords().filter(w => isIdiom(w) && w.srs.state === 'new' && !ST.decks[w.deck].done)
+  return allWords().filter(w => isIdiom(w) && w.srs.state === 'new' && !ST.decks[w.deck].done && inIdiomPick(w.deck))
     .sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft());
 }
 function withIdioms(words) {
-  if (LANG !== 'zh' || newPickDecks().length) return words;   // đã chọn bài thì từ mới chỉ lấy đúng bài đó
+  if (LANG !== 'zh') return words;
   const idm = newIdioms(), out = [];
   for (let i = 0, j = 0; i < words.length || j < idm.length;) { out.push(...words.slice(i, i += 2)); if (j < idm.length) out.push(idm[j++]); }
   return out;

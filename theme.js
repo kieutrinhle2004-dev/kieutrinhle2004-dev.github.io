@@ -182,7 +182,7 @@
         <div class="th-today">${[['new', P.nw, 'từ mới'], ['lrn', P.lrn, 'đang học'], ['rev', P.rev, 'cần ôn'], ['done', P.done, 'đã ôn']].map(([k, l, n]) => `<button onclick="go('today/${k}')"><b>${l.length}</b><span>${n}</span></button>`).join('')}</div>
         <button class="th-go" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? 'Học hôm nay' : 'Hôm nay đã xong'}</button>
         ${P.over ? `<button class="th-sub" onclick="MoreRev.open(${P.over})">Còn ${P.over} từ cần ôn, ôn thêm nhé</button>` : ''}
-        ${LANG === 'zh' ? `<button class="th-sub" onclick="NewPick.open()">Từ mới lấy từ: ${esc(newPickLabel())}</button>` : ''}
+        ${LANG === 'zh' ? `<button class="th-sub" onclick="NewPick.open()">Từ mới lấy từ: ${esc(newPickLabel())}</button><button class="th-sub" onclick="NewPick.open(true)">Thành ngữ lấy từ: ${esc(idiomPickLabel())}</button>` : ''}
       </div>
     </section>
     <h3 class="th-h"><span>Lộ trình</span></h3>

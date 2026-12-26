@@ -108,7 +108,7 @@ function Home() {
       </div>
       <button class="btn primary block" onclick="go('study/all')" ${todo ? '' : 'disabled'}>${todo ? '▶ Học hôm nay' : '🎉 Hôm nay đã xong'}</button>
       ${P.over ? `<button class="btn block ghost" style="margin-top:8px" onclick="MoreRev.open(${P.over})">📚 Hôm nay còn ${P.over} từ cần ôn, hãy ôn thêm nhé</button>` : ''}
-      ${LANG === 'zh' ? `<button class="btn block ghost" style="margin-top:8px" onclick="NewPick.open()">🗂 Từ mới lấy từ: ${esc(newPickLabel())} · Chọn</button>` : ''}
+      ${LANG === 'zh' ? `<button class="btn block ghost" style="margin-top:8px" onclick="NewPick.open()">🗂 Từ mới lấy từ: ${esc(newPickLabel())} · Chọn</button><button class="btn block ghost" style="margin-top:8px" onclick="NewPick.open(true)">🗂 Thành ngữ lấy từ: ${esc(idiomPickLabel())} · Chọn</button>` : ''}
       ${LANG === 'zh' ? '' : `<div class="small muted center" style="margin-top:8px">Từ mới trộn từ các ${LC.unit} · đổi số lượng trong Cài đặt</div>`}
     </div>
     ${LANG === 'ja' ? roadCard() : ''}`;
@@ -423,7 +423,7 @@ function buildQueue(scope) {
   if (scope === 'idiom') {   // thành ngữ: giới hạn mới riêng, ôn hết các câu đến hạn
     const ws = allWords().filter(isIdiom), now = Date.now();
     return { learn: ws.filter(w => w.srs.state === 'learning'), rev: ws.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort(byRevPriority),
-      nw: ws.filter(w => w.srs.state === 'new').sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft()), cram: [] };
+      nw: ws.filter(w => w.srs.state === 'new' && inIdiomPick(w.deck)).sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft()), cram: [] };
   }
   let words;
   const evening = scope === 'evening';
@@ -465,8 +465,9 @@ function Study(scope) {
     const st = k => w => w.srs.state === k;
     // Hàng đợi đã lưu, bỏ các từ đã học ở nơi khác; từ đang học lấy lại theo trạng thái thật
     // Đổi bộ lấy từ mới giữa chừng: bỏ từ mới đã lưu của bộ khác, thêm từ của bộ vừa chọn
-    const saved = ws(S.Q.nw).filter(st('new')).filter(w => scope !== 'all' || inNewPick(w.deck));
-    Q = { learn: Q.learn, rev: Q.rev, nw: scope === 'all' && newPickDecks().length ? saved.concat(Q.nw.filter(w => !saved.includes(w))) : saved, cram: ws(S.Q.cram) };
+    const inPick = w => scope !== 'all' && scope !== 'idiom' ? true : isIdiom(w) ? inIdiomPick(w.deck) : inNewPick(w.deck);
+    const saved = ws(S.Q.nw).filter(st('new')).filter(inPick), picked = (scope === 'all' && (newPickDecks().length || idiomPick() !== 'all')) || (scope === 'idiom' && idiomPick() !== 'all');
+    Q = { learn: Q.learn, rev: Q.rev, nw: picked ? saved.concat(Q.nw.filter(w => !saved.includes(w))) : saved, cram: ws(S.Q.cram) };
     history = (S.hist || []).map(snapIn).filter(Boolean); redo = (S.redo || []).map(snapIn).filter(Boolean); newRun = S.newRun || 0;
     const c = S.cur && ST.words[S.cur];
     if (!c || c.del) return false;
@@ -835,17 +836,24 @@ function newPickLabel() {
   const s = newPickDecks(); if (!s.length) return 'tất cả các bộ';
   return s.length === 1 ? ST.decks[s[0]].name : s.length + ' bộ đã chọn';
 }
+function idiomPickLabel() {
+  const s = idiomPick(); if (s === 'all') return 'tất cả các bộ';
+  return !s.length ? 'chưa chọn' : s.length === 1 ? ST.decks[s[0]].name : s.length + ' bộ đã chọn';
+}
 const NewPick = {
-  open() {
-    const sel = new Set(newPickDecks()), cats = {};
-    vocabDecks().forEach(d => (cats[d.cat || 'Bộ từ khác'] = cats[d.cat || 'Bộ từ khác'] || []).push(d));
+  idm: false,
+  open(idm) {
+    this.idm = !!idm;
+    const p = idm ? idiomPick() : newPickDecks(), sel = new Set(p === 'all' ? [] : p), cats = {};
+    (idm ? decksSorted().filter(d => d.id !== NEW_DECK && d.kind === 'idiom') : vocabDecks()).forEach(d => (cats[d.cat || 'Bộ từ khác'] = cats[d.cat || 'Bộ từ khác'] || []).push(d));
     const left = d => wordsOf(d.id).filter(w => w.srs.state === 'new').length;
-    Modal.open(`<h3>Lấy từ mới từ bộ nào?</h3><div class="npk">${Object.entries(cats).map(([c, ds]) => `<div class="npk-c">${esc(c)}</div>${ds.filter(d => !d.done && left(d)).map(d => `<label class="npk-i"><input type="checkbox" value="${d.id}" ${sel.has(d.id) ? 'checked' : ''}><span class="grow">${esc(d.name)}</span><span class="small muted">${left(d)} từ mới</span></label>`).join('')}`).join('')}</div>
+    Modal.open(`<h3>${idm ? 'Học thành ngữ ở bộ nào?' : 'Lấy từ mới từ bộ nào?'}</h3><div class="npk">${Object.entries(cats).map(([c, ds]) => `<div class="npk-c">${esc(c)}</div>${ds.filter(d => !d.done && left(d)).map(d => `<label class="npk-i"><input type="checkbox" value="${d.id}" ${sel.has(d.id) ? 'checked' : ''}><span class="grow">${esc(d.name)}</span><span class="small muted">${left(d)} ${idm ? 'câu' : 'từ'} mới</span></label>`).join('')}`).join('')}</div>
       <div class="row" style="margin-top:12px;gap:8px"><button class="btn primary block grow" onclick="NewPick.save()">Lưu</button><button class="btn ghost block grow" onclick="NewPick.save(true)">Lấy từ tất cả</button></div>`);
     document.querySelectorAll('.npk-c').forEach(h => { if (!h.nextElementSibling || h.nextElementSibling.classList.contains('npk-c')) h.remove(); });
   },
   save(all) {
-    ST.settings.newDecks = all ? [] : [...document.querySelectorAll('.npk input:checked')].map(x => x.value);
+    const ids = [...document.querySelectorAll('.npk input:checked')].map(x => x.value);
+    if (this.idm) ST.settings.newIdiomDecks = all ? 'all' : ids; else ST.settings.newDecks = all ? [] : ids;
     ST.settings.u = Date.now(); delete today().pick; save(); Modal.close(); route();
   }
 };
