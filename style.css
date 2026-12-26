@@ -807,3 +807,6 @@ html.lang-zh .face .ex .k{font-size:25px}
 /* Khung tra từ: bộ đang chứa từ + bỏ/thêm Từ vựng mới */
 .vbox{margin-top:8px}
 .vb-in{color:#3f8a55;font-size:14px;line-height:1.5;margin-bottom:8px}
+
+.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.qnav .btn:disabled{opacity:.35}

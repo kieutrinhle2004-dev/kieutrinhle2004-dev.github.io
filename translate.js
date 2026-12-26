@@ -255,6 +255,7 @@ async function TransPlay(src) {
         : `<textarea class="inp ko" id="tans" rows="2" placeholder="Gõ câu tiếng Hàn…" style="font-size:19px;margin-top:10px"></textarea>
         <div class="row" style="gap:8px;margin-top:10px" id="tbtns"><button class="btn ghost" onclick="TransPlay.hint()">💡 Gợi ý từ vựng</button><button class="btn primary grow" onclick="TransPlay.check()">Kiểm tra</button></div>`}
         <div id="tfb" style="margin-top:12px"></div></div>`;
+    qnav(i, d => { if ($('#tnext')) commit(); if (i + d >= 0) { i += d; render(); } });
     const ta = $('#tans');
     if (ta) { ta.focus({ preventScroll: true });
       ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#tnext') ? $('#tnext').click() : TransPlay.check(); } }); }
@@ -304,11 +305,11 @@ async function TransPlay(src) {
     const sim = Math.max(...trAlts(it.ko).map(a => similarity(noSp(mine), noSp(a)))); const auto = sim >= 0.9;
     $('#tbtns').style.display = 'none'; $('#tans').readOnly = true; $('#tans').style.borderColor = auto ? 'var(--green)' : 'var(--red)';
     // Chấm tự động (giống ≥ 90% là đúng); lần viết lại không đổi kết quả lần đầu
-    if (it.again) { if (!it.retry) it.miss = !auto; } else if (!it.retry) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
+    if (it.again) { if (!it.retry && !it.graded) it.miss = !auto; } else if (!it.retry && !it.graded) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
     $('#tfb').innerHTML = `<div style="font-weight:700;color:${auto ? '#4d9a6c' : '#c35f5f'}">${auto ? '✓ Đúng rồi' : `✗ Chưa đúng · giống đáp án ${Math.round(sim * 100)}%`}${it.retry ? ' <span class="small muted">(lần viết lại, không tính điểm)</span>' : ''}</div>
       <div class="small muted" style="margin-top:8px">Đáp án sách (rê chuột hoặc chạm vào từ để tra nghĩa):</div><div class="ko tansr" data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
       ${auto && sim === 1 ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = thừa/sai, xanh = thiếu):</div><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div>`}
-      <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.retry()">✏️ Viết lại <span class="kbd">⌘</span></button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
     TTS.speak(it.ko);
   };
   TransPlay.ocheck = it => {
@@ -322,15 +323,19 @@ async function TransPlay(src) {
       ${ok ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = sai chỗ, xanh = đúng phải là):</div><div class="ko diff">${diffHtml(mine, ord.ans)}</div>`}
       ${ok || ord.retry ? `<button class="btn primary block" id="tnext" style="margin-top:12px" onclick="TransPlay.mark()">Tiếp tục</button>`
         : `<div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.oretry()">↺ Xếp lại</button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục</button></div>`}`;
-    if (it.again) { if (!ord.retry) it.miss = !ok; } else if (!ord.retry) log.push({ it, mine, sim: ok ? 1 : 0, ok: ok ? 1 : 0 });
+    if (it.again) { if (!ord.retry && !it.graded) it.miss = !ok; } else if (!ord.retry && !it.graded) log.push({ it, mine, sim: ok ? 1 : 0, ok: ok ? 1 : 0 });
     else if (ok) $('#tfb').insertAdjacentHTML('afterbegin', '<div class="small muted">(Lần xếp lại không tính điểm)</div>');
     TransPlay.odraw(); TTS.speak(ord.ans);
   };
   TransPlay.mark = ok => {
-    const cur = items[i];
-    if (!cur.again) { const l = log[log.length - 1]; if (ok !== undefined && l) l.ok = ok; if (l && l.ok) score++; cur.miss = !(l && l.ok); }
+    commit(ok); i++; render();
+  };
+  // Ghi kết quả câu đang xem (chỉ lần đầu)
+  const commit = ok => {
+    const cur = items[i]; if (cur.graded) return;
+    if (!cur.again) { const l = log.find(x => x.it === cur); if (ok !== undefined && l) l.ok = ok; if (l && l.ok) score++; cur.miss = !(l && l.ok); }
     if (cur.miss) requeue(items, i);
-    i++; render();
+    cur.graded = true;
   };
   const finish = () => {
     const total = items.filter(x => !x.again).length;

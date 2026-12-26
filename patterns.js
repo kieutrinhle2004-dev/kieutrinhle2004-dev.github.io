@@ -125,6 +125,7 @@ const PS = {
   next() { const Q = this.state(this.id).quiz; if (Q && Q.qs[Q.n] && Q.qs[Q.n].done) { Q.n++; this.paint(); } },
   redo() { const Q = this.state(this.id).quiz; Q.qs = Q.qs.filter(q => !q.right && !q.again).map(q => ({ ...q, queued: false, done: false, chosen: '', pick: q.pick && [] })); Q.n = 0; this.paint(); },
   quit() { this.state(this.id).quiz = null; this.paint(); },
+  move(d) { const Q = this.state(this.id).quiz; if (Q && Q.n + d >= 0) { Q.n += d; this.paint(); } },
   quiz() {
     const Q = this.state(this.id).quiz;
     if (!Q) return `<div class="ps-menu">${[['fill', 'Điền cấu trúc', 'Chọn cấu trúc đúng cho chỗ trống trong câu'], ['mean', 'Đoán theo cách dùng', 'Đọc giải thích, chọn cấu trúc'], ['order', 'Ghép câu', 'Chạm các từ theo đúng thứ tự']].map(([k, t, d]) => `<button onclick="PS.start('${k}')"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
@@ -143,7 +144,7 @@ const PS = {
       ${q.done ? `<div class="ps-fb ${q.right ? 'right' : 'wrong'}"><b>${q.right ? 'Đúng rồi' : 'Chưa đúng'}</b> · <b class="zhw">${esc(x.title)}</b>
         ${q.full ? `<div>${this.line(q.full)} <button class="say" data-t="${esc(q.full)}" onclick="TTS.speak(this.dataset.t)">🔊</button></div>` : ''}
         ${x.expl.map(p => `<div class="small">${this.line(p)}</div>`).join('')}</div>
-        <button class="btn primary block" onclick="PS.next()">${Q.n + 1 < Q.qs.length ? 'Câu tiếp' : 'Xem kết quả'}</button>` : ''}</div>`;
+        <button class="btn primary block" onclick="PS.next()">${Q.n + 1 < Q.qs.length ? 'Câu tiếp' : 'Xem kết quả'}</button>` : ''}</div>` + (QNav.go = d => PS.move(d), qnavHtml(Q.n));
   }
 };
 // Enter = câu tiếp

@@ -421,11 +421,12 @@ function ReadPlay(id, kind) {
         <div class="opts">${q.o.map((o, k) => `<button class="opt ko" data-k="${k}" onclick="ReadPlay.pick(${k})">${esc(o)}</button>`).join('')}</div>
         <div id="fb" style="margin-top:12px"></div></div>
       ${kind === 'qa' ? `<details class="card small" style="margin-top:10px"><summary>Xem lại bài đọc</summary><div class="ko" style="margin-top:8px;line-height:1.8">${esc(r.text)}</div></details>` : ''}`;
+    qnav(i, d => { if (i + d >= 0) { i += d; render(); } });
   };
   ReadPlay.pick = k => {
     if ($('.opt.ok,.opt.bad')) return;
     const q = qs[i]; const right = q.t === 'qa' ? q.a : q.o.indexOf(q.ans); const ok = k === right;
-    if (ok && !q.again) score++; if (!ok) requeue(qs, i);
+    if (!q.graded) { if (ok && !q.again) score++; if (!ok) requeue(qs, i); q.graded = true; }
     $$('.opt').forEach(b => { if (+b.dataset.k === right) b.classList.add('ok'); });
     if (!ok) $(`.opt[data-k="${k}"]`).classList.add('bad');
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>

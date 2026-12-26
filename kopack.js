@@ -38,11 +38,11 @@ function QuizPlay(id) {
   try {
     const p = JSON.parse(localStorage.getItem(PK));
     if (p && p.i > 0) {
-      const list = p.order ? p.order.map(([n, again]) => { const q = s.items.find(x => x.n === n); return q && (again ? { ...q, again: 1 } : { ...q }); }).filter(Boolean) : order;
+      const list = p.order ? p.order.map(([n, again, graded], k) => { const q = s.items.find(x => x.n === n); return q && { ...q, again: again || 0, graded: graded === undefined ? k < p.i : !!graded }; }).filter(Boolean) : order.map((q, k) => ({ ...q, graded: k < p.i }));
       if (p.i < list.length) { order = list; i = p.i; wrong = s.items.filter(q => p.wrong.includes(q.n)); }
     }
   } catch (e) { }
-  const keep = () => { if (!redo) localStorage.setItem(PK, JSON.stringify({ i, wrong: wrong.map(q => q.n), order: order.map(q => [q.n, q.again ? 1 : 0]) })); };
+  const keep = () => { if (!redo) localStorage.setItem(PK, JSON.stringify({ i, wrong: wrong.map(q => q.n), order: order.map(q => [q.n, q.again ? 1 : 0, q.graded ? 1 : 0]) })); };
   const render = () => {
     if (i >= order.length) return finish();
     const q = order[i]; done = false;
@@ -54,24 +54,27 @@ function QuizPlay(id) {
         <div class="opts">${q.o.map((o, k) => `<button class="opt ko" onclick="QuizPlay.pick(${k})">${k + 1}. ${esc(o)}</button>`).join('')}</div>
         <div id="qfb" style="margin-top:12px"></div></div>
       <div class="center" style="margin-top:12px">${i ? `<button class="btn ghost sm" onclick="QuizPlay.restart()">↺ Làm lại từ đầu</button>` : ''}</div>`;
+    qnav(i, d => { if (i + d >= 0) { i += d; keep(); render(); } });
   };
   QuizPlay.pick = k => {
     if (done) return; done = true; const q = order[i]; const b = $$('.opt'); const ok = k === q.a;
-    b[q.a].classList.add('ok'); if (!ok) { b[k].classList.add('bad'); if (!q.again) wrong.push(q); requeue(order, i); }
+    b[q.a].classList.add('ok'); if (!ok) b[k].classList.add('bad');
+    if (!q.graded) { if (!ok) { if (!q.again) wrong.push(q); requeue(order, i); } q.graded = true; keep(); }
     TTS.speak(q.q.replace(/\(\s*\)/, q.o[q.a]).replace(/을\/를|이\/가|은\/는|\(.?\)/g, ''));
     $('#qfb').innerHTML = `<button class="btn primary block" id="qnext" onclick="QuizPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
   };
   QuizPlay.next = () => { i++; keep(); render(); };
-  QuizPlay.restart = () => { localStorage.removeItem(PK); order = order.filter(q => !q.again); order.forEach(q => q.queued = false); i = 0; wrong = []; render(); };
+  QuizPlay.restart = () => { localStorage.removeItem(PK); order = order.filter(q => !q.again); order.forEach(q => { q.queued = false; q.graded = false; }); i = 0; wrong = []; render(); };
   const finish = () => {
     const total = order.filter(x => !x.again).length;
-    const pct = Math.round((total - wrong.length) / total * 100);
+    const good = Math.max(0, order.filter(x => !x.again && x.graded).length - wrong.length);
+    const pct = Math.round(good / total * 100);
     if (!redo) { ST.tstat = ST.tstat || {}; const st = trStat('qz:' + id); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat['qz:' + id] = st; save(); localStorage.removeItem(PK); }
     const bad = wrong;
-    app().innerHTML = `${topBar('Kết quả', 'quiz')}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${total - bad.length}/${total} câu đúng</h2>
+    app().innerHTML = `${topBar('Kết quả', 'quiz')}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${good}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center;margin-top:14px;gap:8px">${bad.length ? `<button class="btn primary" onclick="QuizPlay.redo()">Làm lại ${bad.length} câu sai</button>` : ''}<button class="btn" onclick="route()">Làm lại cả bộ</button><button class="btn ghost" onclick="go('quiz')">Quay lại</button></div></div>
       ${bad.length ? `<div class="section-t"><h3>Câu sai <span class="cnt">${bad.length}</span></h3></div><div class="wlist">${bad.map(q => `<div class="witem" style="display:block"><div class="ko" style="white-space:normal">${q.n}. ${esc(q.q)}</div><div class="ko" style="font-weight:700;margin-top:4px">${esc(q.o[q.a])}</div></div>`).join('')}</div>` : ''}`;
-    QuizPlay.redo = () => { order = shuffle(bad).map(q => ({ ...q, again: 0, queued: false })); i = 0; wrong = []; redo = true; render(); };
+    QuizPlay.redo = () => { order = shuffle(bad).map(q => ({ ...q, again: 0, queued: false, graded: false })); i = 0; wrong = []; redo = true; render(); };
   };
   const key = e => {
     if (Modal.isOpen()) return;
@@ -133,7 +136,7 @@ function KVPlay(id) {
   try {
     const p = JSON.parse(localStorage.getItem(PK));
     if (p && p.i > 0) {
-      const saved = p.order ? p.order.map(([k, again]) => s.items[k] && { ...s.items[k], k, again }).filter(Boolean) : list;
+      const saved = p.order ? p.order.map(([k, again, graded], j) => s.items[k] && { ...s.items[k], k, again, graded: graded === undefined ? j < p.i : !!graded }).filter(Boolean) : list;
       if (p.i < saved.length) { list = saved; i = p.i; score = p.score; }
     }
   } catch (e) { }
@@ -150,6 +153,7 @@ function KVPlay(id) {
         <button class="btn primary block" style="margin-top:10px" id="kvbtn" onclick="KVPlay.check()">Xem đáp án <span class="kbd">Enter</span></button>
         <div id="kvfb" style="margin-top:12px"></div></div>
       <div class="center" style="margin-top:12px">${i ? `<button class="btn ghost sm" onclick="KVPlay.restart()">↺ Làm lại từ đầu</button>` : ''}</div>`;
+    qnav(i, move);
     const ta = $('#kvans'); ta.focus({ preventScroll: true });
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.stopPropagation(); done ? KVPlay.next() : KVPlay.check(); } };
   };
@@ -163,7 +167,10 @@ function KVPlay(id) {
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="KVPlay.retry()">✏️ Viết lại</button><button class="btn primary grow" id="kvnext" onclick="KVPlay.next()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
   };
   KVPlay.retry = () => { done = false; const ta = $('#kvans'); ta.readOnly = false; ta.value = ''; ta.focus(); $('#kvfb').innerHTML = ''; $('#kvbtn').style.display = ''; };
-  KVPlay.next = () => { const cur = list[i]; if (KVPlay.ok && !cur.again) score++; if (cur.miss) requeue(list, i); KVPlay.ok = false; i++; localStorage.setItem(PK, JSON.stringify({ i, score, order: list.map(x => [x.k, x.again ? 1 : 0]) })); render(); };
+  const keep = () => localStorage.setItem(PK, JSON.stringify({ i, score, order: list.map(x => [x.k, x.again ? 1 : 0, x.graded ? 1 : 0]) }));
+  const commit = () => { const cur = list[i]; if (!done || cur.graded) return; if (KVPlay.ok && !cur.again) score++; if (cur.miss) requeue(list, i); cur.graded = true; };
+  const move = d => { commit(); if (i + d < 0) return; KVPlay.ok = false; i += d; keep(); render(); };
+  KVPlay.next = () => move(1);
   KVPlay.restart = () => { localStorage.removeItem(PK); list = fresh(); i = 0; score = 0; render(); };
   const finish = () => {
     const pct = Math.round(score / s.items.length * 100);

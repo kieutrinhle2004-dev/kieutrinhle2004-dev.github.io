@@ -182,6 +182,7 @@ function GramPlay(scope) {
         : q.t === 'type' ? `<textarea class="inp ko" id="gans" style="margin-top:12px;font-size:17px" placeholder="Gõ câu ${LC.name}…"></textarea><button class="btn primary block" style="margin-top:10px" onclick="GramPlay.check()">Xem đáp án</button>`
         : `<div class="opts">${q.opts.map(o => `<button class="opt ko" data-v="${esc(o)}" onclick="GramPlay.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="gfb" style="margin-top:12px"></div></div>`;
+    qnav(i, d => { if (i + d >= 0) { i += d; render(); } });
     $('#gin')?.focus({ preventScroll: true });
   }
   GramPlay.input = () => {
@@ -193,11 +194,13 @@ function GramPlay(scope) {
     if (q.full) TTS.speak(q.full);
   };
   function fb(ok, extra = '') {
-    const q = Q[i]; if (!ok) requeue(Q, i);
-    if (!q.again) { if (ok) score++; const r = res[q.g.id] = res[q.g.id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++; }
+    const q = Q[i];
+    if (!q.graded) { if (!ok) requeue(Q, i); if (!q.again) { if (ok) score++; const r = res[q.g.id] = res[q.g.id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++; } q.graded = true; }
+    const typed = $('#gin') || $('#gans'); if (typed) typed.readOnly = true;
     $('#gfb').innerHTML = `${extra}<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="small" style="margin-top:4px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)}</div>
-      <button class="btn primary block" style="margin-top:12px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
+      ${!ok && typed ? '<button class="btn block" style="margin-top:12px" onclick="GramPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>' : ''}
+      <button class="btn primary block" style="margin-top:${!ok && typed ? 8 : 12}px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
   }
   GramPlay.pick = el => {
     if ($('.opt.ok,.opt.bad')) return;
@@ -215,6 +218,7 @@ function GramPlay(scope) {
   };
   GramPlay.self = ok => { fb(!!ok); };
   GramPlay.next = () => { i++; render(); };
+  GramPlay.retry = () => { const el = $('#gin') || $('#gans'); el.readOnly = false; el.value = ''; el.style.borderColor = ''; $('#gfb').innerHTML = ''; if ($('#gchk')) $('#gchk').style.display = ''; el.focus(); };
   function finish() {
     const total = Q.filter(x => !x.again).length;
     ST.gstat = ST.gstat || {};
@@ -327,10 +331,11 @@ function GramDiff(lv, id) {
         <div class="qprompt s ko">${esc(q.q).replace('( )', '<span class="blank">＿＿＿</span>')}</div>
         <div class="opts">${q.o.map((o, k) => `<button class="opt ko" data-k="${k}" onclick="GramDiff.pick(${k})">${esc(o)}</button>`).join('')}</div>
         <div id="gfb" style="margin-top:12px"></div></div>`;
+    qnav(i, d => { if (i + d >= 0) { i += d; render(); } });
   };
   GramDiff.pick = k => {
     if ($('.opt.ok,.opt.bad')) return;
-    const q = Q[i]; const ok = k === q.a; if (ok && !q.again) score++; if (!ok) requeue(Q, i);
+    const q = Q[i]; const ok = k === q.a; if (!q.graded) { if (ok && !q.again) score++; if (!ok) requeue(Q, i); q.graded = true; }
     $$('.opt').forEach(b => { if (+b.dataset.k === q.a) b.classList.add('ok'); });
     if (!ok) $(`.opt[data-k="${k}"]`).classList.add('bad');
     const full = q.q.replace('( )', q.o[q.a]).replace(/^A: .*? B: /, '');

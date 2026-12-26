@@ -232,36 +232,38 @@ function KanaPlay(sc) {
     if (q.t === 'match') {
       const L = shuffle(q.set), R = shuffle(q.set);
       app().innerHTML = `${head}<div class="card"><div class="qsub center">Nối chữ với cách đọc</div><div class="kmatch"><div>${L.map(x => `<button class="btn kml jaw" data-c="${esc(x.ch)}" onclick="kMatch(this,0)">${esc(x.ch)}</button>`).join('')}</div><div>${R.map(x => `<button class="btn kmr" data-c="${esc(x.ch)}" onclick="kMatch(this,1)">${esc(x.type === 'j' ? x.k.hv : x.ro)}</button>`).join('')}</div></div></div>`;
-      S.m = { sel: null, ok: 0, err: 0 }; return;
+      S.m = { sel: null, ok: 0, err: 0 }; qnav(S.i, goK); return;
     }
     app().innerHTML = `${head}<div class="card center">
       <div class="qsub">${esc(q.sub)}</div>
       ${q.t === 'hear' ? `<button class="say" style="width:72px;height:72px;font-size:30px;margin:10px auto" onclick="TTS.speak('${q.say}')">🔊</button>` : `<div class="kq jaw ${q.big ? 'sm' : ''}">${esc(q.prompt)}</div>`}
-      ${q.t === 'type' ? `<input class="inp" id="kans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: ka, shi, tsu…" style="text-align:center;font-size:20px;max-width:260px;margin:8px auto" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();kCheck(this.value)}"><div><button class="btn primary" onclick="kCheck($('#kans').value)">Kiểm tra</button></div>`
+      ${q.t === 'type' ? `<input class="inp" id="kans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: ka, shi, tsu…" style="text-align:center;font-size:20px;max-width:260px;margin:8px auto" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();document.querySelector('#kfb button')?kNext():kCheck(this.value)}"><div><button class="btn primary" onclick="kCheck($('#kans').value)">Kiểm tra</button></div>`
         : `<div class="kopts">${q.opts.map(o => `<button class="btn kopt ${q.t === 'hear' || q.t === 'kanji' || q.t === 'read' ? 'jaw' : ''}" onclick="kCheck(this.dataset.v,this)" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
       <div id="kfb" class="kfb"></div></div>`;
+    qnav(S.i, goK);
     if (q.t === 'hear') setTimeout(() => TTS.speak(q.say), 200);
     const inp = $('#kans'); if (inp) inp.focus();
   };
+  function goK(d) { if (S.i + d >= 0) { S.i += d; draw(); } }
   window.kCheck = (v, btn) => {
     if (S.done) return; const q = Q[S.i]; S.done = true;
     const ok = q.t === 'type' ? (norm(v) === norm(q.ans) || (q.ans === 'wo' && norm(v) === 'o') || (q.ans === 'ji' && norm(v) === 'zi') || (q.ans === 'zu' && norm(v) === 'du') || (q.ans === 'shi' && norm(v) === 'si') || (q.ans === 'chi' && norm(v) === 'ti') || (q.ans === 'tsu' && norm(v) === 'tu') || (q.ans === 'fu' && norm(v) === 'hu')) : v === q.ans;
-    if (!ok) requeue(Q, S.i);
-    if (!q.again) { if (ok) S.score++; else S.wrong.push(q.it.ch); }
-    kGrade(q.it.ch, ok);
+    if (!q.graded) { if (!ok) requeue(Q, S.i); if (!q.again) { if (ok) S.score++; else S.wrong.push(q.it.ch); } kGrade(q.it.ch, ok); q.graded = true; }
+    const inp = $('#kans'); if (inp) inp.readOnly = true;
     $$('.kopt').forEach(b => { if (b.dataset.v === q.ans) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
     const it = q.it;
-    $('#kfb').innerHTML = `<div class="${ok ? 'okc' : 'badc'}">${ok ? '✓ Đúng rồi!' : '✗ Đáp án: ' + esc(q.ans)}</div><div class="jaw" style="font-size:18px;margin-top:4px">${esc(it.ch)} · ${esc(it.type === 'j' ? it.k.hv + ' – ' + it.k.m : it.ro)} ${it.type !== 'j' ? `· ${it.exk ? JA.rubyHtml(it.exk, JA.hira(it.ex)) : esc(it.ex)} (${esc(it.vi)})` : ''}</div><button class="btn primary" style="margin-top:10px" onclick="kNext()">Tiếp ›</button>`;
+    $('#kfb').innerHTML = `<div class="${ok ? 'okc' : 'badc'}">${ok ? '✓ Đúng rồi!' : '✗ Đáp án: ' + esc(q.ans)}</div><div class="jaw" style="font-size:18px;margin-top:4px">${esc(it.ch)} · ${esc(it.type === 'j' ? it.k.hv + ' – ' + it.k.m : it.ro)} ${it.type !== 'j' ? `· ${it.exk ? JA.rubyHtml(it.exk, JA.hira(it.ex)) : esc(it.ex)} (${esc(it.vi)})` : ''}</div>${!ok && inp ? '<button class="btn" style="margin-top:10px;margin-right:8px" onclick="kRetry()">✏️ Viết lại</button>' : ''}<button class="btn primary" style="margin-top:10px" onclick="kNext()">Tiếp ›</button>`;
     JK.say(it.ch);
   };
   window.kNext = () => { S.i++; draw(); };
+  window.kRetry = () => { const el = $('#kans'); S.done = false; el.readOnly = false; el.value = ''; $('#kfb').innerHTML = ''; el.focus(); };
   window.kMatch = (b, side) => {
     const m = S.m; if (b.classList.contains('right')) return;
     if (side === 0) { $$('.kml').forEach(x => x.classList.remove('on')); b.classList.add('on'); m.sel = b.dataset.c; JK.say(m.sel); return; }
     if (!m.sel) return;
     const l = $$('.kml').find(x => x.dataset.c === m.sel);
-    if (b.dataset.c === m.sel) { b.classList.add('right'); l.classList.add('right'); l.classList.remove('on'); m.ok++; m.sel = null; if (m.ok === 4) { if (m.err) requeue(Q, S.i); else if (!Q[S.i].again) S.score++; setTimeout(kNext, 500); } }
-    else { b.classList.add('wrong'); m.err++; S.wrong.push(m.sel); setTimeout(() => b.classList.remove('wrong'), 500); }
+    if (b.dataset.c === m.sel) { b.classList.add('right'); l.classList.add('right'); l.classList.remove('on'); m.ok++; m.sel = null; if (m.ok === 4) { const q = Q[S.i], at = S.i; if (!q.graded) { if (m.err) requeue(Q, S.i); else if (!q.again) S.score++; q.graded = true; } setTimeout(() => S.i === at && kNext(), 500); } }
+    else { b.classList.add('wrong'); m.err++; if (!Q[S.i].graded) S.wrong.push(m.sel); setTimeout(() => b.classList.remove('wrong'), 500); }
   };
   const key = e => { if (e.key === 'Enter' && S.done && !e.target.closest('input')) kNext(); else if (e.key === 'Enter' && S.done && e.target.closest('input')) { e.preventDefault(); kNext(); } else if (!S.done && /^[1-4]$/.test(e.key) && !e.target.closest('input')) { const b = $$('.kopt')[+e.key - 1]; if (b) b.click(); } };
   document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
