@@ -216,11 +216,12 @@ function KanaPlay(sc) {
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
   const draw = () => {
     if (S.i >= Q.length) {
-      const pct = Math.round(S.score / Q.length * 100);
+      const total = Q.filter(x => !x.again).length;
+      const pct = Math.round(S.score / total * 100);
       const rowId = sc.startsWith('row:') ? sc.slice(4) : null;
       if (rowId) { ST.kprog = ST.kprog || {}; const o = ST.kprog[rowId] || {}; if (pct > (o.best || 0)) { ST.kprog[rowId] = { best: pct, u: Date.now() }; save(); } }
       if (sc.startsWith('t:') || sc === 'my') { /* cả bảng: ghi điểm cho từng hàng có đủ chữ đúng */ }
-      app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 90 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div><h2>${S.score}/${Q.length} câu đúng · ${pct}%</h2>
+      app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 90 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div><h2>${S.score}/${total} câu đúng · ${pct}%</h2>
         <p class="muted">${pct >= 90 ? (rowId ? 'Đạt 90%: hàng này đã được đánh dấu hoàn thành trên lộ trình.' : 'Rất tốt!') : 'Cần đạt 90% để hoàn thành. Ôn lại các chữ sai rồi thử lại nhé.'}</p>
         ${S.wrong.length ? `<div class="kgrid" style="justify-content:center;margin:8px 0">${[...new Set(S.wrong)].map(c => `<div class="ktile" onclick="go('kchar/${JK.item(c).type}/${encodeURIComponent(c)}')"><span class="kch jaw">${esc(c)}</span><span class="kro">${esc(JK.item(c).ro)}</span></div>`).join('')}</div>` : ''}
         <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn primary" onclick="route()">Làm lại</button>${S.wrong.length ? `<button class="btn" onclick="JK.setMy(${esc(JSON.stringify([...new Set(S.wrong)]))},true);toast('Đã thêm chữ sai vào Bảng của tôi')">⭐ Thêm chữ sai vào Bảng của tôi</button>` : ''}<button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
@@ -245,7 +246,8 @@ function KanaPlay(sc) {
   window.kCheck = (v, btn) => {
     if (S.done) return; const q = Q[S.i]; S.done = true;
     const ok = q.t === 'type' ? (norm(v) === norm(q.ans) || (q.ans === 'wo' && norm(v) === 'o') || (q.ans === 'ji' && norm(v) === 'zi') || (q.ans === 'zu' && norm(v) === 'du') || (q.ans === 'shi' && norm(v) === 'si') || (q.ans === 'chi' && norm(v) === 'ti') || (q.ans === 'tsu' && norm(v) === 'tu') || (q.ans === 'fu' && norm(v) === 'hu')) : v === q.ans;
-    if (ok) S.score++; else S.wrong.push(q.it.ch);
+    if (!ok) requeue(Q, S.i);
+    if (!q.again) { if (ok) S.score++; else S.wrong.push(q.it.ch); }
     kGrade(q.it.ch, ok);
     $$('.kopt').forEach(b => { if (b.dataset.v === q.ans) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
     const it = q.it;
@@ -258,7 +260,7 @@ function KanaPlay(sc) {
     if (side === 0) { $$('.kml').forEach(x => x.classList.remove('on')); b.classList.add('on'); m.sel = b.dataset.c; JK.say(m.sel); return; }
     if (!m.sel) return;
     const l = $$('.kml').find(x => x.dataset.c === m.sel);
-    if (b.dataset.c === m.sel) { b.classList.add('right'); l.classList.add('right'); l.classList.remove('on'); m.ok++; m.sel = null; if (m.ok === 4) { if (!m.err) S.score++; setTimeout(kNext, 500); } }
+    if (b.dataset.c === m.sel) { b.classList.add('right'); l.classList.add('right'); l.classList.remove('on'); m.ok++; m.sel = null; if (m.ok === 4) { if (m.err) requeue(Q, S.i); else if (!Q[S.i].again) S.score++; setTimeout(kNext, 500); } }
     else { b.classList.add('wrong'); m.err++; S.wrong.push(m.sel); setTimeout(() => b.classList.remove('wrong'), 500); }
   };
   const key = e => { if (e.key === 'Enter' && S.done && !e.target.closest('input')) kNext(); else if (e.key === 'Enter' && S.done && e.target.closest('input')) { e.preventDefault(); kNext(); } else if (!S.done && /^[1-4]$/.test(e.key) && !e.target.closest('input')) { const b = $$('.kopt')[+e.key - 1]; if (b) b.click(); } };

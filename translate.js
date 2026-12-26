@@ -304,7 +304,7 @@ async function TransPlay(src) {
     const sim = Math.max(...trAlts(it.ko).map(a => similarity(noSp(mine), noSp(a)))); const auto = sim >= 0.9;
     $('#tbtns').style.display = 'none'; $('#tans').readOnly = true; $('#tans').style.borderColor = auto ? 'var(--green)' : 'var(--red)';
     // Chấm tự động (giống ≥ 90% là đúng); lần viết lại không đổi kết quả lần đầu
-    if (!it.retry) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
+    if (it.again) { if (!it.retry) it.miss = !auto; } else if (!it.retry) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
     $('#tfb').innerHTML = `<div style="font-weight:700;color:${auto ? '#4d9a6c' : '#c35f5f'}">${auto ? '✓ Đúng rồi' : `✗ Chưa đúng · giống đáp án ${Math.round(sim * 100)}%`}${it.retry ? ' <span class="small muted">(lần viết lại, không tính điểm)</span>' : ''}</div>
       <div class="small muted" style="margin-top:8px">Đáp án sách (rê chuột hoặc chạm vào từ để tra nghĩa):</div><div class="ko tansr" data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
       ${auto && sim === 1 ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = thừa/sai, xanh = thiếu):</div><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div>`}
@@ -322,13 +322,19 @@ async function TransPlay(src) {
       ${ok ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = sai chỗ, xanh = đúng phải là):</div><div class="ko diff">${diffHtml(mine, ord.ans)}</div>`}
       ${ok || ord.retry ? `<button class="btn primary block" id="tnext" style="margin-top:12px" onclick="TransPlay.mark()">Tiếp tục</button>`
         : `<div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.oretry()">↺ Xếp lại</button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục</button></div>`}`;
-    if (!ord.retry) log.push({ it, mine, sim: ok ? 1 : 0, ok: ok ? 1 : 0 });
+    if (it.again) { if (!ord.retry) it.miss = !ok; } else if (!ord.retry) log.push({ it, mine, sim: ok ? 1 : 0, ok: ok ? 1 : 0 });
     else if (ok) $('#tfb').insertAdjacentHTML('afterbegin', '<div class="small muted">(Lần xếp lại không tính điểm)</div>');
     TransPlay.odraw(); TTS.speak(ord.ans);
   };
-  TransPlay.mark = ok => { const l = log[log.length - 1]; if (ok !== undefined && l) l.ok = ok; if (l && l.ok) score++; i++; render(); };
+  TransPlay.mark = ok => {
+    const cur = items[i];
+    if (!cur.again) { const l = log[log.length - 1]; if (ok !== undefined && l) l.ok = ok; if (l && l.ok) score++; cur.miss = !(l && l.ok); }
+    if (cur.miss) requeue(items, i);
+    i++; render();
+  };
   const finish = () => {
-    const pct = Math.round(score / items.length * 100);
+    const total = items.filter(x => !x.again).length;
+    const pct = Math.round(score / total * 100);
     const keys = src.startsWith('my:') ? [...new Set(items.map(x => x.set))] : [key];
     ST.tstat = ST.tstat || {};
     if (!src.startsWith('my:')) { const st = trStat(key); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[key] = st; }
@@ -337,7 +343,7 @@ async function TransPlay(src) {
       if (M[k] && !M[k].del && M[k].st !== 'done' && p >= 0.8) { M[k] = { st: 'done', u: Date.now() }; moved++; } }
     save();
     const wrong = log.filter(l => !l.ok);
-    app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${items.length} câu đúng</h2>
+    app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${total} câu đúng</h2>
       ${moved ? `<div class="small" style="color:#3f8a55">Đã chuyển ${moved} thẻ sang "Đã ôn".</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>
       ${wrong.length ? `<div class="section-t"><h3>Câu cần xem lại <span class="cnt">${wrong.length}</span></h3></div><div class="wlist">${wrong.map(l => `<div class="witem" style="display:block"><div class="m" style="color:var(--text);white-space:normal">${esc(l.it.vi)}</div><div class="ko diff" style="margin-top:4px">${diffHtml(l.mine.replace(/\s+/g, ' '), l.it.ko)}</div><div class="ko" style="margin-top:4px;font-weight:600">${esc(l.it.ko)}</div></div>`).join('')}</div>` : ''}`;

@@ -425,7 +425,7 @@ function ReadPlay(id, kind) {
   ReadPlay.pick = k => {
     if ($('.opt.ok,.opt.bad')) return;
     const q = qs[i]; const right = q.t === 'qa' ? q.a : q.o.indexOf(q.ans); const ok = k === right;
-    if (ok) score++;
+    if (ok && !q.again) score++; if (!ok) requeue(qs, i);
     $$('.opt').forEach(b => { if (+b.dataset.k === right) b.classList.add('ok'); });
     if (!ok) $(`.opt[data-k="${k}"]`).classList.add('bad');
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
@@ -435,9 +435,10 @@ function ReadPlay(id, kind) {
   };
   ReadPlay.next = () => { i++; render(); };
   const finish = () => {
-    const pct = Math.round(score / qs.length * 100);
+    const total = qs.filter(x => !x.again).length;
+    const pct = Math.round(score / total * 100);
     ST.rstat = ST.rstat || {}; const st = ST.rstat[id] || { best: 0, n: 0 }; st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.rstat[id] = st; save();
-    app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${qs.length} câu đúng</h2>
+    app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Về bài đọc</button></div></div>`;
   };
   render();

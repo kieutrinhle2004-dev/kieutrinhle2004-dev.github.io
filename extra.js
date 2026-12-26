@@ -316,15 +316,17 @@ function ZTPlay(src) {
     $('#zfb').innerHTML = `<div class="small muted" style="margin-top:12px">Đáp án ${mine ? `· giống <b style="color:${p >= 85 ? 'var(--green)' : p >= 60 ? '#c08a2b' : 'var(--red)'}">${p}%</b>` : ''}</div>
       <div class="ex-ans ${vz() ? 'zhw' : ''}" style="font-size:18px;font-weight:600;margin:4px 0;white-space:pre-line">${vz() ? ZX.lookMulti(it.ko) : esc(it.vi)} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
       ${mine && vz() ? `<div class="small muted" style="margin-top:6px">So sánh câu của chị:</div><div class="diff zhw" style="font-size:17px">${diffHtml(mine, it.ko)}</div>` : ''}`;
-    $('#zbtn').innerHTML = `<button class="btn block grow ghost" onclick="ZTPlay.retry()">✏️ Viết lại <span class="kbd">⌘</span></button><button class="btn block grow primary" onclick="ZTPlay.next()">${i + 1 < items.length ? 'Câu tiếp theo' : 'Xem kết quả'} <span class="kbd">Enter</span></button>`;
+    $('#zbtn').innerHTML = `<button class="btn block grow ghost" onclick="ZTPlay.retry()">✏️ Viết lại <span class="kbd">⌘</span></button><button class="btn block grow primary" onclick="ZTPlay.next()">${i + 1 < items.length || p < 60 ? 'Câu tiếp theo' : 'Xem kết quả'} <span class="kbd">Enter</span></button>`;
     $('#zans').readOnly = true; if (vz()) TTS.speak(it.ko);
   };
   ZTPlay.retry = () => { shown = false; $('#zfb').innerHTML = ''; const a = $('#zans'); a.readOnly = false; a.value = ''; a.focus(); $('#zbtn').innerHTML = `<button class="btn primary block grow" onclick="ZTPlay.check()">Xem đáp án <span class="kbd">Enter</span></button>`; };
   ZTPlay.next = () => {
+    if (scores[i] < 60) requeue(items, i);
     if (i + 1 < items.length) { i++; draw(); return; }
-    const done = scores.filter(x => x != null); const avg = done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : 0;
+    const total = items.filter(x => !x.again).length;
+    const done = scores.filter((x, k) => x != null && !items[k].again); const avg = done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : 0;
     if (src !== 'star' && !src.startsWith('mail:')) { ST.tstat = ST.tstat || {}; const o = ST.tstat[src] || { best: 0 }; ST.tstat[src] = { best: Math.max(o.best || 0, avg), last: avg, t: Date.now(), u: Date.now() }; save(); }
-    app().innerHTML = `${topBar(esc(title), back)}<div class="card done-box"><div class="big">📝</div><h2>Giống trung bình ${avg}%</h2><p class="muted">${done.length}/${items.length} ${items.length > 1 ? 'câu' : 'bài'} đã làm</p>
+    app().innerHTML = `${topBar(esc(title), back)}<div class="card done-box"><div class="big">📝</div><h2>Giống trung bình ${avg}%</h2><p class="muted">${done.length}/${total} ${total > 1 ? 'câu' : 'bài'} đã làm</p>
       <div class="row" style="justify-content:center"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
   };
   const key = e => {

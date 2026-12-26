@@ -34,9 +34,15 @@ function QuizHome() {
 function QuizPlay(id) {
   const s = (ST.quiz || {})[id]; if (!s) return go('quiz');
   const PK = 'tv-qz-' + id;
-  let order = s.items, i = 0, wrong = [], done = false, redo = false;
-  try { const p = JSON.parse(localStorage.getItem(PK)); if (p && p.i > 0 && p.i < order.length) { i = p.i; wrong = order.filter(q => p.wrong.includes(q.n)); } } catch (e) { }
-  const keep = () => { if (!redo) localStorage.setItem(PK, JSON.stringify({ i, wrong: wrong.map(q => q.n) })); };
+  let order = s.items.slice(), i = 0, wrong = [], done = false, redo = false;
+  try {
+    const p = JSON.parse(localStorage.getItem(PK));
+    if (p && p.i > 0) {
+      const list = p.order ? p.order.map(([n, again]) => { const q = s.items.find(x => x.n === n); return q && (again ? { ...q, again: 1 } : { ...q }); }).filter(Boolean) : order;
+      if (p.i < list.length) { order = list; i = p.i; wrong = s.items.filter(q => p.wrong.includes(q.n)); }
+    }
+  } catch (e) { }
+  const keep = () => { if (!redo) localStorage.setItem(PK, JSON.stringify({ i, wrong: wrong.map(q => q.n), order: order.map(q => [q.n, q.again ? 1 : 0]) })); };
   const render = () => {
     if (i >= order.length) return finish();
     const q = order[i]; done = false;
@@ -51,20 +57,21 @@ function QuizPlay(id) {
   };
   QuizPlay.pick = k => {
     if (done) return; done = true; const q = order[i]; const b = $$('.opt'); const ok = k === q.a;
-    b[q.a].classList.add('ok'); if (!ok) { b[k].classList.add('bad'); wrong.push(q); }
+    b[q.a].classList.add('ok'); if (!ok) { b[k].classList.add('bad'); if (!q.again) wrong.push(q); requeue(order, i); }
     TTS.speak(q.q.replace(/\(\s*\)/, q.o[q.a]).replace(/을\/를|이\/가|은\/는|\(.?\)/g, ''));
     $('#qfb').innerHTML = `<button class="btn primary block" id="qnext" onclick="QuizPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
   };
   QuizPlay.next = () => { i++; keep(); render(); };
-  QuizPlay.restart = () => { localStorage.removeItem(PK); i = 0; wrong = []; render(); };
+  QuizPlay.restart = () => { localStorage.removeItem(PK); order = order.filter(q => !q.again); order.forEach(q => q.queued = false); i = 0; wrong = []; render(); };
   const finish = () => {
-    const pct = Math.round((order.length - wrong.length) / order.length * 100);
+    const total = order.filter(x => !x.again).length;
+    const pct = Math.round((total - wrong.length) / total * 100);
     if (!redo) { ST.tstat = ST.tstat || {}; const st = trStat('qz:' + id); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat['qz:' + id] = st; save(); localStorage.removeItem(PK); }
     const bad = wrong;
-    app().innerHTML = `${topBar('Kết quả', 'quiz')}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${order.length - bad.length}/${order.length} câu đúng</h2>
+    app().innerHTML = `${topBar('Kết quả', 'quiz')}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${total - bad.length}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center;margin-top:14px;gap:8px">${bad.length ? `<button class="btn primary" onclick="QuizPlay.redo()">Làm lại ${bad.length} câu sai</button>` : ''}<button class="btn" onclick="route()">Làm lại cả bộ</button><button class="btn ghost" onclick="go('quiz')">Quay lại</button></div></div>
       ${bad.length ? `<div class="section-t"><h3>Câu sai <span class="cnt">${bad.length}</span></h3></div><div class="wlist">${bad.map(q => `<div class="witem" style="display:block"><div class="ko" style="white-space:normal">${q.n}. ${esc(q.q)}</div><div class="ko" style="font-weight:700;margin-top:4px">${esc(q.o[q.a])}</div></div>`).join('')}</div>` : ''}`;
-    QuizPlay.redo = () => { order = shuffle(bad); i = 0; wrong = []; redo = true; render(); };
+    QuizPlay.redo = () => { order = shuffle(bad).map(q => ({ ...q, again: 0, queued: false })); i = 0; wrong = []; redo = true; render(); };
   };
   const key = e => {
     if (Modal.isOpen()) return;
@@ -121,13 +128,21 @@ function KVPlay(id) {
   TR.mode = 'kv';
   const PK = 'tv-kv-' + id;
   let i = 0, score = 0, done = false;
-  try { const p = JSON.parse(localStorage.getItem(PK)); if (p && p.i > 0 && p.i < s.items.length) { i = p.i; score = p.score; } } catch (e) { }
+  const fresh = () => s.items.map((x, k) => ({ ...x, k }));
+  let list = fresh();
+  try {
+    const p = JSON.parse(localStorage.getItem(PK));
+    if (p && p.i > 0) {
+      const saved = p.order ? p.order.map(([k, again]) => s.items[k] && { ...s.items[k], k, again }).filter(Boolean) : list;
+      if (p.i < saved.length) { list = saved; i = p.i; score = p.score; }
+    }
+  } catch (e) { }
   const clean = t => t.replace(/\b[AB]\s*[:.]\s*/g, ' ').replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
   const render = () => {
-    if (i >= s.items.length) return finish();
-    const it = s.items[i]; done = false;
-    app().innerHTML = `${topBar(esc(s.title), 'trans', `<span class="muted">${i + 1}/${s.items.length}</span>`)}
-      <div class="progress"><i style="width:${i / s.items.length * 100}%"></i></div>
+    if (i >= list.length) return finish();
+    const it = list[i]; done = false;
+    app().innerHTML = `${topBar(esc(s.title), 'trans', `<span class="muted">${i + 1}/${list.length}</span>`)}
+      <div class="progress"><i style="width:${i / list.length * 100}%"></i></div>
       <div class="card qbox">
         <div class="small muted">Dịch sang tiếng Việt</div>
         <div class="ko tansr" style="font-size:21px;margin-top:8px" data-lk="${esc(it.ko)}" data-lv="">${exLookHtml(it.ko)} <button class="say exsay" data-t="${esc(clean(it.ko))}" onclick="TTS.speak(this.dataset.t)">🔊</button></div>
@@ -139,17 +154,17 @@ function KVPlay(id) {
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.stopPropagation(); done ? KVPlay.next() : KVPlay.check(); } };
   };
   KVPlay.check = () => {
-    if (done) return; const it = s.items[i]; const mine = $('#kvans').value.trim(); done = true;
+    if (done) return; const it = list[i]; const mine = $('#kvans').value.trim(); done = true;
     const sim = mine ? similarity(clean(mine), clean(it.vi)) : 0, ok = sim >= 0.7;
     $('#kvbtn').style.display = 'none'; $('#kvans').readOnly = true;
-    KVPlay.ok = ok;
+    KVPlay.ok = ok; if (it.miss === undefined) it.miss = !ok;
     $('#kvfb').innerHTML = `${mine ? `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">Giống đáp án ${Math.round(sim * 100)}%</div>` : ''}
       <div class="small muted" style="margin-top:8px">Đáp án sách</div><div style="font-size:18px;font-weight:600">${esc(it.vi)}</div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="KVPlay.retry()">✏️ Viết lại</button><button class="btn primary grow" id="kvnext" onclick="KVPlay.next()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
   };
   KVPlay.retry = () => { done = false; const ta = $('#kvans'); ta.readOnly = false; ta.value = ''; ta.focus(); $('#kvfb').innerHTML = ''; $('#kvbtn').style.display = ''; };
-  KVPlay.next = () => { if (KVPlay.ok) score++; KVPlay.ok = false; i++; localStorage.setItem(PK, JSON.stringify({ i, score })); render(); };
-  KVPlay.restart = () => { localStorage.removeItem(PK); i = 0; score = 0; render(); };
+  KVPlay.next = () => { const cur = list[i]; if (KVPlay.ok && !cur.again) score++; if (cur.miss) requeue(list, i); KVPlay.ok = false; i++; localStorage.setItem(PK, JSON.stringify({ i, score, order: list.map(x => [x.k, x.again ? 1 : 0]) })); render(); };
+  KVPlay.restart = () => { localStorage.removeItem(PK); list = fresh(); i = 0; score = 0; render(); };
   const finish = () => {
     const pct = Math.round(score / s.items.length * 100);
     ST.tstat = ST.tstat || {}; const st = trStat(id); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[id] = st; save(); localStorage.removeItem(PK);

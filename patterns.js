@@ -108,25 +108,29 @@ const PS = {
     if (!qs.length) return toast('Bài này chưa đủ dữ liệu cho dạng bài này');
     this.state(this.id).quiz = { type, qs, n: 0 }; this.paint();
   },
+  again(Q) {
+    const q = Q.qs[Q.n];
+    if (!q.right) requeue(Q.qs, Q.n, { done: false, chosen: '', right: false, pick: q.pick && [], opts: q.opts && this.shuffle(q.opts) });
+  },
   answer(k) {
     const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done) return;
-    q.done = true; q.chosen = q.opts[k]; q.right = q.chosen === this.items[q.i].title; this.paint();
+    q.done = true; q.chosen = q.opts[k]; q.right = q.chosen === this.items[q.i].title; this.again(Q); this.paint();
   },
   pick(k) { const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done || q.pick.includes(k)) return; q.pick.push(k); if (q.pick.length === q.w.length) this.check(); else this.paint(); },
   unpick(k) { const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done) return; q.pick = q.pick.filter(x => x !== k); this.paint(); },
   check() {
     const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done) return;
-    q.done = true; q.right = q.pick.map(k => q.w[k]).join('') === q.w.join(''); this.paint();
+    q.done = true; q.right = q.pick.map(k => q.w[k]).join('') === q.w.join(''); this.again(Q); this.paint();
   },
   next() { const Q = this.state(this.id).quiz; if (Q && Q.qs[Q.n] && Q.qs[Q.n].done) { Q.n++; this.paint(); } },
-  redo() { const Q = this.state(this.id).quiz; Q.qs = Q.qs.filter(q => !q.right).map(q => ({ ...q, done: false, chosen: '', pick: q.pick && [] })); Q.n = 0; this.paint(); },
+  redo() { const Q = this.state(this.id).quiz; Q.qs = Q.qs.filter(q => !q.right && !q.again).map(q => ({ ...q, queued: false, done: false, chosen: '', pick: q.pick && [] })); Q.n = 0; this.paint(); },
   quit() { this.state(this.id).quiz = null; this.paint(); },
   quiz() {
     const Q = this.state(this.id).quiz;
     if (!Q) return `<div class="ps-menu">${[['fill', 'Điền cấu trúc', 'Chọn cấu trúc đúng cho chỗ trống trong câu'], ['mean', 'Đoán theo cách dùng', 'Đọc giải thích, chọn cấu trúc'], ['order', 'Ghép câu', 'Chạm các từ theo đúng thứ tự']].map(([k, t, d]) => `<button onclick="PS.start('${k}')"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
     if (Q.n >= Q.qs.length) {
-      const right = Q.qs.filter(q => q.right).length;
-      return `<div class="card center ps-q"><h3>Đúng ${right}/${Q.qs.length}</h3><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${right < Q.qs.length ? '<button class="btn primary" onclick="PS.redo()">Làm lại câu sai</button>' : ''}<button class="btn ghost" onclick="PS.start('${Q.type}')">Làm lượt mới</button><button class="btn ghost" onclick="PS.quit()">Chọn dạng khác</button></div></div>`;
+      const first = Q.qs.filter(q => !q.again), right = first.filter(q => q.right).length;
+      return `<div class="card center ps-q"><h3>Đúng ${right}/${first.length}</h3><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${right < first.length ? '<button class="btn primary" onclick="PS.redo()">Làm lại câu sai</button>' : ''}<button class="btn ghost" onclick="PS.start('${Q.type}')">Làm lượt mới</button><button class="btn ghost" onclick="PS.quit()">Chọn dạng khác</button></div></div>`;
     }
     const q = Q.qs[Q.n], x = this.items[q.i];
     const gap = t => esc(t).split('\u0001').join('<span class="ps-gap">＿＿</span>');

@@ -73,6 +73,11 @@ function distract(w, words, key, n = 3) {
   return out;
 }
 
+// Câu làm sai được hỏi lại trong cùng lượt, sau vài câu khác (sai tiếp thì hỏi lại nữa)
+function requeue(list, i, extra) {
+  const q = list[i]; if (!q || q.queued) return; q.queued = true;
+  list.splice(Math.min(list.length, i + 6), 0, { ...q, again: 1, queued: false, retry: false, miss: undefined, ...extra });
+}
 /* ---------- Trắc nghiệm nhiều dạng ---------- */
 const TODAY_SRC = ['hn', 'new', 'lrn', 'rev', 'done', 'today', 'morning'];
 function Quiz(words, back, onlyType, mix, src) {
@@ -125,7 +130,8 @@ function Quiz(words, back, onlyType, mix, src) {
   }
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
-    if (!qs[i].retry) { if (ok) score++; else { wrongs.push(w); markWrong(w); } }
+    if (!qs[i].retry && !qs[i].again) { if (ok) score++; else { wrongs.push(w); markWrong(w); } }
+    if (!ok) requeue(qs, i);
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
@@ -192,7 +198,7 @@ function Quiz(words, back, onlyType, mix, src) {
     if (msel.dataset.id === el.dataset.id) {
       msel.classList.add('ok'); el.classList.add('ok'); msel = null;
       if ($$('.tile:not(.ok)').length === 0) {
-        if (mbad === 0) score++;
+        if (mbad) requeue(qs, i); else if (!qs[i].again) score++;
         const at = i; setTimeout(() => { if (alive && i === at) Quiz.next(); }, 700);
       }
     } else {
@@ -202,9 +208,10 @@ function Quiz(words, back, onlyType, mix, src) {
     }
   };
   function finish() {
-    const pct = Math.round(score / qs.length * 100);
+    const total = qs.filter(x => !x.again).length;
+    const pct = Math.round(score / total * 100);
     app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div>
-      <h2>${score}/${qs.length} câu đúng</h2>
+      <h2>${score}/${total} câu đúng</h2>
       ${wrongs.length ? `<p class="muted">Các từ làm sai đã được đưa vào “cần ôn”:</p><div class="wlist" style="text-align:left">${[...new Set(wrongs)].map(wordRow).join('')}</div>` : '<p class="muted">Tuyệt vời, không sai câu nào!</p>'}
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
   }
@@ -303,7 +310,7 @@ function Trans(words, back) {
     const mine = $('#tans').value.trim(); const ans = vk ? e.ko : e.vi;
     const sim = mine ? similarity(mine, ans) : 0;
     const ok = mine && sim >= (vk ? .85 : .6);
-    if (!graded) { graded = true; if (ok) good++; else markWrong(w); }
+    if (!graded) { graded = true; if (!ok) requeue(items, i); if (!items[i].again) { if (ok) good++; else markWrong(w); } }
     shown = true;
     const b = $('#tchk'); if (b) b.style.display = 'none';
     $('#tfb').innerHTML = `<hr class="sep"><div class="tres ${ok ? 'ok' : 'bad'}">${!mine ? 'Bạn chưa gõ câu trả lời' : ok ? `Đúng rồi! (${Math.round(sim * 100)}% giống)` : `Chưa đúng (${Math.round(sim * 100)}% giống)`}</div>
@@ -315,7 +322,8 @@ function Trans(words, back) {
     if (vk) TTS.speak(e.ko);
   };
   function finish() {
-    app().innerHTML = `${topBar('Dịch câu', back)}<div class="card done-box"><div class="big">📝</div><h2>${good}/${items.length} câu đúng</h2>
+    const total = items.filter(x => !x.again).length;
+    app().innerHTML = `${topBar('Dịch câu', back)}<div class="card done-box"><div class="big">📝</div><h2>${good}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center"><button class="btn primary" onclick="route()">Lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
   }
   render();

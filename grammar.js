@@ -193,8 +193,8 @@ function GramPlay(scope) {
     if (q.full) TTS.speak(q.full);
   };
   function fb(ok, extra = '') {
-    const q = Q[i]; if (ok) score++;
-    const r = res[q.g.id] = res[q.g.id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++;
+    const q = Q[i]; if (!ok) requeue(Q, i);
+    if (!q.again) { if (ok) score++; const r = res[q.g.id] = res[q.g.id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++; }
     $('#gfb').innerHTML = `${extra}<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="small" style="margin-top:4px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)}</div>
       <button class="btn primary block" style="margin-top:12px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
@@ -216,15 +216,16 @@ function GramPlay(scope) {
   GramPlay.self = ok => { fb(!!ok); };
   GramPlay.next = () => { i++; render(); };
   function finish() {
+    const total = Q.filter(x => !x.again).length;
     ST.gstat = ST.gstat || {};
     for (const [id, r] of Object.entries(res)) {
       const s = { ...gramStat(id) }; const pct = Math.round(r.ok / r.n * 100);
       s.n++; s.best = Math.max(s.best, pct); s.ok = s.ok || pct >= 80; s.u = Date.now(); ST.gstat[id] = s;
     }
     save();
-    const pct = Math.round(score / Q.length * 100);
+    const pct = Math.round(score / total * 100);
     app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div>
-      <h2>${score}/${Q.length} câu đúng</h2>
+      <h2>${score}/${total} câu đúng</h2>
       <div class="wlist" style="text-align:left">${Object.entries(res).map(([id, r]) => { const g = gramById(id); return `<button class="witem" onclick="go('gram/${id}')"><span class="grow"><b class="ko">${esc(g.title)}</b><div class="m">${esc(g.mean)}</div></span><span class="chip ${r.ok === r.n ? 'done' : 'hard'}">${r.ok}/${r.n}</span></button>`; }).join('')}</div>
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
   }
@@ -329,7 +330,7 @@ function GramDiff(lv, id) {
   };
   GramDiff.pick = k => {
     if ($('.opt.ok,.opt.bad')) return;
-    const q = Q[i]; const ok = k === q.a; if (ok) score++;
+    const q = Q[i]; const ok = k === q.a; if (ok && !q.again) score++; if (!ok) requeue(Q, i);
     $$('.opt').forEach(b => { if (+b.dataset.k === q.a) b.classList.add('ok'); });
     if (!ok) $(`.opt[data-k="${k}"]`).classList.add('bad');
     const full = q.q.replace('( )', q.o[q.a]).replace(/^A: .*? B: /, '');
@@ -340,9 +341,10 @@ function GramDiff(lv, id) {
   };
   GramDiff.next = () => { i++; render(); };
   const finish = () => {
-    const pct = Math.round(score / Q.length * 100);
+    const total = Q.filter(x => !x.again).length;
+    const pct = Math.round(score / total * 100);
     if (d) { ST.gstat = ST.gstat || {}; const st = gramStat(d.id); st.n++; st.best = Math.max(st.best, pct); st.ok = st.best >= 80; st.u = Date.now(); ST.gstat[d.id] = st; save(); }
-    app().innerHTML = `${topBar('Kết quả', 'gdiff/' + lv)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${Q.length} câu đúng</h2>
+    app().innerHTML = `${topBar('Kết quả', 'gdiff/' + lv)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="GramDiff._go=1;route()">Làm lại</button><button class="btn ghost" onclick="go('gdiff/${lv}')">Các bài khác</button></div></div>`;
   };
   render();
