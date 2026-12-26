@@ -1,4 +1,4 @@
-// Chấm nét viết tay + quyển vở tập viết ở trang từ (tiếng Trung, tiếng Nhật).
+// Chấm nét viết tay + quyển vở tập viết ở trang từ (tiếng Hàn, Trung, Nhật).
 // Nét chữ: strokes/ja (KanjiVG, CC BY-SA 3.0), strokes/zh (Make Me a Hanzi, Arphic PL) — xem strokes/NGUON.txt.
 const Ink = {
   len: a => a.reduce((s, p, i) => i ? s + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0, 0),
@@ -40,7 +40,9 @@ const Ink = {
 
 const Note = {
   cache: {}, chars: [], cells: [], word: '',
+  RE: { ko: /[가-힣ㄱ-ㅣ]/, zh: /\p{Script=Han}/u, ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]/u },
   async load(c) {
+    if (LANG === 'ko') { const d = Hangul.strokes(c); return d && { c, n: d.length, model: i => Ink.sample(d[i], 32), art: i => `<path class="ln" d="${d[i]}"/>` }; }
     const lang = LANG === 'ja' ? 'ja' : 'zh', n = lang === 'ja' ? 64 : 128, key = lang + '/' + (c.codePointAt(0) % n);
     this.cache[key] = this.cache[key] || fetch('strokes/' + key + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { delete this.cache[key]; return null; });
     const d = (await this.cache[key])?.[c]; if (!d) return null;
@@ -49,8 +51,8 @@ const Note = {
     return { c, n: outline.length, model: i => med[i].map(([x, y]) => [x * s, (900 - y) * s]), art: i => `<path class="fill" transform="scale(${s} ${-s}) translate(0 -900)" d="${outline[i]}"/>` };
   },
   async mount(el, word) {
-    if (!el || (LANG !== 'zh' && LANG !== 'ja')) return;
-    const list = [...word].filter(c => LANG === 'zh' ? /\p{Script=Han}/u.test(c) : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]/u.test(c));
+    const re = this.RE[LANG]; if (!el || !re) return;
+    const list = [...word.replace(/[（(][^）)]*[）)]/g, '').split(/[/／]/)[0]].filter(c => re.test(c));
     if (!list.length) return;
     const chars = (await Promise.all(list.map(c => this.load(c)))).filter(Boolean);
     if (!chars.length || !el.isConnected) return;
