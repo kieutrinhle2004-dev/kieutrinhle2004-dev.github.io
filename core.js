@@ -217,6 +217,21 @@ function status(w) {
   return 'lrn';
 }
 const STATUS_TXT = { new: 'Mới', lrn: 'Đang học', done: 'Đã thuộc' };
+// Đánh dấu / bỏ đánh dấu "đã thuộc". Lịch cũ cất ở srs.kb để bỏ đánh dấu thì trở lại như trước
+function setKnown(w, on) {
+  const s = w.srs;
+  if (on) {
+    if (status(w) === 'done') return;
+    const { kb, ...old } = s;
+    // từ mới được đánh dấu: ghi là học từ hôm qua, để không tính vào số từ mới của hôm nay
+    w.srs = { ...old, state: 'review', ivl: 30, due: dayStart() + 30 * DAY, since: Date.now(), first: old.first || dayStart() - 1, kb: old };
+    delete w.srs.hard; delete w.srs.hardDay;
+  } else {
+    if (status(w) !== 'done') return;
+    w.srs = s.kb || { ...s, state: 'review', ivl: 1, due: dayStart(), since: Date.now() };
+  }
+  touch(w);
+}
 function fuzz(ivl) { if (ivl < 3) return ivl; const f = Math.max(1, Math.round(ivl * 0.05)); return ivl + Math.round((Math.random() * 2 - 1) * f); }
 
 // Từ cũ đã bấm Lại ở buổi trước: hôm nay ôn lại theo các bước như từ mới (vẫn tính là từ cũ)
@@ -264,7 +279,7 @@ function answer(w, g) {
   const now = Date.now(), wasNew = w.srs.state === 'new';
   const prev = JSON.parse(JSON.stringify(w.srs));
   w.srs = schedule(w.srs, g, now);
-  w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now; w.srs.v = 1;
+  w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now; w.srs.v = 1; delete w.srs.kb;
   // Nhớ từ chưa thuộc (Lại = 1, Khó = 2): trong cùng ngày giữ mức nặng nhất, ngày sau bấm Được/Dễ thì bỏ
   const day = dayStart(now);
   if (g <= 2) { w.srs.hardN = (w.srs.hardN || 0) + 1; if (w.srs.hardDay !== day || g < w.srs.hard) w.srs.hard = g; w.srs.hardDay = day; }

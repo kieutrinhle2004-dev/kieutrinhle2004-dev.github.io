@@ -309,6 +309,7 @@ body.studying .menu-btn{display:none}
 .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px}
 .wsq .tick{position:absolute;top:8px;left:8px;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);font-size:14px;line-height:18px;color:#fff;font-weight:700}
 .wsq.picked{outline:2.5px solid var(--pink2)}
+.wsq .knownchip{position:absolute;top:8px;right:8px;font-size:11px}
 .wsq.picked .tick{background:var(--pink2);border-color:var(--pink2)}
 .xplist{max-height:45vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}
 @media (max-width:480px){.rbody{font-size:19px}.rart{padding:14px 12px}.btm button{font-size:9.5px}}

@@ -284,20 +284,29 @@ function DeckPage(id) {
       <button class="mode" onclick="go('play/match/deck:${id}')"><span class="i">🧩</span>Nối từ</button>
       <button class="mode" onclick="go('play/trans/deck:${id}')"><span class="i">💬</span>Dịch câu</button>
     </div>` : ''}
-    <div class="section-t"><h3>Danh sách từ <span class="cnt">${ws.length}</span></h3><span class="row" style="gap:6px">${ws.length ? `<button class="btn sm ghost" onclick="deckSelToggle('${id}')">${deckSel ? '✕ Thôi chọn' : '⬇ Chọn từ để tải'}</button><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button>` : ''}</span></div>
+    <div class="section-t"><h3>Danh sách từ <span class="cnt">${ws.length}</span></h3><span class="row" style="gap:6px">${ws.length ? `<button class="btn sm ghost" onclick="deckSelToggle('${id}')">${deckSel ? '✕ Thôi chọn' : '☑ Chọn từ'}</button><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button>` : ''}</span></div>
     ${deckSel ? `<div class="card selbar"><label class="row small" style="gap:6px"><input type="checkbox" ${deckSel.size === ws.length ? 'checked' : ''} onchange="deckSelAll('${id}',this.checked)"> Chọn tất cả</label><span class="small grow">Đã chọn <b id="selN">${deckSel.size}</b> từ</span>
-      <button class="btn sm primary" onclick="deckSelGo('xlsx')">Excel</button><button class="btn sm primary" onclick="deckSelGo('csv')">CSV</button><button class="btn sm primary" onclick="deckSelGo('txt')">txt</button></div>` : ''}
+      <button class="btn sm primary" id="selK" onclick="deckSelKnown()" ${deckSel.size ? '' : 'disabled'}>${selKnownLabel()}</button><span class="small muted">Tải về:</span>
+      <button class="btn sm ghost" onclick="deckSelGo('xlsx')">Excel</button><button class="btn sm ghost" onclick="deckSelGo('csv')">CSV</button><button class="btn sm ghost" onclick="deckSelGo('txt')">txt</button></div>` : ''}
     ${ws.length ? `<div class="sq-grid words ${deckSel ? 'selecting' : ''}">${ws.map(w => deckSel ? selSquare(w) : wordSquare(w)).join('')}</div>`
       : `<div class="card empty2"><b>Chưa có từ nào</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
 }
 function selSquare(w) {
   const on = deckSel.has(w.id);
-  return `<button class="wsq ${on ? 'picked' : ''}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>
+  return `<button class="wsq ${on ? 'picked' : ''}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>${status(w) === 'done' ? '<span class="chip done knownchip">đã thuộc</span>' : ''}
     <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`;
 }
 function deckSelToggle(id) { deckSel = deckSel ? null : Object.assign(new Set(), { deck: id }); DeckPage(id); }
 function deckSelAll(id, on) { deckSel.clear(); if (on) wordsOf(id).forEach(w => deckSel.add(w.id)); DeckPage(id); }
-function deckSelOne(el, wid) { deckSel.has(wid) ? deckSel.delete(wid) : deckSel.add(wid); const on = deckSel.has(wid); el.classList.toggle('picked', on); el.querySelector('.tick').textContent = on ? '✓' : ''; $('#selN').textContent = deckSel.size; }
+function deckSelOne(el, wid) { deckSel.has(wid) ? deckSel.delete(wid) : deckSel.add(wid); const on = deckSel.has(wid); el.classList.toggle('picked', on); el.querySelector('.tick').textContent = on ? '✓' : ''; $('#selN').textContent = deckSel.size; const k = $('#selK'); k.disabled = !deckSel.size; k.textContent = selKnownLabel(); }
+// Các từ đang chọn đều đã thuộc thì nút thành "Bỏ đã thuộc"
+function selAllKnown() { return !!deckSel.size && [...deckSel].every(id => status(ST.words[id]) === 'done'); }
+function selKnownLabel() { return selAllKnown() ? '↺ Bỏ đã thuộc' : '✓ Đã thuộc'; }
+function deckSelKnown() {
+  const on = !selAllKnown(), n = deckSel.size;
+  deckSel.forEach(id => setKnown(ST.words[id], on)); save();
+  toast(on ? `Đã đánh dấu ${n} từ là đã thuộc` : `Đã bỏ đánh dấu ${n} từ`); DeckPage(deckSel.deck);
+}
 function deckSelGo(fmt) { const d = ST.decks[deckSel.deck]; Export.run(wordsOf(d.id).filter(w => deckSel.has(w.id)), fmt, d.name); }
 function wordPic(w) {
   return w.image ? `<img src="${esc(w.image)}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('${esc(w.emoji || '📘')}'))">` : esc(w.emoji || '📘');
@@ -692,7 +701,7 @@ const WordEdit = {
         <div class="imggrid" id="e_imgs"></div></div>
       <div class="field"><label>Ghi chú riêng</label><textarea class="inp" id="e_note">${esc(w.note || '')}</textarea></div>
       <div class="row"><button class="btn primary block grow" onclick="WordEdit.save()">Lưu</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>
-      <hr class="sep"><div class="row wrap" style="gap:8px"><button class="btn sm ghost" onclick="WordEdit.reset()">↺ Học lại từ này</button><button class="btn sm ghost" onclick="WordEdit.known()">✓ Đánh dấu đã thuộc</button><button class="btn sm ghost" style="color:#c35f5f" onclick="WordEdit.del()">🗑 Xoá từ</button></div>`);
+      <hr class="sep"><div class="row wrap" style="gap:8px"><button class="btn sm ghost" onclick="WordEdit.reset()">↺ Học lại từ này</button><button class="btn sm ghost" onclick="WordEdit.known()">${status(w) === 'done' ? '↺ Bỏ đã thuộc' : '✓ Đánh dấu đã thuộc'}</button><button class="btn sm ghost" style="color:#c35f5f" onclick="WordEdit.del()">🗑 Xoá từ</button></div>`);
   },
   setImg(url, fromInput) {
     this.image = url;
@@ -721,7 +730,7 @@ const WordEdit = {
     a ? a() : route();
   },
   reset() { this.w.srs = newSrs(); touch(this.w); save(); Modal.close(); toast('Từ này sẽ học lại như từ mới'); this.after ? this.after() : route(); },
-  known() { const s = this.w.srs; Object.assign(s, { state: 'review', ivl: 30, due: dayStart() + 30 * DAY, first: s.first || Date.now() }); touch(this.w); save(); Modal.close(); toast('Đã đánh dấu đã thuộc'); this.after ? this.after() : route(); },
+  known() { const on = status(this.w) !== 'done'; setKnown(this.w, on); save(); Modal.close(); toast(on ? 'Đã đánh dấu đã thuộc' : 'Đã bỏ đánh dấu đã thuộc'); this.after ? this.after() : route(); },
   del() { if (!confirm('Xoá từ này?')) return; this.w.del = true; touch(this.w); save(); Modal.close(); route(); }
 };
 
