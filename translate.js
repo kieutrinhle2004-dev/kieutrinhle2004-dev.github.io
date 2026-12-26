@@ -230,8 +230,7 @@ async function TransPlay(src) {
   let ord = null; // { ans, pool:[{t,used}], pick:[idx] }
   const tkey = e => {
     if (Modal.isOpen() || !$('#tfb') || e.defaultPrevented) return;
-    if (e.key === 'Meta' && $('#tnext')) { e.preventDefault(); kind === 'order' ? (ord && TransPlay.oretry && TransPlay.oretry()) : TransPlay.retry(); }
-    else if (e.key === 'Enter' && $('#tnext') && document.activeElement && document.activeElement.id !== 'tans' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); $('#tnext').click(); }
+    if (e.key === 'Enter' && $('#tnext') && document.activeElement && document.activeElement.id !== 'tans' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); $('#tnext').click(); }
   };
   document.addEventListener('keydown', tkey); cleanup = () => document.removeEventListener('keydown', tkey);
   const render = () => {

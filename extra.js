@@ -283,7 +283,6 @@ function ZTBai(id) {
   const key = e => {
     if (Modal.isOpen() || !$('#zans')) return;
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (shown && i + 1 >= items.length) return go('ztset/' + s.id); ZTBai.check(); }
-    else if (e.key === 'Meta' && shown) { e.preventDefault(); ZTBai.retry(); }
   };
   document.addEventListener('keydown', key); cleanup = () => { ZTBai.keep(true); document.removeEventListener('keydown', key); };
   draw();
@@ -335,7 +334,6 @@ function ZTPlay(src) {
   const key = e => {
     if (Modal.isOpen() || !$('#zans')) return;
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ZTPlay.check(); }
-    else if (e.key === 'Meta' && shown) { e.preventDefault(); ZTPlay.retry(); }
   };
   document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
   draw();

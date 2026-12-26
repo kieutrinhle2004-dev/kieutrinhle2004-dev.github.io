@@ -203,7 +203,6 @@ function Quiz(words, back, onlyType, mix, src) {
   Quiz.star = btn => { const w = qs[i].w; if (!w) return; w.star = w.star ? 0 : 1; touch(w); save(); btn.classList.toggle('on', !!w.star); btn.textContent = w.star ? '★' : '☆'; toast(w.star ? 'Đã đánh dấu ⭐ — xem lại ở Luyện tập → “Đánh dấu ôn lại”' : 'Đã bỏ đánh dấu'); };
   const qkey = e => {
     if (Modal.isOpen()) return;
-    if (e.key === 'Meta' && $('#nextq') && $('#ans') && $('[onclick="Quiz.retry()"]')) { e.preventDefault(); Quiz.retry(); return; }
     if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return;
     // Enter lần 1: xem đáp án · Enter lần 2: câu tiếp theo
     if ($('#nextq')) { e.preventDefault(); e.stopPropagation(); Quiz.next(); }
@@ -332,8 +331,7 @@ function Trans(words, back) {
   const tkey = ev => {
     if (!document.getElementById('tans')) { document.removeEventListener('keydown', tkey); return; }
     if (Modal.isOpen && Modal.isOpen()) return;
-    if (ev.key === 'Meta' && !ev.repeat) { ev.preventDefault(); Trans.retry(); }
-    else if (ev.key === 'Enter' && shown && ev.target.id !== 'tans') { ev.preventDefault(); Trans.next(); }
+    if (ev.key === 'Enter' && shown && ev.target.id !== 'tans') { ev.preventDefault(); Trans.next(); }
   };
   document.addEventListener('keydown', tkey);
   cleanup = () => document.removeEventListener('keydown', tkey);
