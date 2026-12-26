@@ -343,7 +343,7 @@ function newIdioms() {
     .sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft());
 }
 function withIdioms(words) {
-  if (LANG !== 'zh') return words;
+  if (LANG !== 'zh' || newPickDecks().length) return words;   // đã chọn bài thì từ mới chỉ lấy đúng bài đó
   const idm = newIdioms(), out = [];
   for (let i = 0, j = 0; i < words.length || j < idm.length;) { out.push(...words.slice(i, i += 2)); if (j < idm.length) out.push(idm[j++]); }
   return out;

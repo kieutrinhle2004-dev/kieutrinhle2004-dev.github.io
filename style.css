@@ -240,7 +240,7 @@ body.studying .menu-btn{display:none}
 .vtry{flex:none;margin-left:0}
 /* nút loa dễ thương */
 .say{font-size:0 !important;color:transparent;background:#fde4ec url(icons/spk.svg) center/82% no-repeat;box-shadow:0 1px 3px rgba(217,102,138,.18);transition:transform .15s}
-.say:hover{transform:scale(1.08)}
+@media(hover:hover){.say:hover{transform:scale(1.08)}}
 .say:active{transform:scale(.92)}
 .say.off{background-image:url(icons/spk-off.svg)}
 .spk-i{display:inline-block;width:18px;height:18px;background:url(icons/spk.svg) center/contain no-repeat;vertical-align:-4px}
@@ -351,7 +351,7 @@ header.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
 .pr-n select{width:auto;padding:8px 12px;font-size:15px}
 .hub{gap:14px}
 .game{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px 16px 16px 14px;text-align:left;min-height:96px;transition:transform .12s}
-.game:hover{transform:translateY(-1px)}
+@media(hover:hover){.game:hover{transform:translateY(-1px)}}
 .game[disabled]{opacity:.5}
 .game .gi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:#fde2ea}
 .game.gm1 .gi{background:#fdebd8}.game.gm2 .gi{background:#e3f3e6}.game.gm3 .gi{background:#e2ecf9}.game.gm4 .gi{background:#efe5fa}.game.gm5 .gi{background:#fdf5d6}
@@ -570,7 +570,7 @@ html.lang-ja ruby { ruby-align: center; }
 /* Danh sách bài dạng hàng ngang (Luyện đọc / Luyện dịch) */
 .rlist{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
 .rrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;border-radius:14px;background:var(--bg);border:none;border-left:5px solid var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.05);cursor:pointer;font-family:inherit;color:#3a3236;transition:transform .12s,box-shadow .12s}
-.rrow:hover{transform:translateX(3px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+@media(hover:hover){.rrow:hover{transform:translateX(3px);box-shadow:0 3px 10px rgba(0,0,0,.08)}}
 .rrow .rnum{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--ac);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
 .rrow .rbody2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .rrow .rtt{font-size:18px;font-weight:600;line-height:1.4;word-break:normal;overflow-wrap:anywhere}
@@ -849,3 +849,6 @@ html.lang-zh .face .ex .k{font-size:25px}
 .wcell .hint .fill{fill:#e6b6b9}.wcell .hint .ln{fill:none;stroke:#e6b6b9;stroke-width:5;stroke-linecap:round}
 .wcell .user{fill:none;stroke:#b4696f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .wcell.bad{background:#fbe4e4;border-color:#d98a8a}.wcell.done{border-color:#9cc7a5}
+
+/* bấm một cái là nhận ngay (không chờ chạm đúp để phóng to) */
+button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}

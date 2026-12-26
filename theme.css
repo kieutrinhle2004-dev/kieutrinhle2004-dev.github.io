@@ -99,7 +99,7 @@ html.th-london .th-quote{font-style:italic;letter-spacing:0;font-size:28px}
 .th-days{display:flex;flex-wrap:wrap;gap:20px 52px;margin-top:20px}.th-days b{display:block;font-size:28px;font-family:var(--serif)}.th-days span{font-size:13px;color:var(--muted)}
 .th-doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .th-door{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 10px 14px;box-shadow:var(--shadow);text-align:center;transition:transform .2s}
-.th-door:hover,.th-card:hover,.th-row:hover{transform:translateY(-4px)}
+@media(hover:hover){.th-door:hover,.th-card:hover,.th-row:hover{transform:translateY(-4px)}}
 .th-door .art{display:block;aspect-ratio:13/9;border-radius:12px;background-size:cover;background-position:center}
 .th-door b{display:block;font:700 20px var(--serif);margin-top:10px}.th-door small{display:block;color:var(--muted);margin:1px 0 8px}
 html.th-cung .th-door{border-radius:120px 120px 18px 18px;border-color:var(--gold)}html.th-cung .th-door .art{border-radius:100px 100px 10px 10px;aspect-ratio:6/5;border:3px solid var(--gold)}
@@ -187,7 +187,7 @@ body.on-home #fx{display:block}
 /* --- Hanok: trang Từ vựng, ô giấy trắng ngà (Kiss chọn kiểu 1) --- */
 html.th-hanok.lang-ko .sq-grid:not(.words){gap:18px 16px}
 html.th-hanok.lang-ko #app .deck.sq,html.th-hanok.lang-ko #app .nd-row .newdeck{background:#fffdf9;border:1px solid #ece2d3;border-radius:16px;box-shadow:0 2px 10px rgba(74,58,44,.08);transition:transform .18s}
-html.th-hanok.lang-ko #app .deck.sq:hover,html.th-hanok.lang-ko #app .nd-row .newdeck:hover{transform:translateY(-3px)}
+@media(hover:hover){html.th-hanok.lang-ko #app .deck.sq:hover,html.th-hanok.lang-ko #app .nd-row .newdeck:hover{transform:translateY(-3px)}}
 html.th-hanok.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#3b3f52;margin-top:22px}
 html.th-hanok.lang-ko #app .deck.sq .dname small{display:block;font:600 11px/1.6 -apple-system,sans-serif;letter-spacing:3px;color:#a39486}
 html.th-hanok.lang-ko #app .deck.sq.isdone .dname{color:#3b3f52}

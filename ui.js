@@ -464,7 +464,9 @@ function Study(scope) {
     if (!S || S.day !== dayKey()) return false;
     const st = k => w => w.srs.state === k;
     // Hàng đợi đã lưu, bỏ các từ đã học ở nơi khác; từ đang học lấy lại theo trạng thái thật
-    Q = { learn: Q.learn, rev: Q.rev, nw: ws(S.Q.nw).filter(st('new')), cram: ws(S.Q.cram) };
+    // Đổi bộ lấy từ mới giữa chừng: bỏ từ mới đã lưu của bộ khác, thêm từ của bộ vừa chọn
+    const saved = ws(S.Q.nw).filter(st('new')).filter(w => scope !== 'all' || inNewPick(w.deck));
+    Q = { learn: Q.learn, rev: Q.rev, nw: scope === 'all' && newPickDecks().length ? saved.concat(Q.nw.filter(w => !saved.includes(w))) : saved, cram: ws(S.Q.cram) };
     history = (S.hist || []).map(snapIn).filter(Boolean); redo = (S.redo || []).map(snapIn).filter(Boolean); newRun = S.newRun || 0;
     const c = S.cur && ST.words[S.cur];
     if (!c || c.del) return false;
