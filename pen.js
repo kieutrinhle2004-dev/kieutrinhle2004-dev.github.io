@@ -1,16 +1,16 @@
-// Apple Pencil trên iPad: đầu bút hay trượt nhẹ khi chạm nên Safari bỏ qua cú bấm. Tự bấm giúp trong trường hợp đó.
+// Bút cảm ứng trên iPad (Apple Pencil hoặc bút thường, máy coi như ngón tay): đầu bút hay trượt nhẹ nên Safari bỏ qua cú bấm. Tự bấm giúp.
 (() => {
-  let s = null, made = null;
+  let s = null, made = null, scrolled = 0;
+  addEventListener('scroll', () => { scrolled = Date.now(); }, { capture: true, passive: true });   // đang cuộn thì không bấm giúp
   const skip = 'input,textarea,select,.wcell,.kwpad,[contenteditable]';   // ô gõ chữ và ô tập viết giữ nguyên
-  const pen = t => t && t.touchType === 'stylus';
   addEventListener('touchstart', e => {
     const t = e.changedTouches[0]; s = null;
-    if (!pen(t) || e.touches.length > 1 || e.target.closest?.(skip)) return;
+    if (e.touches.length > 1 || Date.now() - scrolled < 250 || e.target.closest?.(skip)) return;
     s = { el: e.target, x: t.clientX, y: t.clientY, sy: scrollY, at: Date.now(), clicked: false };
   }, { capture: true, passive: true });
   addEventListener('touchend', e => {
     const a = s, t = e.changedTouches[0]; s = null;
-    if (!a || !pen(t) || Date.now() - a.at > 700 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 24 || Math.abs(scrollY - a.sy) > 12) return;
+    if (!a || Date.now() - a.at > 700 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 22 || scrolled >= a.at || Math.abs(scrollY - a.sy) > 2) return;
     s = a;
     setTimeout(() => {
       if (s === a) s = null;

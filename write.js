@@ -32,6 +32,8 @@ const Ink = {
     const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 109 / r.width, (e.clientY - r.top) * 109 / r.height]; };
     const line = svg.querySelector('polyline'); let pts = null;
     const clear = () => { pts = null; line.setAttribute('points', ''); };
+    // Apple Pencil: không cho "Viết tay" (Scribble) của iPad giành mất nét vẽ
+    for (const ev of ['touchstart', 'touchmove']) svg.addEventListener(ev, e => e.preventDefault(), { passive: false });
     svg.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (x) { } pts = [at(e)]; });
     svg.addEventListener('pointermove', e => { if (!pts) return; e.preventDefault(); pts.push(at(e)); line.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); });
     svg.addEventListener('pointerup', () => { const a = pts; clear(); if (a) done(a); }); svg.addEventListener('pointercancel', clear);
