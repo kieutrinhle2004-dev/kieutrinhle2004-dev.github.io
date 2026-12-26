@@ -108,27 +108,41 @@ window.addEventListener('keydown', e => {
 }, true);
 /* ---------- Trắc nghiệm nhiều dạng ---------- */
 const TODAY_SRC = ['hn', 'new', 'lrn', 'rev', 'done', 'today', 'morning'];
+// Độ cần ôn của một từ: mới học trong ngày, bấm Lại/Khó (càng nhiều lần càng cao), làm bài sai
+const hardScore = w => (w.srs.hard ? 30 : 0) + Math.min(10, w.srs.hardN || 0) * 10 + Math.min(10, w.wrong || 0) * 8 + Math.min(10, w.srs.lapses || 0) * 8;
+const practiceScore = w => (firstToday(w) ? 100 : 0) + hardScore(w);
+// Thứ tự luyện: từ chưa được hỏi hôm nay trước (để ôn được hết), trong đó từ cần ôn nhất đứng đầu
+function practiceOrder(words) {
+  const ds = dayStart(), asked = w => (w.qz || 0) >= ds ? 1 : 0;
+  return shuffle(words).sort((a, b) => asked(a) - asked(b) || practiceScore(b) - practiceScore(a));
+}
+function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
 function Quiz(words, back, onlyType, mix, src) {
   const want = ST.settings.quizN ?? 10;
   const N = want ? want : words.length;
   // 'blank' (điền từ vào câu) xuất hiện gấp đôi các dạng khác
   const types = onlyType ? [onlyType] : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'trans'] : ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type'];
-  const qs = [];
-  let ws = shuffle(words);
-  while (qs.length < N) {
-    for (const w of ws) {
-      if (qs.length >= N) break;
-      let t = types[(qs.length + Math.random() * types.length | 0) % types.length];
-      if (t === 'blank' && !(w.ex[0] && w.ex.some(e => blankSentence(e.ko, w.word)))) t = 'ko2vi';
-      if (t === 'trans' && !w.ex.some(e => e.ko && e.vi)) t = 'vi2ko';
-      qs.push({ w, t, e: t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null });
-    }
-    ws = shuffle(words);
-  }
-  // Luyện từ của hôm nay: chèn câu nối từ (5 cặp) sau mỗi 4 câu
+  const qs = [], used = new Map();
+  // một câu hỏi cho từ w, ưu tiên dạng từ này chưa gặp trong lượt
+  const make = w => {
+    const had = used.get(w) || used.set(w, new Set()).get(w);
+    const free = types.filter(x => !had.has(x)), from = free.length ? free : types;
+    let t = from[Math.random() * from.length | 0];
+    if (t === 'blank' && !(w.ex[0] && w.ex.some(e => blankSentence(e.ko, w.word)))) t = had.has('ko2vi') ? 'vi2ko' : 'ko2vi';
+    if (t === 'trans' && !w.ex.some(e => e.ko && e.vi)) t = 'vi2ko';
+    had.add(t);
+    return { w, t, e: t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
+  };
+  // Lượt đầu: mỗi từ một câu (hỏi được nhiều từ nhất). Còn chỗ thì từ hay sai, bấm Khó được hỏi thêm dạng khác
+  const order = practiceOrder(words);
+  qs.push(...shuffle(order.slice(0, N)).map(make));
+  const tough = [...order].sort((a, b) => practiceScore(b) - practiceScore(a));
+  if (want) while (qs.length < N && order.length) for (const w of tough) { if (qs.length >= N) break; qs.push(make(w)); }
+  else if (!onlyType) qs.push(...tough.filter(w => hardScore(w) > 0).slice(0, Math.ceil(words.length * 0.4)).map(make));
+  // Luyện từ của hôm nay: thỉnh thoảng chèn một câu nối từ (5 cặp)
   const mw = words.filter(w => w.vi);
   if (!onlyType && TODAY_SRC.includes(src) && mw.length >= 4) {
-    for (let k = 4; k <= qs.length; k += 5) qs.splice(k, 0, { t: 'match', set: shuffle(mw).slice(0, 5) });
+    for (let k = 12; k <= qs.length; k += 13) qs.splice(k, 0, { t: 'match', set: shuffle(mw).slice(0, 5) });
   }
   let i = 0, score = 0, wrongs = [];
   const T = { match: 'Nối từ', ko2vi: 'Chọn nghĩa đúng', vi2ko: 'Chọn từ ' + LC.name + '', blank: 'Điền vào chỗ trống', listen: 'Nghe và chọn từ', type: 'Gõ từ ' + LC.name + '', trans: 'Dịch câu sang ' + LC.name + '' };
@@ -160,7 +174,7 @@ function Quiz(words, back, onlyType, mix, src) {
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
     const q = qs[i];
-    if (!q.graded) { if (!q.retry && !q.again) { if (ok) score++; else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i); q.graded = true; }
+    if (!q.graded) { if (!q.retry && !q.again) { if (ok) score++; else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); q.graded = true; }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
@@ -302,7 +316,9 @@ function Match(words, back) {
 /* ---------- Dịch câu ---------- */
 let transDir = 'vk';
 function Trans(words, back) {
-  const items = shuffle(words.flatMap(w => w.ex.filter(e => e.ko && e.vi).map(e => ({ w, e })))).slice(0, 10);
+  // mỗi từ một câu, từ cần ôn nhất trước
+  const items = shuffle(practiceOrder(words.filter(w => w.ex.some(e => e.ko && e.vi))).slice(0, 10).map(w => ({ w, e: shuffle(w.ex.filter(e => e.ko && e.vi))[0] })));
+  items.forEach(x => markAsked(x.w));
   if (!items.length) { app().innerHTML = `${topBar('Dịch câu', back)}<div class="empty">Các từ này chưa có câu ví dụ.</div>`; return; }
   let i = 0, good = 0;
   function render() {

@@ -267,7 +267,7 @@ function answer(w, g) {
   w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now; w.srs.v = 1;
   // Nhớ từ chưa thuộc (Lại = 1, Khó = 2): trong cùng ngày giữ mức nặng nhất, ngày sau bấm Được/Dễ thì bỏ
   const day = dayStart(now);
-  if (g <= 2) { if (w.srs.hardDay !== day || g < w.srs.hard) w.srs.hard = g; w.srs.hardDay = day; }
+  if (g <= 2) { w.srs.hardN = (w.srs.hardN || 0) + 1; if (w.srs.hardDay !== day || g < w.srs.hard) w.srs.hard = g; w.srs.hardDay = day; }
   else if (w.srs.hardDay !== day) { delete w.srs.hard; delete w.srs.hardDay; }
   if (!w.srs.first) w.srs.first = now;
   const t = today(); t.t++; if (g > 1) t.ok++;
