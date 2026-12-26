@@ -242,6 +242,7 @@ body.studying .menu-btn{display:none}
 .say{font-size:0 !important;color:transparent;background:#fde4ec url(icons/spk.svg) center/82% no-repeat;box-shadow:0 1px 3px rgba(217,102,138,.18);transition:transform .15s}
 .say:hover{transform:scale(1.08)}
 .say:active{transform:scale(.92)}
+.say.off{background-image:url(icons/spk-off.svg)}
 .spk-i{display:inline-block;width:18px;height:18px;background:url(icons/spk.svg) center/contain no-repeat;vertical-align:-4px}
 .face .say:not([style]){width:44px;height:44px}
 

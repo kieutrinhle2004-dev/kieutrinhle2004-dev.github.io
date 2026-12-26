@@ -411,8 +411,15 @@ function setDeckDone(id, on) {
 // Đếm số lần CHÍNH APP tắt tiếng, để phân biệt với việc trình duyệt / tiện ích tự ngắt khi chị bấm chuột
 let ttsGen = 0;
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) { const stop = speechSynthesis.cancel.bind(speechSynthesis); speechSynthesis.cancel = () => { ttsGen++; stop(); }; }
+// Bấm lại nút loa khi đang đọc câu đó = ngừng đọc, loa đổi thành loa gạch chéo; bấm nữa thì đọc lại
+let sayBtn = null;
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.say'); if (!b) return;
+  sayBtn = b; setTimeout(() => { sayBtn = null; }, 0);
+}, true);
 const TTS = {
   voices: [],
+  cur: '',
   external(e, gen) { return !!e && (e.error === 'interrupted' || e.error === 'canceled') && gen === ttsGen; },
   NOVELTY: /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bells|bubbles|jester|organ|whisper|zarvox|trinoids|bahh|boing|cellos|wobble|superstar|ralph|fred|junior|kathy|albert|bad news|good news/i,
   MALE: /otoya|hattori|keita|ichiro|daichi|naoki|yunjian|yunxi|yunyang|li-mu|limu|minsu|민수|hyunsu|현수|injoon|인준|bongjin|봉진|gookmin|국민|daniel|alex|aaron|arthur|oliver|guy|davis|andrew|brian|christopher|roger|steffan|ryan|thomas|evan|nathan|male|eddy|grandpa|reed|rocko/i,
@@ -456,7 +463,12 @@ const TTS = {
   speak(text, rate, voice) {
     if (!('speechSynthesis' in window) || !text) return;
     text = String(text).replace(/\(.*?\)/g, '').replace(/^[-~]|[A-Z]-/g, '').replace(/[.?!…~"“”]/g, ' ').trim();
+    const btn = sayBtn; sayBtn = null;
+    const stop = btn && this.cur === text && (speechSynthesis.speaking || speechSynthesis.pending);
     speechSynthesis.cancel();
+    document.querySelectorAll('.say.off').forEach(x => x.classList.remove('off'));
+    if (stop) { btn.classList.add('off'); return; }
+    this.cur = text;
     let again = 0;
     const go = (vc, retry) => {
       const u = new SpeechSynthesisUtterance(text);
