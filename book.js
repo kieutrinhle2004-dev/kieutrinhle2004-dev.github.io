@@ -7,10 +7,10 @@ function zrNwHtml(r) {
   return `<div class="card rnw"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Từ vựng bài này <span class="small muted">(${nw.length} từ)</span></h3>
       <div class="row" style="gap:8px;align-items:center"><span class="nwview"><button class="${nwView() === 'card' ? 'on' : ''}" onclick="nwView('card')">▦ Thẻ</button><button class="${nwView() === 'list' ? 'on' : ''}" onclick="nwView('list')">☰ Danh sách</button></span>
       ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button><button class="btn sm ghost" onclick="zrDropDeck('${r.id}')">✕ Bỏ bộ từ</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}</div></div>
-    <div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><button class="tplus ${mine.has(x.w) ? 'on' : ''}" onclick="event.stopPropagation();zrNwAdd('${r.id}',${i},this)" title="Thêm vào Từ vựng mới">${mine.has(x.w) ? '✓' : '＋'}</button><button class="ndel" title="Xoá khỏi bài này" onclick="event.stopPropagation();artDel('${r.id}',${i})">✕</button><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(bkPron(x.w))}</span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
+    <div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${nw.map((x, i) => `<div class="nwi" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><button class="tplus ${mine.has(x.w) ? 'on' : ''}" onclick="event.stopPropagation();zrNwAdd('${r.id}',${i},this)" title="Thêm vào Từ vựng mới">${mine.has(x.w) ? '✓' : '＋'}</button><button class="ndel" title="Xoá khỏi bài này" onclick="event.stopPropagation();artDel('${r.id}',${i})">✕</button><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(bkPron(x.w))} <button class="say exsay" data-t="${esc(x.w)}" onclick="event.stopPropagation();TTS.speak(this.dataset.t)">🔊</button></span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
 }
 function nwView(v) { if (!v) return localStorage.getItem('tv-nwview') || 'card'; localStorage.setItem('tv-nwview', v); document.querySelectorAll('.nwlist').forEach(l => { l.classList.toggle('nwrows', v === 'list'); l.classList.toggle('nwcards', v !== 'list'); }); document.querySelectorAll('.nwview button').forEach(b => b.classList.toggle('on', (b.textContent.includes('Thẻ') ? 'card' : 'list') === v)); }
-function zrNwTap(id, i, el) { const x = readById(id).nw[i]; TTS.speak(x.w); const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
+function zrNwTap(id, i, el) { const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
 function zrNwAdd(id, i, btn) {
   const r = readById(id), x = r.nw[i], d = newDeck(), ws = wordsOf(d.id);
   const had = ws.filter(w => w.word === x.w);
@@ -96,7 +96,7 @@ function ZBook(id, tab) {
   if (t === 'doc' && (r.nw || []).length) { const set = new Set(r.nw.map(x => x.w)); $$('#rbody .rw').forEach(el => set.has(el.dataset.w) && el.classList.add('nwk')); }
   ZReadArt.mark = i => { $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play'); };
   ZReadArt.sent = async i => {
-    TTS.speak(sents[i]); const box = $('#rtr' + i); if (!box) return;
+    rsay(i); const box = $('#rtr' + i); if (!box) return;
     box.style.display = 'block';
     if (!box.textContent) { box.textContent = 'Đang dịch…'; const v = (r.tv || [])[i] || await trVi(sents[i]).catch(() => '(cần mạng để dịch)'); box.textContent = v; }
   };

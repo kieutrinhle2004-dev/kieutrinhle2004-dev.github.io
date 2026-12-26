@@ -461,17 +461,17 @@ const TTS = {
     const go = (vc, retry) => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = LC.tts; try { if (vc) u.voice = vc; } catch (e) {} u.rate = rate || ST.settings.rate;
-      let started = false, at = 0; u.onstart = () => started = true; u.onboundary = e => at = e.charIndex;
+      let started = false, at = 0, t0 = 0; u.onstart = () => { started = true; t0 = Date.now(); }; u.onboundary = e => at = e.charIndex;
       // Giữ tham chiếu tới câu đang đọc: trình duyệt có thể dọn mất (GC) khi chị bấm/lật thẻ làm tiếng tắt giữa chừng
       this._live = (this._live || []).filter(x => x !== u).concat(u).slice(-4); const gen = ttsGen;
       u.onend = u.onerror = e => {
         this._live = (this._live || []).filter(x => x !== u);
         // Bị ngắt ngoài ý muốn (lật thẻ, bấm ví dụ…) → đọc tiếp từ chỗ đang dở
-        if (this.external(e, gen) && again < 8) { again++; text = text.slice(at).trim() || text; setTimeout(() => { if (gen === ttsGen) go(vc, false); }, Math.min(120 * again, 600)); }
+        if (this.external(e, gen) && again < 8 && (at > 0 || !t0 || Date.now() - t0 < 600)) { again++; text = text.slice(at).trim() || text; setTimeout(() => { if (gen === ttsGen) go(vc, false); }, Math.min(120 * again, 600)); }
       };
       speechSynthesis.speak(u);
       const wait = vc && vc.localService === false ? 4000 : 1500;
-      if (retry) setTimeout(() => { if (!started && !speechSynthesis.speaking) { speechSynthesis.cancel(); go(this.pick(vc && this.key(vc)), false); } }, wait);
+      if (retry) setTimeout(() => { if (gen === ttsGen && !started && !speechSynthesis.speaking) { speechSynthesis.cancel(); go(this.pick(vc && this.key(vc)), false); } }, wait);
     };
     go(voice || this.pick(), !voice && this.voices.length > 1);
   }

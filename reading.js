@@ -219,7 +219,7 @@ function ReadArticle(id) {
   body.addEventListener('mouseout', e => { if (e.target.closest('.rw')) clearTimeout(hoverT); });
   body.addEventListener('click', e => {
     const w = e.target.closest('.rw'); const s = e.target.closest('.rsent');
-    if (w && readOpt.look && coarse) { showPop(w, +s.dataset.i); return; }
+    if (w && readOpt.look) { stopRead(); clearTimeout(hoverT); showPop(w, +s.dataset.i); return; }
     if (s) ReadArticle.sent(+s.dataset.i);
   });
   ReadArticle.closePop = () => { pop.hidden = true; curTok = null; $$('.rw.on').forEach(x => x.classList.remove('on')); };
@@ -227,7 +227,7 @@ function ReadArticle(id) {
     ReadArticle.closePop();
     $$('.rsent.play').forEach(x => x.classList.remove('play'));
     const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play');
-    TTS.speak(sents[i]);
+    rsay(i);
     const tr = $('#rtr' + i); if (!tr) return;
     tr.style.display = 'block';
     if (!tr.textContent) tr.textContent = await trVi(sents[i]).catch(() => '(không dịch được, cần mạng)');
@@ -545,7 +545,7 @@ const WLook = {
     // Bấm/chạm vào từ → tra ngay; chặn lật thẻ và mở bản dịch
     document.addEventListener('click', e => {
       const w = e.target.closest && e.target.closest('[data-lk] .rw');
-      if (w) { e.stopPropagation(); e.preventDefault(); clearTimeout(hoverT); this.show(w); return; }
+      if (w) { e.stopPropagation(); e.preventDefault(); clearTimeout(hoverT); window.stopRead && stopRead(); this.show(w); return; }
       if (!pop.hidden && !e.target.closest('#wlpop')) this.close();
     }, true);
     window.addEventListener('hashchange', () => this.close());
@@ -674,6 +674,14 @@ const WLook = {
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => WLook.init()); else WLook.init();
 
+/* ---------- Nút loa của từng câu (chỉ đọc khi bấm loa) ---------- */
+function rsay(i) {
+  const s = document.querySelector(`#rbody .rsent[data-i="${i}"]`); if (!s || s.nextElementSibling?.classList.contains('rsay')) return;
+  const c = s.cloneNode(true); c.querySelectorAll('rt').forEach(x => x.remove());
+  s.insertAdjacentHTML('afterend', `<button class="say exsay rsay" title="Đọc câu này" data-t="${esc(s.dataset.lk || c.textContent)}" onclick="event.stopPropagation();TTS.speak(this.dataset.t)">🔊</button>`);
+}
+function rsayOff(box) { const b = document.querySelector(`#rbody .rsent[data-i="${box.id.slice(3)}"] + .rsay`); if (b) b.remove(); }
+
 /* ---------- Trang đọc: đóng bản dịch, ngừng đọc ---------- */
 (() => {
   const stopRead = () => {
@@ -681,7 +689,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     if (b && b.textContent.includes('Dừng')) b.click(); else if ('speechSynthesis' in window) speechSynthesis.cancel();
     $$('.rsent.play').forEach(x => x.classList.remove('play'));
   };
-  const close = box => { box.style.display = 'none'; box.classList.add('hid'); };
+  const close = box => { box.style.display = 'none'; box.classList.add('hid'); rsayOff(box); };
+  window.stopRead = () => stopRead();
   document.addEventListener('click', e => {
     if (!e.target.closest) return;
     // Bản dịch: chạm lần 1 hiện rõ, chạm lần nữa thì đóng
@@ -706,12 +715,12 @@ function trSync() { const b = document.querySelector('#trall'); if (b) b.textCon
 let trRun = 0;
 async function trAll() {
   const run = ++trRun, b = $('#trall'), boxes = trBoxes();
-  if (b.textContent === 'Ẩn dịch') { boxes.forEach(x => { x.style.display = 'none'; x.classList.add('hid'); }); b.textContent = 'Dịch cả bài'; return; }
+  if (b.textContent === 'Ẩn dịch') { boxes.forEach(x => { x.style.display = 'none'; x.classList.add('hid'); rsayOff(x); }); b.textContent = 'Dịch cả bài'; return; }
   b.textContent = 'Ẩn dịch';
   const id = artId(), tv = (id && readById(id).tv) || [];
   const todo = boxes.map(box => {
     const i = +box.id.slice(3), s = document.querySelector(`#rbody .rsent[data-i="${i}"]`);
-    box.style.display = 'block'; box.classList.remove('hid');
+    box.style.display = 'block'; box.classList.remove('hid'); rsay(i);
     if (box.textContent && box.textContent !== 'Đang dịch…') return null;
     box.textContent = tv[i] || 'Đang dịch…';
     if (tv[i] || !s) return null;

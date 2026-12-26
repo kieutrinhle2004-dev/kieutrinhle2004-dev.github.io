@@ -262,6 +262,7 @@ async function TransPlay(src) {
     else TransPlay.odraw();
     $('#tvi').addEventListener('click', async e => {
       const w = e.target.closest('.tw'); if (!w || !TR.look) return;
+      speechSynthesis.cancel();
       $$('.tw.on').forEach(x => x.classList.remove('on')); w.classList.add('on');
       const word = w.textContent.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ''); if (!word) return;
       const pop = $('#tpop'); pop.hidden = false; pop.innerHTML = `<b>${esc(word)}</b> → <span class="ko" id="tpk">…</span> <button class="iconbtn sm" onclick="TransPlay.closePop()">✕</button>`;

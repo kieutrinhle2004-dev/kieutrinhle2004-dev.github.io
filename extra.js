@@ -79,7 +79,7 @@ function ZReadArt(id) {
   if ((r.nw || []).length) { const set = new Set(r.nw.map(x => x.w)); $$('#rbody .rw').forEach(el => set.has(el.dataset.w) && el.classList.add('nwk')); }
   ZReadArt.mark = i => { $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play'); };
   ZReadArt.sent = async i => {
-    TTS.speak(sents[i]); const box = $('#rtr' + i); if (!box) return;
+    rsay(i); const box = $('#rtr' + i); if (!box) return;
     box.style.display = 'block';
     if (!box.textContent) { box.textContent = 'Đang dịch…'; const v = (r.tv || [])[i] || await trVi(sents[i]).catch(() => '(cần mạng để dịch)'); box.textContent = v; }
   };
@@ -313,12 +313,12 @@ function ZTPlay(src) {
     if (shown) return ZTPlay.next();
     const it = items[i]; const mine = $('#zans').value.trim(); const ans = vz() ? it.ko : it.vi;
     const p = Math.round(ZX.sim(mine, ans) * 100); shown = true; if (it.score === undefined) it.score = p;
-    $('#zans').readOnly = true;
+    $('#zans').readOnly = true; if (vz()) TTS.speak(it.ko);
     $('#zfb').innerHTML = `<div class="small muted" style="margin-top:12px">Đáp án ${mine ? `· giống <b style="color:${p >= 85 ? 'var(--green)' : p >= 60 ? '#c08a2b' : 'var(--red)'}">${p}%</b>` : ''}</div>
       <div class="ex-ans ${vz() ? 'zhw' : ''}" style="font-size:18px;font-weight:600;margin:4px 0;white-space:pre-line">${vz() ? ZX.lookMulti(it.ko) : esc(it.vi)} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
       ${mine && vz() ? `<div class="small muted" style="margin-top:6px">So sánh câu của chị:</div><div class="diff zhw" style="font-size:17px">${diffHtml(mine, it.ko)}</div>` : ''}`;
     $('#zbtn').innerHTML = `<button class="btn block grow ghost" onclick="ZTPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn block grow primary" onclick="ZTPlay.next()">${i + 1 < items.length || p < 60 ? 'Câu tiếp theo' : 'Xem kết quả'} <span class="kbd">Enter</span></button>`;
-    $('#zans').readOnly = true; if (vz()) TTS.speak(it.ko);
+    $('#zans').readOnly = true;
   };
   ZTPlay.retry = () => { shown = false; $('#zfb').innerHTML = ''; const a = $('#zans'); a.readOnly = false; a.value = ''; a.focus(); $('#zbtn').innerHTML = `<button class="btn primary block grow" onclick="ZTPlay.check()">Xem đáp án <span class="kbd">Enter</span></button>`; };
   ZTPlay.next = () => {
