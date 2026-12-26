@@ -27,18 +27,23 @@ const Ink = {
     const avg = u.reduce((s, p, i) => s + dist(p, m[i]), 0) / k;
     return dist(u[0], m[0]) < 17 * lax && dist(u[k - 1], m[k - 1]) < 19 * lax && avg < 11 * lax ? avg : null;
   },
+  // Cài đặt "Chỉ viết bằng Apple Pencil" (nhớ riêng từng máy): ngón tay, lòng bàn tay không vẽ được, vẫn cuộn trang được
+  penOnly: () => localStorage.getItem('tv-penonly') === '1',
+  setPenOnly(on) { localStorage.setItem('tv-penonly', on ? '1' : '0'); document.documentElement.classList.toggle('penonly', on); },
   // Vẽ tay trên một ô SVG: done(điểm) khi nhấc bút
   pad(svg, done) {
     const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 109 / r.width, (e.clientY - r.top) * 109 / r.height]; };
     const line = svg.querySelector('polyline'); let pts = null;
     const clear = () => { pts = null; line.setAttribute('points', ''); };
     // Apple Pencil: không cho "Viết tay" (Scribble) của iPad giành mất nét vẽ
-    for (const ev of ['touchstart', 'touchmove']) svg.addEventListener(ev, e => e.preventDefault(), { passive: false });
-    svg.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (x) { } pts = [at(e)]; });
+    for (const ev of ['touchstart', 'touchmove']) svg.addEventListener(ev, e => { if (!this.penOnly() || e.changedTouches[0].touchType === 'stylus') e.preventDefault(); }, { passive: false });
+    svg.addEventListener('pointerdown', e => { if (e.button > 0 || (this.penOnly() && e.pointerType === 'touch')) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (x) { } pts = [at(e)]; });
     svg.addEventListener('pointermove', e => { if (!pts) return; e.preventDefault(); pts.push(at(e)); line.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); });
     svg.addEventListener('pointerup', () => { const a = pts; clear(); if (a) done(a); }); svg.addEventListener('pointercancel', clear);
   },
 };
+
+document.documentElement.classList.toggle('penonly', Ink.penOnly());
 
 const Note = {
   cache: {}, chars: [], cells: [], word: '',

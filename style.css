@@ -850,5 +850,6 @@ html.lang-zh .face .ex .k{font-size:25px}
 .wcell .user{fill:none;stroke:#b4696f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .wcell.bad{background:#fbe4e4;border-color:#d98a8a}.wcell.done{border-color:#9cc7a5}
 
+html.penonly .kwpad,html.penonly .wcell{touch-action:pan-x pan-y}
 /* bấm một cái là nhận ngay (không chờ chạm đúp để phóng to) */
 button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}

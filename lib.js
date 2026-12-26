@@ -122,6 +122,7 @@ function Settings() {
   const voices = TTS.voices;
   app().innerHTML = `${topBar('Cài đặt')}
     <div class="card"><div class="switch"><span><b>Phiên bản ${typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''}</b><br><span class="small muted">Bấm để tải ngay bản mới nhất của web</span></span><button class="btn sm primary" onclick="updateApp(this)">🔄 Cập nhật web</button></div></div>
+    ${navigator.maxTouchPoints > 1 ? `<div class="card"><label class="switch"><span><b>Chỉ viết bằng Apple Pencil</b><br><span class="small muted">Ở ô tập viết, ngón tay và lòng bàn tay không vẽ được</span></span><input type="checkbox" class="tog" id="penonly" ${Ink.penOnly() ? 'checked' : ''} onchange="Ink.setPenOnly(this.checked)"></label></div>` : ''}
     <div class="card" id="syncbox">${Sync.html()}</div>
     <div class="section-t"><h3>Giới hạn mỗi ngày</h3></div>
     <div class="card">
