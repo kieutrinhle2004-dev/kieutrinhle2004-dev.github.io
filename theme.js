@@ -233,6 +233,7 @@
     if (!on() || LANG === 'ko') return;
     const g = document.querySelector('#app .sq-grid.words'); if (!g) return;
     g.classList.add('wm-' + wmode());
+    g.querySelectorAll('.wsq .w').forEach(el => el.style.setProperty('--n', el.textContent.length));   // độ dài từ → cỡ chữ (tiếng Nhật)
     g.insertAdjacentHTML('beforebegin', `<div class="th-seg">${WMODES.map(([k, n]) => `<button class="${k === wmode() ? 'on' : ''}" data-wm="${k}">${n}</button>`).join('')}</div>`);
     g.previousElementSibling.addEventListener('click', e => { const k = e.target.dataset.wm; if (!k) return; localStorage.setItem('tv-wmode', k); DeckPage(id); });
   };

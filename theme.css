@@ -249,3 +249,13 @@ html.th.dk #fx.rain i{background:linear-gradient(rgba(190,212,245,0),rgba(190,21
 #fx.snow i{width:calc(9px * var(--s));height:calc(9px * var(--s));border-radius:50%;background:#fff;box-shadow:0 0 3px 1.5px rgba(128,164,210,.65);opacity:.95;animation-name:fxsnow}
 html.th.dk #fx.snow i{box-shadow:0 0 5px 1px rgba(255,255,255,.55)}
 @keyframes fxsnow{0%{transform:translate(0,-4vh)}25%{transform:translate(calc(var(--x) * .35),24vh)}50%{transform:translate(0,52vh)}75%{transform:translate(calc(var(--x) * -.35),80vh)}100%{transform:translate(0,108vh)}}
+/* Tiếng Nhật: lưới ô và thẻ to rộng hơn, chữ tự co theo độ dài từ, nghĩa hiện đủ */
+html.th.lang-ja #app .sq-grid.words.wm-grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,calc(50% - 7px)),1fr));gap:20px}
+html.th.lang-ja #app .sq-grid.words.wm-big{grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));justify-content:stretch;gap:22px}
+html.th.lang-ja #app .sq-grid.words:is(.wm-grid,.wm-big) .wsq{container-type:inline-size;aspect-ratio:auto;min-height:180px;overflow:visible;padding:26px 14px 20px;gap:12px}
+html.th.lang-ja #app .sq-grid.words.wm-big .wsq{min-height:240px}
+html.th.lang-ja #app .sq-grid.words.wm-grid .wsq .w{font-size:clamp(22px,calc(96cqi / var(--n,6)),36px);line-height:1.4;word-break:normal;line-break:strict;text-wrap:balance}
+html.th.lang-ja #app .sq-grid.words.wm-big .wsq .w{font-size:clamp(28px,calc(96cqi / var(--n,6)),52px);line-height:1.4;word-break:normal;line-break:strict;text-wrap:balance}
+html.th.lang-ja #app .sq-grid.words:is(.wm-grid,.wm-big) .wsq .m{display:block;overflow:visible;-webkit-line-clamp:unset;font-size:15.5px;line-height:1.45}
+html.th.lang-ja #app .sq-grid.words.wm-big .wsq .m{font-size:17px}
+@media(max-width:480px){html.th.lang-ja #app .sq-grid.words.wm-grid{gap:12px}html.th.lang-ja #app .sq-grid.words.wm-grid .wsq{min-height:150px;padding:22px 8px 16px}html.th.lang-ja #app .sq-grid.words.wm-big .wsq{min-height:200px}}
