@@ -383,7 +383,7 @@ function deckToTxt(ws) {
   return ws.map(w => [w.word + (w.form ? ` (${w.form})` : ''), [w.vi, w.zh, w.en].filter(Boolean).join(' -- '),
   ...[0, 1, 2].map(i => w.ex[i] ? `${w.ex[i].ko} – ${w.ex[i].vi}` : ''), w.compounds, w.topik || '', /^data:/.test(w.image) ? '' : w.image].map(cl).join('\t')).join('\n');
 }
-function exportDeck(id) { download(ST.decks[id].name + '.txt', deckToTxt(wordsOf(id))); }
+function exportDeck(id) { const ws = wordsOf(id); if (Export.fromRead(ws)) return Export.run(ws, 'txt', ST.decks[id].name); download(ST.decks[id].name + '.txt', deckToTxt(ws)); }
 
 /* ---------- Hiển thị một mặt thẻ ---------- */
 const FIELD_NAMES = { word: 'Từ ' + LC.name + '', vi: 'Nghĩa tiếng Việt', zh: 'Nghĩa tiếng Trung', en: 'Nghĩa tiếng Anh', ex: 'Câu ví dụ', compounds: 'Từ ghép, cụm từ', topik: 'Cấp ' + LC.lv + '' };

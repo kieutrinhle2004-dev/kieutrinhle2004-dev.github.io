@@ -505,8 +505,19 @@ const Export = {
     else this.save(new Blob([rows.map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n')], { type: 'text/plain;charset=utf-8' }), base + '.txt');
     toast(`Đã tải xuống ${ws.length} từ`);
   },
+  // Bộ từ của bài đọc: chỉ xuất từ + nghĩa (không xuất câu ví dụ lấy trong bài)
+  fromRead: ws => ws.length > 0 && ws.every(w => String(w.deck).startsWith('dk')),
   run(ws, fmt, name) {
     if (!ws.length) return toast('Chị chọn ít nhất một từ nhé');
+    if (this.fromRead(ws)) {
+      const H = this.HEAD, R = this.rows, T = this.txt; this.HEAD = ['Từ vựng', 'Nghĩa tiếng Việt']; this.rows = l => l.map(w => [w.word, w.vi]);
+      this.txt = l => l.map(w => [w.word, w.vi].map(v => String(v || '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+      try { this.write(ws, fmt, name); } finally { this.HEAD = H; this.rows = R; this.txt = T; }
+      return;
+    }
+    this.write(ws, fmt, name);
+  },
+  write(ws, fmt, name) {
     const base = (name || 'tu-vung').replace(/[\\/:*?"<>|]/g, ' ');
     if (fmt === 'xlsx') this.save(this.xlsx(ws, name), base + '.xlsx');
     else if (fmt === 'csv') this.save(new Blob([this.csv(ws)], { type: 'text/csv;charset=utf-8' }), base + '.csv');
