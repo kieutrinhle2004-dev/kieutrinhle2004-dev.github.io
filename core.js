@@ -303,7 +303,7 @@ function counts(words) {
     if (st === 'done') c.done++; else if (st === 'lrn') c.learning++;
     if (s.state === 'new') c.new++;
     else if (s.state === 'learning' && s.due <= now + 20 * MIN) c.lrn++;
-    else if (s.state === 'review' && dueOf(s, now) <= now) c.rev++;
+    else if (revDue(w, now)) c.rev++;
   }
   return c;
 }
@@ -359,6 +359,8 @@ function withIdioms(words) {
   for (let i = 0, j = 0; i < words.length || j < idm.length;) { out.push(...words.slice(i, i += 2)); if (j < idm.length) out.push(idm[j++]); }
   return out;
 }
+// Từ cũ đến hạn và chưa ôn hôm nay. Đã ôn rồi thì hôm nay không hỏi lại (kể cả khi làm bài tập sai), mai mới ôn
+const revDue = (w, now = Date.now()) => w.srs.state === 'review' && !(w.srs.last >= dayStart(now)) && dueOf(w.srs, now) <= now;
 function todayPlan() {
   const now = Date.now(), ds = dayStart(), words = srsWords(), L = limitsLeft();
   const nw = todayNewWords();

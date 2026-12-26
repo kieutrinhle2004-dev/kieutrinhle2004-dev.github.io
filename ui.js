@@ -422,7 +422,7 @@ function exHtml(w) {
 function buildQueue(scope) {
   if (scope === 'idiom') {   // thành ngữ: giới hạn mới riêng, ôn hết các câu đến hạn
     const ws = allWords().filter(isIdiom), now = Date.now();
-    return { learn: ws.filter(w => w.srs.state === 'learning'), rev: ws.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort(byRevPriority),
+    return { learn: ws.filter(w => w.srs.state === 'learning'), rev: ws.filter(w => revDue(w, now)).sort(byRevPriority),
       nw: ws.filter(w => w.srs.state === 'new' && inIdiomPick(w.deck)).sort((a, b) => (a.deck < b.deck ? -1 : a.deck > b.deck ? 1 : 0) || a.idx - b.idx).slice(0, idiomLeft()), cram: [] };
   }
   let words;
@@ -432,7 +432,7 @@ function buildQueue(scope) {
   const now = Date.now(); const L = limitsLeft();
   const deckOrder = {}; decksSorted().reverse().forEach((d, i) => deckOrder[d.id] = i);
   const learn = words.filter(w => w.srs.state === 'learning');
-  let rev = words.filter(w => w.srs.state === 'review' && dueOf(w.srs, now) <= now).sort(byRevPriority);
+  let rev = words.filter(w => revDue(w, now)).sort(byRevPriority);
   if (evening) rev.sort((a, b) => firstToday(b) - firstToday(a));
   rev = rev.slice(0, L.r);
   const nw = evening ? [] : scope === 'all' ? todayNewWords() : words.filter(w => w.srs.state === 'new').sort((a, b) => (deckOrder[a.deck] - deckOrder[b.deck]) || a.idx - b.idx).slice(0, L.n);
@@ -504,7 +504,7 @@ function Study(scope) {
     const F = ST.settings.faces[dir()];
     if (!cur) {
       const left = Q.learn.length ? `<p class="muted">Còn ${Q.learn.length} từ đang học sẽ đến lượt sau ít phút nữa.</p>` : '';
-      const over = scope === 'idiom' ? 0 : (scope === 'all' || scope === 'evening' ? srsWords() : wordsOf(scope)).filter(w => w.srs.state === 'review' && dueOf(w.srs) <= Date.now()).length;
+      const over = scope === 'idiom' ? 0 : (scope === 'all' || scope === 'evening' ? srsWords() : wordsOf(scope)).filter(w => revDue(w)).length;
       app().innerHTML = `${topBar(title, back)}<div class="card done-box"><div class="big">🌸</div><h2>Xong phần hôm nay rồi!</h2>${left}
         ${over ? MoreRev.html(over, 'Study.moreRev') : ''}
         <p class="muted">Hôm nay: ${today().n} từ mới · ${today().r} lượt ôn</p>
