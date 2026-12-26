@@ -77,8 +77,8 @@ function gramSearch() {
 }
 function gramSquare(g) {
   const s = gramStat(g.id);
-  return `<button class="gsq lv${g.lv}" onclick="go('gram/${g.id}')">${s.ok ? '<span class="dot done" title="Đã luyện đạt"></span>' : s.n ? '<span class="dot lrn" title="Đã luyện"></span>' : ''}
-    <span class="gt ko">${esc(g.title)}</span><span class="m">${esc(g.mean)}</span><span class="chip tp">${g.lesson ? 'Bài ' + g.lesson : GLV(g.lv)}</span></button>`;
+  return `<button class="gsq lv${g.lv}" onclick="go('gram/${g.id}')">
+    <span class="gt ko">${esc(g.title)}</span><span class="m">${esc(g.mean)}</span><span class="chip tp">${g.lesson ? 'Bài ' + g.lesson : GLV(g.lv)}</span>${Mark.html('g:' + g.id)}</button>`;
 }
 
 function GramPage(id) {
@@ -87,11 +87,12 @@ function GramPage(id) {
   const prev = list[i - 1], next = list[i + 1]; const s = gramStat(g.id);
   app().innerHTML = `${topBar(GLV(g.lv), 'grammar/' + g.lv, `<span class="muted small">${i + 1}/${list.length}</span>${g.sample || g.lib ? '' : `<button class="iconbtn" onclick="GramEdit.open('${g.id}')" title="Sửa">✎</button>`}`)}
     <div class="detail card" id="gd">
-      <div class="center"><span class="chip tp">${GLV(g.lv)} · ${TOPIK_LV_NAME[g.lv]}${g.lesson ? ' · Bài ' + g.lesson : ''}</span>${g.sample ? ' <span class="chip lrn">mẫu</span>' : ''}</div>
+      <div class="center"><span class="chip tp">${GLV(g.lv)} · ${TOPIK_LV_NAME[g.lv]}${g.lesson ? ' · Bài ' + g.lesson : ''}</span>${g.sample ? ' <span class="chip lrn">mẫu</span>' : ''} ${Mark.html('g:' + g.id)}</div>
       <h2 class="ko center" style="font-size:30px;margin:10px 0 4px">${esc(g.title)}</h2>
       <div class="center vi" style="font-size:19px;font-weight:600">${esc(g.mean)}</div>
       ${g.form ? `<div class="comp" style="margin-top:14px"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
       ${g.explain ? `<div style="margin-top:12px;line-height:1.6;white-space:pre-line">${esc(g.explain)}</div>` : ''}
+      ${LANG === 'ko' ? KoConj.table(g) : ''}
       ${gramDrill(g)}
       ${g.syn?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ngữ pháp có thể thay thế</h3></div><div class="row wrap" style="gap:8px">${g.syn.map(x => `<span class="pill ko">${esc(x)}</span>`).join('')}</div>` : ''}
       ${g.ex?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ví dụ</h3><button class="btn sm ghost" onclick="setS('hideExVi',!ST.settings.hideExVi);route()">${ST.settings.hideExVi ? 'Hiện' : 'Ẩn'} bản dịch</button></div><div class="exs">${g.ex.map(e => exHtmlGram(e, ST.settings.hideExVi)).join('')}</div>` : ''}
@@ -224,7 +225,7 @@ function GramPlay(scope) {
     ST.gstat = ST.gstat || {};
     for (const [id, r] of Q.redo ? [] : Object.entries(res)) {
       const s = { ...gramStat(id) }; const pct = Math.round(r.ok / r.n * 100);
-      s.n++; s.best = Math.max(s.best, pct); s.ok = s.ok || pct >= 80; s.u = Date.now(); ST.gstat[id] = s;
+      s.n++; s.best = Math.max(s.best, pct); s.ok = s.ok || pct >= 80; s.u = Date.now(); ST.gstat[id] = s; Mark.done('g:' + id);
     }
     save();
     const pct = Math.round(score / total * 100);

@@ -110,7 +110,7 @@ function trCard(s, mode) {
   const st = trStat(s.id), m = inMine(s.id); const g = trGram(s);
   const tno = mode === 'book' ? (s.bk ? 'Sơ cấp 2 · Bài ' + s.bk : s.tag || '') : g && g.lv === s.lv ? 'Bài ' + g.lesson : s.bk ? 'Sơ cấp 2 · Bài ' + s.bk : (s.lesson ? 'Bài ' + s.lesson : s.tag || '');
   return `<div class="tcard"><button class="tbody" onclick="go('tset/${s.id}')">
-      <span class="tno">${esc(tno)}</span><span class="tt ko">${esc(s.title)}</span><span class="tsub">${s.items.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</span></button>
+      <span class="tno">${esc(tno)}</span><span class="tt ko">${esc(s.title)}</span><span class="tsub">${s.items.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</span>${Mark.html('t:' + s.id)}</button>
     <button class="tplus ${m ? 'on' : ''}" title="${m ? 'Đã có trong Ôn tập của tôi (bấm để bỏ)' : 'Thêm vào Ôn tập của tôi'}" onclick="trToggleMine('${s.id}',this)">${m ? '✓' : '＋'}</button></div>`;
 }
 function trToggleMine(id, btn) {
@@ -150,7 +150,7 @@ function TransSet(id) {
   app().innerHTML = `${topBar(esc(s.title), 'trans/' + s.lv, `<button class="iconbtn" onclick="trToggleMine('${id}');route()" title="Ôn tập của tôi">${m && !m.del ? '★' : '☆'}</button>`)}
     <div class="card">
       <div class="eyebrow">Cách dùng</div>
-      <h2 class="ko" style="margin:4px 0 6px;font-size:24px">${esc(s.title)}</h2>
+      <h2 class="ko" style="margin:4px 0 6px;font-size:24px">${esc(s.title)}</h2><div style="margin-bottom:6px">${Mark.html('t:' + id)}</div>
       ${s.mean ? `<div style="font-weight:600;font-size:17px">${esc(s.mean)}</div>` : ''}
       ${ex.text ? `<div class="texp">${esc(ex.text).replace(/\n/g, '<br>')}</div>` : '<div class="muted small" style="margin-top:8px">Chưa có phần giải thích.</div>'}
       ${ex.g ? `<div class="section-t" style="margin-top:14px"><h3 style="font-size:16px">Ví dụ (trang Ngữ pháp)</h3><button class="btn sm ghost" onclick="go('gram/${ex.g.id}')">Xem ngữ pháp ›</button></div><div class="exs">${(ex.g.ex || []).map(e => exHtmlGram(e, true)).join('')}</div>` : ''}
@@ -345,7 +345,7 @@ async function TransPlay(src) {
     const pct = Math.round(score / total * 100);
     const keys = src.startsWith('my:') ? [...new Set(items.map(x => x.set))] : [key];
     ST.tstat = ST.tstat || {};
-    if (!src.startsWith('my:') && !items.redo) { const st = trStat(key); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[key] = st; }
+    if (!src.startsWith('my:') && !items.redo) { const st = trStat(key); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[key] = st; Mark.done('t:' + key); }
     const M = myRev(); let moved = 0;
     for (const k of items.redo ? [] : keys) { const part = log.filter(l => (l.it.set || key) === k); const p = part.length ? part.filter(l => l.ok).length / part.length : 0;
       if (M[k] && !M[k].del && M[k].st !== 'done' && p >= 0.8) { M[k] = { st: 'done', u: Date.now() }; moved++; } }
