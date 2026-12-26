@@ -324,7 +324,8 @@ const Sync = {
     return changed;
   },
   async run() {
-    if (!this.user || this.busy || !navigator.onLine) return;
+    if (this.busy) { this.again = true; return; }   // đang đồng bộ mà có thay đổi mới → đồng bộ thêm lần nữa sau đó
+    if (!this.user || !navigator.onLine) return;
     this.busy = true; this.err = ''; this.refreshBox();
     try {
       const all = await this.mod.pull(this.user.uid), raw = {};
@@ -345,6 +346,7 @@ const Sync = {
       if (changed) { save({ noSync: true }); if (!typing && !document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
     } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }
     this.busy = false; this.refreshBox();
+    if (this.again) { this.again = false; this.schedule(1000); }
   }
 };
 

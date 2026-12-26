@@ -177,8 +177,10 @@ function mergeDeck(deckId, rows) {
   rows.forEach((r, i) => {
     const w = byWord[r.word];
     if (w) {
+      const was = JSON.stringify(w);
       Object.assign(w, { form: r.form || w.form, vi: r.vi || w.vi, zh: r.zh || w.zh, en: r.en || w.en, ex: r.ex.length ? r.ex : w.ex, compounds: r.compounds || w.compounds, topik: r.topik || w.topik, image: r.image || w.image, idx: i });
-      touch(w); updated++;
+      if (JSON.stringify(w) !== was) touch(w);   // không đổi gì thì không đánh dấu mới, kẻo đè bản sửa ở máy khác
+      updated++;
     } else { const nw = makeWord(deckId, r, i); ST.words[nw.id] = nw; added++; }
   });
   touch(ST.decks[deckId]); save();

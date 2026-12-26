@@ -36,7 +36,8 @@ function zrMkDeck(id, quiet) {
   if (cur) for (const w of wordsOf(did)) if (w.ex.some(e => e.vi)) rows.forEach(r => { if (r.word === w.word) r.ex = []; });   // chị đã bổ sung ví dụ có dịch thì giữ
   if (cur && !cur.del) mergeDeck(did, rows);
   else if (cur) { cur.del = false; touch(cur); mergeDeck(did, rows); }
-  else { const d = addDeck((r.no ? 'Bài ' + r.no + ' ' : '') + r.title, rows, true, did); d.cat = r.tag || 'Từ vựng bài đọc'; touch(d); }
+  else { const d = addDeck((r.no ? 'Bài ' + r.no + ' ' : '') + r.title, rows, true, did); d.cat = r.tag || 'Từ vựng bài đọc';
+    if (quiet) asSeed(did); else touch(d); }   // bộ tự tạo từ bài đọc: bản đã sửa ở máy khác luôn được giữ
   if (!quiet) { save(); toast('Đã tạo bộ từ vựng ' + rows.length + ' từ'); route(); }
 }
 /* ---------- Bài đọc theo sách (bài có blocks): Bài đọc · Chú thích · Tư liệu · Gợi ý · Từ vựng · Bài tập ---------- */
