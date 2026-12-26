@@ -823,3 +823,16 @@ html.lang-zh .face .ex .k{font-size:25px}
 .mk0{background:transparent;border-color:#ddd3c6;color:#8a7f73}
 .mk1{background:#fdf0d5;color:#94691c}
 .mk2{background:#e2f1e6;color:#3f7a55}
+/* Tập viết theo nét */
+.kwrite{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:460px;margin:0 auto}
+.kwhead{display:flex;align-items:center;gap:12px}.kwch{font-size:48px;line-height:1.1}.kwname{font-size:18px;font-weight:700;color:var(--pink2)}
+.kwpad{width:min(360px,100%);aspect-ratio:1;background:#fffdf9;border:1px solid var(--line);border-radius:16px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.kwpad path,.kwpad polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kwpad .grid path{stroke:#eadfd8;stroke-width:.5;stroke-dasharray:2 2}
+.kwpad .guide path{stroke:#e9dfe0;stroke-width:6}.kwpad.free .guide,.kwpad.free .dot{display:none}
+.kwpad .ink path{stroke:#3a3033;stroke-width:5}
+.kwpad .user{stroke:#b4696f;stroke-width:4}
+.kwpad .hint path{stroke:#d08c90;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;animation:kdraw .6s ease-in forwards}
+.kwpad .dot circle{fill:#c97b80}.kwpad .dot text{fill:#fff;font-size:5.5px;font-weight:700;text-anchor:middle}
+.kwinfo{display:flex;gap:12px;align-items:center;min-height:24px}
+.kwrite .snav{align-self:stretch}

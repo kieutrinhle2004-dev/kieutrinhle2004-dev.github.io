@@ -65,6 +65,7 @@ function KanaHome(t) {
       <div class="kbig">${['h', 'k', 'j'].map(x => { const T = JK.T[x], all = JK.ofType(x), rows = JK.rows(x); const done = rows.filter(r => JK.rowDone(r.id)).length;
         return `<button class="kcardb" style="--c:${T.c}" onclick="go('kana/${x}')"><span class="kic jaw">${T.ic}</span><b>${T.name}</b><span class="small">${T.sub}</span><span class="small muted">${all.length} chữ · ${JK.learned(all)} đã nhớ · ${done}/${rows.length} ${x === 'j' ? 'nhóm' : 'hàng'} đạt 90%</span></button>`; }).join('')}</div>
       <div class="hub" style="margin-top:14px">
+        <button class="game gm2" onclick="go('kwrite/t:h')"><span class="gi">✍️</span><span class="gtx"><b>Tập viết theo nét</b><small>Hiragana · Katakana · Kanji</small></span><span class="gar">›</span></button>
         <button class="game gm0" onclick="go('kmy')"><span class="gi">⭐</span><span class="gtx"><b>Bảng của tôi</b><small>${my ? my + ' chữ chị đã chọn để ôn riêng' : 'Bấm ＋ ở đầu hàng hoặc trên chữ để thêm vào đây'}</small></span><span class="gar">›</span></button>
         <button class="game gm1" onclick="go('kcard/due')" ${due ? '' : 'disabled'}><span class="gi">🃏</span><span class="gtx"><b>Ôn chữ đến hạn</b><small>${due ? due + ' chữ cần ôn hôm nay' : 'Chưa có chữ nào đến hạn'}</small></span><span class="gar">›</span></button>
       </div>`;
@@ -78,12 +79,12 @@ function KanaHome(t) {
       <span class="kch jaw">${esc(ch)}</span>${t === 'j' ? `<span class="khv">${esc(it.k.hv)}</span><span class="kvi">${esc(it.k.m)}</span>` : `<span class="kro ro-only">${esc(it.ro)}</span>`}</div>`; };
   app().innerHTML = `${topBar(T.name, 'kana', `<button class="iconbtn" onclick="go('kmy')" title="Bảng của tôi">⭐</button>`)}
     <div class="seg" style="margin-bottom:10px">${['h', 'k', 'j'].map(x => `<button class="${x === t ? 'on' : ''}" onclick="go('kana/${x}')">${JK.T[x].ic} ${JK.T[x].name}</button>`).join('')}</div>
-    <div class="row wrap" style="gap:8px;margin-bottom:10px"><button class="btn sm primary" onclick="go('kplay/t:${t}')">✏️ Luyện tập cả bảng</button><button class="btn sm" onclick="go('kcard/t:${t}')">🃏 Flashcard cả bảng</button><span class="grow"></span>${phonTog()}</div>
+    <div class="row wrap" style="gap:8px;margin-bottom:10px"><button class="btn sm primary" onclick="go('kplay/t:${t}')">✏️ Luyện tập cả bảng</button><button class="btn sm" onclick="go('kcard/t:${t}')">🃏 Flashcard cả bảng</button><button class="btn sm" onclick="go('kwrite/t:${t}')">✍️ Tập viết</button><span class="grow"></span>${phonTog()}</div>
     ${Object.entries(groups).map(([gt, rs]) => `${JK.GT[gt] ? `<div class="cat-h"><h3>${JK.GT[gt]}</h3></div>` : ''}
       ${rs.map(r => { const chs = JK.chars(r); const allMy = chs.every(c => JK.isMy(c)); const b = JK.best(r.id);
         return `<div class="krow"><div class="krh"><button class="kplus big ${allMy ? 'on' : ''}" title="Thêm cả hàng vào Bảng của tôi" onclick="kTogMy(${esc(JSON.stringify(chs))},this,1)">${allMy ? '✓' : '＋'}</button>
           <div class="grow"><b class="jaw">${t === 'j' ? esc(r.name) : 'Hàng ' + esc(r.name) + ' <span class="muted ro-only">(' + esc(r.ro) + ')</span>'}</b>${r.note ? `<div class="small muted">${esc(r.note)}</div>` : ''}</div>
-          <span class="krbtn"><button class="btn sm ${b >= 90 ? 'okb' : ''}" onclick="go('kplay/row:${r.id}')">${b ? (b >= 90 ? '✓ ' : '') + b + '%' : '✏️ Luyện'}</button><button class="btn sm ghost" onclick="go('kcard/row:${r.id}')">🃏</button></span></div>
+          <span class="krbtn"><button class="btn sm ${b >= 90 ? 'okb' : ''}" onclick="go('kplay/row:${r.id}')">${b ? (b >= 90 ? '✓ ' : '') + b + '%' : '✏️ Luyện'}</button><button class="btn sm ghost" onclick="go('kcard/row:${r.id}')">🃏</button><button class="btn sm ghost" title="Tập viết" onclick="go('kwrite/row:${r.id}')">✍️</button></span></div>
           <div class="kgrid ${t === 'j' ? 'kj' : ''}">${chs.map(tile).join('')}</div></div>`; }).join('')}`).join('')}`;
 }
 function kTogMy(chs, btn, row) {
@@ -108,14 +109,14 @@ function KanaChar(t, ch) {
   if (t === 'j') {
     const k = it.k;
     const rd = (arr, hira) => arr.map(x => { const y = x.replace(/[.-]/g, ''); return `<span class="kread"><b class="jaw">${esc(x.replace('.', '・'))}</b> <span class="muted ro-only">${esc(JA.romaji(y))}</span></span>`; }).join('');
-    body = `<div class="kdet"><div class="kbigch jaw">${esc(ch)}</div><div class="kanim">${strokeSvg(ch, true)}<button class="btn sm ghost" onclick="kReplay()">▶ Xem lại nét viết</button><div class="small muted">${k.n} nét</div></div></div>
+    body = `<div class="kdet"><div class="kbigch jaw">${esc(ch)}</div><div class="kanim">${strokeSvg(ch, true)}<button class="btn sm ghost" onclick="kReplay()">▶ Xem lại nét viết</button><button class="btn sm primary" onclick="go(KW.url('t:j','${ch}'))">✍️ Tập viết</button><div class="small muted">${k.n} nét</div></div></div>
       <div class="kmean"><div class="khvbig">${esc(k.hv)}</div><div style="font-size:19px;font-weight:600">${esc(k.m)}</div></div>
       <div class="card kinfo"><div class="eyebrow">Nghĩa gốc (chữ Hán)</div><div>${esc(k.o)}</div></div>
       <div class="card kinfo"><div class="eyebrow">Cách đọc</div><div class="small muted" style="margin-bottom:4px">Âm On (âm Hán, viết Katakana) dùng trong từ ghép; âm Kun (âm Nhật, viết Hiragana) dùng khi chữ đứng một mình hoặc có đuôi Hiragana.</div>
         <div><span class="chip">On</span> ${rd(k.on) || '—'}</div><div style="margin-top:4px"><span class="chip">Kun</span> ${rd(k.kun) || '—'}</div></div>
       <div class="card kinfo"><div class="eyebrow">Từ ví dụ</div>${k.ex.map(e => ex(e[0], e[1], e[2])).join('')}</div>`;
   } else {
-    body = `<div class="kdet"><div class="kbigch jaw">${esc(ch)}</div><div class="kanim">${strokeSet(ch)}<button class="btn sm ghost" onclick="kReplay()">▶ Xem lại nét viết</button></div></div>
+    body = `<div class="kdet"><div class="kbigch jaw">${esc(ch)}</div><div class="kanim">${strokeSet(ch)}<button class="btn sm ghost" onclick="kReplay()">▶ Xem lại nét viết</button><button class="btn sm primary" onclick="go(KW.url('t:${t}','${[...ch][0]}'))">✍️ Tập viết</button></div></div>
       <div class="kmean"><div class="khvbig ro-big">${esc(it.ro)}</div>${it.note ? `<div class="small">${esc(it.note)}</div>` : ''}<button class="say" style="margin-top:6px" onclick="JK.say('${ch}')">🔊</button></div>
       ${r && r.note ? `<div class="note small">${esc(r.note)}</div>` : ''}
       <div class="card kinfo"><div class="eyebrow">Từ ví dụ</div>${it.exk ? ex(it.exk, JA.hira(it.ex), it.vi) : ex(it.ex, '', it.vi)}${it.exk ? `<div class="small muted" style="margin-top:4px">Viết bằng ${t === 'h' ? 'Hiragana' : 'Katakana'}: <span class="jaw">${esc(it.ex)}</span></div>` : ''}</div>`;
@@ -136,7 +137,7 @@ function KanaMy() {
   const L = JK.my(); const by = { h: [], k: [], j: [] }; L.forEach(c => by[JK.item(c).type].push(c));
   const due = L.filter(c => { const s = JK.srs(c); return !s || s.due <= Date.now(); }).length;
   app().innerHTML = `${topBar('Bảng của tôi', 'kana')}
-    ${L.length ? `<div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary" onclick="go('kcard/my')">🃏 Ôn flashcard${due ? ' (' + due + ' chữ đến hạn)' : ''}</button><button class="btn" onclick="go('kplay/my')">✏️ Luyện tập</button><span class="grow"></span>${phonTog()}</div>
+    ${L.length ? `<div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary" onclick="go('kcard/my')">🃏 Ôn flashcard${due ? ' (' + due + ' chữ đến hạn)' : ''}</button><button class="btn" onclick="go('kwrite/my')">✍️ Tập viết</button><button class="btn" onclick="go('kplay/my')">✏️ Luyện tập</button><span class="grow"></span>${phonTog()}</div>
       ${Object.entries(by).filter(([, a]) => a.length).map(([t, a]) => `<div class="cat-h"><h3>${JK.T[t].name}</h3><span class="small muted">${a.length} chữ</span><span class="grow"></span><button class="btn sm ghost" onclick="if(confirm('Bỏ ${a.length} chữ ${JK.T[t].name} khỏi Bảng của tôi?'))kTogMy(${esc(JSON.stringify(a))})">Bỏ hết</button></div>
         <div class="kgrid ${t === 'j' ? 'kj' : ''}">${a.map(ch => { const it = JK.item(ch); const s = JK.srs(ch);
           return `<div class="ktile ${s && s.box >= 2 ? 'kn' : ''}" onclick="go('kchar/${t}/${encodeURIComponent(ch)}')"><button class="kplus on" title="Bỏ khỏi Bảng của tôi" onclick="event.stopPropagation();kTogMy(['${ch}'])">✕</button><span class="kch jaw">${esc(ch)}</span>${t === 'j' ? `<span class="khv">${esc(it.k.hv)}</span>` : `<span class="kro ro-only">${esc(it.ro)}</span>`}${s ? `<span class="kdue">${s.due <= Date.now() ? 'cần ôn' : 'ôn ' + kDays(s.due)}</span>` : '<span class="kdue">mới</span>'}</div>`; }).join('')}</div>`).join('')}`
