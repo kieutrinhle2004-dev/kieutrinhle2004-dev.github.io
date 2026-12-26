@@ -131,7 +131,7 @@ const PS = {
     if (!Q) return `<div class="ps-menu">${[['fill', 'Điền cấu trúc', 'Chọn cấu trúc đúng cho chỗ trống trong câu'], ['mean', 'Đoán theo cách dùng', 'Đọc giải thích, chọn cấu trúc'], ['order', 'Ghép câu', 'Chạm các từ theo đúng thứ tự']].map(([k, t, d]) => `<button onclick="PS.start('${k}')"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
     if (Q.n >= Q.qs.length) {
       const first = Q.qs.filter(q => !q.again), right = first.filter(q => q.right).length;
-      return `<div class="card center ps-q"><h3>Đúng ${right}/${first.length}</h3><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${right < first.length ? '<button class="btn primary" onclick="PS.redo()">Làm lại câu sai</button>' : ''}<button class="btn ghost" onclick="PS.start('${Q.type}')">Làm lượt mới</button><button class="btn ghost" onclick="PS.quit()">Chọn dạng khác</button></div></div>`;
+      return `<div class="card center ps-q"><h3>Đúng ${right}/${first.length}</h3><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${right < first.length ? '<button class="btn primary" onclick="PS.redo()">Ôn tập các câu sai</button>' : ''}<button class="btn ghost" onclick="PS.start('${Q.type}')">Làm lượt mới</button><button class="btn ghost" onclick="PS.quit()">Chọn dạng khác</button></div></div>`;
     }
     const q = Q.qs[Q.n], x = this.items[q.i];
     const gap = t => esc(t).split('\u0001').join('<span class="ps-gap">＿＿</span>');

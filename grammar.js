@@ -222,7 +222,7 @@ function GramPlay(scope) {
   function finish() {
     const total = Q.filter(x => !x.again).length;
     ST.gstat = ST.gstat || {};
-    for (const [id, r] of Object.entries(res)) {
+    for (const [id, r] of Q.redo ? [] : Object.entries(res)) {
       const s = { ...gramStat(id) }; const pct = Math.round(r.ok / r.n * 100);
       s.n++; s.best = Math.max(s.best, pct); s.ok = s.ok || pct >= 80; s.u = Date.now(); ST.gstat[id] = s;
     }
@@ -232,6 +232,7 @@ function GramPlay(scope) {
       <h2>${score}/${total} câu đúng</h2>
       <div class="wlist" style="text-align:left">${Object.entries(res).map(([id, r]) => { const g = gramById(id); return `<button class="witem" onclick="go('gram/${id}')"><span class="grow"><b class="ko">${esc(g.title)}</b><div class="m">${esc(g.mean)}</div></span><span class="chip ${r.ok === r.n ? 'done' : 'hard'}">${r.ok}/${r.n}</span></button>`; }).join('')}</div>
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
+    redoBar(Q, () => { i = 0; score = 0; Object.keys(res).forEach(k => delete res[k]); render(); });
   }
   render();
 }
@@ -348,9 +349,10 @@ function GramDiff(lv, id) {
   const finish = () => {
     const total = Q.filter(x => !x.again).length;
     const pct = Math.round(score / total * 100);
-    if (d) { ST.gstat = ST.gstat || {}; const st = gramStat(d.id); st.n++; st.best = Math.max(st.best, pct); st.ok = st.best >= 80; st.u = Date.now(); ST.gstat[d.id] = st; save(); }
+    if (d && !Q.redo) { ST.gstat = ST.gstat || {}; const st = gramStat(d.id); st.n++; st.best = Math.max(st.best, pct); st.ok = st.best >= 80; st.u = Date.now(); ST.gstat[d.id] = st; save(); }
     app().innerHTML = `${topBar('Kết quả', 'gdiff/' + lv)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="GramDiff._go=1;route()">Làm lại</button><button class="btn ghost" onclick="go('gdiff/${lv}')">Các bài khác</button></div></div>`;
+    redoBar(Q, () => { i = 0; score = 0; render(); });
   };
   render();
 }

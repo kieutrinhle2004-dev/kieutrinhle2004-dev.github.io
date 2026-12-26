@@ -72,7 +72,7 @@ function QuizPlay(id) {
     if (!redo) { ST.tstat = ST.tstat || {}; const st = trStat('qz:' + id); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat['qz:' + id] = st; save(); localStorage.removeItem(PK); }
     const bad = wrong;
     app().innerHTML = `${topBar('Kết quả', 'quiz')}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${good}/${total} câu đúng</h2>
-      <div class="row" style="justify-content:center;margin-top:14px;gap:8px">${bad.length ? `<button class="btn primary" onclick="QuizPlay.redo()">Làm lại ${bad.length} câu sai</button>` : ''}<button class="btn" onclick="route()">Làm lại cả bộ</button><button class="btn ghost" onclick="go('quiz')">Quay lại</button></div></div>
+      <div class="row" style="justify-content:center;margin-top:14px;gap:8px">${bad.length ? `<button class="btn primary" onclick="QuizPlay.redo()">Ôn tập các câu sai (${bad.length})</button>` : ''}<button class="btn" onclick="route()">Làm lại cả bộ</button><button class="btn ghost" onclick="go('quiz')">Quay lại</button></div></div>
       ${bad.length ? `<div class="section-t"><h3>Câu sai <span class="cnt">${bad.length}</span></h3></div><div class="wlist">${bad.map(q => `<div class="witem" style="display:block"><div class="ko" style="white-space:normal">${q.n}. ${esc(q.q)}</div><div class="ko" style="font-weight:700;margin-top:4px">${esc(q.o[q.a])}</div></div>`).join('')}</div>` : ''}`;
     QuizPlay.redo = () => { order = shuffle(bad).map(q => ({ ...q, again: 0, queued: false, graded: false })); i = 0; wrong = []; redo = true; render(); };
   };
@@ -167,16 +167,18 @@ function KVPlay(id) {
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="KVPlay.retry()">✏️ Viết lại</button><button class="btn primary grow" id="kvnext" onclick="KVPlay.next()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
   };
   KVPlay.retry = () => { done = false; const ta = $('#kvans'); ta.readOnly = false; ta.value = ''; ta.focus(); $('#kvfb').innerHTML = ''; $('#kvbtn').style.display = ''; };
-  const keep = () => localStorage.setItem(PK, JSON.stringify({ i, score, order: list.map(x => [x.k, x.again ? 1 : 0, x.graded ? 1 : 0]) }));
+  const keep = () => list.redo || localStorage.setItem(PK, JSON.stringify({ i, score, order: list.map(x => [x.k, x.again ? 1 : 0, x.graded ? 1 : 0]) }));
   const commit = () => { const cur = list[i]; if (!done || cur.graded) return; if (KVPlay.ok && !cur.again) score++; if (cur.miss) requeue(list, i); cur.graded = true; };
   const move = d => { commit(); if (i + d < 0) return; KVPlay.ok = false; i += d; keep(); render(); };
   KVPlay.next = () => move(1);
   KVPlay.restart = () => { localStorage.removeItem(PK); list = fresh(); i = 0; score = 0; render(); };
   const finish = () => {
-    const pct = Math.round(score / s.items.length * 100);
-    ST.tstat = ST.tstat || {}; const st = trStat(id); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[id] = st; save(); localStorage.removeItem(PK);
-    app().innerHTML = `${topBar('Kết quả', 'trans')}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${s.items.length} câu</h2>
+    const total = list.filter(x => !x.again).length;
+    const pct = Math.round(score / total * 100);
+    if (!list.redo) { ST.tstat = ST.tstat || {}; const st = trStat(id); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[id] = st; save(); localStorage.removeItem(PK); }
+    app().innerHTML = `${topBar('Kết quả', 'trans')}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${total} câu</h2>
       <div class="row" style="justify-content:center;margin-top:14px;gap:8px"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('trans')">Quay lại</button></div></div>`;
+    redoBar(list, () => { i = 0; score = 0; KVPlay.ok = false; render(); });
   };
   KVPlay.ok = false;
   const key = e => { if (!Modal.isOpen() && done && e.key === 'Enter' && $('#kvnext') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); KVPlay.next(); } };

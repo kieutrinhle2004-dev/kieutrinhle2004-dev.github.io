@@ -75,8 +75,16 @@ function distract(w, words, key, n = 3) {
 
 // Câu làm sai được hỏi lại trong cùng lượt, sau vài câu khác (sai tiếp thì hỏi lại nữa)
 function requeue(list, i, extra) {
-  const q = list[i]; if (!q || q.queued) return; q.queued = true;
+  const q = list[i]; if (!q) return; if (!q.again) q.bad = true;
+  if (q.queued) return; q.queued = true;
   list.splice(Math.min(list.length, i + 6), 0, { ...q, again: 1, queued: false, retry: false, miss: undefined, graded: false, score: undefined, ...extra });
+}
+// Màn kết quả: làm lại riêng các câu sai (lượt này không ghi đè điểm của cả bài)
+function redoBar(list, restart) {
+  const bad = list.filter(q => q.bad && !q.again).map(q => ({ ...q, again: 0, queued: false, graded: false, retry: false, miss: undefined, bad: false, score: undefined }));
+  const h = $('#app .done-box h2'); if (!bad.length || !h) return;
+  redoBar.go = () => { list.splice(0, list.length, ...shuffle(bad)); list.redo = true; restart(); };
+  h.insertAdjacentHTML('afterend', `<div style="margin:10px 0 6px"><button class="btn primary" onclick="redoBar.go()">Ôn tập các câu sai (${bad.length})</button></div>`);
 }
 // Nút câu trước / câu sau (dùng được cả phím ← →); phím cách = Viết lại
 const QNav = { go: null };
@@ -237,6 +245,7 @@ function Quiz(words, back, onlyType, mix, src) {
       <h2>${score}/${total} câu đúng</h2>
       ${wrongs.length ? `<p class="muted">Các từ làm sai đã được đưa vào “cần ôn”:</p><div class="wlist" style="text-align:left">${[...new Set(wrongs)].map(wordRow).join('')}</div>` : '<p class="muted">Tuyệt vời, không sai câu nào!</p>'}
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
+    redoBar(qs, () => { i = 0; score = 0; wrongs = []; render(); });
   }
   render();
 }
@@ -351,6 +360,7 @@ function Trans(words, back) {
     const total = items.filter(x => !x.again).length;
     app().innerHTML = `${topBar('Dịch câu', back)}<div class="card done-box"><div class="big">📝</div><h2>${good}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center"><button class="btn primary" onclick="route()">Lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
+    redoBar(items, () => { i = 0; good = 0; render(); });
   }
   render();
 }

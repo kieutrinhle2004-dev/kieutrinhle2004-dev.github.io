@@ -438,9 +438,10 @@ function ReadPlay(id, kind) {
   const finish = () => {
     const total = qs.filter(x => !x.again).length;
     const pct = Math.round(score / total * 100);
-    ST.rstat = ST.rstat || {}; const st = ST.rstat[id] || { best: 0, n: 0 }; st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.rstat[id] = st; save();
+    if (!qs.redo) { ST.rstat = ST.rstat || {}; const st = ST.rstat[id] || { best: 0, n: 0 }; st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.rstat[id] = st; save(); }
     app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Về bài đọc</button></div></div>`;
+    redoBar(qs, () => { i = 0; score = 0; render(); });
   };
   render();
 }

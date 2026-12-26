@@ -342,9 +342,9 @@ async function TransPlay(src) {
     const pct = Math.round(score / total * 100);
     const keys = src.startsWith('my:') ? [...new Set(items.map(x => x.set))] : [key];
     ST.tstat = ST.tstat || {};
-    if (!src.startsWith('my:')) { const st = trStat(key); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[key] = st; }
+    if (!src.startsWith('my:') && !items.redo) { const st = trStat(key); st.n++; st.best = Math.max(st.best, pct); st.u = Date.now(); ST.tstat[key] = st; }
     const M = myRev(); let moved = 0;
-    for (const k of keys) { const part = log.filter(l => (l.it.set || key) === k); const p = part.length ? part.filter(l => l.ok).length / part.length : 0;
+    for (const k of items.redo ? [] : keys) { const part = log.filter(l => (l.it.set || key) === k); const p = part.length ? part.filter(l => l.ok).length / part.length : 0;
       if (M[k] && !M[k].del && M[k].st !== 'done' && p >= 0.8) { M[k] = { st: 'done', u: Date.now() }; moved++; } }
     save();
     const wrong = log.filter(l => !l.ok);
@@ -352,6 +352,7 @@ async function TransPlay(src) {
       ${moved ? `<div class="small" style="color:#3f8a55">Đã chuyển ${moved} thẻ sang "Đã ôn".</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>
       ${wrong.length ? `<div class="section-t"><h3>Câu cần xem lại <span class="cnt">${wrong.length}</span></h3></div><div class="wlist">${wrong.map(l => `<div class="witem" style="display:block"><div class="m" style="color:var(--text);white-space:normal">${esc(l.it.vi)}</div><div class="ko diff" style="margin-top:4px">${diffHtml(l.mine.replace(/\s+/g, ' '), l.it.ko)}</div><div class="ko" style="margin-top:4px;font-weight:600">${esc(l.it.ko)}</div></div>`).join('')}</div>` : ''}`;
+    redoBar(items, () => { i = 0; score = 0; log.length = 0; render(); });
   };
   render();
 }

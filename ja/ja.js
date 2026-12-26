@@ -219,12 +219,13 @@ function KanaPlay(sc) {
       const total = Q.filter(x => !x.again).length;
       const pct = Math.round(S.score / total * 100);
       const rowId = sc.startsWith('row:') ? sc.slice(4) : null;
-      if (rowId) { ST.kprog = ST.kprog || {}; const o = ST.kprog[rowId] || {}; if (pct > (o.best || 0)) { ST.kprog[rowId] = { best: pct, u: Date.now() }; save(); } }
+      if (rowId && !Q.redo) { ST.kprog = ST.kprog || {}; const o = ST.kprog[rowId] || {}; if (pct > (o.best || 0)) { ST.kprog[rowId] = { best: pct, u: Date.now() }; save(); } }
       if (sc.startsWith('t:') || sc === 'my') { /* cả bảng: ghi điểm cho từng hàng có đủ chữ đúng */ }
       app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 90 ? '🏆' : pct >= 60 ? '👍' : '💪'}</div><h2>${S.score}/${total} câu đúng · ${pct}%</h2>
         <p class="muted">${pct >= 90 ? (rowId ? 'Đạt 90%: hàng này đã được đánh dấu hoàn thành trên lộ trình.' : 'Rất tốt!') : 'Cần đạt 90% để hoàn thành. Ôn lại các chữ sai rồi thử lại nhé.'}</p>
         ${S.wrong.length ? `<div class="kgrid" style="justify-content:center;margin:8px 0">${[...new Set(S.wrong)].map(c => `<div class="ktile" onclick="go('kchar/${JK.item(c).type}/${encodeURIComponent(c)}')"><span class="kch jaw">${esc(c)}</span><span class="kro">${esc(JK.item(c).ro)}</span></div>`).join('')}</div>` : ''}
         <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn primary" onclick="route()">Làm lại</button>${S.wrong.length ? `<button class="btn" onclick="JK.setMy(${esc(JSON.stringify([...new Set(S.wrong)]))},true);toast('Đã thêm chữ sai vào Bảng của tôi')">⭐ Thêm chữ sai vào Bảng của tôi</button>` : ''}<button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
+      redoBar(Q, () => { S.i = 0; S.score = 0; S.wrong = []; draw(); });
       return;
     }
     const q = Q[S.i]; S.done = false;

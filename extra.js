@@ -327,9 +327,10 @@ function ZTPlay(src) {
     if (i + 1 < items.length) { i++; draw(); return; }
     const total = items.filter(x => !x.again).length;
     const done = items.filter(x => !x.again && x.score != null).map(x => x.score); const avg = done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : 0;
-    if (src !== 'star' && !src.startsWith('mail:')) { ST.tstat = ST.tstat || {}; const o = ST.tstat[src] || { best: 0 }; ST.tstat[src] = { best: Math.max(o.best || 0, avg), last: avg, t: Date.now(), u: Date.now() }; save(); }
+    if (src !== 'star' && !src.startsWith('mail:') && !items.redo) { ST.tstat = ST.tstat || {}; const o = ST.tstat[src] || { best: 0 }; ST.tstat[src] = { best: Math.max(o.best || 0, avg), last: avg, t: Date.now(), u: Date.now() }; save(); }
     app().innerHTML = `${topBar(esc(title), back)}<div class="card done-box"><div class="big">📝</div><h2>Giống trung bình ${avg}%</h2><p class="muted">${done.length}/${total} ${total > 1 ? 'câu' : 'bài'} đã làm</p>
       <div class="row" style="justify-content:center"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;
+    redoBar(items, () => { i = 0; draw(); });
   };
   const key = e => {
     if (Modal.isOpen() || !$('#zans')) return;
