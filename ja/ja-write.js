@@ -62,6 +62,7 @@ function KanaWrite(sc, ch) {
       <div class="row wrap" style="gap:8px;justify-content:center">
         <button class="btn sm" onclick="KW.show()">▶ Xem nét viết</button><button class="btn sm" onclick="KW.hint()">💡 Gợi ý nét</button><button class="btn sm" onclick="KW.retry()">✏️ Viết lại <span class="kbd">Cách</span></button></div>
       <div class="snav"><button class="btn ghost" ${KW.i ? '' : 'disabled'} onclick="KW.go(-1)">‹ Chữ trước</button><button class="btn ghost" ${KW.i < list.length - 1 ? '' : 'disabled'} onclick="KW.go(1)">Chữ sau ›</button></div>
-    </div>`;
+    </div><div id="wnote"></div>`;
   KW.n = 0; KW.miss = 0; KW.draw(); Ink.pad($('#kwpad'), a => KW.stroke(a));
+  Note.mount($('#wnote'), c);
 }

@@ -62,7 +62,7 @@ const Note = {
     const L = this.chars.length, size = innerWidth < 600 ? 72 : 92, width = el.clientWidth - 26;
     const per = Math.max(1, Math.min(L === 1 ? 6 : 3, Math.floor((width + 22) / (L * (size + 8) + 14))));
     const cell = (ch, i, guide) => `<svg class="wcell" data-c="${ch}" viewBox="0 0 109 109" style="width:${size}px"><path class="grid" d="M54.5 2V107M2 54.5H107"/><g class="guide">${guide ? Array.from({ length: this.chars[i].n }, (_, k) => this.chars[i].art(k)).join('') : ''}</g><g class="ink"></g><g class="hint"></g><polyline class="user" points=""/></svg>`;
-    el.innerHTML = `<div class="card wnote"><div class="wnhead"><b>Luyện viết từ <span class="wnword">${esc(this.word)}</span></b><span class="wncount"></span><button class="btn sm ghost" onclick="Note.clear()">Làm lại</button></div>
+    el.innerHTML = `<div class="card wnote"><div class="wnhead"><b>Luyện viết ${[...this.word].length > 1 ? 'từ' : 'chữ'} <span class="wnword">${esc(this.word)}</span></b><span class="wncount"></span><button class="btn sm ghost" onclick="Note.clear()">Làm lại</button></div>
       ${[0, 1, 2].map(r => `<div class="wnrow">${Array.from({ length: per }, () => `<div class="wngroup">${this.chars.map((x, i) => cell(i, i, r === 0)).join('')}</div>`).join('')}</div>`).join('')}</div>`;
     this.cells = [...el.querySelectorAll('.wcell')].map(svg => { const s = { svg, ch: this.chars[+svg.dataset.c], n: 0, miss: 0 }; Ink.pad(svg, pts => this.stroke(s, pts)); return s; });
     this.count();
