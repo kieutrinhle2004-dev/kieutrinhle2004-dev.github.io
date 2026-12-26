@@ -110,7 +110,11 @@ function RefVocab(gid) {
     const more = $('#rvmore'); if (more) more.onclick = () => { shown += RV_MAX; draw(); };
   };
   RefVocab.add = btn => {
-    if (btn.classList.contains('on')) return toast('Từ này đã có trong từ vựng');
+    if (btn.classList.contains('on')) {
+      const mine = wordsOf(NEW_DECK).filter(w => w.word === btn.dataset.w);
+      if (!mine.length) { const w = allWords().find(w => w.word === btn.dataset.w); return toast('Từ này nằm trong bộ “' + (w ? ST.decks[w.deck].name : '') + '”'); }
+      mine.forEach(w => { w.del = true; touch(w); }); save(); btn.classList.remove('on'); btn.textContent = '＋'; return toast('Đã bỏ “' + btn.dataset.w + '” khỏi Từ vựng mới');
+    }
     const d = newDeck(); const w = makeWord(d.id, { word: btn.dataset.w, vi: btn.dataset.vi, ex: [] }, wordsOf(d.id).length);
     ST.words[w.id] = w; touch(d); save(); btn.classList.add('on'); btn.textContent = '✓'; toast('Đã thêm “' + btn.dataset.w + '” vào Từ vựng mới');
   };

@@ -107,6 +107,12 @@ function dayQuoteHtml() {
   // tiếng Trung, Nhật: có từ điển rồi mới tách từ cho đúng
   const D = LANG === 'zh' ? ZH : LANG === 'ja' ? JA : null;
   if (D && !D.dict) D.loadDict().then(() => { const el = $('.th-quote[data-lk]'); if (el) el.innerHTML = quoteLook(el.dataset.lk); });
-  return `<p class="th-quote look${q.length > (LANG === 'ja' ? 10 : 24) ? ' long' : ''}" data-lk="${esc(q)}" data-lv="${esc(vi)}">${quoteLook(q)}</p><p class="th-vi">${esc(vi)} <button class="th-save" onclick="saveDayQuote()">＋ Lưu câu</button></p>`;
+  return `<p class="th-quote look${q.length > (LANG === 'ja' ? 10 : 24) ? ' long' : ''}" data-lk="${esc(q)}" data-lv="${esc(vi)}">${quoteLook(q)}</p><p class="th-vi">${esc(vi)} <button class="th-save" onclick="saveDayQuote(this)">${quoteSaved(q) ? '✓ Đã lưu' : '＋ Lưu câu'}</button></p>`;
 }
-function saveDayQuote() { const [q, vi] = dayQuote(); ReadAdd.open({ word: q, vi, ex: { ko: q, vi }, src: '' }); }
+const quoteSaved = q => wordsOf(NEW_DECK).some(w => w.word === q);
+function saveDayQuote(btn) {
+  const [q, vi] = dayQuote(); const old = wordsOf(NEW_DECK).filter(w => w.word === q);
+  if (old.length) { old.forEach(w => { w.del = true; touch(w); }); toast('Đã bỏ câu khỏi Từ vựng mới'); }
+  else { const d = newDeck(); const w = makeWord(d.id, { word: q, vi, ex: [{ ko: q, vi }] }, wordsOf(d.id).length); ST.words[w.id] = w; touch(d); toast('Đã lưu câu vào Từ vựng mới'); }
+  save(); if (btn) btn.textContent = quoteSaved(q) ? '✓ Đã lưu' : '＋ Lưu câu';
+}

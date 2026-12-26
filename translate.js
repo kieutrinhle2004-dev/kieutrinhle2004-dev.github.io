@@ -47,6 +47,7 @@ function trKindSeg(back) {
 function trSets(dir) { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del && (s.dir || 'vk') === (dir || 'vk')).sort((a, b) => a.lv - b.lv || a.idx - b.idx); }
 function trSet(id) { return ((ST.trans && ST.trans.sets) || {})[id]; }
 function myRev() { return (ST.myrev = ST.myrev || {}); }
+const inMine = id => { const m = myRev()[id]; return !!m && !m.del; };
 function trStars() { return (ST.tstar = ST.tstar || {}); }
 function trStarKey(it) { return it.set && it.n != null ? it.set + ':' + it.n : null; }
 function trStarred(it) { const k = trStarKey(it); const v = k && trStars()[k]; return !!(v && !v.del); }
@@ -90,7 +91,7 @@ function trAlts(ko) {
 /* ---------- Trang chính ---------- */
 function TransHome(lv) {
   const sets = trSets(); const has = sets.length;
-  const mine = Object.keys(myRev()).filter(id => trSet(id));
+  const mine = Object.keys(myRev()).filter(id => inMine(id) && trSet(id));
   if (lv) return TransLevel(+lv);
   app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="KoPack.pick()" title="Nhập dữ liệu câu dịch">＋</button>`)}
     <div class="search"><input class="inp" id="tq" type="search" placeholder="🔎 Tìm ngữ pháp hoặc câu (tiếng Hàn, tiếng Việt)…" value="${esc(TR.q)}" oninput="TR.q=this.value;trSearch()" autocomplete="off"></div>
@@ -106,7 +107,7 @@ function TransHome(lv) {
   if (TR.q) trSearch();
 }
 function trCard(s, mode) {
-  const st = trStat(s.id), m = myRev()[s.id]; const g = trGram(s);
+  const st = trStat(s.id), m = inMine(s.id); const g = trGram(s);
   const tno = mode === 'book' ? (s.bk ? 'Sơ cấp 2 · Bài ' + s.bk : s.tag || '') : g && g.lv === s.lv ? 'Bài ' + g.lesson : s.bk ? 'Sơ cấp 2 · Bài ' + s.bk : (s.lesson ? 'Bài ' + s.lesson : s.tag || '');
   return `<div class="tcard"><button class="tbody" onclick="go('tset/${s.id}')">
       <span class="tno">${esc(tno)}</span><span class="tt ko">${esc(s.title)}</span><span class="tsub">${s.items.length} câu${st.n ? ` · tốt nhất ${st.best}%` : ''}</span></button>
