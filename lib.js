@@ -272,7 +272,8 @@ const Sync = {
       this.mod.init(self.FIREBASE_CONFIG, u => { this.user = u; this.refreshBox(); if (u) this.run(); });
     } catch (e) { console.warn(e); this.err = 'Không tải được phần đồng bộ (đang offline?)'; }
     window.addEventListener('online', () => this.schedule(1000));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.schedule(500); });
+    // rời app thì gửi ngay phần chưa đồng bộ, không đợi hết thời gian chờ
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.schedule(500); else if (this.pending) { clearTimeout(this.timer); this.run(); } });
   },
   html() {
     if (!this.enabled()) return `<b>☁️ Đồng bộ iPhone ↔ MacBook</b><p class="small muted">Chưa bật. Dữ liệu đang lưu trên máy này; dùng “Tải file sao lưu” để chuyển sang máy khác.</p>`;
@@ -286,7 +287,7 @@ const Sync = {
   refreshBox() { const b = $('#syncbox'); if (b) b.innerHTML = this.html(); const d = $('#syncdot'); if (d) d.textContent = this.user ? (this.err ? '⚠️' : '☁️') : ''; },
   async login() { this.err = ''; try { await this.mod.signIn(); } catch (e) { this.err = 'Đăng nhập không thành công: ' + (e.code || e.message); this.refreshBox(); } },
   async logout() { await this.mod.logOut(); this.user = null; this.refreshBox(); },
-  schedule(ms = 6000) { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  schedule(ms = 6000) { if (!this.user) return; this.pending = true; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
   parts() {
     const P = { meta: { settings: ST.settings, decks: ST.decks, daily: ST.daily, gstat: ST.gstat || {}, rstat: ST.rstat || {}, myrev: ST.myrev || {}, tstat: ST.tstat || {}, tstar: ST.tstar || {}, wdraft: ST.wdraft || {} }, tr: { items: {} }, gram: { items: ST.grammar || {} } };
     // Câu dịch TOPIK 1–2 ở phần tr, TOPIK 3 trở lên ở tr3; trắc nghiệm và từ tham khảo chia nhỏ (mỗi phần Firestore ≤ 1MB)
@@ -300,7 +301,9 @@ const Sync = {
   },
   merge(remote) {
     let changed = false;
-    const pick = (loc, rem) => { for (const [id, r] of Object.entries(rem || {})) { const l = loc[id]; if (!l || (r.u || 0) > (l.u || 0)) { loc[id] = r; changed = true; } } };
+    const pick = (loc, rem) => { for (const [id, r] of Object.entries(rem || {})) { const l = loc[id]; if (!l) { loc[id] = r; changed = true; } else if ((r.u || 0) > (l.u || 0)) {
+      // sửa ngay trên đối tượng cũ: trang đang mở (flashcard, bài tập) vẫn giữ đúng từ, chấm không bị mất
+      for (const k of Object.keys(l)) delete l[k]; Object.assign(l, r); changed = true; } } };
     if (remote.meta) {
       pick(ST.decks, remote.meta.decks);
       const rs = remote.meta.settings; if (rs && (ST.fresh || (rs.u || 0) > (ST.settings.u || 0))) { ST.settings = Object.assign({}, DEFAULT_SETTINGS, rs); changed = true; }
@@ -326,7 +329,7 @@ const Sync = {
   async run() {
     if (this.busy) { this.again = true; return; }   // đang đồng bộ mà có thay đổi mới → đồng bộ thêm lần nữa sau đó
     if (!this.user || !navigator.onLine) return;
-    this.busy = true; this.err = ''; this.refreshBox();
+    this.busy = true; this.pending = false; this.err = ''; this.refreshBox();
     try {
       const all = await this.mod.pull(this.user.uid), raw = {};
       for (const [k, v] of Object.entries(all)) { if (LC.part ? k.startsWith(LC.part) : !k.includes('~')) raw[k.slice(LC.part.length)] = v; }
@@ -343,12 +346,13 @@ const Sync = {
       this.last = Date.now();
       // đang gõ thì không vẽ lại trang, kẻo mất ô nhập và bàn phím (iPad)
       const typing = document.activeElement && document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]');
-      if (changed) { save({ noSync: true }); if (!typing && !document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
+      if (changed) { save({ noSync: true }); if (window.studyRefresh && !Modal.isOpen()) window.studyRefresh(); if (!typing && !document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
     } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }
     this.busy = false; this.refreshBox();
     if (this.again) { this.again = false; this.schedule(1000); }
   }
 };
+window.Sync = Sync;   // save() trong core.js gọi qua window.Sync; thiếu dòng này thì không tự gửi dữ liệu lên mạng
 
 /* Cập nhật web ngay: tải lại mọi tệp từ mạng rồi mở lại app */
 async function updateApp(btn) {

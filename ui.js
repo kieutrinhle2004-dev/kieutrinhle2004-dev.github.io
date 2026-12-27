@@ -456,7 +456,7 @@ function Study(scope) {
   const title = scope === 'idiom' ? 'Học ' + IDM.one : scope === 'all' ? 'Học hôm nay' : scope === 'evening' ? 'Ôn tối' : deck ? esc(deck.name) : 'Flashcard';
   const back = deck ? 'deck/' + scope : scope === 'idiom' ? 'idiom' : '';
   let Q = buildQueue(scope);
-  let cur = null, curKind = '', flipped = false, history = [], redo = [], extraNew = 0, newRun = 0;
+  let seenU, cur = null, curKind = '', flipped = false, history = [], redo = [], extraNew = 0, newRun = 0;
   const dir = () => ST.settings.dir;
   // Nhớ phiên học trong ngày (thẻ đang học, hàng đợi, các lượt đã chấm để quay lại) — thoát ra vào lại vẫn đúng chỗ
   const SKEY = 'tv-study-' + LANG + '-' + scope;
@@ -509,6 +509,7 @@ function Study(scope) {
     return `<span class="n${c('n')}" title="Từ mới">${Q.nw.length}</span><span class="l${c('l')}" title="Đang học">${Q.learn.filter(w => w.srs.due - now < 20 * MIN).length}</span><span class="r${c('r')}" title="Cần ôn">${Q.rev.length + Q.cram.length}</span>`;
   }
   function render() {
+    seenU = cur && cur.u;
     const F = ST.settings.faces[dir()];
     if (!cur) {
       const left = Q.learn.length ? `<p class="muted">Còn ${Q.learn.length} từ đang học sẽ đến lượt sau ít phút nữa.</p>` : '';
@@ -588,6 +589,12 @@ function Study(scope) {
   };
   Study.flipDir = () => { ST.settings.dir = dir() === 'kv' ? 'vk' : 'kv'; touch(ST.settings); save(); flipped = false; render(); toast(dir() === 'kv' ? 'Chiều thẻ: ' + LC.ab + ' → Việt' : 'Chiều thẻ: Việt → ' + LC.ab + ''); };
   Study.rerender = () => render();
+  // Máy khác vừa ôn (đồng bộ về): lập lại hàng đợi, thẻ đã ôn ở máy kia thì chuyển sang thẻ khác
+  window.studyRefresh = () => {
+    const stale = cur && cur.u !== seenU;
+    keep(); Q = buildQueue(scope);
+    if (stale || !restore()) next();
+  };
   Study.moreRev = n => { const t = today(); t.xr = (t.xr || 0) + n; save(); Q = buildQueue(scope); next(); };
   Study.more = () => {
     extraNew += 10;
@@ -602,7 +609,7 @@ function Study(scope) {
     else if (e.key === 'ArrowRight') Study.fwd();
   };
   document.addEventListener('keydown', key);
-  cleanup = () => document.removeEventListener('keydown', key);
+  cleanup = () => { document.removeEventListener('keydown', key); window.studyRefresh = null; };
   if (!restore()) next();
 }
 
