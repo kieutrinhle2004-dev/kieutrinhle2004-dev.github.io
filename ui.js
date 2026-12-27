@@ -473,10 +473,9 @@ function Study(scope) {
     if (!S || S.day !== dayKey()) return false;
     const st = k => w => w.srs.state === k;
     // Hàng đợi đã lưu, bỏ các từ đã học ở nơi khác; từ đang học lấy lại theo trạng thái thật
-    // Đổi bộ lấy từ mới giữa chừng: bỏ từ mới đã lưu của bộ khác, thêm từ của bộ vừa chọn
-    const inPick = w => scope !== 'all' && scope !== 'idiom' ? true : isIdiom(w) ? inIdiomPick(w.deck) : inNewPick(w.deck);
-    const saved = ws(S.Q.nw).filter(st('new')).filter(inPick), picked = (scope === 'all' && (newPickDecks().length || idiomPick() !== 'all')) || (scope === 'idiom' && idiomPick() !== 'all');
-    Q = { learn: Q.learn, rev: Q.rev, nw: picked ? saved.concat(Q.nw.filter(w => !saved.includes(w))) : saved, cram: ws(S.Q.cram) };
+    // Từ mới: đúng danh sách của hôm nay như ngoài trang chủ (vừa thêm bộ, đổi số lượng, đồng bộ từ máy khác…), giữ thứ tự của phiên đã lưu
+    const saved = ws(S.Q.nw).filter(w => Q.nw.includes(w));
+    Q = { learn: Q.learn, rev: Q.rev, nw: saved.concat(Q.nw.filter(w => !saved.includes(w))), cram: ws(S.Q.cram) };
     history = (S.hist || []).map(snapIn).filter(Boolean); redo = (S.redo || []).map(snapIn).filter(Boolean); newRun = S.newRun || 0;
     const c = S.cur && ST.words[S.cur];
     if (!c || c.del) return false;
