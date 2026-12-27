@@ -39,7 +39,9 @@ const Importer = {
   // Nhập file từ vựng cho một bài đọc: cập nhật cả mục Từ vựng của bài lẫn bộ từ dk<bài>
   pickArt(id) { this.pick('dk' + id); this.art = id; },
   toArt(rows) {
-    const id = this.art, r = ST.readings[id], did = 'dk' + id, list = r.nw = [...(r.nw || [])], by = new Map(list.map((x, i) => [x.w, i])), e = nwEdit(id);
+    // Từ lặp trong file: giữ dòng cuối; từ đã lặp sẵn trong bài hoặc bộ từ: giữ một
+    rows = [...new Map(rows.map(x => [x.word = String(x.word).trim(), x])).values()];
+    const id = this.art, r = ST.readings[id], did = 'dk' + id, list = r.nw = [...new Map((r.nw || []).map(x => [x.w, x])).values()], by = new Map(list.map((x, i) => [x.w, i])), e = nwEdit(id);
     for (const a of e.add) if (!by.has(a.w)) { by.set(a.w, list.length); list.push(a); }
     let added = 0, updated = 0;
     for (const x of rows) {
@@ -52,6 +54,7 @@ const Importer = {
     if (r.news && !Object.keys(((ST.wdraft || {})['rx:' + id] || {}).a || {}).length) r.ex = ZNews.fills(r.text, list);   // chưa làm bài thì tạo lại bài điền từ theo từ mới
     r.u = Date.now();
     if (!ST.decks[did] || ST.decks[did].del) zrMkDeck(id, true);
+    const uniq = new Set(); wordsOf(did).forEach(w => { if (uniq.has(w.word)) { w.del = true; touch(w); } uniq.add(w.word); });
     mergeDeck(did, rows);
     return { added, updated };
   },
