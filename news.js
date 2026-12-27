@@ -90,13 +90,13 @@ const ZNews = {
     const ex = on.map(x => zrExample(d.text, x.w)), vi = {}, todo = [...new Set(ex.filter(Boolean))];
     const work = Promise.all([0, 1, 2, 3].map(async k => { for (let i = k; i < todo.length; i += 4) vi[todo[i]] = await trVi(todo[i]).catch(() => ''); }));
     await Promise.race([work, new Promise(r => setTimeout(r, 12000))]);
-    const nw = on.map((x, i) => { const p = prev.get(x.w); return { w: x.w, vi: x.vi.trim(), ex: p && (p.ex || []).length && d.text.includes(p.ex[0][0]) && p.ex[0][1] ? p.ex : ex[i] ? [[ex[i], vi[ex[i]] || '']] : [] }; });
+    const nw = on.map((x, i) => { const p = prev.get(x.w); return { ...(p && p.own ? { own: 1 } : {}), w: x.w, vi: x.vi.trim(), ex: p && p.own ? p.ex : p && (p.ex || []).length && d.text.includes(p.ex[0][0]) && p.ex[0][1] ? p.ex : ex[i] ? [[ex[i], vi[ex[i]] || '']] : [] }; });
     ST.readings = ST.readings || {};
     const r = ST.readings[id] = { ...old, news: 1, newsSrc: d.src, title: d.title, tag: d.book + (d.topic ? ' · ' + d.topic : ' · 新闻'), text: d.text, blocks: d.text.split('\n').map(p => ({ p })), nw, ex: this.fills(d.text, nw), tip: d.src ? ['Nguồn: ' + d.src] : [], tabs: { tip: 'Nguồn báo' }, tv: old.text === d.text ? old.tv || [] : [], del: false, u: Date.now() };
     if (old.text !== undefined && ST.wdraft && ST.wdraft['rx:' + id]) ST.wdraft['rx:' + id] = { a: {}, c: {}, u: Date.now() };   // câu hỏi đổi thì bỏ bài làm cũ
     const keep = new Set(nw.map(x => x.w)); wordsOf('dk' + id).forEach(w => { if (prev.has(w.word) && !keep.has(w.word)) { w.del = true; touch(w); } });
     if (nw.length) zrMkDeck(id, true);
     save(); Modal.close(); ZBook.last = null; toast(`Đã lưu bài báo và ${nw.length} từ vựng`);
-    if (location.hash === '#/zread/' + r.id) route(); else go('zread/' + r.id);
+    if (location.hash.replace(/^#\/?/, '') === 'zread/' + r.id) route(); else go('zread/' + r.id);
   }
 };
