@@ -259,10 +259,13 @@ const CF = {
   paste(text) {
     const p = { x: '', y: '', a: '', b: '', quick: '', both: '', ca: '', cb: '', A: [], B: [], Q: [] }; let at = '', cur = null;
     const more = (k, t) => { if (t) p[k] += (p[k] ? '\n' : '') + t; };
-    const side = t => /(từ|thứ)\s*(1|một|nhất|đầu)(?!\d)/i.test(t) ? 'A' : /(từ|thứ)\s*(2|hai)(?!\d)/i.test(t) ? 'B' : t.includes(p.x) && !t.includes(p.y) ? 'A' : t.includes(p.y) && !t.includes(p.x) ? 'B' : p.A.length ? 'B' : 'A';
+    // tiêu đề có nói rõ là của từ nào không; từ ngắn nằm trong từ dài (들다, 만들다) thì xét từ dài trước
+    const who = t => { const [l, m] = [p.x, p.y].sort((a, b) => b.length - a.length), h = w => w === p.x ? 'A' : 'B', L = t.includes(l), M = t.replaceAll(l, ' ').includes(m); return /(từ|thứ)\s*(1|một|nhất|đầu)(?!\d)/i.test(t) ? 'A' : /(từ|thứ)\s*(2|hai)(?!\d)/i.test(t) ? 'B' : L && !M ? h(l) : M && !L ? h(m) : ''; };
+    const side = t => who(t) || (p.A.length ? 'B' : 'A');
     const put = (k, line) => { const [ko, vi] = CF.cut(line); cur = [ko, vi]; p[k].push(cur); };
     // có dòng tiêu đề rõ ràng thì chỉ theo tiêu đề, không đoán
-    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, hb = HB.test(text), he = /^[\W\d_]*(câu )?ví dụ/im.test(text);
+    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, EX = /^(\d+\s*)?(câu )?ví dụ|^예문/i, hb = HB.test(text); let named = false;
+    const he = /^[\W\d_]*(câu )?ví dụ/im.test(text);
     for (const raw of text.normalize('NFC').replace(/^\uFEFF/, '').split(/\r?\n/)) {
       const line = raw.replace(/\*\*|__|`/g, '').replace(/^[\s#>•●▪◦·*✅❌👉📌💡🔹🔸–—-]+/u, '').replace(/^(\d{1,2}[.)]|[①-⑩]|[a-c][.)])\s*/i, '').trim();
       if (!line || /^[-=*_]+$/.test(line)) continue;
@@ -273,20 +276,25 @@ const CF = {
         else if (p.x) more('a', line);
         continue;
       }
+      if (!named) named = text.split('\n').some(t => { t = t.replace(/^[\s#>•*\d.)–—-]+/, ''); return EX.test(t) && who(t.split(/[:：]/)[0]); });
+      // gạch đầu dòng ở phần phân biệt, thay thế thì giữ lại
+      const txt = (/^\s*[-–—•●▪◦·*](?!\*)\s*/.test(raw) ? '- ' : '') + line;
       if (/^(các )?cụm (từ )?(hay|thường)/i.test(line)) { at = side(line) === 'A' ? 'ca' : 'cb'; more(at, (line.match(/[:：]\s*(.*)$/) || [])[1]); continue; }
       if (/^phân biệt/i.test(line)) { at = 'quick'; more(at, (line.match(/[:：?]\s*(.*)$/) || [])[1]); continue; }
-      if (!/^[AB]$|^both$/.test(at) && (hb ? HB.test(line) : /^(có|khi nào|khả năng|dùng|không|thay)[^:：?.]{0,70}thay|^thay (thế|cho)/i.test(line))) {
+      if (at !== 'both' && (hb ? HB.test(line) && (!/^[AB]$/.test(at) || /[:：?]\s*$|không( và.*)?$/i.test(line)) : !/^[AB]$/.test(at) && /^(có|khi nào|khả năng|dùng|không|thay)[^:：?.]{0,70}thay|^thay (thế|cho)/i.test(line))) {
         at = 'both'; const m = line.match(/^[^:：?.]*[:：?]\s*(.*)$/), title = /^có (thể )?(dùng )?thay thế (cho nhau )?(được )?không( và)?( trong)?( trường hợp nào)?$/i.test(line);
-        more(at, m ? m[1] : title ? '' : line); continue;
+        more(at, m ? m[1] : title ? '' : txt); continue;
       }
-      if (/^(\d+\s*)?(câu )?ví dụ|^예문/i.test(line)) { at = side(line); const m = line.match(/[:：]\s*(.*)$/); if (m && m[1]) put(at, m[1]); continue; }
+      // “Ví dụ dễ nhớ:” nằm trong phần phân biệt, thay thế thì là nội dung của phần đó
+      if (EX.test(line) && /^(quick|both)$/.test(at) && named && !who(line.split(/[:：]/)[0])) { more(at, txt); continue; }
+      if (EX.test(line)) { at = side(line); const m = line.match(/[:：]\s*(.*)$/); if (m && m[1]) put(at, m[1]); continue; }
       if (head && !head[2] && (head[1] === p.x || head[1] === p.y)) { at = head[1] === p.x ? 'A' : 'B'; continue; }
       const sent = /^["“'‘(]?[가-힣A-Z0-9][^À-ỹ]*[가-힣]/.test(line) && /[가-힣]/.test(line.slice(0, 12));
       if (/^[AB]$/.test(at)) { if (sent) put(at, line); else if (cur) cur[1] += (cur[1] ? ' ' : '') + line; continue; }
       // câu ví dụ viết ngay sau, không có dòng tiêu đề
       const ko = CF.cut(line)[0];
       if (!he && at !== 'a' && at !== 'b' && sent && /[요다까죠네][.?!…]+["”’')]*$/.test(ko) && ko.includes(' ')) { at = CF.find(ko, p.x) ? 'A' : CF.find(ko, p.y) ? 'B' : 'A'; put(at, line); p.loose = true; continue; }
-      more(at, line);
+      more(at, /^(quick|both)$/.test(at) ? txt : line);
     }
     if (p.loose) { const all = [...p.A, ...p.B]; p.A = all.filter((e, i) => CF.find(e[0], p.x) || !CF.find(e[0], p.y) && i < all.length / 2); p.B = all.filter(e => !p.A.includes(e)); delete p.loose; }
     p.a = CF.lines(p.a); p.b = CF.lines(p.b); p.ca = p.ca.replace(/\n/g, '; '); p.cb = p.cb.replace(/\n/g, '; ');
