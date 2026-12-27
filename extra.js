@@ -501,9 +501,11 @@ function ZMail(i) {
   if (LANG === 'en') return EWrite(i);
   const L = ZH_MAIL();
   if (i == null || i === '') {
-    app().innerHTML = `${topBar('Luyện viết')}<div class="${zkGrid('viet')}">${zkCard('viet', zart('mail'), 'Viết email', L.length + ' chủ đề', 'zmail/list', '#2d4560')}</div>`;
+    app().innerHTML = `${topBar('Luyện viết', '', `<label class="btn sm ghost">Nhập trang sách<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label>`)}<div class="${zkGrid('viet')}">${[...VT.cards().slice(0, 2), zkCard('viet', zart('mail'), 'Viết email', L.length + ' chủ đề', 'zmail/list', '#2d4560'), ...VT.cards().slice(2)].join('')}</div>`;
     return;
   }
+  if (String(i).startsWith('g-')) return VT.group(i.slice(2));
+  if (String(i).startsWith('v-')) return VT.open(i.slice(2));
   if (i === 'list') {
     app().innerHTML = `${topBar('Viết email công việc', 'zmail')}
       <div class="zn-grid">${L.map((m, k) => `<button class="zn zn-viet" onclick="go('zmail/${k}')"><span class="zn-no">Bài ${k + 1}</span><b>${esc(m.t)}</b><small>${esc(m.g)}</small></button>`).join('')}</div>`;
@@ -627,7 +629,7 @@ function ewChart(c) {
   return `<div class="small" style="font-weight:700;margin:4px 0">${esc(c.title)}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:620px;background:#fff;border-radius:10px">${g}</svg>
     <div class="row wrap small" style="gap:12px;justify-content:center">${c.series.map((s, j) => `<span><span style="display:inline-block;width:12px;height:12px;background:${COL[j % 6]};border-radius:3px"></span> ${esc(s.name)}</span>`).join('')}${c.unit ? `<span class="muted">(${esc(c.unit)})</span>` : ''}</div>`;
 }
-const EW_COUNT = t => (String(t).match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+const EW_COUNT = t => LANG === 'zh' ? VT.count(t) : (String(t).match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
 function EWrite(i) {
   const L = ZH_MAIL();
   if (i == null || i === '') {
@@ -663,7 +665,7 @@ const EW = {
   id: '', need: 250, timer: null, t: null,
   input(first) {
     const x = $('#ew_x'); if (!x) return; const n = EW_COUNT(x.value); const e = $('#ew_n');
-    if (e) { e.textContent = n + ' từ'; e.style.color = n >= this.need ? 'var(--green)' : ''; e.style.fontWeight = n >= this.need ? '700' : ''; }
+    if (e) { e.textContent = n + (LANG === 'zh' ? ' chữ' : ' từ'); e.style.color = n >= this.need ? 'var(--green)' : ''; e.style.fontWeight = n >= this.need ? '700' : ''; }
     if (first) return; clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 800);
   },
   flush() {
@@ -675,7 +677,7 @@ const EW = {
     clearInterval(this.timer); let left = m * 60; const c = $('#zs_c'), st = $('#zs_st');
     const show = () => { if (c) c.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); };
     show(); if (st) st.textContent = '⏳ Đang tính giờ… viết xong bấm ⏹'; $('#ew_x').focus();
-    this.timer = setInterval(() => { left--; show(); if (left <= 0) { this.stop(); const s = $('#zs_st'); if (s) s.textContent = '⏰ Hết giờ! Đếm số từ và so với bài mẫu nhé.'; } }, 1000);
+    this.timer = setInterval(() => { left--; show(); if (left <= 0) { this.stop(); const s = $('#zs_st'); if (s) s.textContent = `⏰ Hết giờ! Đếm số ${LANG === 'zh' ? 'chữ' : 'từ'} và so với bài mẫu nhé.`; } }, 1000);
   },
   stop(silent) { clearInterval(this.timer); this.timer = null; if (!silent) { const s = $('#zs_st'); if (s && !/Hết giờ/.test(s.textContent)) s.textContent = 'Đã dừng giờ.'; } }
 };

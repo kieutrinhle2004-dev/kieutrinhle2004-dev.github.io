@@ -286,6 +286,7 @@ function bkPlay(btn) {
 async function ZReadImp(f) {
   if (!f) return;
   let j; try { j = JSON.parse(await f.text()); } catch (e) { return toast('File không đọc được'); }
+  if (LANG === 'zh' && j && j.type === 'tuvung-zh-viet') return VT.imp(j);
   if (!j || j.type !== 'tuvung-' + LANG + '-doc' || !Array.isArray(j.sets)) return toast('File này không phải file bài đọc');
   ST.readings = ST.readings || {}; const t0 = Date.now(); let nw = 0;
   if (j.imgs) await RImg.add(j.imgs);
