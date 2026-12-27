@@ -2,16 +2,19 @@
    Dữ liệu: zh/zh-viet.js. Mỗi bài bắt đầu bằng @id|tên Trung|tên Việt|nhóm|trang sách|số chữ. Đầu dòng:
    ? dùng khi nào   = phần của bài   * cách làm   > mẫu câu   ! sai|đúng|vì sao   # tên bài mẫu
    ~ kiểu dòng;ghi chú|Trung|Việt (c giữa, l sát lề, p lùi hai ô, z lùi vào, r bên phải)   % đề|dịch|dàn ý;dàn ý
-   ## đề mục   - ý   + ví dụ|giải thích   ^ hình ký hiệu sửa bài|tên|cách dùng */
-const VT_GR = [['nen', '写作基础', 'Nền tảng', '#3f5f66'], ['yy', '应用文', 'Văn ứng dụng', '#8f3b34'], ['jx', '记叙文', 'Văn kể chuyện', '#5a7a58'], ['sm', '说明文', 'Văn thuyết minh', '#3f6a8c'], ['yl', '议论文', 'Văn nghị luận', '#7a5a86']];
+   & bài luyện nhỏ|đáp án|giải thích (⏎ là xuống dòng)   ## đề mục   - ý   + ví dụ|giải thích   ^ hình ký hiệu sửa bài|tên|cách dùng */
+const VT_GR = [['nen', '写作基础', 'Nền tảng', '#3f5f66'], ['yy', '应用文', 'Văn ứng dụng', '#8f3b34'], ['jx', '记叙文', 'Văn kể chuyện', '#5a7a58'], ['sm', '说明文', 'Văn thuyết minh', '#3f6a8c'], ['yl', '议论文', 'Văn nghị luận', '#7a5a86'], ['sc', '阅读与写作', 'Đọc và viết sơ cấp', '#a9743f']];
+// Nhóm sc đi theo thứ tự bài của sách; ba bài này có phần = không phải bố cục bài viết
+const VT_PART = { scjiaoxun: 'Ba lượt sửa', sczonga: 'Nhớ lại', sczongb: 'Hai dạng viết' };
+const VT_PAGES = ['', '阅读一', '阅读二', '写作练习', '参考答案'];
 const VT = {
-  L: null, tab: {}, q: {}, imgs: null,
+  L: null, tab: {}, q: {}, sp: {}, imgs: null,
   list() {
     if (this.L) return this.L;
     const L = []; let o;
     for (const line of (self.ZH_VIET || '').split('\n')) {
       const two = line.startsWith('##'), c = two ? '##' : line[0], p = line.slice(c ? c.length : 0).split('|');
-      if (c === '@') L.push(o = { id: p[0], g: p[1], zh: p[2], vi: p[3], pg: p[4], len: p[5] || '', body: [], parts: [], tips: [], ph: [], bad: [], ex: [], qs: [] });
+      if (c === '@') L.push(o = { id: p[0], g: p[1], zh: p[2], vi: p[3], pg: p[4], len: p[5] || '', body: [], parts: [], tips: [], ph: [], bad: [], ex: [], sm: [], qs: [] });
       else if (!o || !c) continue;
       else if (c === '?') o.intro = p[0];
       else if (c === '=') o.parts.push(p);
@@ -20,14 +23,15 @@ const VT = {
       else if (c === '!') o.bad.push(p);
       else if (c === '#') o.ext = p;
       else if (c === '~') { const [k, note] = p[0].split(';'); o.ex.push({ k, note, zh: p[1], vi: p[2] }); }
+      else if (c === '&') o.sm.push(p);
       else if (c === '%') o.qs.push({ zh: p[0], vi: p[1], o: p[2].split(';') });
       else o.body.push([c, ...p]);
     }
     return this.L = L;
   },
-  of(g) { const o = { nen: ['quytrinh', 'dinhdang', 'dauchau', 'suabai', 'modauket', 'yongci', 'xiuci'] }[g], l = this.list().filter(x => x.g === g); return o ? o.map(id => l.find(x => x.id === id)) : l.sort((a, b) => !!b.body.length - !!a.body.length); },
+  of(g) { const o = { nen: ['quytrinh', 'dinhdang', 'dauchau', 'suabai', 'modauket', 'yongci', 'xiuci'] }[g], l = this.list().filter(x => x.g === g); return o ? o.map(id => l.find(x => x.id === id)) : g === 'sc' ? l : l.sort((a, b) => !!b.body.length - !!a.body.length); },
   // Chữ Hán nằm trong lời giải thích tiếng Việt
-  mix(t) { return esc(t).replace(/[\u3400-\u9fff《》（）“”、，。：；？！……—]*[\u3400-\u9fff][\u3400-\u9fff《》（）“”、，。：；？！…—]*/g, m => `<span class="zhw vtz" data-lk="${m}" data-lv="">${LX.lookHtml(m)}</span>`); },
+  mix(t) { return esc(t).replace(/[\u3400-\u9fff《》（）“”、，。：；？！……—]*[\u3400-\u9fff][\u3400-\u9fff《》（）“”、，。：；？！…—]*/g, m => `<span class="zhw vtz" data-lk="${m}" data-lv="">${LX.lookHtml(m)}</span>`).replace(/⏎/g, '<br>'); },
   count(t) { return String(t).replace(/\s/g, '').length; },
   draft(id, k) { const d = (ST.wdraft || {})[`vt:${id}:${k}`]; return d && d.x && d.x.trim() ? d : null; },
   cards() {
@@ -37,31 +41,35 @@ const VT = {
     const G = VT_GR.find(x => x[0] === g); if (!G) return go('zmail');
     let n = 0;
     app().innerHTML = `${topBar(`${G[2]} <span class="zhw vt-h">${G[1]}</span>`, 'zmail')}
-      <div class="zn-grid">${this.of(g).map(m => { const th = m.body.length && g !== 'nen'; const d = m.qs.filter((_, k) => this.draft(m.id, k)).length; return `<button class="zn zn-viet" onclick="go('zmail/v-${m.id}')"><span class="zn-no">${th ? 'Đọc trước' : 'Bài ' + ++n}</span><b class="zhw">${esc(m.zh)}</b><small class="vt-s">${esc(m.vi)}</small>${d ? `<u>đã viết ${d}/${m.qs.length}</u>` : ''}</button>`; }).join('')}</div>`;
+      <div class="zn-grid">${this.of(g).map(m => { const th = m.body.length && g !== 'nen' && g !== 'sc'; const d = m.qs.filter((_, k) => this.draft(m.id, k)).length; return `<button class="zn zn-viet" onclick="go('zmail/v-${m.id}')"><span class="zn-no">${m.id.startsWith('sczong') ? 'Ôn tập' : th ? 'Đọc trước' : 'Bài ' + ++n}</span><b class="zhw">${esc(m.zh)}</b><small class="vt-s">${esc(m.vi)}</small>${d ? `<u>đã viết ${d}/${m.qs.length}</u>` : ''}</button>`; }).join('')}</div>`;
   },
   open(id, tab) {
     const m = this.list().find(x => x.id === id); if (!m) return go('zmail');
     if (tab) { cleanup && cleanup(); this.tab[id] = tab; }
     const pics = (this.imgs || []).filter(k => k.split(':')[0] === id).sort();
-    const T = [['ly', m.body.length ? 'Nội dung' : 'Cách viết'], m.ex.length && ['mau', 'Bài mẫu'], m.qs.length && ['viet', 'Luyện viết'], pics.length && ['sach', 'Trang sách']].filter(Boolean);
+    const T = [['ly', m.body.length && m.g !== 'sc' ? 'Nội dung' : 'Cách viết'], m.ex.length && ['mau', 'Bài mẫu'], m.sm.length && ['nho', 'Luyện nhỏ'], m.qs.length && ['viet', 'Luyện viết'], pics.length && ['sach', 'Trang sách']].filter(Boolean);
     const t = T.some(x => x[0] === this.tab[id]) ? this.tab[id] : 'ly';
     app().innerHTML = `${topBar(`<span class="zhw">${esc(m.zh)}</span> <span class="vt-h">${esc(m.vi)}</span>`, 'zmail/g-' + m.g, t === 'mau' || t === 'viet' ? ZX.pyBtn() : '')}
       ${T.length > 1 ? `<div class="rtabs">${T.map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="VT.open('${id}','${k}')">${v}</button>`).join('')}</div>` : ''}<div class="vt look">${this['t_' + t](m, pics)}</div>`;
     ZMail.ss = m.ex.flatMap(e => ZX.sents(e.zh));
     cleanup = () => ZX.stop();
     if (t === 'viet') this.write(m);
-    if (t === 'sach') this.fill(pics);
-    if (!this.imgs) this.scan().then(l => l.some(k => k.split(':')[0] === id) && location.hash.replace(/^#\/?/, '') === 'zmail/v-' + id && this.tab[id] !== 'viet' && this.open(id));
+    if (t === 'sach') this.fill();
+    if (!this.imgs) this.scan().then(l => l.some(k => k.split(':')[0] === id) && location.hash.replace(/^#\/?/, '') === 'zmail/v-' + id && !['viet', 'nho'].includes(this.tab[id]) && this.open(id));
   },
   badRow([a, b, why]) { return `<div class="vbad"><p class="zhw"><i>✗</i><span>${this.mix(a)}</span></p><p class="zhw ok"><i>✓</i><span>${this.mix(b)}</span></p><small>${this.mix(why)}</small></div>`; },
   t_ly(m) {
     const head = `<div class="card vt-in"><p>${this.mix(m.intro || '')}</p></div>`;
     if (m.body.length) {
       const S = []; m.body.forEach(b => b[0] === '##' ? S.push([b[1], []]) : S[S.length - 1][1].push(b));
-      return head + S.map(([h, L]) => `<div class="card"><h3 class="vt-t">${this.mix(h)}</h3>${L.map(([c, a, b, d]) => c === '+' ? `<div class="vex"><b class="zhw">${this.mix(a)}</b><small>${this.mix(b)}</small></div>` : c === '^' ? `<div class="vsym">${this.sym(a)}<div><b>${this.mix(b)}</b><small>${this.mix(d)}</small></div></div>` : `<p class="vli">${this.mix(a)}</p>`).join('')}</div>`).join('')
-        + (m.bad.length ? `<div class="card"><h3 class="vt-t">Lỗi hay gặp</h3>${m.bad.map(b => this.badRow(b)).join('')}</div>` : '');
+      const body = S.map(([h, L]) => `<div class="card"><h3 class="vt-t">${this.mix(h)}</h3>${L.map(([c, a, b, d]) => c === '+' ? `<div class="vex"><b class="zhw">${this.mix(a)}</b><small>${this.mix(b)}</small></div>` : c === '^' ? `<div class="vsym">${this.sym(a)}<div><b>${this.mix(b)}</b><small>${this.mix(d)}</small></div></div>` : `<p class="vli">${this.mix(a)}</p>`).join('')}</div>`).join('');
+      if (m.g === 'sc') return head + body + this.steps(m);
+      return head + body + (m.bad.length ? `<div class="card"><h3 class="vt-t">Lỗi hay gặp</h3>${m.bad.map(b => this.badRow(b)).join('')}</div>` : '');
     }
-    return `${head}<div class="card"><h3 class="vt-t">Bố cục</h3><ol class="vpart">${m.parts.map(p => `<li><b>${this.mix(p[0])}</b><span>${this.mix(p[1])}</span></li>`).join('')}</ol></div>
+    return head + this.steps(m);
+  },
+  steps(m) {
+    return `<div class="card"><h3 class="vt-t">${VT_PART[m.id] || 'Bố cục'}</h3><ol class="vpart">${m.parts.map(p => `<li><b>${this.mix(p[0])}</b><span>${this.mix(p[1])}</span></li>`).join('')}</ol></div>
       <div class="card"><h3 class="vt-t">Cách làm</h3>${m.tips.map(x => `<p class="vli">${this.mix(x)}</p>`).join('')}</div>
       <div class="card"><h3 class="vt-t">Mẫu câu</h3>${m.ph.map(p => `<div class="vex"><b class="zhw">${this.mix(p[0])}</b><small>${this.mix(p[1])}</small></div>`).join('')}</div>
       <div class="card"><h3 class="vt-t">Lỗi hay gặp</h3>${m.bad.map(b => this.badRow(b)).join('')}</div>`;
@@ -70,6 +78,13 @@ const VT = {
     return `<div class="card"><div class="vt-bar"><b>${esc(m.ext[1])}</b><span class="small muted">${this.count(m.ex.map(e => e.zh).join(''))} chữ</span><span class="grow"></span><button class="btn sm" data-t="🔊 Nghe" onclick="ZX.play(ZMail.ss, this)">🔊 Nghe</button><button class="btn sm" onclick="this.textContent = this.closest('.card').classList.toggle('vi-on') ? 'Ẩn dịch' : 'Dịch'">Dịch</button></div>
       <div class="vsheet">${m.ex.map(e => `<div class="vl vl-${e.k}"><i>${esc(e.note)}</i><div><p class="zhw">${ZX.look(e.zh)}</p><small>${esc(e.vi)}</small></div></div>`).join('')}</div></div>`;
   },
+  // Bài luyện nhỏ: viết thử rồi mở đáp án; bài viết thử lưu cùng chỗ với nháp
+  t_nho(m) {
+    return m.sm.map(([q, a, why], i) => { const d = this.draft(m.id, 'n' + i); return `<div class="card vnho"><p class="vli"><b>${i + 1}.</b> ${this.mix(q)}</p>
+      <textarea class="inp zhw" rows="2" lang="zh-CN" placeholder="Viết thử ở đây" onchange="VT.keep('${m.id}', ${i}, this.value)">${esc(d ? d.x : '')}</textarea>
+      <details><summary>Đáp án</summary><p class="zhw vna">${this.mix(a)}</p><small>${this.mix(why)}</small></details></div>`; }).join('');
+  },
+  keep(id, i, x) { (ST.wdraft = ST.wdraft || {})[`vt:${id}:n${i}`] = { x, u: Date.now() }; save(); },
   t_viet(m) {
     const k = this.q[m.id] || 0, q = m.qs[k], need = +(m.len.match(/\d+/) || [100])[0], mins = Math.max(10, Math.round(need / 50) * 5);
     const d = this.draft(m.id, k);
@@ -79,15 +94,21 @@ const VT = {
         <details class="mt"><summary>Gợi ý dàn ý</summary><ol class="zout">${q.o.map(x => `<li>${this.mix(x)}</li>`).join('')}</ol></details></div>
       <div class="card"><div class="vt-bar"><span id="ew_n"></span><span class="small muted">/ ${esc(m.len)}</span><span class="grow"></span><span class="zclock vclk" id="zs_c">${mins}:00</span><button class="btn sm" onclick="VT.clock(this, ${mins})">Bấm giờ</button></div>
         <textarea class="inp zhw vta" id="ew_x" rows="12" lang="zh-CN" placeholder="Viết bài ở đây, web tự lưu" oninput="EW.input()">${esc(d ? d.x : '')}</textarea><div class="small muted" id="zs_st"></div></div>
-      <div class="card"><h3 class="vt-t">Tự kiểm tra</h3><div class="vchk">${[...m.parts.map(p => `Có phần ${p[0]}`), 'Đầu mỗi đoạn lùi hai ô', 'Đúng dấu câu: 、 。 《 》', 'Đọc to lại một lần'].map(x => `<label><input type="checkbox"><span>${this.mix(x)}</span></label>`).join('')}</div></div>`;
+      <div class="card"><h3 class="vt-t">Tự kiểm tra</h3><div class="vchk">${[...m.parts.filter(() => !m.id.startsWith('sczong')).map(p => m.id === 'scjiaoxun' ? `Đã sửa ${p[0]}` : `Có phần ${p[0]}`), 'Đầu mỗi đoạn lùi hai ô', 'Đúng dấu câu: 、 。 《 》', 'Đọc to lại một lần'].map(x => `<label><input type="checkbox"><span>${this.mix(x)}</span></label>`).join('')}</div></div>`;
   },
   clock(b, mins) { if (EW.timer) EW.stop(); else EW.start(mins); b.textContent = EW.timer ? 'Dừng' : 'Bấm giờ'; },
   pick(id, k) { cleanup && cleanup(); this.q[id] = k; this.open(id); },
   write(m) { EW.id = `vt:${m.id}:${this.q[m.id] || 0}`; EW.need = this.need; EW.input(true); cleanup = () => { ZX.stop(); EW.stop(true); EW.flush(); EW.id = ''; }; },
   // Ảnh trang sách: chỉ lưu trên máy đã nhập
-  t_sach(m, pics) { return pics.map(k => `<div class="vpgs" data-k="${k}"></div>`).join(''); },
-  async fill(pics) {
-    for (const k of pics) { const l = await IDB.get('vimg:' + k).catch(() => null), el = document.querySelector(`.vpgs[data-k="${k}"]`); if (el && l) el.innerHTML = l.map(u => `<img src="${u}" alt="" onclick="RImg.zoom(this)">`).join(''); }
+  t_sach(m, pics) {
+    if (m.g === 'sc') {
+      const k = pics.includes(this.sp[m.id]) ? this.sp[m.id] : pics[0];
+      return `<div class="vqs">${pics.map(x => `<button class="zhw ${x === k ? 'on' : ''}" onclick="VT.sp['${m.id}'] = '${x}'; VT.open('${m.id}')">${x === m.id + ':1' && m.id.startsWith('sczong') ? '综合练习' : VT_PAGES[x.split(':')[1]]}</button>`).join('')}</div><div class="vpgs" data-k="${k}"></div>`;
+    }
+    return pics.map(k => `<div class="vpgs" data-k="${k}"></div>`).join('');
+  },
+  async fill() {
+    for (const { dataset: { k } } of [...document.querySelectorAll('.vpgs')]) { const l = await IDB.get('vimg:' + k).catch(() => null), el = document.querySelector(`.vpgs[data-k="${k}"]`); if (el && l) el.innerHTML = l.map(u => `<img src="${u}" alt="" onclick="RImg.zoom(this)">`).join(''); }
   },
   async scan() { try { this.imgs = (await IDB.get('vimg')) || []; } catch (e) { this.imgs = []; } return this.imgs; },
   async imp(j) {

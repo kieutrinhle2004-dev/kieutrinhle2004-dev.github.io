@@ -481,6 +481,7 @@ html.th-hanok .game{border-radius:10px}html.th-hanok .game .gi{width:132px;heigh
 .vl-c>div{text-align:center}.vl-c .zhw{font-size:21px;font-weight:700}.vl-p .zhw,.vl-z .zhw{text-indent:2em}.vl-r>div{text-align:right}
 .vl ruby,.vl rt{text-indent:0}
 .vqs{display:flex;gap:8px;margin-bottom:12px}.vqs button{padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-weight:600}.vqs .on{border-color:var(--pink2);color:var(--pink2)}
+.vqs{flex-wrap:wrap}.vnho .vli{padding-left:0}.vnho .vli::before{display:none}.vnho textarea{width:100%;margin:8px 0;font-size:18px;line-height:1.8}.vnho summary{cursor:pointer;font-weight:600;color:var(--pink2)}.vnho .vna{margin-top:8px;font-size:18px;line-height:1.8}.vnho small{display:block;margin-top:4px;font-size:15px;line-height:1.6;color:var(--muted)}
 .vq{font-size:19px;line-height:1.8}.vclk{margin:0!important;font-size:20px!important}.vta{width:100%;font-size:18px;line-height:2}
 .vchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 16px}.vchk label{display:flex;gap:9px;align-items:baseline;line-height:1.5}
 .vpgs img{display:block;width:100%;margin:0 0 14px;border-radius:8px;background:#fff;box-shadow:0 2px 10px #0002}
