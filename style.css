@@ -915,3 +915,11 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .ps-tb th,.ps-tb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .ps-tb tr:first-child th{text-align:center}
 .ps-tb th:first-child{width:22%;font-weight:600}
+
+.ps-deck{display:flex;gap:8px;margin-bottom:12px}
+.rxgridc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:4px}
+@media(max-width:640px){.rxgridc{grid-template-columns:1fr}}
+.rxcard{text-align:left;background:#fffdf9;border:1px solid #f0e3de;border-radius:16px;box-shadow:0 1px 4px rgba(120,80,70,.06);padding:18px 20px;display:flex;flex-direction:column;gap:6px;color:#4a403c}
+.rxcard b{font-size:19px;line-height:1.45}.rxcard small{font-size:14px;color:#8a7f78}
+.rxcard.ok{background:#f7f5ee}
+.rxnav{display:flex;gap:8px;align-items:center;margin-bottom:12px}.rxnav button:disabled{opacity:.35}

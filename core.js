@@ -372,7 +372,7 @@ function inIdiomPick(id) { const s = idiomPick(); return s === 'all' || s.includ
 function todayNewWords() {
   const t = today(); const need = limitsLeft().n;
   // Không lấy từ thẻ "Từ vựng mới" (dnew): chị sẽ chuyển các từ đó vào ngày sau
-  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done && w.deck !== 'dnew' && ST.decks[w.deck].kind !== 'idiom' && inNewPick(w.deck));
+  const pool = allWords().filter(w => w.srs.state === 'new' && !ST.decks[w.deck].done && w.deck !== 'dnew' && ST.decks[w.deck].kind !== 'idiom' && inNewPick(w.deck) && (!ST.decks[w.deck].solo || newPickDecks().includes(w.deck)));
   let pick = (t.pick || []).map(id => ST.words[id]).filter(w => w && pool.includes(w));
   if (pick.length < need) {
     const more = seededShuffle(pool.filter(w => !pick.includes(w)), dayKey() + ':' + pool.length).slice(0, need - pick.length);

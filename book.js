@@ -89,6 +89,7 @@ const ZB_TABS = [['doc', 'Bài đọc'], ['notes', 'Chú thích'], ['refs', 'Tư
 function ZBook(id, tab) {
   const r = withNw(ST.readings[id]); ZBook.id = id;
   if (tab) Remember.leave();
+  if (tab === 'ex') ZRX.sel = {};
   if (tab) ZBook.tab = tab; if (ZBook.last !== id) { ZBook.last = id; if (!tab) ZBook.tab = localStorage.getItem('tv-bktab-' + id) || 'doc'; }
   localStorage.setItem('tv-bktab-' + id, ZBook.tab);
   const has = { doc: (r.blocks || []).length, notes: (r.notes || []).length, refs: (r.refs || []).length, tip: (r.tip || []).length, vocab: (r.nw || []).length + (r.pn || []).length, ex: (r.ex || []).length };
@@ -143,9 +144,30 @@ const ZRX = {
   put(id, o) { o.u = Date.now(); ST.wdraft['rx:' + id] = o; clearTimeout(this._t); this._t = setTimeout(save, 600); },
   n(x) { return String(x || '').replace(/[\s\p{P}\p{S}]/gu, '').toLowerCase(); },
   shuf(arr, seed) { const a = arr.slice(); let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  sel: {},
+  // Bài có nhiều mục (từ 5 trở lên): hiện lưới thẻ theo dạng bài, bấm thẻ nào làm riêng mục đó
+  split(r) { return r.ex.length >= 5; },
+  open(si) { this.sel[this.r.id] = si; ZBook(this.r.id); window.scrollTo(0, 0); },
+  grid(r) {
+    const o = this.st(r.id); let last = null, out = '';
+    r.ex.forEach((e, si) => {
+      const m = /^(词语练习|语法练习|修辞练习|表达训练|写作训练)\s*/.exec(e.h), group = m ? m[1] : '';
+      let name = m ? e.h.slice(m[0].length) : e.h;
+      if (group === '表达训练') name = '口头表达'; else if (group === '写作训练') name = '作文';
+      if (group !== last) { out += `${last === null ? '' : '</div>'}${group ? `<h3 class="ps-sec zhw">${group}</h3>` : ''}<div class="rxgridc">`; last = group; }
+      const done = e.q.filter((_, qi) => Object.keys(o.a).some(k => (k === `${si}-${qi}` || k.startsWith(`${si}-${qi}-`)) && o.a[k] !== '')).length;
+      const score = o.c[si] && (o.sc || {})[si];
+      out += `<button class="rxcard ${score ? 'ok' : ''}" onclick="ZRX.open(${si})"><b class="zhw">${esc(name)}</b><small>${score ? '✓ Đúng ' + score : done ? `Đã làm ${done}/${e.q.length} câu` : e.q.length + ' câu'}</small></button>`;
+    });
+    return out + '</div>';
+  },
   html(r) {
-    const o = this.st(r.id);
-    return r.ex.map((e, si) => {
+    const o = this.st(r.id), split = this.split(r), cur = split ? this.sel[r.id] : null;
+    this.r = r;
+    if (split && cur == null) return this.grid(r);
+    const nav = split ? `<div class="rxnav"><button class="btn sm ghost" onclick="ZRX.open(null)">‹ Tất cả dạng bài</button><span class="grow"></span><button class="btn sm ghost" onclick="ZRX.open(${cur - 1})" ${cur > 0 ? '' : 'disabled'}>‹ Trước</button><button class="btn sm ghost" onclick="ZRX.open(${cur + 1})" ${cur < r.ex.length - 1 ? '' : 'disabled'}>Tiếp ›</button></div>` : '';
+    return nav + r.ex.map((e, si) => {
+      if (split && si !== cur) return '';
       let q = '';
       if (e.t === 'fill') q = e.q.map((x, qi) => { const parts = x.s.split('{}'); return `<li class="rxq">${parts.map((p, bi) => `${p ? `<span data-lk="${esc(p)}" data-lv="">${bkLook(p)}</span>` : ''}${bi < parts.length - 1 ? `<input class="rxin zhw" data-k="${si}-${qi}-${bi}" style="width:${Math.max(3, Math.max(...x.a[bi].map(a => a.length))) * 1.15 + 1.2}em" value="${esc(o.a[`${si}-${qi}-${bi}`] || '')}" oninput="ZRX.inp(this)" onfocus="ZRX._f=this" autocomplete="off" autocapitalize="off" spellcheck="false">` : ''}`).join('')}<div class="rxans"></div></li>`; }).join('');
       else if (e.t === 'choice') q = e.q.map((x, qi) => `<li class="rxq"><div data-lk="${esc(x.s)}" data-lv="">${bkLook(x.s)}</div><div class="rxopts">${x.o.map((v, oi) => `<button class="rxo ${o.a[`${si}-${qi}`] === oi ? 'on' : ''}" data-k="${si}-${qi}" data-v="${oi}" onclick="ZRX.pick(this)"><b>${'ABCD'[oi]}.</b> <span class="zhw">${esc(v)}</span></button>`).join('')}</div><div class="rxans"></div></li>`).join('');
@@ -193,9 +215,9 @@ const ZRX = {
       if (!good && el.value) el.closest('li').querySelector('.rxans').innerHTML = `Đáp án: <span class="zhw">${esc(x[1])}</span>`;
     });
     const sc = $('#rxsc' + si); if (sc) sc.textContent = `Đúng ${ok}/${tot}`;
-    if (!quiet) { o.c[si] = 1; this.put(r.id, o); clearTimeout(this._t); save(); }
+    if (!quiet) { o.c[si] = 1; o.sc = o.sc || {}; o.sc[si] = ok + '/' + tot; this.put(r.id, o); clearTimeout(this._t); save(); }
   },
-  reset(si) { const r = this.r, o = this.st(r.id); for (const k of Object.keys(o.a)) if (k.split('-')[0] === String(si)) delete o.a[k]; delete o.c[si]; this.put(r.id, o); ZBook(r.id, 'ex'); setTimeout(() => { const el = $('#rxs' + si); el && el.scrollIntoView({ block: 'start' }); }, 30); }
+  reset(si) { const r = this.r, o = this.st(r.id); for (const k of Object.keys(o.a)) if (k.split('-')[0] === String(si)) delete o.a[k]; delete o.c[si]; this.put(r.id, o); ZBook(r.id); setTimeout(() => { const el = $('#rxs' + si); el && el.scrollIntoView({ block: 'start' }); }, 30); }
 };
 // Nhập file bài đọc: {type:'tuvung-zh-doc', sets:[{id,title,tag,no,pre,text,nw:[{w,vi,def}]}]}
 // Nghe cả bài (tiếng Hàn): đọc từng câu, tô câu đang đọc

@@ -55,6 +55,18 @@ const PS = {
     const ok = this.known(), t = this.items[i].title; ok.has(t) ? ok.delete(t) : ok.add(t);
     ST.wdraft = ST.wdraft || {}; ST.wdraft['ps:' + this.id] = { ok: [...ok], u: Date.now() }; save(); this.paint();
   },
+  // Bộ flashcard riêng từ các thẻ: xem, ôn như bộ từ vựng nhưng không tự vào "Từ mới hôm nay"
+  deckId() { return 'dkgp-' + this.id; },
+  hasDeck() { const d = ST.decks[this.deckId()]; return !!d && !d.del; },
+  async mkDeck() {
+    if (window.ZH && !ZH.dict) { toast('Đang tải từ điển…'); await ZH.loadDict(); }
+    const did = this.deckId(), r = readById(this.id), cur = ST.decks[did];
+    const rows = this.items.map(x => ({ word: x.title, vi: x.vi, ex: x.ex.slice(0, 3).map((e, k) => ({ ko: e, vi: x.tr[k] || '' })), compounds: x.syn.length ? 'Đồng nghĩa: ' + x.syn.join('、') : '' }));
+    if (cur) { cur.del = false; mergeDeck(did, rows); }
+    else addDeck('Ngữ pháp ' + (r.no ? r.no + ' ' : '') + (String(r.tag || '').split(' · ').pop() || r.title), rows, true, did);
+    const d = ST.decks[did]; d.cat = 'Thẻ ngữ pháp'; d.solo = 1; touch(d); save();
+    toast('Đã tạo bộ flashcard ' + rows.length + ' thẻ'); go('deck/' + did);
+  },
   toggle(i) { const o = this.state(this.id).open; o.has(i) ? o.delete(i) : o.add(i); this.paint(); },
   all() { const o = this.state(this.id).open; if (o.size) o.clear(); else this.items.forEach((_, i) => o.add(i)); this.paint(); },
   line(t) { return `<span class="zhw ps-zh" data-lk="${esc(t)}" data-lv="">${bkLook(t)}</span>`; },
@@ -76,7 +88,7 @@ const PS = {
           <button class="btn sm ${ok.has(x.title) ? 'primary' : 'ghost'}" onclick="PS.mark(${i})">${ok.has(x.title) ? '✓ Đã thuộc' : 'Đã thuộc'}</button></div>` : ''}
       </div>`;
     });
-    return `<div class="ps-bar"><span class="muted">${this.items.length} cấu trúc · đã thuộc ${this.items.filter(x => ok.has(x.title)).length}</span><span class="row" style="gap:8px"><button class="btn sm ghost" onclick="PS.all()">${s.open.size ? 'Đóng tất cả' : 'Mở tất cả'}</button><button class="btn sm primary" onclick="PS.review('all')">Ôn cả bài</button></span></div>${out}</div>`;
+    return `<div class="ps-deck">${this.hasDeck() ? `<button class="btn primary grow" onclick="go('deck/${this.deckId()}')">📚 Mở bộ flashcard</button><button class="btn ghost" onclick="zrDropDeck('gp-${this.id}')">✕ Bỏ bộ</button>` : '<button class="btn primary grow" onclick="PS.mkDeck()">🃏 Tạo bộ flashcard</button>'}</div><div class="ps-bar"><span class="muted">${this.items.length} cấu trúc · đã thuộc ${this.items.filter(x => ok.has(x.title)).length}</span><span class="row" style="gap:8px"><button class="btn sm ghost" onclick="PS.all()">${s.open.size ? 'Đóng tất cả' : 'Mở tất cả'}</button><button class="btn sm primary" onclick="PS.review('all')">Ôn cả bài</button></span></div>${out}</div>`;
   },
 
   /* ---------- Bài tập: chọn phạm vi (thẻ, nhóm, cả bài), dạng bài và số câu ---------- */
