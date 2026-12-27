@@ -381,7 +381,7 @@ function deckMenu(id) {
     <button class="btn block ghost" style="color:#c35f5f" onclick="delDeck('${id}')">🗑 Xoá ${LC.unit} này</button>`);
 }
 function renameDeck(id) { const v = $('#dn').value.trim(); if (v) { ST.decks[id].name = v; touch(ST.decks[id]); save(); } Modal.close(); route(); }
-function resetDeck(id) { if (!confirm('Xoá tiến độ học của ngày này?')) return; wordsOf(id).forEach(w => { w.srs = newSrs(); touch(w); }); save(); Modal.close(); route(); }
+function resetDeck(id) { if (!confirm('Xoá tiến độ học của ngày này?')) return; wordsOf(id).forEach(w => { w.srs = newSrs(); touchSrs(w); }); save(); Modal.close(); route(); }
 function delDeck(id) {
   if (!confirm('Xoá ngày này cùng toàn bộ từ trong đó?')) return;
   touch(ST.decks[id]).del = true; wordsOf(id).forEach(w => touch(w).del = true);
@@ -566,7 +566,7 @@ function Study(scope) {
     const snap = { w, srs: JSON.parse(JSON.stringify(w.srs)), Q: { learn: [...Q.learn], rev: [...Q.rev], nw: [...Q.nw], cram: [...Q.cram] }, day: { ...today() }, g, kind: curKind };
     const rm = arr => { const i = arr.indexOf(w); if (i >= 0) arr.splice(i, 1); };
     rm(Q.learn); rm(Q.rev); rm(Q.nw); rm(Q.cram);
-    if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; w.srs.last = Date.now(); touch(w); save(); }
+    if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; w.srs.last = Date.now(); touchSrs(w); save(); }
     else answer(w, g);
     if (w.srs.state === 'learning') Q.learn.push(w);
     history.push(snap); if (history.length > 30) history.shift();
@@ -576,7 +576,7 @@ function Study(scope) {
   Study.undo = () => {
     const s = history.pop(); if (!s) return;
     if (cur || redo.length) redo.push({ ...s }); else redo.push(s);
-    s.w.srs = s.srs; touch(s.w); Q = s.Q; ST.daily[dayKey()] = s.day; save();
+    s.w.srs = s.srs; touchSrs(s.w); Q = s.Q; ST.daily[dayKey()] = s.day; save();
     cur = s.w; flipped = true; curKind = s.kind || (s.w.srs.state === 'new' ? 'new' : s.w.srs.state === 'learning' ? 'learn' : 'rev'); render();
   };
   Study.fwd = () => {
@@ -599,7 +599,7 @@ function Study(scope) {
   Study.moreRev = n => { const t = today(); t.xr = (t.xr || 0) + n; save(); Q = buildQueue(scope); next(); };
   Study.more = () => {
     extraNew += 10;
-    const t = today(); t.n = Math.max(0, t.n - 10);   // nới giới hạn từ mới hôm nay thêm 10
+    const t = today(); t.xn = (t.xn || 0) + 10;   // nới giới hạn từ mới hôm nay thêm 10
     save(); Q = buildQueue(scope); next();
   };
   const key = e => {
@@ -736,7 +736,7 @@ const WordEdit = {
     const a = this.after; Modal.close(); toast('Đã lưu thẻ');
     a ? a() : route();
   },
-  reset() { this.w.srs = newSrs(); touch(this.w); save(); Modal.close(); toast('Từ này sẽ học lại như từ mới'); this.after ? this.after() : route(); },
+  reset() { this.w.srs = newSrs(); touchSrs(this.w); save(); Modal.close(); toast('Từ này sẽ học lại như từ mới'); this.after ? this.after() : route(); },
   known() { const on = status(this.w) !== 'done'; setKnown(this.w, on); save(); Modal.close(); toast(on ? 'Đã đánh dấu đã thuộc' : 'Đã bỏ đánh dấu đã thuộc'); this.after ? this.after() : route(); },
   del() { if (!confirm('Xoá từ này?')) return; this.w.del = true; touch(this.w); save(); Modal.close(); route(); }
 };

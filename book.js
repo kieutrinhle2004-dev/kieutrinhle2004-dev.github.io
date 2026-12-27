@@ -93,7 +93,7 @@ function ZBook(id, tab) {
   app().innerHTML = `${topBar(esc(r.title), r.book ? 'read/' + r.book : 'zread', ko ? '' : `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
     <div class="rtabs ${ko ? 'kbook' : ''}">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${(r.tabs || {})[k] || v}</button>`).join('')}</div>
     ${ko ? `<div class="kbook">${body}</div>` : body}
-    <div class="center" style="margin-top:12px"><button class="btn ${(ST.rstat || {})[id] ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${(ST.rstat || {})[id] ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
+    <div class="center" style="margin-top:12px"><button class="btn ${isRead(id) ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${isRead(id) ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
   if (t === 'doc' && (r.nw || []).length) { const set = new Set(r.nw.map(x => x.w)); $$('#rbody .rw').forEach(el => set.has(el.dataset.w) && el.classList.add('nwk')); }
   ZReadArt.mark = i => { $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play'); };
@@ -102,7 +102,7 @@ function ZBook(id, tab) {
     box.style.display = 'block';
     if (!box.textContent) { box.textContent = 'Đang dịch…'; const v = (r.tv || [])[i] || await trVi(sents[i]).catch(() => '(cần mạng để dịch)'); box.textContent = v; }
   };
-  ZReadArt.done = rid => { ST.rstat = ST.rstat || {}; if (ST.rstat[rid]) delete ST.rstat[rid]; else ST.rstat[rid] = { best: 100, t: Date.now() }; ST.rstat[rid] && (ST.rstat[rid].u = Date.now()); save(); ZBook(rid); };
+  ZReadArt.done = rid => { ST.rstat = ST.rstat || {}; ST.rstat[rid] = isRead(rid) ? { del: 1, u: Date.now() } : { best: 100, t: Date.now(), u: Date.now() }; save(); ZBook(rid); };
   if (t === 'ex') ZRX.after(r);
   RImg.fill(app());
   window.scrollTo(0, 0);

@@ -309,7 +309,14 @@ const Sync = {
       const rs = remote.meta.settings; if (rs && (ST.fresh || (rs.u || 0) > (ST.settings.u || 0))) { ST.settings = Object.assign({}, DEFAULT_SETTINGS, rs); changed = true; }
       for (const [k, d] of Object.entries(remote.meta.daily || {})) {
         const l = ST.daily[k] || (ST.daily[k] = { n: 0, r: 0, t: 0, ok: 0 });
-        for (const f of ['n', 'r', 't', 'ok', 'p', 'ms']) if ((d[f] || 0) > (l[f] || 0)) { l[f] = d[f]; changed = true; }
+        for (const f of ['n', 'r', 't', 'ok', 'p', 'ms', 'xr', 'xn']) if ((d[f] || 0) > (l[f] || 0)) { l[f] = d[f]; changed = true; }
+        // từ mới của ngày: máy nào chọn trước thì đứng trước, hai máy ra cùng một danh sách
+        if (d.pick && d.pick.length) {
+          const mine = l.pick || [], older = !mine.length || (d.pickAt || 9e15) < (l.pickAt || 9e15);
+          const a = older ? d.pick : mine, pickd = a.concat((older ? mine : d.pick).filter(x => !a.includes(x)));
+          if (pickd.join() !== mine.join()) { l.pick = pickd; changed = true; }
+          const at = Math.min(d.pickAt || 9e15, l.pickAt || 9e15); if (at < 9e15) l.pickAt = at;
+        }
       }
     }
     if (remote.meta && remote.meta.gstat) { ST.gstat = ST.gstat || {}; pick(ST.gstat, remote.meta.gstat); }
@@ -323,7 +330,15 @@ const Sync = {
     for (const [k, p] of Object.entries(remote)) if (/^rd\d/.test(k)) { ST.readings = ST.readings || {}; pick(ST.readings, p.items); }
     if (remote.jx) for (const f of ['ksrs', 'kmy', 'kprog', 'vids', 'vf']) { ST[f] = ST[f] || {}; pick(ST[f], remote.jx[f === 'vids' ? 'vids' : f]); }
     if (remote.gram) { ST.grammar = ST.grammar || {}; pick(ST.grammar, remote.gram.items); }
-    for (const [k, p] of Object.entries(remote)) if (/^w\d/.test(k)) pick(ST.words, p.items);
+    // Từ: chữ/nghĩa lấy bản sửa sau cùng, lịch ôn lấy lượt ôn sau cùng (tính riêng, không đè nhau)
+    for (const [k, p] of Object.entries(remote)) if (/^w\d/.test(k)) for (const [id, r] of Object.entries(p.items || {})) {
+      const l = ST.words[id];
+      if (!l) { ST.words[id] = r; changed = true; continue; }
+      const newer = (r.u || 0) > (l.u || 0), mine = srsTime(l), theirs = srsTime(r);
+      const srs = theirs > mine || (theirs === mine && newer) ? r.srs : l.srs;
+      if (newer) { for (const f of Object.keys(l)) delete l[f]; Object.assign(l, r, { srs }); changed = true; }
+      else if (theirs > mine) { l.srs = srs; changed = true; }
+    }
     return changed;
   },
   async run() {
@@ -346,8 +361,12 @@ const Sync = {
       this.last = Date.now();
       // đang gõ thì không vẽ lại trang, kẻo mất ô nhập và bàn phím (iPad)
       const typing = document.activeElement && document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]');
-      if (changed) { save({ noSync: true }); if (window.studyRefresh && !Modal.isOpen()) window.studyRefresh(); if (!typing && !document.body.classList.contains('studying') && !Modal.isOpen()) route(); }
-    } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); }
+      if (changed) {
+        save({ noSync: true });
+        if (window.studyRefresh && !Modal.isOpen()) window.studyRefresh();
+        if (!typing && !document.body.classList.contains('studying') && !Modal.isOpen()) { const y = window.scrollY; route(); window.scrollTo(0, y); }
+      }
+    } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); this.schedule(30000); }   // thử lại sau
     this.busy = false; this.refreshBox();
     if (this.again) { this.again = false; this.schedule(1000); }
   }

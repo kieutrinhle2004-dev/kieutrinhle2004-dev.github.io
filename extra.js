@@ -58,7 +58,7 @@ function ZRead(id) {
   app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
 
     ${Object.entries(tags).map(([t, list]) => { const col = topicColor('r:' + t); return `${topicHead(t, list.length, 'bài', col)}
-      <div class="rlist">${list.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: ZX.sents(r.text).length + ' câu', badge: (ST.rstat || {})[r.id] ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('')
+      <div class="rlist">${list.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: ZX.sents(r.text).length + ' câu', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('')
       || `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`}`;
 }
 function ZReadArt(id) {
@@ -74,7 +74,7 @@ function ZReadArt(id) {
       <div id="rbody" class="rbody zhbody look">${P.map(p => `<p class="${p.sp ? 'rdl sp' + (spk.indexOf(p.sp) % 2) : ''}">${p.sp ? `<span class="rsp">${esc(p.sp)}</span>` : ''}<span class="rln">${p.ss.map(s => { const i = k++; return `<span class="rsent" data-i="${i}" data-lk="${esc(s)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${LX.lookHtml(s)}</span>${LANG === 'en' ? ' ' : ''}<span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join('')}</span></p>`).join('')}</div>
       <div class="small muted center" style="margin-top:10px">Chạm vào câu để nghe và xem bản dịch máy (che mờ, chạm để hiện) · chạm vào từ để tra</div></div>
     ${zrNwHtml(r)}
-    <div class="center" style="margin-top:12px"><button class="btn ${(ST.rstat || {})[id] ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${(ST.rstat || {})[id] ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
+    <div class="center" style="margin-top:12px"><button class="btn ${isRead(id) ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${isRead(id) ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
   if ((r.nw || []).length) { const set = new Set(r.nw.map(x => x.w)); $$('#rbody .rw').forEach(el => set.has(el.dataset.w) && el.classList.add('nwk')); }
   ZReadArt.mark = i => { $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play'); };
@@ -83,7 +83,7 @@ function ZReadArt(id) {
     box.style.display = 'block';
     if (!box.textContent) { box.textContent = 'Đang dịch…'; const v = (r.tv || [])[i] || await trVi(sents[i]).catch(() => '(cần mạng để dịch)'); box.textContent = v; }
   };
-  ZReadArt.done = rid => { ST.rstat = ST.rstat || {}; if (ST.rstat[rid]) delete ST.rstat[rid]; else ST.rstat[rid] = { best: 100, t: Date.now() }; ST.rstat[rid] && (ST.rstat[rid].u = Date.now()); save(); ZReadArt(rid); };
+  ZReadArt.done = rid => { ST.rstat = ST.rstat || {}; ST.rstat[rid] = isRead(rid) ? { del: 1, u: Date.now() } : { best: 100, t: Date.now(), u: Date.now() }; save(); ZReadArt(rid); };
   cleanup = () => ZX.stop();
 }
 // Tạo bộ luyện dịch từ một bài đọc (bản dịch máy làm đáp án tham khảo)
@@ -125,7 +125,7 @@ const ZReadEdit = {
 /* ---------- Luyện dịch ---------- */
 const ZT_KIND = { bai: ['📑', 'Dịch bài theo đoạn'], cau: ['💬', 'Dịch câu'], doan: ['📄', 'Dịch đoạn văn'], hoithoai: ['🗣️', 'Dịch hội thoại'] };
 function zSets() { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del && s.items && s.items.length).sort((a, b) => (a.created || 0) - (b.created || 0)); }
-function zStarList() { const S = ST.tstar || {}; const out = []; for (const s of zSets()) for (const it of s.items) if (S[s.id + ':' + it.n]) out.push({ ...it, set: s.id }); return out; }
+function zStarList() { const S = ST.tstar || {}; const out = []; for (const s of zSets()) for (const it of s.items) if (zOn(s.id + ':' + it.n)) out.push({ ...it, set: s.id }); return out; }
 // Danh sách bài dịch: nhóm theo chủ đề (tag), mỗi chủ đề một màu
 function zTransRows(list, k) {
   const g = {}; list.forEach(s => (g[s.tag || 'Khác'] = g[s.tag || 'Khác'] || []).push(s));
@@ -151,12 +151,14 @@ function ZTSet(id) {
   app().innerHTML = `${topBar(esc(s.title), 'ztrans', `<button class="iconbtn" onclick="ZTImport.edit('${id}')" title="Sửa">⋯</button>`)}
     ${s.mt ? `<div class="note small">Đáp án tiếng Việt của bài này là bản dịch máy, chỉ để tham khảo.</div>` : ''}
     <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztplay/${id}')">Việt → ${LC.ab}</button><button class="btn primary grow" onclick="ztDir='zv';go('ztplay/${id}')">${LC.ab} → Việt</button></div>
-    <div class="card">${s.items.map(it => `<div class="ztrow"><button class="star ${S[id + ':' + it.n] ? 'on' : ''}" onclick="ztStar('${id}',${it.n},this)">${S[id + ':' + it.n] ? '★' : '☆'}</button><div class="grow"><div class="zhw">${ZX.lookMulti(it.ko)}</div><div class="small muted" style="white-space:pre-line">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
+    <div class="card">${s.items.map(it => `<div class="ztrow"><button class="star ${zOn(id + ':' + it.n) ? 'on' : ''}" onclick="ztStar('${id}',${it.n},this)">${zOn(id + ':' + it.n) ? '★' : '☆'}</button><div class="grow"><div class="zhw">${ZX.lookMulti(it.ko)}</div><div class="small muted" style="white-space:pre-line">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
 }
+// Dấu sao: bỏ sao thì ghi {del} chứ không xoá, để đồng bộ không đưa sao cũ về
+function zOn(k) { const v = (ST.tstar || {})[k]; return !!v && !v.del; }
 function ztStar(sid, n, el) {
   ST.tstar = ST.tstar || {}; const k = sid + ':' + n;
-  if (ST.tstar[k]) delete ST.tstar[k]; else ST.tstar[k] = Date.now();
-  save(); if (el) { el.classList.toggle('on', !!ST.tstar[k]); el.textContent = ST.tstar[k] ? '★' : '☆'; }
+  ST.tstar[k] = zOn(k) ? { del: 1, u: Date.now() } : { u: Date.now() };
+  save(); if (el) { el.classList.toggle('on', zOn(k)); el.textContent = zOn(k) ? '★' : '☆'; }
 }
 let ztDir = 'vz';
 /* ---------- Dịch bài theo đoạn (không chấm điểm) ----------
@@ -171,7 +173,7 @@ function ZTBaiSet(s) {
     ${s.src ? `<div class="small muted" style="margin:-4px 2px 8px">${esc(s.src)}</div>` : ''}
 
     <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztbai/${s.id}')">Việt → ${LC.ab}</button><button class="btn primary grow" onclick="ztDir='zv';go('ztbai/${s.id}')">${LC.ab} → Việt</button></div>
-    <div class="card">${s.items.map((it, k) => `<div class="ztrow"><button class="star ${S[s.id + ':' + it.n] ? 'on' : ''}" onclick="ztStar('${s.id}',${it.n},this)">${S[s.id + ':' + it.n] ? '★' : '☆'}</button><div class="grow" style="cursor:pointer" onclick="ztbAt=${k};go('ztbai/${s.id}')"><div class="small muted">Đoạn ${k + 1} ${mark(it, 'vz')} ${mark(it, 'zv')}</div><div class="zhw" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.ko)}</div><div class="small muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
+    <div class="card">${s.items.map((it, k) => `<div class="ztrow"><button class="star ${zOn(s.id + ':' + it.n) ? 'on' : ''}" onclick="ztStar('${s.id}',${it.n},this)">${zOn(s.id + ':' + it.n) ? '★' : '☆'}</button><div class="grow" style="cursor:pointer" onclick="ztbAt=${k};go('ztbai/${s.id}')"><div class="small muted">Đoạn ${k + 1} ${mark(it, 'vz')} ${mark(it, 'zv')}</div><div class="zhw" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.ko)}</div><div class="small muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
 }
 // Tách thành đơn vị so sánh: chữ Hán/tiếng Anh từng chữ/từ; tiếng Việt từng tiếng. Dấu câu không tính.
 function ztbTok(text, zh) {
@@ -235,7 +237,7 @@ function ZTBai(id) {
   const items = s.items; let i = Math.min(ztbAt || 0, items.length - 1); ztbAt = 0; let shown = false;
   const vz = () => ztDir === 'vz'; const hintOn = () => localStorage.getItem('tv-zhint') !== '0';
   const draw = () => {
-    const it = ZTBai.cur = items[i]; const k = s.id + ':' + it.n; const on = (ST.tstar || {})[k]; const d = vz() ? 'vz' : 'zv';
+    const it = ZTBai.cur = items[i]; const k = s.id + ':' + it.n; const on = zOn(k); const d = vz() ? 'vz' : 'zv';
     const prompt = vz() ? (hintOn() ? ztbHintHtml(it.vi, it.h) : esc(it.vi).replace(/\n/g, '<br>')) : (hintOn() ? ZX.lookMulti(it.ko) : esc(it.ko).replace(/\n/g, '<br>'));
     app().innerHTML = `${topBar(esc(s.title), 'ztset/' + s.id, `<div class="seg"><button class="${vz() ? 'on' : ''}" onclick="ztDir='vz';ZTBai.r()">Việt→${LC.ab}</button><button class="${vz() ? '' : 'on'}" onclick="ztDir='zv';ZTBai.r()">${LC.ab}→Việt</button></div>`)}
       <div class="tbdots">${items.map((x, j) => `<button class="${j === i ? 'on' : ''} ${ztbGet(s.id, x.n, d) ? 'ok' : ''}" onclick="ZTBai.to(${j})">${j + 1}</button>`).join('')}</div>
@@ -296,7 +298,7 @@ function ZTPlay(src) {
   let i = 0, shown = false;
   const vz = () => ztDir === 'vz';
   const draw = () => {
-    const it = items[i]; const k = it.set + ':' + it.n; const on = (ST.tstar || {})[k];
+    const it = items[i]; const k = it.set + ':' + it.n; const on = zOn(k);
     app().innerHTML = `${topBar(esc(title), back, `<div class="seg"><button class="${vz() ? 'on' : ''}" onclick="ztDir='vz';ZTPlay.r()">Việt→${LC.ab}</button><button class="${vz() ? '' : 'on'}" onclick="ztDir='zv';ZTPlay.r()">${LC.ab}→Việt</button></div>`)}
       <div class="card qbox">
         <div class="row" style="justify-content:space-between"><span class="small muted">${vz() ? 'Dịch sang ' + LC.name : 'Dịch sang tiếng Việt'} · ${i + 1}/${items.length}</span><button class="star ${on ? 'on' : ''}" onclick="ztStar('${it.set}',${it.n},this)" title="Đánh dấu ôn lại">${on ? '★' : '☆'}</button></div>

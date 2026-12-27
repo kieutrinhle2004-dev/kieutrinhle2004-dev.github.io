@@ -57,6 +57,9 @@ function save(opts = {}) {
   if (!opts.noSync && window.Sync) Sync.schedule();
 }
 function touch(o) { o.u = Date.now(); return o; }
+// Lịch ôn có mốc giờ riêng (srs.t): khi đồng bộ, sửa chữ/nghĩa ở máy này không đè mất lượt ôn ở máy kia
+function touchSrs(w) { w.srs.t = Date.now(); return touch(w); }
+const srsTime = w => (w.srs && (w.srs.t || w.srs.last)) || 0;
 
 async function loadState() {
   try { await IDB.open(); ST = await IDB.get(LC.store); } catch (e) { console.warn('IDB', e); }
@@ -127,13 +130,13 @@ function repairState() {
     if (d.del || !d.done) continue;
     let k = 0;
     for (const w of wordsOf(d.id)) if (w.srs.state === 'new') {
-      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, since: Date.now(), fromDone: 1, first: w.srs.first || 1 };
+      w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, since: Date.now(), fromDone: 1, first: w.srs.first || 1, t: srsTime(w) + 1 };
       touch(w); k++; n++;
     }
   }
   for (const w of Object.values(ST.words)) {
     const s = w.srs; if (w.del || !s) continue;
-    if (s.state === 'learning' && !s.lapses && !(s.ivl > 0) && !s.fromDone && s.last && s.last < ds) { w.srs = newSrs(); touch(w); back.push(w.id); n++; }
+    if (s.state === 'learning' && !s.lapses && !(s.ivl > 0) && !s.fromDone && s.last && s.last < ds) { w.srs = { ...newSrs(), t: srsTime(w) + 1 }; touch(w); back.push(w.id); n++; }
   }
   if (back.length) { const t = today(); t.pick = back.concat((t.pick || []).filter(x => !back.includes(x))); }
   return n;
@@ -230,7 +233,7 @@ function setKnown(w, on) {
     if (status(w) !== 'done') return;
     w.srs = s.kb || { ...s, state: 'review', ivl: 1, due: dayStart(), since: Date.now() };
   }
-  touch(w);
+  touchSrs(w);
 }
 function fuzz(ivl) { if (ivl < 3) return ivl; const f = Math.max(1, Math.round(ivl * 0.05)); return ivl + Math.round((Math.random() * 2 - 1) * f); }
 
@@ -288,7 +291,7 @@ function answer(w, g) {
   if (!w.srs.first) w.srs.first = now;
   const t = today(); t.t++; if (g > 1) t.ok++;
   if (wasNew) t.n++; else if (prev.state === 'review') t.r++;
-  touch(w); save();
+  touchSrs(w); save();
   return prev;
 }
 /* Lịch ôn chỉ tính những ngày chị có học: ngày nghỉ (không vào ôn) thì hạn lùi lại một ngày. Áp dụng từ 24/12/2026. */
@@ -330,7 +333,7 @@ function learnedNewToday() { return allWords().filter(w => firstToday(w) && !w.s
 function idiomLeft() { return Math.max(0, (ST.settings.idiomPerDay ?? 10) - allWords().filter(w => firstToday(w) && isIdiom(w)).length); }
 function reviewedOldToday() { const ds = dayStart(); return allWords().filter(w => w.srs.last >= ds && !firstToday(w)).length; }
 function limitsLeft() {
-  return { n: Math.max(0, ST.settings.newPerDay - learnedNewToday()), r: Math.max(0, ST.settings.revPerDay + (today().xr || 0) - reviewedOldToday()) };
+  return { n: Math.max(0, ST.settings.newPerDay + (today().xn || 0) - learnedNewToday()), r: Math.max(0, ST.settings.revPerDay + (today().xr || 0) - reviewedOldToday()) };
 }
 function firstToday(w) { return w.srs.first && w.srs.first >= dayStart(); }
 
@@ -360,7 +363,7 @@ function todayNewWords() {
   let pick = (t.pick || []).map(id => ST.words[id]).filter(w => w && pool.includes(w));
   if (pick.length < need) {
     const more = seededShuffle(pool.filter(w => !pick.includes(w)), dayKey() + ':' + pool.length).slice(0, need - pick.length);
-    pick = pick.concat(more); t.pick = pick.map(w => w.id);
+    pick = pick.concat(more); t.pick = pick.map(w => w.id); t.pickAt = t.pickAt || Date.now();
   }
   return withIdioms(pick.slice(0, need));
 }
@@ -382,9 +385,9 @@ function todayPlan() {
   const nw = todayNewWords();
   const touched = w => w.srs.last >= ds;
   // Đang học: từ mới học hôm nay + từ cũ hôm nay bị quên (bấm Lại) đang học lại
-  const lrn = words.filter(w => firstToday(w) || (touched(w) && w.srs.state === 'learning')).sort((a, b) => a.srs.due - b.srs.due);
+  const lrn = words.filter(w => firstToday(w) || w.srs.state === 'learning').sort((a, b) => a.srs.due - b.srs.due);
   // Cần ôn: từ cũ đến hạn, chưa ôn hôm nay, tối đa theo cài đặt
-  const rev = words.filter(w => (w.srs.state === 'review' || w.srs.state === 'learning') && !touched(w) && dueOf(w.srs, now) <= now).sort(byRevPriority);
+  const rev = words.filter(w => revDue(w, now)).sort(byRevPriority);
   const over = Math.max(0, rev.length - L.r); rev.length = Math.min(rev.length, L.r);   // phần vượt giới hạn vẫn còn hạn, tự chuyển sang hôm sau
   // Đã ôn: từ cũ ôn hôm nay và đã nhớ
   const done = words.filter(w => touched(w) && !firstToday(w) && w.srs.state === 'review');
@@ -396,7 +399,7 @@ const CAT_TXT = { new: 'Từ mới', lrn: 'Đang học', rev: 'Cần ôn', done:
 function todayCat(w) {
   const s = w.srs, ds = dayStart();
   if (s.state === 'new') return 'new';
-  if (firstToday(w) || (s.last >= ds && s.state === 'learning')) return 'lrn';
+  if (firstToday(w) || s.state === 'learning') return 'lrn';
   if (s.last >= ds) return 'done';
   if (dueOf(s) <= Date.now()) return 'rev';
   return 'later';
@@ -406,7 +409,7 @@ function setTodayCat(w, cat) {
   const t = today();
   if (cat === 'new') {
     w.srs = newSrs();
-    t.pick = [w.id].concat((t.pick || []).filter(x => x !== w.id));
+    t.pick = [w.id].concat((t.pick || []).filter(x => x !== w.id)); t.pickAt = 1;
   } else if (cat === 'lrn') {
     Object.assign(s, { state: 'learning', step: 0, ivl: 0, due: now, first: now, last: now, reps: Math.max(1, s.reps || 0) });
     w.srs = s;
@@ -417,8 +420,10 @@ function setTodayCat(w, cat) {
     else { s.last = now; s.due = ds + s.ivl * DAY; }
     w.srs = s;
   }
-  touch(w); save();
+  touchSrs(w); save();
 }
+
+const isRead = id => { const r = (ST.rstat || {})[id]; return !!r && !r.del; };
 
 /* ---------- Đánh dấu một ngày đã xong ---------- */
 function setDeckDone(id, on) {
@@ -429,8 +434,8 @@ function setDeckDone(id, on) {
       const wasNew = w.srs.state === 'new';
       w.srs = { ...w.srs, state: 'review', ivl: 3 + (k % 5), step: 0, due: ds + (1 + (k % 7)) * DAY, since: Date.now(), fromDone: wasNew ? 1 : w.srs.fromDone };
       if (wasNew && !w.srs.first) w.srs.first = 1;
-      touch(w); k++;
-    } else if (!on && w.srs.fromDone && (w.srs.reps || 0) === 0) { w.srs = newSrs(); touch(w); k++; }
+      touchSrs(w); k++;
+    } else if (!on && w.srs.fromDone && (w.srs.reps || 0) === 0) { w.srs = newSrs(); touchSrs(w); k++; }
   }
   save();
   return k;

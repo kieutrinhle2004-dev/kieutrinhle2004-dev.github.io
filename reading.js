@@ -131,7 +131,7 @@ function ReadHome(lv) {
   if (!lv) {
     app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
       <div class="sq-grid">${[1, 2, 3, 4, 5, 6].map(n => { const k = all.filter(r => r.lv === n).length; return `<button class="gsq lv${n}" onclick="go('read/${n}')"><span class="gt" style="font-size:26px">TOPIK ${n}</span><span class="m">${TOPIK_LV_NAME[n]}</span><span class="chip tp">${k} bài</span></button>`; }).join('')}</div>
-      ${books.length ? `<h3 class="rsubh">Sách đọc</h3><div class="sq-grid">${books.map((b, i) => { const l = all.filter(r => r.book === b); const d = l.filter(r => (ST.rstat || {})[r.id]).length; return `<button class="gsq lv${(i + 3) % 6 + 1}" onclick="go('read/${b}')"><span class="gt" style="font-size:22px">Yonsei ${b.slice(1)}</span><span class="m ko">연세 한국어 읽기</span><span class="chip tp">${d}/${l.length} bài</span></button>`; }).join('')}</div>` : ''}
+      ${books.length ? `<h3 class="rsubh">Sách đọc</h3><div class="sq-grid">${books.map((b, i) => { const l = all.filter(r => r.book === b); const d = l.filter(r => isRead(r.id)).length; return `<button class="gsq lv${(i + 3) % 6 + 1}" onclick="go('read/${b}')"><span class="gt" style="font-size:22px">Yonsei ${b.slice(1)}</span><span class="m ko">연세 한국어 읽기</span><span class="chip tp">${d}/${l.length} bài</span></button>`; }).join('')}</div>` : ''}
       <div class="center" style="margin-top:16px"><button class="btn ghost sm" onclick="ReadEdit.open()">＋ Thêm bài đọc (dán chữ hoặc file)</button>
       <label class="btn ghost sm" style="margin-left:8px">📦 Nhập file sách đọc<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label></div>`;
     return;
@@ -150,7 +150,7 @@ function ReadHome(lv) {
 function ReadBook(list, b) {
   if (!list.length) return go('read');
   const tags = [...new Set(list.map(r => r.tag))];
-  app().innerHTML = `${topBar('Yonsei 읽기 ' + b.slice(1), 'read')}${tags.map((t, k) => `<h3 class="rsubh ko">${esc(t)}</h3><div class="sq-grid">${list.filter(r => r.tag === t).map(r => `<button class="rsq" style="--dc:${DECK_COLORS[k % DECK_COLORS.length]}" onclick="go('readart/${r.id}')">${(ST.rstat || {})[r.id] ? '<span class="due" style="background:#d9f0df;color:#3f8a55">✓</span>' : ''}<span class="rno">Bài ${esc(r.no)}</span><span class="rt ko">${esc(r.title)}</span><span class="rtag">${(r.nw || []).length} từ · ${(r.ex || []).length} bài tập</span></button>`).join('')}</div>`).join('')}`;
+  app().innerHTML = `${topBar('Yonsei 읽기 ' + b.slice(1), 'read')}${tags.map((t, k) => `<h3 class="rsubh ko">${esc(t)}</h3><div class="sq-grid">${list.filter(r => r.tag === t).map(r => `<button class="rsq" style="--dc:${DECK_COLORS[k % DECK_COLORS.length]}" onclick="go('readart/${r.id}')">${isRead(r.id) ? '<span class="due" style="background:#d9f0df;color:#3f8a55">✓</span>' : ''}<span class="rno">Bài ${esc(r.no)}</span><span class="rt ko">${esc(r.title)}</span><span class="rtag">${(r.nw || []).length} từ · ${(r.ex || []).length} bài tập</span></button>`).join('')}</div>`).join('')}`;
 }
 
 /* ---------- Trang bài đọc ---------- */

@@ -122,7 +122,7 @@
   const reads = () => LANG === 'ko' ? readList() : zReads();
   const sets = () => LANG === 'ko' ? trSets() : zSets();
   const readN = () => reads().length, setN = () => sets().length;
-  const readDone = () => reads().filter(r => (ST.rstat || {})[r.id]).length;
+  const readDone = () => reads().filter(r => isRead(r.id)).length;
   const setDone = () => sets().filter(s => (ST.tstat || {})[s.id] || (s.kind === 'bai' && ztbDone(s))).length;
   function stages() {
     const st = (ic, name, done, n, unit, to) => ({ ic, name, done, n, unit, to });
