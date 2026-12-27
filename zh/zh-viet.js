@@ -1315,4 +1315,478 @@ self.ZH_VIET = `@quytrinh|nen|写作步骤|Quy trình làm một bài viết||
 ~p;Chỉ ra bản chất|“没有天赋”之所以受欢迎，是因为它很舒服：既然是天生的，就不用努力了。它不是原因，而是借口。|Câu “không có năng khiếu” được ưa chuộng vì nó dễ chịu: đã do trời sinh thì khỏi phải cố. Nó không phải nguyên nhân, mà là cái cớ.
 ~p;Ý đúng và kết|正确的做法，是把“我没有天赋”换成“我还没有找到方法”。前一句话把门关上了，后一句话把门打开了。|Cách làm đúng là đổi “tôi không có năng khiếu” thành “tôi chưa tìm ra phương pháp”. Câu trước đóng cửa lại, câu sau mở cửa ra.
 %有人说：“有了人工智能翻译，就不用学外语了。”写一篇文章反驳这种看法。|Có người nói: “Có AI dịch rồi, không cần học ngoại ngữ nữa.” Viết bài phản bác.|Dẫn ý kiến, thừa nhận phần đúng;Bác: dịch lời khác với hiểu người;Cách nhìn đúng
-%“熬夜工作说明一个人很努力。”你同意吗？写一篇300字左右的批驳文章。|“Thức đêm làm việc chứng tỏ chăm chỉ.” Bạn đồng ý không? Viết bài phản bác khoảng 300 chữ.|Lẫn lộn giờ làm với kết quả;Hậu quả;Thế nào mới là chăm chỉ`;
+%“熬夜工作说明一个人很努力。”你同意吗？写一篇300字左右的批驳文章。|“Thức đêm làm việc chứng tỏ chăm chỉ.” Bạn đồng ý không? Viết bài phản bác khoảng 300 chữ.|Lẫn lộn giờ làm với kết quả;Hậu quả;Thế nào mới là chăm chỉ
+@scliuyan|sc|留言|Giấy nhắn (便条一：留言条)|3:1-12|30–80 chữ
+?Dùng khi cần báo cho ai đó một việc mà không gặp mặt: dán trên cửa, để trên bàn, nhờ người chuyển. Giấy nhắn càng ngắn càng tốt, nhưng người đọc phải hiểu ngay ai viết, viết lúc nào, cần làm gì.
+=称呼 (gọi người nhận)|Viết sát lề trái ở dòng đầu, sau đó là dấu hai chấm. Người thân gọi như ngày thường: 妈妈, 小李.
+=内容 (nội dung)|Xuống dòng, lùi hai ô. Nói việc chính trước, sau đó mới nói giờ giấc, địa điểm, cách liên lạc.
+=姓名 (tên người viết)|Xuống dòng, đặt bên phải. Thân thiết thì chỉ cần tên hoặc họ.
+=时间 (thời gian)|Ngay dưới tên. Việc trong ngày thì ghi giờ, việc vài ngày thì ghi ngày tháng.
+*Trước khi viết, tự hỏi ba câu: người đó cần biết gì, cần làm gì, làm trước mấy giờ.
+*Ghi thời điểm cụ thể. Người đọc không biết bạn viết lúc nào, nên 今天, 一会儿 chỉ rõ nghĩa khi có dòng thời gian ở dưới.
+*Không cần 你好吗 hay 此致敬礼. Đó là hình thức của thư.
+*Nhờ việc thì thêm 请 hoặc 麻烦你, kết bằng 谢谢.
+*Viết xong, thử đọc như người chưa biết gì. Nếu còn phải hỏi lại thì là thiếu ý.
+>我去……了，……点回来。|Báo mình đi đâu, mấy giờ về
+>请给……回个电话。|Nhắn gọi lại cho ai
+>……放在……上了，你自己拿吧。|Báo đồ để ở đâu
+>我来看你，可是你不在，真不巧。|Đến mà không gặp
+>有事请打我的手机：……|Để lại cách liên lạc
+!妈妈，我出去了，一会儿回来。|妈妈：我去超市买牛奶，六点以前回来。|Sau lời gọi dùng dấu hai chấm. 一会儿 không cho biết là lúc nào, nên ghi giờ rõ ràng.
+!小王：老师找你有事。|小王：张老师找你，请你三点去她办公室。|Phải nói rõ ai tìm, khi nào, ở đâu.
+!我把钥匙放桌子。|我把钥匙放在桌子上了。|Câu chữ 把 cần 在 + nơi chốn + 上.
+#留言条|Nhắn bạn cùng phòng
+~l;Lời gọi, sát lề|小雨：|Tiểu Vũ:
+~p;Nội dung, lùi hai ô|房东下午来修空调，可是我四点有课，不能在家等他。麻烦你给他开一下门。修理费我已经放在冰箱上边的盒子里了。谢谢！|Chiều nay chủ nhà đến sửa điều hoà, nhưng bốn giờ mình có tiết, không ở nhà đợi được. Phiền cậu mở cửa giúp. Tiền sửa mình để trong chiếc hộp trên nóc tủ lạnh rồi. Cảm ơn nhé!
+~r;Tên, bên phải|阿清|A Thanh
+~r;Thời gian|中午12:20|12 giờ 20 trưa
+&Ghép các ý sau thành một giấy nhắn: 小李 / 图书馆 / 七点 / 一起吃饭|小李：⏎我在图书馆看书，七点回来。你等我一起吃饭吧。⏎阿清⏎5:30|Đủ bốn phần: gọi tên, nội dung, tên mình, giờ.
+&Rút gọn câu này còn dưới 15 chữ: 因为今天我的朋友从很远的地方来看我，所以我想我可能不能去上课了。|朋友来看我，今天我不能去上课。|Giấy nhắn bỏ những chữ như 因为, 我想, 可能 khi không cần.
+&Sửa trật tự: 晚上六点以前，请你，小美，把书还给我。|小美：⏎请你在晚上六点以前把书还给我。|Tên người nhận phải đứng riêng ở dòng đầu.
+%你去邻居家送水果，邻居不在家。你把水果放在门口，写一张留言条。|Bạn mang hoa quả sang biếu hàng xóm nhưng họ không có nhà. Bạn để ở cửa và viết giấy nhắn.|Gọi hàng xóm cho phù hợp: 王阿姨;Vì sao có túi hoa quả này;Nhắc ăn sớm hoặc cất tủ lạnh;Tên, số nhà, giờ
+%今天是爸爸的生日，你要加班，晚上十点才能回家。早上出门前给爸爸留一张条子。|Hôm nay sinh nhật bố, bạn phải tăng ca, mười giờ tối mới về. Sáng ra khỏi nhà bạn để lại giấy nhắn.|Chúc mừng trước;Báo về muộn và lý do;Bánh hoặc quà để ở đâu;Tên và giờ
+%你约了同学打球，可是临时有事不能去。请室友把一张条子交给他。|Bạn hẹn bạn học chơi bóng nhưng bận đột xuất. Bạn nhờ bạn cùng phòng chuyển giấy nhắn.|Xin lỗi, nói không đi được;Lý do trong một câu;Hẹn lại ngày giờ cụ thể;Tên và ngày
+
+@scgeshi|sc|伐木工人与木匠|Hình thức một bài văn (文章最基本的格式)|3:13-23|80–150 chữ
+?Trước khi nói đến viết hay, bài phải đúng hình thức. Chỉ có ba quy tắc: tên bài ở giữa, đầu mỗi đoạn lùi hai ô, mỗi ý lớn một đoạn. Bài này luyện bằng cách chép lại và nghe viết hai truyện ngắn trong sách.
+=题目 (tên bài)|Viết giữa dòng đầu tiên. Không có dấu chấm ở cuối, không đặt trong 《》.
+=开头 (đoạn mở)|Xuống dòng, lùi hai ô. Với truyện ngắn: ai, ở đâu, đang gặp chuyện gì.
+=中间 (đoạn giữa)|Mỗi bước của sự việc là một đoạn. Đoạn nào cũng lùi hai ô.
+=结尾 (đoạn cuối)|Kết quả, hoặc một câu rút ra từ chuyện đó.
+*Mỗi chữ Hán một ô, mỗi dấu câu một ô.
+*Xuống đoạn khi đổi thời gian, đổi nơi chốn, đổi người nói hoặc sang ý mới.
+*Lời nói trực tiếp của mỗi người nên để thành một đoạn riêng, nhìn vào biết ngay ai nói.
+*Chép bài: đọc cả cụm rồi mới chép, đừng chép từng chữ. Cách này giúp nhớ luôn cách ghép từ.
+*Nghe viết: lần một nghe hiểu, lần hai viết, lần ba soát dấu câu.
+>从前，有一个……|Mở đầu một truyện
+>有一天，……|Bắt đầu sự việc
+>没想到，……|Chuyện bất ngờ
+>原来，……|Giải thích nguyên nhân thật
+>从那以后，……|Kết quả về sau
+!题目：我的一天。|我的一天|Tên bài không ghi chữ 题目 và không có dấu chấm.
+!Viết cả bài thành một đoạn dài.|Chia 3–4 đoạn, đầu mỗi đoạn lùi hai ô.|Một đoạn dài làm người đọc không thấy trình tự sự việc.
+!Đầu đoạn chỉ lùi một ô.|Đầu đoạn lùi đúng hai ô.|Lùi một ô là lỗi rất hay gặp.
+#一把旧雨伞|Chiếc ô cũ
+~c;Tên bài, giữa dòng|一把旧雨伞|Chiếc ô cũ
+~p;Mở: ai, chuyện gì|小林有一把旧雨伞，已经坏了两次。同事都劝他买一把新的，他总是笑笑，说还能用。|Tiểu Lâm có một chiếc ô cũ, đã hỏng hai lần. Đồng nghiệp đều khuyên mua ô mới, anh chỉ cười bảo còn dùng được.
+~p;Sự việc|有一天下大雨，经理没带伞，站在门口着急。小林把伞借给了他，自己跑着去坐车。|Một hôm mưa to, giám đốc không mang ô, đứng sốt ruột ở cửa. Tiểu Lâm cho mượn ô rồi chạy ra bắt xe.
+~p;Kết quả|第二天，经理把伞还给他。小林打开一看，坏的地方全修好了。|Hôm sau giám đốc trả ô. Tiểu Lâm mở ra xem, chỗ hỏng đã được sửa hết.
+~p;Kết, một câu|从那以后，谁再劝他买新伞，他就说：“这把伞比新的还好。”|Từ đó, ai khuyên mua ô mới anh đều nói: "Chiếc này còn tốt hơn ô mới."
+&Đoạn sau nên tách thành mấy đoạn, tách ở đâu? 昨天我去看电影。电影院门口人很多，我排了半个小时。终于买到票了，可是我发现手机不见了。原来，手机在售票员那儿，她正在找我呢。|Tách thành ba đoạn: trước 终于 và trước 原来.|Mỗi đoạn một bước: đi xem phim, sự cố, lời giải thích.
+&Tên bài nào viết đúng: “我的爸爸。” / 《我的爸爸》 / 我的爸爸|我的爸爸|Trong bài của mình, tên bài không cần dấu nào. 《》 chỉ dùng khi nhắc đến tên bài trong câu.
+&Sắp xếp thành truyện: 1 从那以后，他每天早起十分钟。 2 小王总是迟到。 3 有一天，他因为迟到没赶上飞机。|2 → 3 → 1|Thói quen, sự cố, thay đổi. Mỗi câu có thể viết rộng ra thành một đoạn.
+%抄写阅读一，注意题目居中、每段开头空两格。|Chép lại 阅读一, chú ý tên bài ở giữa, đầu đoạn lùi hai ô.|Mở tab Trang sách, phần 阅读一;Đếm xem bài có mấy đoạn trước khi chép;Đọc cả cụm rồi viết;Soát dấu câu với sách
+%写一件你找东西的小事，分三段，题目自己定。|Kể một chuyện nhỏ về lần bạn đi tìm đồ, chia ba đoạn, tự đặt tên.|Đoạn 1: mất gì, lúc nào;Đoạn 2: tìm thế nào, ai giúp;Đoạn 3: tìm thấy ở đâu, cảm giác ra sao
+%用自己的话把阅读二的故事写下来，分成四段。|Kể lại câu chuyện ở 阅读二 bằng lời của mình, chia bốn đoạn.|Đoạn 1: sự cố;Đoạn 2: mọi người tìm thế nào;Đoạn 3: ai tìm ra;Đoạn 4: vì sao tìm được
+
+@scbiaodian|sc|标点的妙用|Dùng đúng dấu câu (正确使用标点符号)|3:24-34|150–300 chữ
+?Cùng một dãy chữ, đặt dấu khác đi là nghĩa khác đi. Hai truyện trong sách đều dựa vào trò chơi này. Bài học có hai phần: nhớ công dụng từng dấu, rồi dùng dấu để làm rõ ý.
+##Dấu hết câu
++我昨天到的。|句号 。 Hết câu kể
++你吃过了吗？|问号 ？ Câu hỏi
++太好了！|感叹号 ！ Cảm xúc mạnh, chỉ dùng một dấu
+##Dấu giữa câu
++下了课，我去找你。|逗号 ， Ngắt ngắn trong câu
++桌子上有书、笔和本子。|顿号 、 Ngăn các từ ngang hàng, trước 和 không dùng nữa
++春天，这里开满了花；秋天，这里到处是红叶。|分号 ； Ngăn hai vế song song
++他只说了一句话：“我不去。”|冒号 ： Báo trước lời nói hoặc phần giải thích
+##Dấu đánh dấu
++她问：“几点了？”|引号 “” Lời nói trực tiếp. Dấu hết câu nằm trong ngoặc
++我正在看《西游记》。|书名号 《》 Tên sách, phim, bài hát, báo
++他想了很久，什么也没说……|省略号 …… Sáu chấm, chiếm hai ô
++门口站着一个人——我的老同学。|破折号 —— Giải thích thêm, chiếm hai ô
++李白（701—762）是唐代诗人。|括号 （） Chú thích
+=起因 (nguyên nhân)|Giới thiệu nhân vật và vì sao có dòng chữ gây hiểu lầm.
+=第一种读法 (cách đọc thứ nhất)|Đặt dấu kiểu một, viết hẳn câu có dấu ra.
+=第二种读法 (cách đọc thứ hai)|Đặt dấu kiểu hai, nghĩa đổi, câu chuyện đảo chiều.
+*Đọc to câu chưa có dấu, chỗ nào cần lấy hơi thì thử đặt dấu phẩy.
+*Dấu phẩy không thay được dấu chấm. Hết một ý thì phải chấm, đừng nối năm sáu vế bằng dấu phẩy.
+*Liệt kê danh từ dùng 、 chứ không dùng ，.
+*Lời dẫn đứng trước thì dùng ：“……”, lời dẫn đứng sau thì trong ngoặc kết bằng ，, ？ hoặc ！.
+>上面写着：“……”|Dẫn nguyên văn dòng chữ
+>他故意念道：“……”|Cố ý đọc theo cách khác
+>同样几个字，意思却完全不同。|Nhận xét về tác dụng của dấu
+>少了一个逗号，……|Thiếu một dấu phẩy thì...
+!我喜欢吃苹果，香蕉，和葡萄。|我喜欢吃苹果、香蕉和葡萄。|Liệt kê từ dùng 、, trước 和 không có dấu.
+!他说，“我明天来”。|他说：“我明天来。”|Trước lời dẫn dùng dấu hai chấm, dấu chấm nằm trong ngoặc.
+!我看了<红楼梦>.|我看了《红楼梦》。|Tên sách dùng 《》, câu kết bằng 。 tròn, không phải chấm đen.
+!我不知道他去哪儿了？|我不知道他去哪儿了。|Có 不知道 đứng trước thì đây là câu kể.
+#一张通知|Một tờ thông báo
+~c;Tên bài|一张通知|Một tờ thông báo
+~p;Nguyên nhân|上个星期，我们公司的电梯坏了。小周写了一张通知贴在门口：“电梯坏了不能用脚走楼梯。”他忘了加标点。|Tuần trước thang máy công ty hỏng. Tiểu Chu viết thông báo dán ở cửa: "Thang máy hỏng không thể dùng chân đi cầu thang". Cậu quên đặt dấu câu.
+~p;Cách đọc thứ nhất|早上，老赵看了哈哈大笑，大声念道：“电梯坏了，不能用脚走楼梯。”他问小周：“不用脚，难道让我们用手走上去吗？”大家都笑了。|Buổi sáng, ông Triệu xem xong cười ha hả, đọc to: "Thang máy hỏng, không được dùng chân đi cầu thang." Ông hỏi: "Không dùng chân, chẳng lẽ đi bằng tay?" Mọi người đều cười.
+~p;Cách đọc thứ hai|小周的脸红了。他拿出笔，加了两个标点：“电梯坏了不能用，脚走楼梯。”想了想，又改成：“电梯坏了，请走楼梯。”|Tiểu Chu đỏ mặt. Cậu lấy bút thêm hai dấu: "Thang máy hỏng không dùng được, chân đi cầu thang." Nghĩ một lát, cậu sửa thành: "Thang máy hỏng, xin đi cầu thang."
+~p;Kết|从那天起，小周写完东西总要检查一遍标点。他说，标点虽小，用错了也会闹笑话。|Từ hôm đó, viết xong gì Tiểu Chu cũng soát lại dấu câu. Cậu nói dấu câu tuy nhỏ, dùng sai cũng thành trò cười.
+&Đặt dấu để có hai nghĩa: 小李的哥哥小王来了|小李的哥哥小王来了。⏎小李的哥哥、小王来了。|Câu một: một người đến, anh của Tiểu Lý tên là Tiểu Vương. Câu hai: hai người đến.
+&Đặt dấu để có hai nghĩa: 你来了他走了|你来了，他走了。⏎你来了，他走了？|Dấu hết câu quyết định đó là kể hay hỏi.
+&Thêm dấu: 老师问你们去过哪些地方小明说我去过上海西安和成都|老师问：“你们去过哪些地方？”小明说：“我去过上海、西安和成都。”|Lời dẫn, câu hỏi, dấu 、 khi liệt kê.
+&Thêm dấu: 昨天晚上我看了一部电影叫我的父亲母亲真感人啊|昨天晚上，我看了一部电影，叫《我的父亲母亲》，真感人啊！|Tên phim trong 《》, cảm thán dùng ！.
+%写一个因为标点引起误会的小故事，分三个部分。|Viết một chuyện nhỏ về hiểu lầm do dấu câu, chia ba phần.|Nhân vật và dòng chữ không có dấu;Cách đọc thứ nhất và phản ứng;Cách đọc thứ hai và kết quả
+%短文《标点符号的作用》。|Bài ngắn "Tác dụng của dấu câu".|Nêu: dấu câu quan trọng thế nào;Một hoặc hai ví dụ cùng chữ khác nghĩa;Kết luận, thói quen soát dấu của bạn
+%写一段你和朋友的对话，至少用六种标点。|Viết một đoạn đối thoại giữa bạn và bạn mình, dùng ít nhất sáu loại dấu.|Bối cảnh một câu;Bốn đến sáu lượt lời, mỗi lượt một đoạn;Có câu hỏi, cảm thán, liệt kê, tên sách hoặc phim
+
+@scsange|sc|三个人|Kể chuyện ba phần (记叙文一：简单的三段式叙述)|3:35-46|250–300 chữ
+?Cùng một việc, ba người nghĩ ba kiểu và nhận ba kết quả. Đây là khung kể chuyện dễ nhất: nhân vật song song, câu cũng song song, ý nghĩa tự lộ ra nhờ so sánh.
+=一件事 (một sự việc)|Thời gian, nơi chốn, việc gì xảy ra. Hai ba câu là đủ.
+=三种态度 (ba thái độ)|Mỗi người một đoạn, viết theo cùng một kiểu câu: ai, làm gì, nói gì.
+=三种结果 (ba kết quả)|Về sau mỗi người ra sao. Kết quả phải ăn khớp với thái độ ở trên.
+=简单议论 (vài lời bàn, có thể bỏ)|Một hai câu rút ra ý nghĩa. Nếu chuyện đã rõ thì không cần.
+*Chọn ba thái độ khác hẳn nhau, ví dụ than phiền, chấp nhận, vui vẻ. Đừng để hai người na ná nhau.
+*Xếp người đáng chú ý nhất ở cuối, vì người đọc nhớ đoạn cuối lâu nhất.
+*Giữ khung câu giống nhau ở cả ba đoạn, chỉ đổi phần quan trọng. Sự lặp lại này là cố ý.
+*Để nhân vật tự nói, đừng nhận xét thay: viết 他说：“真倒霉！” hay hơn 他很悲观.
+>第一个人……，第二个人……，第三个人……|Bộ khung song song
+>同样是……，有人……，有人……|So sánh thái độ trước cùng một việc
+>他叹了一口气，说：“……”|Dẫn lời kèm cử chỉ
+>几年以后，……|Chuyển sang kết quả
+>态度不同，结果也就不同。|Câu bàn ngắn
+!第一个人说不高兴。第二个人觉得还可以。|第一个人皱着眉头说：“真麻烦！”第二个人想了想，说：“没办法，做吧。”|Có cử chỉ và lời nói thì người đọc mới thấy được thái độ.
+!三个人都很不一样的结果。|三个人的结果都很不一样。|Danh từ 结果 phải làm chủ ngữ.
+!十年后，第一个人还是一样的工作。|十年后，第一个人还在做同样的工作。|Cần động từ 做, dùng 还在 để chỉ việc vẫn tiếp diễn.
+#三个新来的人|Ba người mới
+~c;Tên bài|三个新来的人|Ba người mới
+~p;Một sự việc|公司来了三个新人。第一个星期，经理让他们每天复印文件，一印就是一上午。|Công ty có ba nhân viên mới. Tuần đầu, giám đốc giao họ ngày nào cũng photo tài liệu, một lần là hết cả buổi sáng.
+~p;Người thứ nhất|第一个人一边印一边抱怨：“我读了四年大学，难道是来印东西的吗？”|Người thứ nhất vừa in vừa than: "Tôi học bốn năm đại học, chẳng lẽ để đi in đồ à?"
+~p;Người thứ hai|第二个人什么也没说。他把文件印好，放在桌上，然后低头看手机。|Người thứ hai không nói gì. Anh in xong, đặt lên bàn rồi cúi xem điện thoại.
+~p;Người thứ ba|第三个人也在印，可是他印完一页就看一页。不懂的地方，他记在本子上，下班后去问老同事。|Người thứ ba cũng in, nhưng in xong trang nào đọc trang ấy. Chỗ không hiểu anh ghi vào sổ, tan làm thì hỏi đồng nghiệp cũ.
+~p;Ba kết quả|半年以后，第一个人辞职了，第二个人还在印文件，第三个人已经开始自己写文件了。|Nửa năm sau, người thứ nhất đã nghỉ việc, người thứ hai vẫn in tài liệu, người thứ ba đã bắt đầu tự soạn tài liệu.
+~p;Lời bàn|小事不会永远是小事，要看你怎么做它。|Việc nhỏ không mãi là việc nhỏ, còn tuỳ bạn làm nó thế nào.
+&Trời mưa đúng ngày đi chơi. Viết lời của ba người với ba thái độ.|第一个人：“真倒霉，白准备了！”⏎第二个人：“那就改天吧。”⏎第三个人：“太好了，雨中的山一定很美！”|Than phiền, chấp nhận, vui vẻ. Mỗi lời chỉ cần một câu.
+&Viết tiếp cho cùng kiểu câu: 第一个人看见半杯水，说：“只剩半杯了。” 第二个人……|第二个人看见半杯水，说：“还有半杯呢。”|Giữ nguyên khung, chỉ đổi 只剩 thành 还有.
+&So sánh hai bài đọc trong sách theo năm mục: 时间地点, 主人公, 事件, 态度, 结果. Điểm giống nhau là gì?|两篇都写三个人面对同一件事，态度不同，结果也不同。|Đó cũng là khung bạn sẽ dùng để viết.
+%三百字作文《三个人》。|Bài 300 chữ "Ba người".|Một sự việc chung: thi trượt, tắc đường, đổi việc;Ba đoạn cho ba thái độ, cùng kiểu câu;Ba kết quả sau một thời gian;Một câu bàn, nếu cần
+%写三个朋友学汉语的不同方法和结果。|Viết về ba người bạn với ba cách học tiếng Trung và kết quả.|Cả ba bắt đầu lúc nào, trình độ ra sao;Cách học của từng người;Một năm sau;Bạn giống người nào
+%地铁停了二十分钟，车上三个人有不同的反应。写下来。|Tàu điện dừng hai mươi phút, ba hành khách phản ứng khác nhau. Hãy kể lại.|Bối cảnh và thông báo trên tàu;Cử chỉ, lời nói từng người;Khi tàu chạy lại, mỗi người thế nào
+
+@scjiaoxun|sc|教训|Tự sửa bài và viết lại (文章的修改符号)|3:47-59|100–250 chữ
+?Viết xong mới là một nửa. Bài này học bộ ký hiệu người Trung Quốc dùng để sửa bài, rồi luyện hai việc: viết lại một đoạn truyện theo từ gợi ý, và sửa một đoạn có lỗi.
+##Ký hiệu sửa bài
+^gai|改正号|Khoanh chữ sai, kéo ra ngoài và viết chữ đúng.
+^shan|删除号|Khoanh chữ thừa rồi kéo một nét xoắn ra ngoài.
+^bu|增补号|Đánh dấu chỗ thiếu rồi viết chữ cần thêm.
+^liu|保留号|Lỡ xoá nhầm, thêm tam giác bên dưới để giữ lại.
+^diao|对调号|Đổi chỗ hai phần đứng cạnh nhau.
+^jie|连接号|Nối hai dòng thành một đoạn.
+^you|移位号|Đẩy chữ sang trái hoặc phải cho đúng ô.
+##Ngắt đoạn
+-分段号: vẽ một nét gấp khúc ở chỗ cần xuống đoạn, phần sau viết sang đoạn mới.
+=第一遍：意思 (lượt 1: ý)|Đủ sự việc chưa, có chỗ nào thừa, đoạn nào quá dài.
+=第二遍：句子 (lượt 2: câu)|Trật tự từ, 了, lượng từ, liên từ.
+=第三遍：字和标点 (lượt 3: chữ và dấu)|Chữ viết nhầm, dấu câu, đầu dòng lùi hai ô.
+*Để bài sang một bên ít nhất nửa tiếng rồi mới sửa, mắt sẽ dễ thấy lỗi hơn.
+*Mỗi lượt chỉ tìm một loại lỗi. Tìm tất cả cùng lúc thì sót nhiều.
+*Người Việt hay sai nhất: đặt thời gian và nơi chốn sau động từ, thêm 了 vào mọi câu quá khứ, bỏ lượng từ.
+*Sửa xong phải chép lại sạch một lần. Chép lại giúp nhớ câu đúng.
+>时间 + 地点 + 动词|Trật tự: 我昨天在家看书
+>常常、每天 …… (不用了)|Việc lặp lại thì không dùng 了
+>跟……见面 / 见到……|见面 không mang tân ngữ
+>一位老师、一件衣服、一家公司|Đủ lượng từ
+!我见面了我的老师。|我跟老师见了面。|见面 là từ ly hợp, không nói 见面 ai.
+!以前我每天去了那家咖啡馆。|以前我每天去那家咖啡馆。|Việc lặp lại nhiều lần không dùng 了.
+!我学习汉语在晚上。|我晚上学习汉语。|Thời gian đứng trước động từ.
+!我很多朋友们都来了。|我的很多朋友都来了。|Có 很多 thì không thêm 们.
+#一次教训（修改后）|Một bài học (bản đã sửa)
+~c;Tên bài|一次教训|Một bài học
+~p;Mở, nói luôn chuyện gì|去年，我因为马虎，差点儿丢了一个大客户。|Năm ngoái, vì cẩu thả, tôi suýt mất một khách hàng lớn.
+~p;Sự việc|那天下班前，我给客户发了一封邮件，没有检查就回家了。晚上，客户打电话来问：“你们的价格怎么少了一个零？”我打开电脑一看，脸一下子红了。|Hôm đó trước khi tan làm, tôi gửi email cho khách, chưa kiểm tra đã về. Tối, khách gọi hỏi: "Sao giá bên chị thiếu một số không?" Tôi mở máy xem, mặt đỏ bừng.
+~p;Cách xử lý|我马上道歉，重新写了一封。客户没有生气，只说了一句：“下次发之前，多看一遍。”|Tôi xin lỗi ngay và viết lại. Khách không giận, chỉ nói: "Lần sau trước khi gửi, xem lại một lượt nhé."
+~p;Bài học|这句话我一直记着。现在，不管多忙，我都会检查三遍再发。|Câu ấy tôi nhớ mãi. Bây giờ dù bận đến đâu tôi cũng kiểm tra ba lượt rồi mới gửi.
+&Sửa câu: 我想帮忙他，可是他说不用了我。|我想帮他的忙，可是他说不用我帮。|帮忙 là từ ly hợp: 帮……的忙. Vế sau cần động từ 帮.
+&Sửa câu: 突然电梯停了，都大家很紧张。|电梯突然停了，大家都很紧张。|都 luôn đứng sau 大家. 突然 đặt sau chủ ngữ nghe tự nhiên hơn.
+&Sửa câu: 我的房间比你的很大，也干净。|我的房间比你的大得多，也更干净。|Trong câu so sánh với 比 không dùng 很, dùng ……得多 hoặc 更.
+&Sửa đoạn: 周末我去公园和朋友。我们照了很多照片们，还吃饭了在外边。|周末我和朋友去公园。我们照了很多照片，还在外边吃了饭。|和朋友 và 在外边 đứng trước động từ; 照片 không thêm 们.
+%根据阅读一，写一段：主人公第一次进店以后发生了什么。|Dựa vào 阅读一, viết lại đoạn: chuyện gì xảy ra khi nhân vật vào cửa hàng lần đầu.|Đọc kỹ rồi gấp sách lại;Ai nói gì, trả lời ra sao;Vì sao chưa quyết được;Viết xong tự sửa ba lượt
+%写一件给你教训的事，写完用修改符号改一遍，再抄一遍。|Kể một chuyện đã cho bạn bài học. Viết xong tự sửa rồi chép lại.|Chuyện gì, lúc nào;Diễn biến, sai ở đâu;Ai nói gì hoặc hậu quả thế nào;Từ đó thay đổi ra sao
+%用这些词写一个小故事：有一天、忽然、于是、没想到、从此。|Dùng các từ trên viết một chuyện ngắn.|有一天 mở chuyện;忽然 chuyện bất ngờ;于是 hành động;没想到 kết quả lạ;从此 thay đổi
+
+@scjiashu|sc|见字如面|Thư gửi người nhà (书信格式)|3:60-71|150–250 chữ
+?Thư khác giấy nhắn ở chỗ có hỏi thăm và lời chúc. Khung thư dưới đây dùng được cho thư tay, email và tin nhắn dài gửi người lớn tuổi.
+=称呼 (lời gọi)|Sát lề, có dấu hai chấm: 亲爱的爸爸妈妈：
+=问候语 (hỏi thăm)|Dòng riêng, lùi hai ô: 你们好！ Sau đó hỏi sức khoẻ.
+=正文 (nội dung)|Lùi hai ô. Mỗi việc một đoạn: học hành, công việc, đời sống, điều nhờ.
+=结束语 (câu kết)|Một câu khép lại: 就写到这儿吧。
+=祝颂语 (lời chúc)|祝 lùi hai ô, lời chúc xuống dòng sát lề. Hoặc 此致 rồi 敬礼.
+=签名和日期 (ký tên, ngày)|Bên phải, ngày ở dưới tên.
+*Phong bì Trung Quốc: góc trên trái là mã bưu chính người nhận, dưới đó là địa chỉ người nhận, giữa là tên người nhận, góc dưới phải là địa chỉ và mã bưu chính người gửi, góc trên phải dán tem.
+*Địa chỉ viết từ lớn đến nhỏ: tỉnh, thành phố, đường, số nhà.
+*Thư nhà nên có một chi tiết cụ thể, ví dụ món vừa nấu, trời vừa lạnh. Một chi tiết thật có sức nặng hơn mười câu 我很想你们.
+*Với bố mẹ ký 儿子 / 女儿 + tên, không ký cả họ.
+*Dùng 您 cho một người lớn tuổi. Với hai người trở lên thường viết 你们.
+>好久没给你们写信了，……|Mở thư khi đã lâu không viết
+>我在这儿一切都好，别担心。|Báo bình yên
+>天气冷了，你们多穿点儿，注意身体。|Dặn dò
+>就写到这儿吧，下次再聊。|Kết thư
+>祝⏎身体健康！|Lời chúc, 祝 và lời chúc ở hai dòng
+!亲爱的爸爸妈妈，你们好！|亲爱的爸爸妈妈：⏎你们好！|Sau lời gọi là dấu hai chấm, lời chào xuống dòng riêng.
+!祝你们身体健康和高兴。|祝你们身体健康，天天开心！|Lời chúc quen dùng cụm bốn chữ, ngăn bằng dấu phẩy.
+!2026年27日12月|2026年12月27日|Ngày tháng tiếng Trung đi từ lớn đến nhỏ.
+#给妈妈的信|Thư gửi mẹ
+~l;Lời gọi|亲爱的妈妈：|Mẹ yêu quý:
+~p;Hỏi thăm|您好！最近腿还疼吗？药要按时吃。|Mẹ khoẻ không ạ? Dạo này chân còn đau không? Mẹ nhớ uống thuốc đúng giờ.
+~p;Việc thứ nhất|我搬家了，新房子离公司很近，走路十分钟就到。窗外有一棵大树，早上能听见鸟叫，很像咱们老家。|Con chuyển nhà rồi, nhà mới gần công ty, đi bộ mười phút là tới. Ngoài cửa sổ có cây to, sáng nghe được tiếng chim, rất giống quê mình.
+~p;Việc thứ hai|上个周末我照着您教的方法做了一次鱼，可惜盐放多了。同事说好吃，可我知道，跟您做的差远了。|Cuối tuần trước con nấu cá theo cách mẹ dạy, tiếc là cho hơi nhiều muối. Đồng nghiệp khen ngon, nhưng con biết còn kém mẹ nấu xa.
+~p;Câu kết|春节我一定回家，票已经买好了。就写到这儿吧。|Tết con nhất định về, vé mua rồi ạ. Con dừng bút ở đây.
+~z;Lời chúc|祝|Chúc
+~l;Xuống dòng, sát lề|身体健康！|Mẹ mạnh khoẻ!
+~r;Ký tên|女儿 小清|Con gái Tiểu Thanh
+~r;Ngày|2026年12月27日|27/12/2026
+&Sắp xếp các phần thành thư đúng: 祝身体健康 / 爷爷： / 我考上大学了 / 您好！ / 孙女 小美|爷爷：⏎您好！⏎我考上大学了。⏎祝⏎身体健康！⏎孙女 小美|Gọi, chào, nội dung, chúc, ký tên.
+&Viết địa chỉ theo thứ tự đúng: 25号 / 北京市 / 中关村大街 / 海淀区|北京市海淀区中关村大街25号|Từ lớn đến nhỏ.
+&Đổi thành lời dặn trong thư: 你们应该休息。|你们别太累了，要多休息。|Với bố mẹ, 应该 nghe như dạy bảo. 别……, 要多…… nhẹ nhàng hơn.
+%给家人写一封信，说说你最近的生活。|Viết thư cho người nhà kể về cuộc sống gần đây.|Hỏi thăm một việc cụ thể;Hai việc của bạn, mỗi việc một đoạn;Hẹn ngày về hoặc gọi điện;Chúc, ký tên, ngày
+%读了阅读一以后，替儿子给父亲写一封回信。|Sau khi đọc 阅读一, thay người con viết thư trả lời bố.|Xin lỗi vì lâu không viết;Trả lời từng điều bố hỏi;Lời hứa cụ thể;Chúc và ký tên
+%给十年后的自己写一封信。|Viết thư cho chính mình mười năm sau.|Gọi và chào người nhận đặc biệt này;Hiện giờ bạn đang làm gì, lo gì;Ba điều muốn hỏi;Lời chúc, ngày viết
+
+@sczonga|sc|综合练习（一）|Ôn tập bài 1–6|3:72-80|150–400 chữ
+?Ôn sáu bài đầu: giấy nhắn, hình thức bài văn, dấu câu, kể chuyện ba phần, sửa bài, thư. Làm theo thứ tự dễ đến khó, xong thì mở đáp án trong tab Trang sách.
+=便条 (giấy nhắn)|Gọi, nội dung, tên, giờ. Không chào hỏi dài.
+=书信 (thư)|Gọi, hỏi thăm, nội dung, câu kết, lời chúc, ký tên, ngày.
+=记叙文 (văn kể)|Tên bài ở giữa, mỗi đoạn lùi hai ô, đi theo diễn biến.
+*Với đề viết theo câu gợi ý, giữ nguyên thứ tự các câu gợi ý rồi thêm chi tiết giữa chúng.
+*Khi viết rộng một truyện ngắn, thêm bốn thứ: thời gian, nơi chốn, lời nói, cảm giác. Không thêm nhân vật mới nếu không cần.
+*Đặt tên bài sau khi viết xong. Tên hay thường là một vật hoặc một câu nói trong truyện.
+>有一个……，他……|Giới thiệu nhân vật
+>大家都觉得奇怪，便问他：“……”|Dẫn đến lời giải thích
+>他小声说：“……”|Để nhân vật tự nói ra điều bất ngờ
+!Mở rộng bằng cách lặp lại ý cũ.|Mở rộng bằng chi tiết mới: giờ, nơi, lời nói.|Lặp ý chỉ làm bài dài, không làm bài hay.
+!Chuyện cười mà giải thích hết ở cuối.|Dừng lại ở câu nói bất ngờ.|Giải thích thì hết buồn cười.
+#聪明的卖瓜人|Người bán dưa thông minh
+~c;Tên bài|聪明的卖瓜人|Người bán dưa thông minh
+~p;Nhân vật, nơi chốn|夏天的一个下午，路边有一个老人在卖西瓜。他的牌子上写着：“一个三块，三个十块。”|Một chiều hè, bên đường có ông lão bán dưa hấu. Tấm biển ghi: "Một quả ba đồng, ba quả mười đồng."
+~p;Diễn biến|一个小伙子看了，觉得老人很笨。他先花三块钱买了一个，又花三块买了一个，再花三块买了第三个。|Một chàng trai xem xong, nghĩ ông lão thật ngốc. Anh bỏ ba đồng mua một quả, lại ba đồng một quả nữa, rồi ba đồng quả thứ ba.
+~p;Lời nói|他得意地说：“您看，我只花了九块钱就买了三个。您不会做生意啊！”|Anh đắc ý nói: "Ông xem, cháu chỉ mất chín đồng đã mua được ba quả. Ông không biết buôn bán rồi!"
+~p;Kết bất ngờ|老人笑着说：“每个人都这么说。可是他们本来只想买一个。”|Ông lão cười: "Ai cũng nói thế. Nhưng họ vốn chỉ định mua một quả."
+&Thêm dấu: 星期六我们去爬山小李问要带什么我说带水面包和雨伞|星期六，我们去爬山。小李问：“要带什么？”我说：“带水、面包和雨伞。”|Dấu phẩy sau thời gian, lời dẫn, dấu 、.
+&Sửa câu: 我收到了你的信昨天，非常高兴了。|我昨天收到了你的信，非常高兴。|Thời gian trước động từ; 非常 + tính từ không thêm 了.
+&Mở rộng câu 他进来了 bằng thời gian, cách thức, cử chỉ.|晚上十点，他轻轻推开门，低着头进来了。|Ba chi tiết đủ để thấy tâm trạng nhân vật.
+%根据提示句写故事：有一个小孩…… 大家都觉得…… 有个人问他…… 他小声说……|Viết truyện theo các câu gợi ý.|Đứa bé làm việc gì lạ;Mọi người nghĩ gì;Ai hỏi, hỏi thế nào;Câu trả lời bất ngờ
+%根据你现在的情况给家人写一封信，注意格式。|Viết thư cho gia đình về tình hình hiện tại, chú ý hình thức.|Gọi và hỏi thăm;Hai việc mới nhất;Dặn dò;Chúc, ký tên, ngày
+%把一个你知道的笑话扩写成三百到四百字的故事。|Viết rộng một chuyện cười thành 300–400 chữ.|Ghi chuyện gốc trong ba câu;Thêm thời gian, nơi chốn;Thêm lời thoại;Dừng ở câu gây cười
+
+@scchangjing|sc|至爱|Tả cảnh trong truyện (记叙文二：简单场景描写)|3:81-92|60–300 chữ
+?Một đoạn tả ngắn đặt đúng chỗ giúp người đọc nhìn thấy câu chuyện. Bài này luyện viết cảnh trong khoảng 60 chữ, sau đó đặt cảnh vào truyện về tình thân.
+=场景 (cảnh)|Lúc nào, ở đâu, nhìn thấy và nghe thấy gì. Hai ba câu.
+=人物关系 (nhân vật)|Ai với ai, quan hệ thế nào, trước đó có chuyện gì.
+=过程 (diễn biến)|Sự việc chính, kể bằng hành động và lời nói.
+=结尾 (kết)|Kết quả, hoặc một hình ảnh nhỏ gợi lại cảnh mở đầu.
+*Chọn ba chi tiết là đủ: một thứ nhìn thấy, một âm thanh, một việc người ta đang làm.
+*Tả từ xa đến gần, hoặc từ chung đến riêng. Đừng nhảy qua nhảy lại.
+*Cảnh phải hợp với tâm trạng: đêm yên tĩnh hợp với nỗi nhớ, phố đông hợp với sự vội vã.
+*Tránh 很美, 很热闹 đứng một mình. Hãy viết điều khiến nó đẹp hoặc náo nhiệt.
+*Kể về tình thân thì viết việc người ấy làm, không cần nói 他很爱我.
+>天刚亮，……|Mở cảnh sáng sớm
+>街上……，有的……，有的……|Tả nhiều người
+>窗外静悄悄的，只听见……|Tả yên tĩnh bằng âm thanh
+>桌子上放着……，墙上挂着……|Tả đồ vật: nơi chốn + động từ + 着
+>……得连……都……|Tả mức độ: 静得连钟的声音都听得见
+!早上很热闹，有很多人。|天刚亮，早点铺前已经排起了长队，自行车的铃声响个不停。|Đưa chi tiết nhìn và nghe thay cho tính từ chung.
+!在桌子上放着一封信。|桌子上放着一封信。|Câu tồn tại không thêm 在 ở đầu.
+!墙上在挂着一张照片。|墙上挂着一张照片。|Tả trạng thái dùng 着, không dùng 在.
+#门口的灯|Ngọn đèn trước cửa
+~c;Tên bài|门口的灯|Ngọn đèn trước cửa
+~p;Cảnh, khoảng 60 chữ|冬天的夜里，巷子静悄悄的。路灯早就坏了，家家户户都关了门，只听见风吹着树枝，沙沙地响。只有我家门口的那盏小灯还亮着。|Đêm mùa đông, con ngõ lặng im. Đèn đường hỏng từ lâu, nhà nhà đều đóng cửa, chỉ nghe gió thổi cành cây xào xạc. Chỉ có ngọn đèn nhỏ trước cửa nhà tôi còn sáng.
+~p;Nhân vật|那盏灯是爸爸装的。我上高三那年，每天十点才下课。爸爸不爱说话，也从来不问我考了多少分。|Ngọn đèn ấy bố lắp. Năm tôi học lớp 12, ngày nào cũng mười giờ mới tan học. Bố ít nói, cũng chưa bao giờ hỏi tôi được mấy điểm.
+~p;Diễn biến|有一天我回来得特别晚，快十二点了。灯还亮着。我推开门，看见爸爸坐在椅子上睡着了，手里拿着手电筒。我轻轻叫他，他睁开眼，只说了一句：“锅里有汤。”|Một hôm tôi về rất muộn, gần mười hai giờ. Đèn vẫn sáng. Tôi đẩy cửa, thấy bố ngủ trên ghế, tay cầm đèn pin. Tôi khẽ gọi, bố mở mắt, chỉ nói một câu: "Trong nồi có canh."
+~p;Kết, gợi lại cảnh đầu|现在我在外地工作。每次过年回家，走进那条巷子，远远地，我还能看见那盏灯。|Giờ tôi làm việc xa nhà. Mỗi lần Tết về, bước vào con ngõ ấy, từ xa tôi vẫn thấy ngọn đèn kia.
+&Viết lại bằng chi tiết: 房间很乱。|椅子上堆着衣服，地上放着三个空杯子，书开着，盖在枕头上。|Dùng nơi chốn + động từ + 着 + đồ vật.
+&Viết lại bằng chi tiết: 夏天的晚上很安静。|月亮挂在树上，院子里没有人说话，只听见虫子在草里叫。|Muốn tả yên tĩnh thì viết một âm thanh nhỏ.
+&Viết lại bằng hành động: 妈妈很爱我。|每次我离开家，妈妈都站在楼下，一直看到车拐弯才回去。|Để việc làm nói thay.
+%早晨上学、上班的人们。（60字以内）|Buổi sáng, người đi học đi làm. (Tối đa 60 chữ)|Một câu về thời gian, thời tiết;有的……有的……;Một âm thanh
+%夏天的夜晚，安静，有月亮和星星。（60字以内）|Đêm hè yên tĩnh, có trăng sao. (Tối đa 60 chữ)|Trời và ánh sáng;Âm thanh nhỏ;Một người đang làm gì
+%写一个让你感动的亲情故事。|Kể một câu chuyện tình thân khiến bạn cảm động.|Mở bằng cảnh, dưới 60 chữ;Người ấy là ai, tính cách qua một việc;Sự việc chính có lời nói;Cảm nghĩ, hoặc hình ảnh gợi lại đầu bài
+
+@scchengyu|sc|成语故事|Kể theo thứ tự thời gian (记叙文三：按时间顺序写)|3:93-103|250–300 chữ
+?Truyện thành ngữ luôn đi theo thời gian: ngày xưa, một hôm, sau đó, cuối cùng. Kể tốt loại này là đã nắm được cách kể cơ bản nhất của tiếng Trung.
+=开头 (mở)|从前…… Thời gian, nơi chốn, nhân vật, hoàn cảnh trong một hai câu.
+=发生 (sự việc bắt đầu)|有一天…… Chuyện gì xảy ra.
+=经过 (diễn biến)|Mỗi mốc thời gian một bước, mỗi bước hai ba câu.
+=结果 (kết quả)|Cuối cùng thế nào.
+=意思 (nghĩa thành ngữ)|后来，人们用……来说…… Nghĩa ngày nay của thành ngữ.
+*Trước khi viết, vẽ một đường thời gian với bốn hoặc năm mốc.
+*Đặt từ chỉ thời gian ở đầu câu hoặc đầu đoạn. Cả bài dùng ba đến năm từ là vừa.
+*Đừng mở mọi câu bằng 然后. Đổi sang 不久, 接着, 过了几天, 没想到.
+*Sau mốc thời gian đã rõ, 了 đặt ở việc chính, không cần đặt ở mọi động từ.
+*Câu cuối nói nghĩa thành ngữ bằng lời đơn giản, có thể thêm một ví dụ ngày nay.
+>从前，有个……|Mở truyện
+>当天晚上，…… / 第二天，……|Mốc gần
+>不久，…… / 过了几天，……|Mốc xa hơn
+>从此以后，……|Kết quả kéo dài
+>后来，人们就用“……”来形容……|Nêu nghĩa thành ngữ
+!从前有一天有一个人……|从前，有一个人…… 有一天，他……|从前 giới thiệu bối cảnh, 有一天 bắt đầu sự việc. Không gộp lại.
+!然后他走了，然后他回来了，然后……|他走了。不久，他又回来了，没想到……|Lặp 然后 làm bài đơn điệu.
+!三天以后了，他来了。|三天以后，他来了。|了 không đứng sau cụm chỉ thời gian 以后.
+#守株待兔|Ôm cây đợi thỏ
+~c;Tên bài|守株待兔|Thủ chu đãi thố (ôm cây đợi thỏ)
+~p;从前: bối cảnh|从前，有个农民，每天在地里辛苦地干活。他的地旁边有一棵大树。|Ngày xưa có một người nông dân, ngày nào cũng vất vả làm ruộng. Cạnh ruộng có một cây to.
+~p;有一天: sự việc|有一天，他正在干活，忽然跑来一只兔子。兔子跑得太快，一下子撞在树上，死了。农民高兴极了，当天晚上就吃了一顿兔肉。|Một hôm đang làm, bỗng có con thỏ chạy tới. Thỏ chạy nhanh quá, đâm sầm vào cây, chết. Bác mừng lắm, ngay tối đó được bữa thịt thỏ.
+~p;第二天: diễn biến|他想：要是天天都有兔子撞死，我还干什么活呢？第二天，他放下工具，坐在树下等。一天过去了，十天过去了，再也没有兔子来。|Bác nghĩ: nếu ngày nào cũng có thỏ đâm chết thì còn làm lụng gì nữa? Hôm sau bác bỏ nông cụ, ngồi dưới gốc cây đợi. Một ngày qua, mười ngày qua, chẳng có con thỏ nào nữa.
+~p;几个月后: kết quả|几个月以后，地里长满了草，他什么也没收到。|Mấy tháng sau, ruộng mọc đầy cỏ, bác chẳng thu hoạch được gì.
+~p;Nghĩa thành ngữ|后来，人们就用“守株待兔”来形容那些不想努力、只等着好运气的人。|Về sau người ta dùng câu này để nói những người không muốn cố gắng, chỉ chờ vận may.
+&Điền từ chỉ thời gian: ___，有个孩子放羊。___，他喊“狼来了”，大家跑来，可是没有狼。___，狼真的来了，谁也不信他。|从前 / 有一天 / 过了几天|Ba mốc: bối cảnh, sự việc, kết quả. Có thể thay bằng 古时候, 一天, 不久以后.
+&Bỏ bớt 然后: 他起床，然后洗脸，然后吃饭，然后去上班。|他起床以后洗了脸，吃了饭，就去上班了。|Dùng 以后, dấu phẩy và 就 để nối.
+&Viết một câu nêu nghĩa của 画蛇添足.|人们用“画蛇添足”来形容做了多余的事，反而不好。|Mẫu: 人们用……来形容……
+%用三百字讲一个成语故事。|Kể một truyện thành ngữ trong 300 chữ.|从前: thời gian, nơi chốn, nhân vật;有一天: sự việc;Hai ba mốc thời gian tiếp theo;后来，人们就用……
+%讲一个越南的民间故事，按时间顺序写。|Kể một truyện dân gian Việt Nam theo thứ tự thời gian.|Chọn truyện ngắn, ít nhân vật;Chia năm mốc;Giải thích từ riêng của Việt Nam;Ý nghĩa truyện
+%用塞翁失马的意思，写一件你自己的事。|Kể một chuyện của bạn có ý nghĩa giống 塞翁失马.|Chuyện lúc đầu tưởng là xấu;Sau đó thay đổi ra sao;Có thể lại đổi thêm lần nữa;Bạn nghĩ gì
+
+@scbiaopai|sc|请勿入内|Biển báo và nhãn hàng (简单标牌书写)|3:104-116|200 chữ
+?Biển báo dùng văn viết rất ngắn. Hiểu mấy chữ 请, 勿, 禁止, 严禁 là đọc được phần lớn biển ở Trung Quốc và tự viết được biển khi cần.
+=对象 (nói với ai, có thể bỏ)|游客, 非工作人员, 儿童. Bỏ được nếu đã rõ.
+=语气 (mức độ)|请 (lịch sự) → 请勿 (xin đừng) → 禁止 (cấm) → 严禁 (nghiêm cấm).
+=动作 (hành động)|Động từ hai chữ: 入内, 拍照, 吸烟, 触摸.
+=原因或谢语 (lý do, lời cảm ơn, có thể bỏ)|油漆未干, 谢谢合作.
+*Chọn mức độ theo hậu quả: phiền người khác thì 请勿, trái quy định thì 禁止, nguy hiểm thì 严禁.
+*Bỏ chủ ngữ, bỏ 了, 吧, 的. Dùng từ hai chữ thay cho cách nói miệng: 进来 thành 入内, 抽烟 thành 吸烟, 用手摸 thành 触摸.
+*Biển không có dấu câu ở cuối.
+*Biển nhắc nhở ngày nay hay dùng lời mềm, ví dụ nói thay cho cây cỏ, thay cho 禁止.
+*Nhãn hàng cần đọc bốn mục: 用法用量 (cách dùng, liều dùng), 生产日期 (ngày sản xuất), 保质期 (hạn dùng tốt), 有效期 (hạn hiệu lực, thường với thuốc).
+>请勿 + động từ|请勿打扰, 请勿触摸
+>禁止 + động từ|禁止停车, 禁止拍照
+>严禁 + hành vi nguy hiểm|严禁烟火, 严禁酒后驾车
+>……，请……|车内拥挤，请扶好
+>一日……次，每次……片，饭后服用|Cách dùng thuốc
+!请不要你抽烟在这里。|请勿吸烟|Biển bỏ chủ ngữ, bỏ nơi chốn, dùng từ văn viết.
+!请勿不要停车|请勿停车|勿 đã có nghĩa là đừng.
+!严禁大声说话（图书馆）|请保持安静|严禁 quá nặng cho việc này.
+!最好在2026年5月以前吃了。|保质期至2026年5月|Cách ghi trên nhãn hàng.
+#我看到的汉语标牌|Biển tiếng Trung tôi từng thấy
+~c;Tên bài|我看到的汉语标牌|Biển tiếng Trung tôi từng thấy
+~p;Giới thiệu chung|学汉语以后，我走到哪儿都喜欢看标牌。商店门口写着“推”和“拉”，地铁里写着“请勿倚靠车门”，公园里写着“小心地滑”。这些字不多，可是每天都用得上。|Từ khi học tiếng Trung, đi đâu tôi cũng thích xem biển. Cửa hàng ghi "Đẩy", "Kéo"; tàu điện ghi "Xin đừng tựa vào cửa"; công viên ghi "Cẩn thận sàn trơn". Chữ không nhiều nhưng ngày nào cũng dùng được.
+~p;Tấm biển nhớ nhất|给我印象最深的是草地上的一块小牌子：“小草在睡觉，请您轻轻绕。”它没有用“禁止”，也没有说罚款，可是我看见一个孩子拉着妈妈的手说：“咱们走那边吧，别吵醒它。”|Tôi nhớ nhất tấm biển nhỏ trên bãi cỏ: "Cỏ non đang ngủ, xin bạn nhẹ nhàng đi vòng." Biển không dùng chữ "cấm", cũng không nói phạt tiền, nhưng tôi thấy một em bé kéo tay mẹ nói: "Mình đi lối kia đi, đừng làm nó thức."
+~p;Kết|我觉得，一块好标牌不但要让人看懂，还要让人愿意听。|Tôi nghĩ một tấm biển tốt không chỉ để người ta hiểu mà còn khiến người ta muốn làm theo.
+&Đổi sang lời biển báo: 病人在休息，别大声说话。|请保持安静|Nói điều cần làm, ngắn và lịch sự.
+&Đổi sang lời biển báo: 不是在这里工作的人，不能进来。|非工作人员禁止入内|非 = không phải; 入内 = vào trong.
+&Viết biển cho ghế vừa sơn.|油漆未干，请勿触摸|未干 = chưa khô. Lý do đứng trước, yêu cầu đứng sau.
+&Nhãn ghi 生产日期 2026.03.10, 保质期 9个月. Hết hạn khi nào?|2026年12月10日|Cộng chín tháng từ ngày sản xuất.
+%给你家、公司或者教室设计三块标牌，语气由轻到重。|Thiết kế ba tấm biển cho nhà, công ty hoặc lớp học, từ nhẹ đến nặng.|Một biển 请;Một biển 请勿;Một biển 禁止 hoặc 严禁, có lý do
+%二百字短文《我看到的汉语标牌》。|Bài 200 chữ về các biển tiếng Trung bạn đã thấy.|Kể vài biển và nơi thấy;Tấm nhớ nhất, vì sao;Một câu nhận xét
+%找一件中国商品，把包装上的说明用自己的话写出来。|Tìm một món hàng Trung Quốc, viết lại phần hướng dẫn bằng lời của bạn.|Tên hàng, thành phần chính;Cách dùng, liều lượng;Ngày sản xuất, hạn dùng;Điều cần chú ý
+
+@scqingjia|sc|是真是假|Đơn xin nghỉ (便条二：请假条)|3:117-131|50–100 chữ
+?Đơn xin nghỉ trang trọng hơn giấy nhắn: có tiêu đề ở giữa, lý do rõ, số ngày rõ và câu xin phép ở cuối.
+=标题 (tiêu đề)|请假条 viết giữa dòng đầu.
+=称呼 (gọi người nhận)|Sát lề, họ + chức danh: 王老师：, 李经理：
+=正文 (nội dung)|Lùi hai ô. Lý do, thời gian nghỉ, câu xin phép.
+=祝颂语 (câu kết lễ phép)|此致 lùi hai ô, 敬礼 xuống dòng sát lề.
+=签名和日期 (ký tên, ngày)|Bên phải, ngày dưới tên. Thêm 学生 hoặc phòng ban trước tên.
+*Nói lý do trong một câu, không kể dài. Càng giải thích nhiều càng giống viện cớ.
+*Ghi đủ ngày bắt đầu, ngày kết thúc và tổng số ngày.
+*Có giấy tờ kèm theo thì ghi 附：医院证明, đặt ở cuối.
+*Nhờ người nộp hộ cũng vẫn ký tên mình.
+*Bài đọc nói nên xin nghỉ trước. Ốm đột xuất thì nhắn trước, nộp đơn bù sau, gọi là 补假.
+>因……，特向您请假……天。|Lý do + số ngày
+>从……到……，共……天。|Thời gian cụ thể
+>请您批准。|Câu xin phép, dùng được mọi nơi
+>请予批准为盼。|Trang trọng hơn, văn viết
+>落下的课我会自己补上。|Trách nhiệm với việc bị lỡ
+!我想请假，因为我有一点儿事。|因要去大使馆办签证，特请假半天。|Lý do phải cụ thể.
+!我请假你三天。|我向您请三天假。|请假 là từ ly hợp: 向 + người + 请 + thời gian + 假.
+!请假从明天。|请假两天（12月28日至29日）。|Ghi rõ ngày đầu, ngày cuối, tổng số.
+#请假条|Đơn xin nghỉ
+~c;Tiêu đề|请假条|Đơn xin nghỉ
+~l;Lời gọi|陈经理：|Giám đốc Trần:
+~p;Lý do, thời gian, xin phép|我妹妹本周六在老家举行婚礼，我需要提前回去帮忙，特向您请假两天（12月24日至25日）。这两天的工作我已经交给小刘，有急事可以打我的手机。请您批准。|Thứ Bảy này em gái tôi làm lễ cưới ở quê, tôi cần về sớm giúp, nên xin nghỉ hai ngày (24 đến 25/12). Công việc hai ngày này tôi đã giao Tiểu Lưu, có việc gấp xin gọi di động cho tôi. Mong giám đốc phê duyệt.
+~z;Câu kết|此致|Kính thư
+~l;Xuống dòng, sát lề|敬礼！|Trân trọng!
+~r;Ký tên|市场部 黎清|Phòng Thị trường, Lê Thanh
+~r;Ngày|2026年12月21日|21/12/2026
+&Viết gọn thành một câu: 我昨天晚上开始发烧，今天头很疼，起不来，所以今天的课我不能去上了，想请一天假。|因发烧头疼，今天不能上课，特请假一天。|因 + lý do ngắn + 特请假 + thời gian.
+&Đơn sau thiếu gì? 王老师：我要去接父母，请假一天。阿明|Thiếu tiêu đề 请假条, ngày xin nghỉ, câu 请您批准, 此致敬礼, ngày viết.|Soát theo năm phần ở trên.
+&Sửa câu: 我想请假老师两天。|我想向老师请两天假。|请……假 tách ra được, người nhận đi với 向.
+%你头疼得厉害，请同屋把请假条交给老师。|Bạn đau đầu dữ dội, nhờ bạn cùng phòng nộp đơn cho thầy cô.|Tiêu đề, lời gọi;Lý do ngắn, nghỉ hôm nay;Xin phép, 此致敬礼;Ký tên mình, ngày
+%父母来看你，你想请一天假陪他们去故宫。|Bố mẹ sang thăm, bạn muốn xin nghỉ một ngày đưa họ đi Cố Cung.|Nói thật lý do;Ngày cụ thể;Hứa bù bài;Đủ hình thức
+%你姐姐结婚，你要回国一个星期。|Chị gái cưới, bạn cần về nước một tuần.|Ngày đi, ngày về, tổng số;Bài vở hoặc công việc bàn giao thế nào;Cách liên lạc;Câu trang trọng 请予批准为盼
+
+@sckaitou|sc|眼见为实|Cách mở bài (文章开头的艺术)|3:132-144|250–300 chữ
+?Người đọc quyết định có đọc tiếp hay không ở hai câu đầu. Bài này học vài kiểu mở bài đơn giản mà có sức kéo, rồi viết một bài theo ý "phải thấy tận mắt mới tin".
+=开头 (mở)|Một điều lạ, một câu hỏi, hoặc một câu nói mà bạn từng không tin.
+=故事 (câu chuyện)|Bạn đã thấy, đã thử hay đã trải qua điều gì.
+=结论 (kết luận)|Kết quả thế nào, bạn hiểu ra gì. Nhắc lại ý ở đầu bài.
+*Mở bằng điều lạ: nêu sự thật trái với suy nghĩ thường ngày, sau đó mới giải thích.
+*Mở bằng câu hỏi: hỏi điều người đọc cũng muốn biết, và trong bài phải trả lời.
+*Mở bằng cảnh: đưa thẳng vào giữa sự việc, một hai câu sau mới nói ai, ở đâu.
+*Mở bằng câu nói: một câu thoại ngắn, gây tò mò.
+*Tránh mở kiểu 今天我要写…… hoặc 每个人都有……
+*Viết thử ba câu mở khác nhau rồi chọn một. Thường câu thứ ba hay nhất.
+>你相信……吗？|Hỏi để gợi tò mò
+>很多人都以为……，其实……|Trái với suy nghĩ chung
+>要不是亲眼看到，我怎么也不会相信……|Thấy tận mắt mới tin
+>为了弄清楚这个问题，我……|Chuyển sang câu chuyện
+>俗话说：“耳听为虚，眼见为实。”|Tai nghe là hư, mắt thấy là thực
+!今天我想写一件有意思的事。|你见过会自己开门的猫吗？我家就有一只。|Vào thẳng điều thú vị.
+!我亲眼看到了以后才相信了。|我亲眼看到以后才相信。|Sau 才 thường không dùng 了.
+!我不相信他说。|我不相信他说的话。|Cần tân ngữ: 他说的话.
+#会“下雪”的瓶子|Chiếc chai biết "đổ tuyết"
+~c;Tên bài|眼见为实|Mắt thấy là thực
+~p;Mở: điều lạ|一瓶没有结冰的水，敲一下，马上变成冰。你相信吗？朋友第一次告诉我的时候，我说：“你骗小孩儿呢！”|Một chai nước chưa đóng băng, gõ một cái là thành băng ngay. Bạn có tin không? Lần đầu bạn tôi kể, tôi bảo: "Cậu lừa trẻ con à!"
+~p;Câu chuyện|他没有生气，让我自己试一试。我把一瓶纯净水平放在冰箱的冷冻室里，过了两个多小时，轻轻拿出来。水还是水，一点儿冰也没有。我笑他：“你看！”他说：“敲一下。”我往桌子上一敲，瓶子里忽然像下雪一样，从上到下全白了。|Cậu ấy không giận, bảo tôi tự thử. Tôi đặt nằm một chai nước tinh khiết trong ngăn đá, hơn hai tiếng sau nhẹ nhàng lấy ra. Nước vẫn là nước, không chút băng. Tôi cười: "Thấy chưa!" Cậu nói: "Gõ một cái đi." Tôi gõ xuống bàn, trong chai bỗng như tuyết rơi, trắng xoá từ trên xuống dưới.
+~p;Giải thích ngắn|后来我查了书才知道，很干净的水，温度到了零度以下也可能不结冰，可是一动就会很快结冰。|Sau tra sách tôi mới biết, nước rất tinh khiết xuống dưới không độ vẫn có thể chưa đóng băng, nhưng chỉ cần động vào là đóng băng rất nhanh.
+~p;Kết, nhắc lại đầu bài|从那以后，听到奇怪的事，我不再马上说“不可能”，而是说：“我们试试看。”|Từ đó nghe chuyện lạ, tôi không vội nói "không thể nào" nữa mà nói: "Mình thử xem."
+&Viết lại câu mở bằng một câu hỏi: 我的爷爷八十岁了，每天游泳。|八十岁的人还能每天游泳吗？我爷爷就能。|Hỏi điều người đọc nghi ngờ rồi trả lời ngay.
+&Viết lại câu mở bằng một câu nói: 妈妈第一次用手机，闹了笑话。|“这个手机坏了，它不认识我！”妈妈着急地说。|Đưa thoại lên đầu, nhân vật giới thiệu sau.
+&Viết thành chuyện nhỏ từ các động từ: 听说、不信、试、发现|我听说冷水洗不掉油，不信，就自己试了试，发现真的要用热水。|Bốn động từ là bốn bước của một câu chuyện.
+%三百字作文《眼见为实》。|Bài 300 chữ "Mắt thấy là thực".|Mở: điều lạ mà bạn từng không tin;Bạn đã thấy hoặc thử thế nào;Kết quả, giải thích ngắn;Kết: bạn thay đổi cách nghĩ ra sao
+%给你写过的一篇作文换三种不同的开头。|Viết ba cách mở khác nhau cho một bài bạn đã viết.|Một câu hỏi;Một câu nói của nhân vật;Một cảnh hoặc điều lạ;Chọn một kiểu, nói vì sao
+%写一个有趣的小实验或者生活小窍门。|Viết về một thí nghiệm nhỏ hoặc một mẹo vặt thú vị.|Mở bằng kết quả bất ngờ;Cần chuẩn bị gì;Các bước 先……再……最后……;Vì sao lại như vậy
+
+@scxijie|sc|细节与成功|Nghị luận đơn giản (简单议论)|3:145-156|250–300 chữ
+?Bài đầu tiên viết ý kiến chứ không chỉ kể chuyện. Khung rất ngắn: nêu ý kiến, kể một ví dụ thật, rồi nói vì sao ví dụ ấy chứng minh được ý kiến.
+=提出观点 (nêu ý kiến)|Một câu rõ ràng, hoặc một câu hỏi mà bài sẽ trả lời.
+=举例 (ví dụ)|Một người, một việc, một kết quả. Kể gọn, chỉ giữ phần liên quan.
+=议论 (bàn)|Vì sao có kết quả đó. Đây là phần quan trọng nhất và hay bị bỏ quên.
+=结论 (kết luận)|Quay lại ý kiến, nói gọn hơn hoặc rộng hơn một chút.
+*Viết ý kiến ra thành một câu trước khi viết bài. Nếu không viết được một câu thì là chưa nghĩ rõ.
+*Một ví dụ kể kỹ tốt hơn ba ví dụ kể lướt.
+*Sau ví dụ, tự hỏi "vậy thì sao?". Câu trả lời chính là phần bàn.
+*Có nhiều lý do thì dùng 第一, 第二, 第三, mỗi lý do một câu.
+*Nói vừa phải: 往往, 常常, 可能 đáng tin hơn 一定, 所有人都.
+>我认为，…… / 在我看来，……|Nêu ý kiến
+>不是……，而是……|Bỏ cách nghĩ sai, đưa cách nghĩ đúng
+>有这样一个例子：……|Vào ví dụ
+>第一，……；第二，……；第三，……|Liệt kê lý do
+>由此可见，……|Rút ra kết luận
+!我觉得细节很重要，因为它非常重要。|我认为细节很重要，因为别人往往从小事上认识你。|Lý do phải là ý mới, không lặp lại ý kiến.
+!成功不是靠运气，是靠努力而。|成功不是靠运气，而是靠努力。|而是 đi liền nhau, đứng đầu vế sau.
+!由此可见说，细节很重要。|由此可见，细节很重要。|由此可见 không cần thêm 说.
+#细节里的机会|Cơ hội nằm trong chi tiết
+~c;Tên bài|细节与成功|Chi tiết và thành công
+~p;Nêu ý kiến|有人说，做大事的人不必注意小事。我不同意。在我看来，机会常常就在小事里。|Có người nói làm việc lớn không cần để ý việc nhỏ. Tôi không đồng ý. Theo tôi, cơ hội thường nằm ngay trong việc nhỏ.
+~p;Ví dụ|我的同事小吴刚来公司时，汉语不是最好的。有一次开会，客户说了一句“我对花生过敏”，别人都没在意，小吴却记在了本子上。一个月后请客户吃饭，他提前告诉饭店，所有的菜都不要放花生。客户很吃惊，说：“把工作交给你们，我放心。”|Đồng nghiệp của tôi, Tiểu Ngô, lúc mới vào không phải người giỏi tiếng Trung nhất. Một lần họp, khách nói một câu "tôi dị ứng lạc", không ai để ý, riêng Tiểu Ngô ghi vào sổ. Một tháng sau mời khách ăn cơm, cậu báo trước nhà hàng không cho lạc vào món nào. Khách rất ngạc nhiên, nói: "Giao việc cho các bạn, tôi yên tâm."
+~p;Bàn: vì sao|客户相信小吴，不是因为一顿饭，而是因为他看到了小吴的认真。第一，注意小事说明你尊重别人；第二，小事做得好，别人才敢把大事交给你。|Khách tin Tiểu Ngô không phải vì một bữa cơm mà vì thấy sự chu đáo. Thứ nhất, để ý việc nhỏ cho thấy bạn tôn trọng người khác; thứ hai, việc nhỏ làm tốt thì người ta mới dám giao việc lớn.
+~p;Kết luận|由此可见，细节不是小事，而是成功的第一步。|Từ đó có thể thấy, chi tiết không phải chuyện vặt mà là bước đầu của thành công.
+&Nối bằng 不是……而是……: 他没来 / 不想来 ✗ / 生病了 ✓|他没来，不是不想来，而是生病了。|Vế sau 而是 mới là ý bạn muốn nói.
+&Viết một câu bàn cho ví dụ: 小李面试时把倒在地上的椅子扶了起来，公司选了他。|公司选他，不是因为那把椅子，而是因为他愿意做没人要求他做的事。|Trả lời câu hỏi "vậy thì sao?".
+&Viết ba lý do ngắn cho ý kiến 学外语应该每天学一点儿.|第一，每天学不容易忘；第二，时间短，不会累；第三，慢慢就成了习惯。|Mỗi lý do một câu, không lặp ý.
+%三百字作文《细节与成功》。|Bài 300 chữ "Chi tiết và thành công".|Ý kiến trong một câu;Một ví dụ thật, có lời nói hoặc hành động;Bàn bằng 不是……而是……;Kết luận 由此可见
+%你同意“失败是成功之母”吗？|Bạn có đồng ý "thất bại là mẹ thành công" không?|Đồng ý hay không, một câu;Ví dụ về bạn hoặc người bạn biết;Thất bại chỉ có ích khi nào;Kết luận
+%学汉语，听说重要还是读写重要？|Học tiếng Trung, nghe nói hay đọc viết quan trọng hơn?|Nêu lựa chọn;Lý do 第一, 第二;Ví dụ bản thân;Nói thêm ý kiến ngược lại một câu, rồi kết
+
+@sczongb|sc|综合练习（二）|Ôn tập bài 7–12|3:157-165|200–600 chữ
+?Ôn sáu bài sau: tả cảnh, kể theo thời gian, biển báo, đơn xin nghỉ, mở bài, nghị luận. Hai dạng viết chính ở đây là kể chuyện theo dàn ý và kể chuyện theo tranh.
+=看提纲写故事 (theo dàn ý)|Mỗi mục trong dàn ý thành ít nhất một đoạn. Không bỏ mục nào.
+=看图写故事 (theo tranh)|Xem hết các tranh trước, rồi mỗi tranh viết hai ba câu và nối bằng từ chỉ thời gian.
+=结尾 (kết)|Thêm một câu nhận xét hoặc một chi tiết bất ngờ.
+*Với tranh, ghi trước mỗi tranh bốn ý: ai, ở đâu, làm gì, tâm trạng.
+*Đặt tên cho nhân vật để khỏi lặp 这个人, 那个孩子.
+*Tranh không có lời thì tự thêm lời thoại. Hai ba câu thoại đủ làm bài sống động.
+*Bài 400–600 chữ chia ngân sách trước: mở 80, diễn biến 300, cao trào 100, kết 60.
+>事情是这样的：……|Vào chuyện
+>就在这时，……|Chuyển sang việc bất ngờ
+>谁也没想到，……|Cao trào
+>……却……|Đối lập: 大人还在吵，孩子却已经和好了
+>看到这儿，……|Dẫn đến lời bàn
+!图一，……。图二，……。|早上……。不一会儿，……。|Kể theo tranh vẫn là kể chuyện, không ghi số tranh.
+!他们打架，然后他们妈妈来了，然后也打架。|他们打了起来。两个妈妈听见了，跑过来，没说几句也吵了起来。|Dùng 起来 và nhiều cách nối khác nhau.
+#一碗面|Một bát mì
+~c;Tên bài|一碗面|Một bát mì
+~p;Cảnh mở|雨下得很大，小面馆里只剩下一个客人。老板正要关门，进来了一个男孩，衣服全湿了。|Mưa rất to, quán mì nhỏ chỉ còn một khách. Ông chủ sắp đóng cửa thì một cậu bé bước vào, quần áo ướt sũng.
+~p;Diễn biến 1|“叔叔，一碗面多少钱？”“十块。”男孩数了数手里的钱，小声问：“有五块钱的吗？”|"Chú ơi, một bát mì bao nhiêu tiền ạ?" "Mười đồng." Cậu bé đếm tiền trong tay, hỏi nhỏ: "Có loại năm đồng không ạ?"
+~p;Diễn biến 2|老板看了他一眼，说：“有。”不一会儿，他端来一大碗面，上面还有一个鸡蛋。男孩吃得很快，放下五块钱，说了声谢谢就跑了。|Ông chủ nhìn cậu rồi nói: "Có." Lát sau ông bưng ra một bát mì to, bên trên còn có quả trứng. Cậu bé ăn rất nhanh, để lại năm đồng, nói cảm ơn rồi chạy đi.
+~p;Bất ngờ|旁边的客人说：“老板，你这儿哪有五块钱的面？”老板笑了：“今天有。”|Vị khách bên cạnh nói: "Ông chủ, quán ông làm gì có mì năm đồng?" Ông cười: "Hôm nay thì có."
+~p;Kết|十年以后，店里来了一个年轻人，要了一碗面，在桌上放了一百块钱，还有一张纸条：“这是那年少付的。”|Mười năm sau, quán có một thanh niên đến, gọi một bát mì, để lại trên bàn một trăm đồng và một mảnh giấy: "Đây là phần năm ấy cháu trả thiếu."
+&Nối thành một câu có 却: 大人还在生气 / 孩子已经一起玩了|大人还在生气，孩子却已经一起玩了。|却 đứng sau chủ ngữ của vế thứ hai.
+&Thêm lời thoại cho cảnh: 小明把妈妈的花瓶打破了，妈妈走进来。|“什么声音？”妈妈推开门。小明低着头说：“妈妈，对不起，是我。”|Thoại ngắn, kèm cử chỉ.
+&Viết câu biển báo và một câu xin nghỉ có cùng lý do: 电梯在修。|电梯维修，请走楼梯 / 因电梯维修，需在家等工人，特请假半天。|Biển báo và đơn đều gọn, nhưng đơn cần thời gian nghỉ.
+%看第二个综合练习的六幅图，写一个二百到四百字的故事。|Xem sáu bức tranh ở phần ôn tập 2 trong tab Trang sách, viết truyện 200–400 chữ.|Đặt tên hai đứa trẻ;Vì sao cãi nhau;Người lớn làm gì;Trẻ con lúc ấy ra sao;Một câu kết
+%根据提纲写故事：场景、人物、意外、结果、感想。（400—600字）|Viết truyện theo dàn ý: cảnh, nhân vật, sự cố, kết quả, cảm nghĩ. (400–600 chữ)|Cảnh mở 60–80 chữ;Nhân vật và quan hệ;就在这时: sự cố;Kết quả;Một câu cảm nghĩ
+%先写一张请假条，再写一段话告诉朋友请假的真正原因。|Viết một đơn xin nghỉ, rồi viết một đoạn kể cho bạn nghe lý do thật.|Đơn đủ năm phần, lời trang trọng;Đoạn kể dùng lời thân mật;So sánh hai cách viết`;
