@@ -271,7 +271,7 @@ html.lang-zh .zc{display:block}html.lang-zh .zc i{font-style:normal;white-space:
 html.lang-zh.dk .bk-card{box-shadow:6px 8px 0 #0004,0 14px 30px #0005}
 /* Đọc, Cố cung: bìa gấm màu nhạt, khung vàng mảnh, biển tên giấy ngà */
 html.th-cung.lang-zh .zb{padding:22px 20px 18px;border-radius:10px;background:var(--cv);outline:1px solid #c4a368;outline-offset:-9px;box-shadow:0 10px 22px rgba(90,50,30,.12)}
-html.th-cung .zb.c0{--cv:#ecd3ca!important}html.th-cung .zb.c1{--cv:#d2dce3!important}html.th-cung .zb.c2{--cv:#d5dfd2!important}html.th-cung .zb.c3{--cv:#eee0c4!important}html.th-cung .zb.c4{--cv:#e2d5dd!important}
+html.th-cung .zb.c0{--cv:#ecd3ca!important}html.th-cung .zb.c1{--cv:#d2dce3!important}html.th-cung .zb.c2{--cv:#d5dfd2!important}html.th-cung .zb.c3{--cv:#eee0c4!important}html.th-cung .zb.c4{--cv:#ddd4e8!important}
 html.th-cung .zb .bk-stitch{display:none}
 html.th-cung .zb .bk-art{border:0;border-radius:0;clip-path:polygon(14% 0,86% 0,86% 6%,94% 6%,94% 13%,100% 13%,100% 87%,94% 87%,94% 94%,86% 94%,86% 100%,14% 100%,14% 94%,6% 94%,6% 87%,0 87%,0 13%,6% 13%,6% 6%,14% 6%)}
 html.th-cung .zb .bk-art svg{filter:saturate(.74) brightness(1.05)}
@@ -280,7 +280,7 @@ html.th-cung .zb .bk-label b{color:#5f2a22}html.th-cung .zb small{color:#6f5348}
 html.th-cung.dk .zb{filter:brightness(.86)}
 /* Đọc, Thuỷ mặc: sách giấy tuyên, nhãn tên dọc, cửa sổ tròn, triện đỏ */
 html.th-mac.lang-zh .zb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;gap:12px 14px;padding:18px 16px 14px 40px;min-height:270px;background:var(--cv);border:1px solid #cfc6b6;border-radius:3px 8px 8px 3px;box-shadow:4px 5px 0 #e9e2d5,0 12px 24px rgba(50,40,30,.12)}
-html.th-mac .zb.c0{--cv:#e6e9ea!important}html.th-mac .zb.c1{--cv:#f0e0d9!important}html.th-mac .zb.c2{--cv:#e0e7e1!important}html.th-mac .zb.c3{--cv:#efe5cf!important}html.th-mac .zb.c4{--cv:#e9e0e8!important}
+html.th-mac .zb.c0{--cv:#e6e9ea!important}html.th-mac .zb.c1{--cv:#f0e0d9!important}html.th-mac .zb.c2{--cv:#e0e7e1!important}html.th-mac .zb.c3{--cv:#efe5cf!important}html.th-mac .zb.c4{--cv:#e4deee!important}
 html.th-mac .zb .bk-stitch{width:26px;border-right:0;background:linear-gradient(#4a443e,#4a443e) 24px 0/1.5px 100% no-repeat,repeating-linear-gradient(transparent 0 40px,#4a443e 40px 41.5px,transparent 41.5px 82px)}
 html.th-mac .zb .bk-label{order:-1;min-height:0;height:196px;margin:0;padding:12px 8px;background:#fffefb;border:1px solid #4a443e;outline:0;border-radius:0}
 html.th-mac .zb .bk-label b{display:flex;flex-direction:row-reverse;gap:7px;font-family:var(--cjk);font-size:22px;line-height:1.4;color:#2f2b28}html.th-mac .zb .zc{display:flex;flex-direction:column;align-items:center}
