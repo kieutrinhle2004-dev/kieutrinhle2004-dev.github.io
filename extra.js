@@ -63,6 +63,74 @@ function ZReadRows(list, book) {
   return Object.entries(tags).map(([t, l]) => { const col = topicColor('r:' + t), name = t.startsWith(book + ' · ') ? t.slice(book.length + 3) : t; return `${topicHead(name, l.length, 'bài', col)}
     <div class="rlist">${l.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: r.text ? ZX.sents(r.text).length + ' câu' : '', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('');
 }
+// Tìm bài đọc theo tên bài, chủ đề, sách hoặc chữ trong bài; book = chỉ tìm trong cuốn đang mở
+const ZFind = {
+  open: false, q: '', book: null,
+  btn() { return `<button class="iconbtn" onclick="ZFind.toggle()" title="Tìm bài đọc">🔎</button>`; },
+  box(book) {
+    if (this.book !== book) { this.book = book; this.q = ''; this.open = false; }
+    return `<div id="zfbox" class="search" ${this.open ? '' : 'hidden'}><input class="inp" id="zfq" type="search" placeholder="🔎 Tìm tên bài, chủ đề hoặc chữ trong bài…" value="${esc(this.q)}" oninput="ZFind.run(this.value)" autocomplete="off"></div><div id="zfres"></div>`;
+  },
+  toggle() {
+    this.open = !this.open; $('#zfbox').hidden = !this.open;
+    if (this.open) $('#zfq').focus(); else { $('#zfq').value = ''; this.run(''); }
+  },
+  run(v) {
+    this.q = v; const out = $('#zfres'), list = $('#zflist'); if (!out || !list) return;
+    const q = fold(v.trim()), c = q.replace(/\s/g, ''); list.hidden = !!q;
+    if (!q) return void (out.innerHTML = '');
+    const has = t => { const f = fold(String(t || '')); return f.includes(q) || f.replace(/\s/g, '').includes(c); };
+    const head = [], body = [];
+    for (const r of zReads()) {
+      if (this.book !== null && zBook(r) !== this.book) continue;
+      if (has(r.title) || has(r.tag) || (LX && has(LX.pinyin(r.title)))) head.push([r, r.tag || '']);
+      else { const x = ZX.sents(r.text || '').find(has); if (x) body.push([r, x]); }
+    }
+    const hits = [...head, ...body], col = topicColor('r:find');
+    out.innerHTML = hits.length ? `<div class="small muted" style="margin:0 2px 8px">Tìm thấy ${hits.length} bài</div><div class="rlist">${hits.map(([r, sub], i) => rowCard({ n: i + 1, title: r.title, sub, meta: '', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>` : '<div class="small muted center">Không tìm thấy bài nào</div>';
+  }
+};
+// Bìa sách đóng chỉ kiểu xưa, tranh tự vẽ (mẫu A chị chọn)
+const BKART = (() => {
+  const N='#2d4560', T='#c4684a', G='#c9a065';
+const mount=(d,c,o=1)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`;
+const pine=(x,y,s,c=N)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><rect x="-1.5" y="-4" width="3" height="18"/><path d="M0-30 L13-12 L5-13 L17 2 L-17 2 L-5-13 L-13-12Z"/></g>`;
+const bird=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-10 0 Q-5-6 0 0 Q5-6 10 0" fill="none" stroke="${N}" stroke-width="1.8" stroke-linecap="round"/>`;
+const cloud=(x,y,s,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity=".9"><path d="M-40 8 Q-40-4-26-4 Q-22-18-4-14 Q8-28 22-12 Q40-14 40 2 Q52 2 50 8Z"/></g>`;
+// 320 x 200
+const ART={
+ // 顶石: đỉnh núi đá có viên đá chóp
+ ding:`<rect width="320" height="200" fill="#f3e6d2"/><circle cx="248" cy="52" r="24" fill="${T}" opacity=".85"/>
+  ${mount('M0 150 Q50 96 92 128 Q130 70 170 130 Q230 88 320 140 V200 H0Z','#a9b9c6')}
+  ${mount('M60 200 L138 74 Q150 66 162 74 L246 200Z',N)}${mount('M138 74 Q150 66 162 74 L178 98 L162 92 L152 106 L140 92 L124 97Z','#f7f0e3',.95)}
+  <path d="M132 70 L140 46 L160 44 L170 62 L158 72 L142 71Z" fill="${G}" stroke="#a9834a" stroke-width="1.5"/>
+  ${cloud(74,150,1.1)}${cloud(250,168,1.3)}${pine(34,176,1)}${pine(56,184,.75)}${pine(286,180,.9)}${bird(70,52,1)}${bird(96,40,.7)}`,
+ // 中国文化: lầu các, đèn lồng
+ wen:`<rect width="320" height="200" fill="#f6e9d8"/><circle cx="72" cy="58" r="30" fill="#efc99a"/>
+  ${mount('M0 160 Q60 118 120 150 Q200 104 320 150 V200 H0Z','#b7c4cd')}
+  <g fill="${T}"><rect x="132" y="128" width="8" height="40"/><rect x="180" y="128" width="8" height="40"/><rect x="156" y="128" width="8" height="40"/><rect x="142" y="92" width="6" height="24"/><rect x="172" y="92" width="6" height="24"/></g>
+  <g fill="${N}"><path d="M96 130 Q122 126 132 108 L188 108 Q198 126 224 130 Q200 134 160 132 Q120 134 96 130Z"/><path d="M110 98 Q134 94 142 76 L178 76 Q186 94 210 98 Q188 102 160 100 Q132 102 110 98Z"/><path d="M128 72 Q146 66 160 46 Q174 66 192 72 Q160 78 128 72Z"/></g>
+  <circle cx="160" cy="43" r="5" fill="${G}"/><rect x="116" y="168" width="88" height="8" rx="2" fill="${G}"/><rect x="104" y="176" width="112" height="8" rx="2" fill="#b58f57"/>
+  ${[[112,142],[208,142]].map(([x,y])=>`<line x1="${x}" y1="${y-14}" x2="${x}" y2="${y-8}" stroke="${N}" stroke-width="1.5"/><ellipse cx="${x}" cy="${y}" rx="8" ry="9" fill="#cf5f43"/><rect x="${x-4}" y="${y+8}" width="8" height="3" fill="${G}"/>`).join('')}
+  ${cloud(50,170,1.2)}${cloud(268,162,1.1)}${pine(280,184,1.1)}${bird(244,50,1)}${bird(268,66,.7)}`,
+ // 成功之路: con đường uốn lên đỉnh núi
+ lu:`<rect width="320" height="200" fill="#eee6d8"/><circle cx="196" cy="56" r="34" fill="#efb98c" opacity=".9"/>
+  ${mount('M0 132 Q40 90 80 116 Q120 76 150 110 L196 54 L250 116 Q286 92 320 108 V200 H0Z','#9fb1c0')}
+  ${mount('M20 200 Q110 120 196 54 Q256 120 320 170 V200Z',N,.93)}
+  <path d="M96 204 C200 176 96 156 168 136 C236 118 160 100 196 62" fill="none" stroke="#f3e2c2" stroke-width="10" stroke-linecap="round" opacity=".95"/>
+  <line x1="196" y1="58" x2="196" y2="26" stroke="${G}" stroke-width="3"/><path d="M196 26 L224 33 L196 42Z" fill="${T}"/>
+  ${mount('M0 176 Q60 150 130 200 H0Z','#6f8597')}${pine(30,178,1)}${pine(52,188,.75)}${pine(284,188,.85)}${cloud(62,110,.8)}${cloud(280,146,.9)}${bird(92,48,1)}${bird(116,62,.65)}`};
+  return ART;
+})();
+const BK_COVER = ['#2d4560', '#9a4a38', '#3f5f66'];
+function zBookCard(name, list) {
+  const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : 'lu';
+  const i = { ding: 0, wen: 1, lu: 2 }[k], m = /^(.*?)\s+(\S*篇.*)$/.exec(name);
+  return `<button class="bk-card" style="--cv:${BK_COVER[i]}" onclick="go('${zBookPath(list[0]).replace(/'/g, '%27')}')"><i class="bk-stitch"></i>
+    <span class="bk-art"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${BKART[k]}</svg></span>
+    <span class="bk-label"><b class="zhw">${m ? esc(m[1]) + '<br>' + esc(m[2]) : esc(name)}</b></span>
+    <small>${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc</small></button>`;
+}
 function ZRead(id) {
   let book = null;
   if (id && id.startsWith('bk~')) { book = id.slice(3); try { book = decodeURIComponent(book); } catch (e) { } }
@@ -70,14 +138,16 @@ function ZRead(id) {
   const books = zBooks(zReads()); const add = `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`;
   if (book !== null) {
     const hit = books.find(b => b[0] === book); if (!hit) return go('zread');
-    app().innerHTML = `${topBar(esc(book), 'zread', add)}${ZReadRows(hit[1], book)}`;
+    app().innerHTML = `${topBar(esc(book), 'zread', ZFind.btn() + add)}${ZFind.box(book)}<div id="zflist">${ZReadRows(hit[1], book)}</div>`;
+    ZFind.run(ZFind.q);
     return;
   }
   let body;
   if (!books.length) body = `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`;
   else if (books.length === 1 && books[0][0] === OTHER_READS) body = ZReadRows(books[0][1], OTHER_READS);
-  else body = `<div class="bk-grid">${books.map(([b, l]) => `<button class="bk-card" onclick="go('${zBookPath(l[0]).replace(/'/g, '%27')}')"><b class="zhw">${esc(b)}</b><span>${l.filter(r => isRead(r.id)).length}/${l.length} bài đã đọc</span></button>`).join('')}</div>`;
-  app().innerHTML = `${topBar('Luyện đọc', '', add)}${body}`;
+  else body = `<div class="bk-grid">${books.map(([b, l]) => zBookCard(b, l)).join('')}</div>`;
+  app().innerHTML = `${topBar('Luyện đọc', '', (books.length ? ZFind.btn() : '') + add)}${ZFind.box(null)}<div id="zflist">${body}</div>`;
+  ZFind.run(ZFind.q);
 }
 function ZReadArt(id) {
   const r = readById(id); if (!r || r.del) return go('zread');
