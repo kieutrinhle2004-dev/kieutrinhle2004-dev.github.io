@@ -30,11 +30,30 @@ function libList() {
 /* ---------- Nhập file txt ---------- */
 const Importer = {
   pick(intoDeck, cat, kind) {
-    Modal.close(); this.cat = cat || ''; this.kind = kind || '';
+    Modal.close(); this.cat = cat || ''; this.kind = kind || ''; this.art = '';
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,.csv,.xlsx,.xls,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; inp.multiple = !intoDeck;
     inp.style.display = 'none'; document.body.appendChild(inp);
     inp.onchange = () => { this.read([...inp.files], intoDeck); inp.remove(); };
     inp.click();
+  },
+  // Nhập file từ vựng cho một bài đọc: cập nhật cả mục Từ vựng của bài lẫn bộ từ dk<bài>
+  pickArt(id) { this.pick('dk' + id); this.art = id; },
+  toArt(rows) {
+    const id = this.art, r = ST.readings[id], did = 'dk' + id, list = r.nw = [...(r.nw || [])], by = new Map(list.map((x, i) => [x.w, i])), e = nwEdit(id);
+    for (const a of e.add) if (!by.has(a.w)) { by.set(a.w, list.length); list.push(a); }
+    let added = 0, updated = 0;
+    for (const x of rows) {
+      const ex = (x.ex || []).filter(y => y.ko).map(y => [y.ko, y.vi || '']), i = by.get(x.word), o = i === undefined ? { w: x.word } : list[i];
+      const n = { ...o, vi: x.vi || o.vi || '', ...(ex.length ? { ex, own: 1 } : {}) };
+      if (i === undefined) { by.set(x.word, list.length); list.push(n); added++; } else { list[i] = n; updated++; }
+    }
+    const inFile = new Set(rows.map(x => x.word));
+    if (e.add.length || e.del.some(w => inFile.has(w))) nwPut(id, { add: [], del: e.del.filter(w => !inFile.has(w)) });
+    if (r.news && !Object.keys(((ST.wdraft || {})['rx:' + id] || {}).a || {}).length) r.ex = ZNews.fills(r.text, list);   // chưa làm bài thì tạo lại bài điền từ theo từ mới
+    r.u = Date.now();
+    if (!ST.decks[did] || ST.decks[did].del) zrMkDeck(id, true);
+    mergeDeck(did, rows);
+    return { added, updated };
   },
   async read(files, intoDeck) {
     const items = [];
@@ -68,7 +87,7 @@ const Importer = {
       const exist = this.into ? ST.decks[this.into] : byName[x.name.toLowerCase()];
       const miss = LANG === 'en' ? 0 : x.rows.filter(r => LANG === 'zh' ? !r.en : !r.zh || !r.en).length;
       return `<div class="card" style="margin-bottom:10px">
-        <div class="field"><label>Tên ${LC.unit}</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : x.name)}" ${this.into ? 'disabled' : ''}></div>
+        <div class="field"><label>Tên ${LC.unit}</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : this.art ? ST.readings[this.art].title : x.name)}" ${this.into ? 'disabled' : ''}></div>
         <div class="small">${x.rows.length} từ${exist ? ` · <b>đã có “${esc(exist.name)}”</b>: sẽ cập nhật, giữ nguyên tiến độ học` : ''}${miss ? ` · ${miss} từ thiếu nghĩa ${LANG === 'zh' ? 'Anh' : 'Trung/Anh'}` : ''}</div>
         <table class="prev" style="margin-top:8px"><tr><th>Từ</th><th>Nghĩa</th><th>Ví dụ 1 (${LC.ab} | Việt)</th></tr>
         ${x.rows.slice(0, 4).map(r => `<tr><td class="ko">${esc(r.word)}${r.form ? `<br><span class="muted">${esc(r.form)}</span>` : ''}</td><td>${esc(r.vi)}${r.zh ? `<br>${esc(r.zh)}` : ''}${r.en ? `<br><i>${esc(r.en)}</i>` : ''}</td><td><span class="ko">${esc(r.ex[0]?.ko || '')}</span><br><span class="muted">${esc(r.ex[0]?.vi || '')}</span></td></tr>`).join('')}
@@ -86,7 +105,7 @@ const Importer = {
     let msg = [], lastDeck = null;
     for (let k = 0; k < this.items.length; k++) {
       const x = this.items[k]; if (!x.rows.length) continue;
-      const name = this.into ? ST.decks[this.into].name : ($('#imn' + k).value.trim() || x.name);
+      const name = this.art ? ST.readings[this.art].title : this.into ? ST.decks[this.into].name : ($('#imn' + k).value.trim() || x.name);
       if (auto) {
         let n = 0;
         for (const r of x.rows) {
@@ -103,14 +122,16 @@ const Importer = {
         }
       }
       const exist = this.into ? ST.decks[this.into] : byName[name.toLowerCase()];
-      if (exist) { const m = mergeDeck(exist.id, x.rows); msg.push(`${exist.name}: thêm ${m.added}, cập nhật ${m.updated}`); lastDeck = exist; }
+      if (this.art) { const m = this.toArt(x.rows); msg.push(`${name}: thêm ${m.added}, cập nhật ${m.updated}`); }
+      else if (exist) { const m = mergeDeck(exist.id, x.rows); msg.push(`${exist.name}: thêm ${m.added}, cập nhật ${m.updated}`); lastDeck = exist; }
       else {
         lastDeck = addDeck(name, x.rows); msg.push(`${name}: ${x.rows.length} từ`);
         if (LANG !== 'ko') { const c = ($('#imcat') && $('#imcat').value.trim()) || this.cat; if (c) lastDeck.cat = c; if (this.kind) lastDeck.kind = this.kind; touch(lastDeck); }
       }
     }
     save(); Modal.close(); toast('Đã nhập ' + msg.join(' · '), 3500);
-    if (lastDeck && this.items.length === 1) go('deck/' + lastDeck.id); else route();
+    if (this.art) { if (ST.readings[this.art].blocks) ZBook(this.art, 'vocab'); else route(); }
+    else if (lastDeck && this.items.length === 1) go('deck/' + lastDeck.id); else route();
   }
 };
 
