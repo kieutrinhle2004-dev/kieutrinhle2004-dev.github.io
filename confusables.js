@@ -140,7 +140,12 @@ const CF = {
       CF_LESSONS.forEach(([lv, ls]) => ls.forEach(([name, keys]) => { n++; keys.split(' ').forEach(k => { const p = PAIRS.find(p => p.x === k.replace(/_/g, ' ')); if (p) CF.base.push({ ...p, key: p.x, lv, lesson: `Bài ${n}. ${name}` }); }); }));
       PAIRS.filter(p => !CF.base.some(q => q.key === p.x)).forEach(p => CF.base.push({ ...p, key: p.x, lv: 'Khác', lesson: 'Khác' }));
     }
-    return CF.base.concat(CF.mine().map(p => CF.fill(p)));
+    return CF.base.map(CF.edited).concat(CF.mine().map(p => CF.fill(p)));
+  },
+  // Bản người học tự sửa của cặp có sẵn: ST.wdraft['cfe:khoá'] = {j, u}; về bản gốc thì ghi {del}
+  edited(p) {
+    const e = (ST.wdraft || {})['cfe:' + p.key]; if (!e || e.del || !e.j) return p;
+    try { return { ...p, ...JSON.parse(e.j), edited: true }; } catch (x) { return p; }
   },
   // Vị trí của từ (kể cả dạng đã chia) trong câu: động/tính từ lấy cả chữ đã chia, danh từ chỉ lấy đúng từ
   find(sentence, word, strict) {
@@ -174,7 +179,7 @@ const CF = {
       const a = make(A, p.x, 0), b = make(B, p.y, 1);
       if (a.length && b.length) for (let i = 0; i < 3; i++) Q.push(...[a[i], b[i]].filter(Boolean));
     }
-    return { ...p, a: p.a || mean(p.x), b: p.b || mean(p.y), both: p.both || '', ca: p.ca || '', cb: p.cb || '', A: A.slice(0, 3), B: B.slice(0, 3), Q, lv: 'Của tôi', lesson: 'Cặp tôi thêm' };
+    return { ...p, a: p.a || mean(p.x), b: p.b || mean(p.y), both: p.both || '', ca: p.ca || '', cb: p.cb || '', A: A.slice(0, Math.max(3, (p.A || []).length)), B: B.slice(0, Math.max(3, (p.B || []).length)), Q, lv: 'Của tôi', lesson: 'Cặp tôi thêm' };
   },
   state: p => (ST.wdraft || {})['cf:' + p.key] || { a: {} },
   put(p, a) { ST.wdraft = ST.wdraft || {}; ST.wdraft['cf:' + p.key] = { a, u: Date.now() }; save(); },
@@ -204,18 +209,26 @@ const CF = {
     return html ? html + '</div>' : `<p class="muted">Chưa có cặp này. Bấm “＋ Thêm cặp” để thêm nhé.</p>`;
   },
   search(v) { CF.q = v; $('#cfbox').innerHTML = CF.cards(); },
+  // Một dòng ví dụ, một câu bài tập trong khung sửa
+  exRow: ([ko, vi] = []) => `<div class="cfr cfr-ex"><input class="cfin ko" placeholder="Câu tiếng Hàn" value="${esc(ko || '')}"><button class="cfx" onclick="this.parentNode.remove()" aria-label="Xoá dòng này">×</button><input class="cfin" placeholder="Nghĩa tiếng Việt" value="${esc(vi || '')}"></div>`,
+  qRow: ([t, x, y, right, why] = []) => { const n = 'cfq' + (CF.qn = (CF.qn || 0) + 1);
+    return `<div class="cfr cfr-q"><input class="cfin ko" placeholder="Câu có chỗ trống ___" value="${esc(t || '')}"><button class="cfx" onclick="this.parentNode.remove()" aria-label="Xoá câu này">×</button>
+      <div class="cf2">${[x, y].map((o, i) => `<label class="cfan"><input type="radio" name="${n}" ${(right || 0) === i ? 'checked' : ''}><input class="cfin ko" placeholder="Đáp án ${i + 1}" value="${esc(o || '')}"></label>`).join('')}</div>
+      <input class="cfin" placeholder="Giải thích" value="${esc(why || '')}"></div>`; },
+  addRow(b, f) { b.previousElementSibling.insertAdjacentHTML('beforeend', CF[f]()); const l = b.previousElementSibling.lastElementChild; l.querySelector('input').focus(); },
   form(k) {
-    const p = k === undefined ? null : CF.list()[k], raw = p ? JSON.parse(ST.wdraft['cfu:' + p.key].j) : {};
-    const lines = a => (a || []).map(e => e.filter(Boolean).join(' | ')).join('\n');
+    const p = k === undefined ? null : CF.list()[k], raw = !p ? {} : p.own ? JSON.parse(ST.wdraft['cfu:' + p.key].j) : p;
     const inp = (id, ph, v) => `<input id="${id}" class="cfin" placeholder="${ph}" value="${esc(v || '')}">`;
-    const area = (id, ph, v) => `<textarea id="${id}" class="cfin" rows="3" placeholder="${ph}">${esc(v)}</textarea>`;
-    CF.editing = p ? p.key : '';
+    const rows = (id, title, f, list) => `<h4 class="cfh">${title}</h4><div id="${id}">${(list && list.length ? list : f === 'exRow' ? [[]] : []).map(CF[f]).join('')}</div><button class="btn sm ghost" onclick="CF.addRow(this,'${f}')">＋ Thêm ${f === 'exRow' ? 'ví dụ' : 'câu'}</button>`;
+    CF.editing = p;
     Modal.open(`<h3>${p ? 'Sửa cặp từ' : 'Thêm cặp từ'}</h3>
       <div class="cf2">${inp('cf_x', 'Từ thứ nhất', raw.x)}${inp('cf_y', 'Từ thứ hai', raw.y)}</div>
-      <div class="cf2">${inp('cf_a', 'Nghĩa / cách dùng', raw.a)}${inp('cf_b', 'Nghĩa / cách dùng', raw.b)}</div>
-      ${area('cf_A', 'Ví dụ từ 1: mỗi dòng “câu Hàn | nghĩa” (để trống cũng được)', lines(raw.A))}
-      ${area('cf_B', 'Ví dụ từ 2', lines(raw.B))}
-      <button class="btn primary" style="width:100%;margin-top:10px" onclick="CF.submit()">Lưu</button>
+      <div class="cf2">${['a', 'b'].map(i => `<textarea id="cf_${i}" class="cfin" rows="2" placeholder="Nghĩa, cách dùng">${esc(raw[i] || '')}</textarea>`).join('')}</div>
+      ${rows('cf_A', 'Ví dụ từ thứ nhất', 'exRow', raw.A)}${rows('cf_B', 'Ví dụ từ thứ hai', 'exRow', raw.B)}
+      <h4 class="cfh">Cụm hay đi kèm (cách nhau bằng dấu ;)</h4><div class="cf2">${inp('cf_ca', 'Của từ thứ nhất', raw.ca)}${inp('cf_cb', 'Của từ thứ hai', raw.cb)}</div>
+      <h4 class="cfh">Dùng được cả hai?</h4><textarea id="cf_both" class="cfin" rows="2" placeholder="Khi nào thay được cho nhau">${esc(raw.both || '')}</textarea>
+      ${rows('cf_Q', 'Bài tập chọn từ đúng', 'qRow', raw.Q)}
+      <button class="btn primary" style="width:100%;margin-top:14px" onclick="CF.submit()">Lưu</button>
       ${p ? '' : `<div class="row" style="gap:8px;margin-top:10px"><label class="btn ghost grow" style="text-align:center">Nhập file<input type="file" accept=".txt,text/plain" hidden onchange="CF.file(this)"></label><button class="btn ghost grow" onclick="CF.sample()">Tải file mẫu</button></div>`}`);
   },
   store(p) {
@@ -225,16 +238,25 @@ const CF = {
   },
   drop(key) { ST.wdraft['cfu:' + key] = { del: 1, u: Date.now() }; delete ST.wdraft['cf:' + key]; },
   submit() {
-    const v = id => $('#' + id).value.trim();
-    const ex = id => v(id).split('\n').map(l => l.split('|').map(s => s.trim())).filter(e => e[0]).map(e => [e[0], e[1] || '']);
-    const x = v('cf_x'), y = v('cf_y');
-    if (!x || !y) return toast('Chị nhập đủ 2 từ nhé');
-    const old = CF.editing ? JSON.parse(ST.wdraft['cfu:' + CF.editing].j) : {};
-    if (CF.editing && CF.editing !== x + '|' + y) CF.drop(CF.editing);
-    CF.store({ ...old, x, y, a: v('cf_a'), b: v('cf_b'), A: ex('cf_A'), B: ex('cf_B') });
-    save(); Modal.close(); CF.open(x + '|' + y);
+    const v = id => $('#' + id).value.trim(), rows = id => [...$('#' + id).children].map(d => [...d.querySelectorAll('.cfin')].map(i => i.value.trim()).concat([...d.querySelectorAll('[type=radio]')].findIndex(r => r.checked)));
+    const ex = id => rows(id).filter(e => e[0]).map(e => [e[0], e[1]]);
+    const x = v('cf_x'), y = v('cf_y'), old = CF.editing;
+    if (!x || !y) return toast('Bạn nhập đủ 2 từ nhé');
+    const qs = rows('cf_Q').filter(q => q.slice(0, 4).some(Boolean)), bad = qs.findIndex(q => !q[0].includes('___') || !q[1] || !q[2]);
+    if (bad >= 0) return toast(`Bài tập câu ${bad + 1}: câu cần có ___ và đủ 2 đáp án`);
+    const p = { x, y, a: v('cf_a'), b: v('cf_b'), both: v('cf_both'), ca: v('cf_ca'), cb: v('cf_cb'), A: ex('cf_A'), B: ex('cf_B'), Q: qs.map(q => [q[0], q[1], q[2], q[4], q[3]]) };
+    let key = x + '|' + y;
+    if (old && !old.own) { key = old.key; ST.wdraft = ST.wdraft || {}; ST.wdraft['cfe:' + key] = { j: JSON.stringify(p), u: Date.now() }; }
+    else { if (old && old.key !== key) CF.drop(old.key); CF.store(p); }
+    // đổi bài tập thì bài đã làm không còn khớp câu
+    if (old && old.key === key && JSON.stringify(old.Q) !== JSON.stringify(CF.list().find(o => o.key === key).Q)) CF.put(old, {});
+    save(); Modal.close(); CF.open(key);
   },
-  open(key) { const k = CF.list().findIndex(p => p.key === key); if (location.hash === '#/pairs/' + k) Pairs(k); else go('pairs/' + k); },
+  revert() {
+    const k = CF.cur.key; if (!confirm('Bỏ phần đã sửa, về lại nội dung gốc của cặp này?')) return;
+    ST.wdraft['cfe:' + k] = { del: 1, u: Date.now() }; CF.put(CF.cur, {}); CF.open(k);
+  },
+  open(key) { const k = CF.list().findIndex(p => p.key === key); if (location.hash.replace(/^#\/?/, '') === 'pairs/' + k) Pairs(k); else go('pairs/' + k); },
   remove() {
     if (!confirm('Xoá cặp ' + CF.cur.x + ' · ' + CF.cur.y + '?')) return;
     CF.drop(CF.cur.key); save(); go('pairs');
@@ -279,11 +301,11 @@ function Pairs(id) {
   const col = (w, line, ex, coll) => `<div class="card cfcol"><div class="row" style="gap:8px;align-items:center"><h2 class="ko">${esc(w)}</h2>${say(w)}</div>
     ${line ? `<p>${esc(line)}</p>` : ''}${ex.map(([k, v]) => `<div class="cfex"><div class="ko">${esc(k)} ${say(k)}</div><div class="small muted">${esc(v)}</div></div>`).join('')}
     ${coll ? `<div class="small cfco">${coll.split('; ').map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}</div>`;
-  app().innerHTML = `${topBar(`<span class="ko">${esc(p.x)} · ${esc(p.y)}</span>`, 'pairs', `<span class="muted small">${i + 1}/${all.length}</span>`)}
+  app().innerHTML = `${topBar(`<span class="ko">${esc(p.x)} · ${esc(p.y)}</span>`, 'pairs', `<span class="muted small">${i + 1}/${all.length}</span><button class="btn sm" onclick="CF.form(${i})">Sửa</button>`)}
     <div class="small muted" style="margin:0 2px 8px">${esc(p.lv)} · ${esc(p.lesson)}</div>
     <div class="cfcols">${col(p.x, p.a, p.A, p.ca)}${col(p.y, p.b, p.B, p.cb)}</div>
     ${p.both ? `<div class="card cfboth"><b>Dùng được cả hai?</b><p>${esc(p.both)}</p></div>` : ''}
     <div class="card"><h3>Chọn từ đúng</h3><div id="cfquiz">${p.Q.length ? CF.quiz(p) : `<p class="muted">Chưa đủ câu ví dụ cho ${esc([!p.A.length && p.x, !p.B.length && p.y].filter(Boolean).join(' và '))}. Bấm “Sửa” để thêm, web sẽ tự tạo bài tập.</p>`}</div></div>
-    ${p.own ? `<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost grow" onclick="CF.form(${i})">Sửa</button><button class="btn ghost grow" onclick="CF.remove()">Xoá cặp này</button></div>` : ''}
+    ${p.own || p.edited ? `<div class="row" style="margin-top:12px"><button class="btn ghost grow" onclick="CF.${p.own ? 'remove()">Xoá cặp này' : 'revert()">Về nội dung gốc'}</button></div>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" ${i ? '' : 'disabled'} onclick="go('pairs/${i - 1}')">‹ Cặp trước</button><button class="btn ghost" ${i < all.length - 1 ? '' : 'disabled'} onclick="go('pairs/${i + 1}')">Cặp sau ›</button></div>`;
 }
