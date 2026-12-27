@@ -941,3 +941,4 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .cfx{width:34px;height:34px;margin-top:8px;font-size:20px;line-height:1;color:var(--muted)}.cfan{display:flex;gap:8px;align-items:center}.cfan [type=radio]{flex:none;margin:8px 0 0;accent-color:var(--pink2)}
 .cfr-q+.cfr-q{border-top:1px solid var(--line)}textarea.cfin{resize:vertical;line-height:1.5}
 .cft{line-height:1.65;min-height:46vh}.cfok{margin-top:8px;line-height:1.6}.cfok i{font-style:normal;color:#c0564c}.cfcol p,.cfboth p,.cfex .muted{white-space:pre-line}
+.cfcol p.cfuse{margin-top:-6px;color:var(--muted)}.cfseg{margin-bottom:10px}
