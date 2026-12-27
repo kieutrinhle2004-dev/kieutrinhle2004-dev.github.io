@@ -20,7 +20,7 @@
   };
   const NAVCH = LANG === 'ko' ? { home: '집', vocab: '말', grammar: '문', read: '읽', trans: '역', practice: '연', library: '책', settings: '설', pairs: '비' }
     : LANG === 'en' ? { home: 'H', vocab: 'V', idiom: 'P', zread: 'R', ztrans: 'T', zmail: 'W', zspeak: 'S', practice: 'Q', library: 'L', settings: 'O' }
-    : LANG === 'zh' ? { home: '宫', vocab: '词', idiom: '成', zread: '读', ztrans: '译', zmail: '信', zspeak: '说', practice: '练', library: '库', settings: '设' }
+    : LANG === 'zh' ? { home: '宫', vocab: '词', idiom: '成', zread: '读', ztrans: '译', zmail: '写', zspeak: '说', practice: '练', library: '库', settings: '设' }
     : { home: '家', kana: 'あ', vocab: '語', grammar: '文', zread: '読', ztrans: '訳', video: '映', practice: '練', library: '庫', settings: '設' };
   const root = document.documentElement;
   const KEY = 'tv-th-' + LANG;

@@ -126,10 +126,7 @@ const BK_COVER = ['#2d4560', '#9a4a38', '#3f5f66'];
 function zBookCard(name, list) {
   const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : 'lu';
   const i = { ding: 0, wen: 1, lu: 2 }[k], m = /^(.*?)\s+(\S*篇.*)$/.exec(name);
-  return `<button class="bk-card" style="--cv:${BK_COVER[i]}" onclick="go('${zBookPath(list[0]).replace(/'/g, '%27')}')"><i class="bk-stitch"></i>
-    <span class="bk-art"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${BKART[k]}</svg></span>
-    <span class="bk-label"><b class="zhw">${m ? esc(m[1]) + '<br>' + esc(m[2]) : esc(name)}</b></span>
-    <small>${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc</small></button>`;
+  return coverCard(BKART[k], '0 0 320 200', m ? esc(m[1]) + '<br>' + esc(m[2]) : esc(name), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), BK_COVER[i]);
 }
 function ZRead(id) {
   let book = null;
@@ -214,6 +211,29 @@ const ZReadEdit = {
 const ZT_KIND = { bai: ['📑', 'Dịch bài theo đoạn'], cau: ['💬', 'Dịch câu'], doan: ['📄', 'Dịch đoạn văn'], hoithoai: ['🗣️', 'Dịch hội thoại'] };
 function zSets() { return Object.values((ST.trans && ST.trans.sets) || {}).filter(s => !s.del && s.items && s.items.length).sort((a, b) => (a.created || 0) - (b.created || 0)); }
 function zStarList() { const S = ST.tstar || {}; const out = []; for (const s of zSets()) for (const it of s.items) if (zOn(s.id + ':' + it.n)) out.push({ ...it, set: s.id }); return out; }
+// Tranh bìa thẻ Luyện dịch, Luyện viết (bộ "Đồ dùng học tập" chị chọn)
+const ZCART = (() => {
+const N='#2d4560',T='#c4684a',G='#c9a065',C='#f7f0e3',R='#cf5f43',S='#9fb1c0',W='#fffaf1',K='#3f5f66';
+  const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, L=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, E=(x,y,a,b,f,x2='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${x2}/>`;
+const Q=(x,y,w,h,f,r=4,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${x2}/>`;
+const TX=(x,y,s,t,c)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="'Noto Serif CJK SC',serif" font-weight="700" fill="${c}">${t}</text>`;
+const bg=c=>Q(0,0,200,216,c,0);
+const bubble=(x,y,w,h,f,tail)=>Q(x,y,w,h,f,18)+P(tail,f);
+const cat=(x,y,c)=>`<g transform="translate(${x} ${y})">${E(0,34,30,30,c)}${P('M-28-18 L-24-44 L-6-28Z M28-18 L24-44 L6-28Z',c)}${O(0,-8,27,c)}${O(-10,-10,3.5,'#22324a')}${O(10,-10,3.5,'#22324a')}${P('M-3-1 L3-1 L0 3Z',T)}${L('M-26 0 H-14 M14 0 H26','#22324a',1.5)}</g>`;
+const panda=(x,y)=>`<g transform="translate(${x} ${y})">${E(0,42,34,32,W)}${E(-28,36,11,20,'#2b3442')}${E(28,36,11,20,'#2b3442')}${O(-24,-30,12,'#2b3442')}${O(24,-30,12,'#2b3442')}${O(0,-6,32,W)}${E(-12,-9,8,10,'#2b3442')}${E(12,-9,8,10,'#2b3442')}${O(-11,-9,2.5,'#fff')}${O(11,-9,2.5,'#fff')}${E(0,6,5,3.5,'#2b3442')}</g>`;
+  return {
+  bai: bg('#f3e6d2')+Q(46,44,108,130,W,4)+Q(34,34,132,16,G,8)+Q(34,168,132,16,G,8)+[72,92,112,132].map(y=>L(`M64 ${y} H136`,S,5)).join('')+Q(116,138,22,22,R,3)+TX(127,155,15,'译',W),
+  cau: bg('#eee6d8')+bubble(24,42,108,74,N,'M50 110 L46 138 L78 114Z')+TX(78,92,40,LANG === 'ja' ? 'あ' : LANG === 'en' ? 'A' : '中','#f7f0e3')+bubble(78,110,100,68,T,'M150 172 L164 196 L128 176Z')+TX(128,156,32,'Việt',W),
+  doan: bg('#f6e9d8')+P('M100 64 C76 48 44 48 24 58 V162 C44 152 76 152 100 168Z',W)+P('M100 64 C124 48 156 48 176 58 V162 C156 152 124 152 100 168Z',W)+L('M100 64 V168',G,3)+[82,100,118,136].map(y=>L(`M40 ${y} C56 ${y-5} 72 ${y-5} 86 ${y+2} M114 ${y+2} C128 ${y-5} 144 ${y-5} 160 ${y}`,S,3.5)).join('')+P('M140 44 h18 v44 l-9-10 -9 10Z',R),
+  hoithoai: bg('#ece7de')+E(100,150,46,32,'#9a4a38')+P('M54 146 Q28 140 22 112 L36 110 Q44 132 62 134Z','#9a4a38')+L('M146 136 C176 128 176 172 142 168','#9a4a38',8)+Q(72,108,56,14,'#9a4a38',7)+O(100,104,7,G)+[[36,178],[164,184]].map(([x,y])=>P(`M${x-15} ${y} h30 q-2 18 -15 18 t-15-18Z`,N)).join('')+L('M92 88 q-10-14 2-26 M110 86 q-10-14 2-30',S,4),
+  mail: bg('#f3e6d2')+Q(36,70,128,90,W,8)+L('M40 76 L100 122 L160 76',G,5)+L('M40 154 L82 112 M160 154 L118 112',G,3)+O(100,122,15,R)+TX(100,128,16,'信',W)+P('M150 30 C176 44 160 70 118 100 L112 94 C120 60 132 40 150 30Z',N)+L('M114 98 L104 110',N,3) };
+})();
+const coverCard = (art, box, label, note, path, col) => `<button class="bk-card" style="--cv:${col}" onclick="go('${path}')"><i class="bk-stitch"></i>
+  <span class="bk-art"><svg viewBox="${box}" preserveAspectRatio="xMidYMid slice">${art}</svg></span>
+  <span class="bk-label"><b class="zhw">${label}</b></span><small>${note}</small></button>`;
+const ZT_COVER = { bai: '#2d4560', cau: '#9a4a38', doan: '#3f5f66', hoithoai: '#7a5f3c' };
+const ztBack = s => 'ztrans/k~' + (s.kind || 'cau');
 // Danh sách bài dịch: nhóm theo chủ đề (tag), mỗi chủ đề một màu
 function zTransRows(list, k) {
   const g = {}; list.forEach(s => (g[s.tag || 'Khác'] = g[s.tag || 'Khác'] || []).push(s));
@@ -224,19 +244,25 @@ function zTransRows(list, k) {
     return rowCard({ n: i + 1, title: s.title, sub: many ? '' : s.tag || '', meta: s.items.length + ' ' + (k === 'cau' ? 'câu' : 'đoạn'), badge, onclick: `go('ztset/${s.id}')`, col });
   }).join('')}</div>`; }).join('');
 }
-function ZTrans() {
-  const sets = zSets(); const st = zStarList();
+function ZTrans(id) {
+  const sets = zSets(), of = k => sets.filter(s => (s.kind || 'cau') === k);
+  const k = String(id || '').replace(/^k~/, '');
+  if (ZT_KIND[k]) {
+    const list = of(k);
+    app().innerHTML = `${topBar(ZT_KIND[k][1], 'ztrans', `<button class="iconbtn" onclick="ZTImport.open('${k}')" title="Thêm bài">＋</button>`)}
+      ${list.length ? zTransRows(list, k) : '<div class="small muted center">Chưa có bài.</div>'}`;
+    return;
+  }
+  const st = zStarList();
   app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="ZTImport.open()" title="Thêm bài dịch">＋</button>`)}
-
     ${st.length ? `<button class="newdeck" onclick="go('ztplay/star')"><span class="dname">⭐ Câu đánh dấu</span><span class="dsub">${st.length} câu cần ôn lại</span></button>` : ''}
-    ${Object.entries(ZT_KIND).map(([k, [ic, nm]]) => { const list = sets.filter(s => (s.kind || 'cau') === k); return `<div class="cat-h"><h3>${ic} ${nm}</h3><span class="small muted">${list.length} bài</span><span class="grow"></span><button class="btn sm ghost" onclick="ZTImport.open('${k}')">＋ Thêm</button></div>
-      ${list.length ? zTransRows(list, k) : `<div class="small muted" style="margin:0 2px 8px">Chưa có bài.</div>`}`; }).join('')}`;
+    <div class="bk-grid">${Object.entries(ZT_KIND).map(([k, [, nm]]) => coverCard(ZCART[k], '0 0 200 216', nm, of(k).length + ' bài', 'ztrans/k~' + k, ZT_COVER[k])).join('')}</div>`;
 }
 function ZTSet(id) {
   const s = (ST.trans && ST.trans.sets || {})[id]; if (!s) return go('ztrans');
   if (s.kind === 'bai') return ZTBaiSet(s);
   const S = ST.tstar || {};
-  app().innerHTML = `${topBar(esc(s.title), 'ztrans', `<button class="iconbtn" onclick="ZTImport.edit('${id}')" title="Sửa">⋯</button>`)}
+  app().innerHTML = `${topBar(esc(s.title), ztBack(s), `<button class="iconbtn" onclick="ZTImport.edit('${id}')" title="Sửa">⋯</button>`)}
     ${s.mt ? `<div class="note small">Đáp án tiếng Việt của bài này là bản dịch máy, chỉ để tham khảo.</div>` : ''}
     <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztplay/${id}')">Việt → ${LC.ab}</button><button class="btn primary grow" onclick="ztDir='zv';go('ztplay/${id}')">${LC.ab} → Việt</button></div>
     <div class="card">${s.items.map(it => `<div class="ztrow"><button class="star ${zOn(id + ':' + it.n) ? 'on' : ''}" onclick="ztStar('${id}',${it.n},this)">${zOn(id + ':' + it.n) ? '★' : '☆'}</button><div class="grow"><div class="zhw">${ZX.lookMulti(it.ko)}</div><div class="small muted" style="white-space:pre-line">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
@@ -257,7 +283,7 @@ function ztbDone(s) { return s.items.filter(it => ztbGet(s.id, it.n, 'vz') || zt
 function ZTBaiSet(s) {
   const S = ST.tstar || {};
   const mark = (it, d) => ztbGet(s.id, it.n, d) ? `<span class="tbok">✓ ${d === 'vz' ? 'Việt→' + LC.ab : LC.ab + '→Việt'}</span>` : '';
-  app().innerHTML = `${topBar(esc(s.title), 'ztrans', `<button class="iconbtn" onclick="ZTImport.edit('${s.id}')" title="Sửa">⋯</button>`)}
+  app().innerHTML = `${topBar(esc(s.title), ztBack(s), `<button class="iconbtn" onclick="ZTImport.edit('${s.id}')" title="Sửa">⋯</button>`)}
     ${s.src ? `<div class="small muted" style="margin:-4px 2px 8px">${esc(s.src)}</div>` : ''}
 
     <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztbai/${s.id}')">Việt → ${LC.ab}</button><button class="btn primary grow" onclick="ztDir='zv';go('ztbai/${s.id}')">${LC.ab} → Việt</button></div>
@@ -521,13 +547,17 @@ function ZMail(i) {
   if (LANG === 'en') return EWrite(i);
   const L = ZH_MAIL();
   if (i == null || i === '') {
-    app().innerHTML = `${topBar('Viết email công việc')}
+    app().innerHTML = `${topBar('Luyện viết')}<div class="bk-grid">${coverCard(ZCART.mail, '0 0 200 216', 'Viết email', L.length + ' chủ đề', 'zmail/list', '#2d4560')}</div>`;
+    return;
+  }
+  if (i === 'list') {
+    app().innerHTML = `${topBar('Viết email công việc', 'zmail')}
 
       <div class="sq-grid">${L.map((m, k) => `<button class="rsq" style="--dc:${DECK_COLORS[k % DECK_COLORS.length]}" onclick="go('zmail/${k}')"><span class="rno">Bài ${k + 1}</span><span class="rt">${esc(m.t)}</span><span class="rtag">${esc(m.g)}</span></button>`).join('')}</div>`;
     return;
   }
   const m = L[+i]; if (!m) return go('zmail');
-  app().innerHTML = `${topBar(esc(m.t), 'zmail', ZX.pyBtn())}
+  app().innerHTML = `${topBar(esc(m.t), 'zmail/list', ZX.pyBtn())}
     <div class="card"><div class="eyebrow">Tình huống</div><p style="margin:6px 0 0">${esc(m.sit)}</p></div>
     <div class="card"><div class="row" style="justify-content:space-between"><div class="eyebrow">Email mẫu</div><button class="btn sm" data-t="🔊 Nghe" onclick="ZX.play(ZMail.ss, this)">🔊 Nghe</button></div>
       <div class="mailbox zhw"><div class="small muted">主题：${ZX.look(m.subj)}</div>${m.s.map(p => `<p class="${p[2] ? 'mgap' : ''}">${ZX.look(p[0])}</p>`).join('')}</div>

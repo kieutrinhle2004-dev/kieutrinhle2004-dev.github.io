@@ -11,7 +11,7 @@ const LC = LANGS[LANG];
 const LANG_SOON = [];
 // Phần "thành ngữ" của từng tiếng (tiếng Anh: cụm động từ + cụm từ)
 // Tên các trang viết/nói của từng tiếng
-const XT = LANG === 'en' ? { mail: 'Writing', mailN: 'đề', mailS: 'IELTS Task 1, Task 2', spk: 'Speaking', spkN: 'đề', spkT: 'IELTS Speaking' } : { mail: 'Viết email', mailN: 'chủ đề', mailS: 'email mẫu, luyện dịch', spk: 'Đề thi nói', spkN: 'đề nghị luận', spkT: 'Đề thi nói HSK' };
+const XT = LANG === 'en' ? { mail: 'Writing', mailN: 'đề', mailS: 'IELTS Task 1, Task 2', spk: 'Speaking', spkN: 'đề', spkT: 'IELTS Speaking' } : { mail: 'Luyện viết', mailN: 'chủ đề', mailS: 'viết email, luyện dịch', spk: 'Đề thi nói', spkN: 'đề nghị luận', spkT: 'Đề thi nói HSK' };
 const IDM = LANG === 'en' ? { ic: '🧩', name: 'Cụm từ', one: 'cụm từ', sub: 'phrasal verbs · collocations' } : { ic: '🀄', name: 'Thành ngữ', one: 'thành ngữ', sub: 'HSK 6–9' };
 // Nhãn cấp độ của từ: TOPIK 1–6 hoặc HSK 1–9 (7 = HSK 7–9)
 const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

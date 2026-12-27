@@ -924,7 +924,7 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .rxcard.ok{background:#f7f5ee}
 .rxnav{display:flex;gap:8px;align-items:center;margin-bottom:12px}.rxnav button:disabled{opacity:.35}
 
-.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,300px));gap:30px}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,260px));gap:26px}
 .bk-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:16px 16px 14px 48px;border:0;border-radius:6px 16px 16px 6px;background:var(--cv);box-shadow:6px 8px 0 #e4d8c0,0 14px 30px rgba(60,40,20,.18);overflow:hidden;text-align:center}
 .bk-stitch{position:absolute;left:0;top:0;bottom:0;width:32px;border-right:1px solid rgba(255,255,255,.35);background:linear-gradient(#ead9b6,#ead9b6) 17px 0/2px 100% no-repeat,repeating-linear-gradient(transparent 0 38px,#ead9b6 38px 40px,transparent 40px 88px)}
 .bk-art{display:block;aspect-ratio:1/1.08;border:4px solid #ead9b6;border-radius:999px 999px 10px 10px;overflow:hidden}
