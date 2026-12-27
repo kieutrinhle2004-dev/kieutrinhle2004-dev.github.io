@@ -884,3 +884,6 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 
 #rbody{overflow-wrap:anywhere}
 #rbody .rln,#rbody .rsent{white-space:normal;max-width:100%}
+
+.wnote.shut .wnrow,.wnote.shut .wncount,.wnote.shut .wnclear{display:none}
+.wnote.shut .wnhead{margin-bottom:0}
