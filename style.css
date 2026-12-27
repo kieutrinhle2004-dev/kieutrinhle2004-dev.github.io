@@ -928,3 +928,4 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .bk-card{min-height:140px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:var(--text)}
 .bk-card b{font-size:22px;line-height:1.4}.bk-card span{font-size:14px;color:var(--muted)}
 .rxzh{font-size:15px;font-weight:400;color:var(--muted);line-height:1.5}h3.rxh .rxzh{display:block;margin-top:4px}h3.ps-sec .rxzh{margin-left:6px}
+.scene.nwfc .fc{min-height:min(60vh,500px)}.nwfc-def{margin-top:10px;font-size:17px;color:var(--muted);text-align:center;line-height:1.6}

@@ -12,7 +12,44 @@ function zrNwHtml(r) {
     <div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${nw.map((x, i) => `<div class="nwi" data-q="${qKey(x.w, x.vi, bkPron(x.w))}" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><button class="tplus ${mine.has(x.w) ? 'on' : ''}" onclick="event.stopPropagation();zrNwAdd('${r.id}',${i},this)" title="Thêm vào Từ vựng mới">${mine.has(x.w) ? '✓' : '＋'}</button><button class="ndel" title="Xoá khỏi bài này" onclick="event.stopPropagation();artDel('${r.id}',${i})">✕</button><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(bkPron(x.w))} <button class="say exsay" data-t="${esc(x.w)}" onclick="event.stopPropagation();TTS.speak(this.dataset.t)">🔊</button></span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
 }
 function nwView(v) { if (!v) return localStorage.getItem('tv-nwview') || 'card'; localStorage.setItem('tv-nwview', v); document.querySelectorAll('.nwlist').forEach(l => { l.classList.toggle('nwrows', v === 'list'); l.classList.toggle('nwcards', v !== 'list'); }); document.querySelectorAll('.nwview button').forEach(b => b.classList.toggle('on', (b.textContent.includes('Thẻ') ? 'card' : 'list') === v)); }
-function zrNwTap(id, i, el) { const d = el.querySelector('.nwd'); d && d.classList.toggle('hid'); }
+// Bấm vào một từ của bài: mở flashcard ngay tại trang (lật, chuyển từ trước/sau), không chấm điểm nên không đổi lịch ôn
+const NwCard = {
+  id: '', i: 0, flipped: false,
+  list() { return readById(this.id).nw || []; },
+  // Lấy thẻ trong bộ từ của bài (có ví dụ chị đã bổ sung); chưa có thì dựng tạm từ dữ liệu bài, không lưu
+  word(i) {
+    const r = readById(this.id), x = this.list()[i], did = 'dk' + this.id;
+    const w = ST.decks[did] && !ST.decks[did].del && wordsOf(did).find(w => w.word === x.w);
+    return w || makeWord(did, zrDeckRows({ ...r, nw: [x] })[0], i);
+  },
+  open(id, i) {
+    this.id = id; this.i = i; this.flipped = false;
+    Modal.open('<div id="nwfc"></div>'); this.draw();
+    document.removeEventListener('keydown', this.key); document.addEventListener('keydown', this.key);
+  },
+  draw() {
+    const box = document.querySelector('#nwfc'); if (!box) return;
+    const n = this.list().length, x = this.list()[this.i], w = this.word(this.i);
+    const F = ST.settings.faces.view || DEFAULT_SETTINGS.faces.view;
+    box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><span class="muted small">${this.i + 1}/${n}</span><button class="btn sm ghost" onclick="Modal.close()">✕</button></div>
+      <div class="scene nwfc"><div class="fc ${this.flipped ? 'flip' : ''}" onclick="NwCard.flip()">
+        <div class="face front">${renderFace(w, F.front)}<div class="hint">Chạm để lật</div></div>
+        <div class="face back">${renderFace(w, F.back)}${x.def ? `<div class="nwfc-def zhw">${esc(x.def)}</div>` : ''}</div></div></div>
+      <div class="pager"><button class="btn" onclick="NwCard.move(-1)" ${this.i > 0 ? '' : 'disabled'}>‹ Trước</button><button class="btn primary" onclick="NwCard.flip()">⟲ Lật thẻ</button><button class="btn" onclick="NwCard.move(1)" ${this.i < n - 1 ? '' : 'disabled'}>Tiếp ›</button></div>`;
+    swipe(box.querySelector('.fc'), d => this.move(d));
+    if (ST.settings.autoplay && !this.flipped && F.front.includes('word')) TTS.speak(w.word);
+  },
+  flip() { this.flipped = !this.flipped; const c = document.querySelector('#nwfc .fc'); c && c.classList.toggle('flip', this.flipped); },
+  move(d) { const j = this.i + d; if (j < 0 || j >= this.list().length) return; this.i = j; this.flipped = false; this.draw(); },
+  key(e) {
+    if (!document.querySelector('#nwfc')) return document.removeEventListener('keydown', NwCard.key);
+    if (e.key === 'ArrowLeft') NwCard.move(-1);
+    else if (e.key === 'ArrowRight') NwCard.move(1);
+    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); NwCard.flip(); }
+    else if (e.key === 'Escape') Modal.close();
+  }
+};
+function zrNwTap(id, i) { NwCard.open(id, i); }
 function zrNwAdd(id, i, btn) {
   const r = readById(id), x = r.nw[i], d = newDeck(), ws = wordsOf(d.id);
   const had = ws.filter(w => w.word === x.w);
