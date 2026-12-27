@@ -41,7 +41,7 @@ const PAIRS = [
 {"x":"걱정하다","y":"고민하다","A":[["엄마가 제 건강을 걱정해요.","Mẹ lo cho sức khoẻ của tôi."],["걱정하지 마세요.","Đừng lo."],["시험에 떨어질까 봐 걱정돼요.","Lo sẽ thi trượt."]],"B":[["점심에 뭘 먹을지 고민하고 있어요.","Đang đắn đo trưa ăn gì."],["오래 고민한 끝에 결정했어요.","Đắn đo mãi rồi quyết."],["고민이 있으면 말해 보세요.","Có chuyện trăn trở thì nói đi."]],"Q":[["괜찮을 거예요. 너무 ___ 마세요.","걱정하지","고민하지",0,"Trấn an: 걱정하지 마세요."],["두 회사 중 어디에 갈지 ___ 중이에요.","걱정","고민",1,"Cân nhắc lựa chọn."],["아이가 늦게까지 안 와서 ___.","걱정했어요","고민했어요",0,"Sợ chuyện không hay."],["무슨 색을 살까 한참 ___.","걱정했어요","고민했어요",1,"Đắn đo chọn màu."],["태풍 피해가 있을까 봐 ___.","걱정돼요","고민돼요",0,"Lo điều xấu: -ㄹ까 봐 걱정."]],"a":"lo lắng (sợ chuyện xấu)","b":"đắn đo, trăn trở để quyết định hoặc giải quyết","both":"Chuyện tương lai: 취업 걱정 (lo), 취업 고민 (trăn trở tìm hướng).","ca":"-(으)ㄹ까 봐 걱정하다 (lo rằng)","cb":"고민 상담 (tư vấn tâm sự)"},
 {"x":"바꾸다","y":"변하다","A":[["비밀번호를 바꿨어요.","Tôi đổi mật khẩu."],["달러를 원으로 바꿔 주세요.","Đổi đô sang won giúp tôi."],["자리를 바꿀까요?","Mình đổi chỗ nhé?"]],"B":[["사람은 쉽게 변하지 않아요.","Con người không dễ thay đổi."],["고향이 많이 변했어요.","Quê đổi khác nhiều."],["날씨에 따라 색이 변해요.","Màu đổi theo thời tiết."]],"Q":[["머리 스타일을 ___.","바꿨어요","변했어요",0,"Có -을 nên dùng 바꾸다."],["10년 만에 보니까 많이 ___네요.","바꿨","변했",1,"Tự thay đổi."],["약속 시간을 ___ 수 있어요?","바꿀","변할",0,"Đổi giờ hẹn."],["우유 맛이 ___. 먹지 마세요.","바꿨어요","변했어요",1,"Sữa bị biến vị."],["이 옷을 큰 사이즈로 ___ 주세요.","바꿔","변해",0,"Đổi hàng."]],"a":"đổi, thay (có người làm, có -을/를)","b":"thay đổi, biến đổi (tự đổi)","both":"바뀌다 (bị, được đổi) gần với 변하다 khi nói \"đã thay đổi\".","ca":"돈을 바꾸다 (đổi tiền)","cb":"마음이 변하다 (đổi lòng)"},
 {"x":"늘다","y":"늘리다","A":[["한국어 실력이 많이 늘었어요.","Tiếng Hàn tiến bộ nhiều."],["관광객이 늘고 있어요.","Khách du lịch đang tăng."],["몸무게가 2킬로 늘었어요.","Cân tăng 2 kg."]],"B":[["운동 시간을 늘렸어요.","Tôi tăng thời gian tập."],["직원을 늘리려고 해요.","Định tuyển thêm người."],["바지 길이를 늘릴 수 있어요?","Nối dài quần được không?"]],"Q":[["요즘 혼자 사는 사람이 ___.","늘었어요","늘렸어요",0,"Tự tăng, đi với -이."],["건강을 위해 채소 먹는 양을 ___.","늘었어요","늘렸어요",1,"Chủ động tăng, có -을."],["연습을 하면 실력이 ___ 거예요.","늘","늘릴",0,"Trình độ tự lên."],["도서관이 이용 시간을 ___.","늘었어요","늘렸어요",1,"Thư viện kéo dài giờ."],["물가는 오르고 걱정만 ___.","늘어요","늘려요",0,"Lo lắng tự tăng."]],"a":"tăng lên, tiến bộ (tự tăng)","b":"làm tăng, nới thêm (có người làm)","both":"실력이 늘다 / 실력을 늘리다.","ca":"실력이 늘다 (lên tay)","cb":"시간을 늘리다 (kéo dài giờ)"},
-{"x":"남다","y":"남기다","A":[["시간이 10분 남았어요.","Còn 10 phút."],["음식이 많이 남았어요.","Thừa nhiều đồ ăn."],["그 일이 기억에 남아요.","Chuyện đó còn đọng lại."]],"B":[["음식을 남기지 마세요.","Đừng bỏ thừa đồ ăn."],["메시지를 남겨 주세요.","Hãy để lại lời nhắn."],["좋은 추억을 남겼어요.","Để lại kỷ niệm đẹp."]],"Q":[["지갑에 돈이 얼마 안 ___.","남았어요","남겼어요",0,"Tiền còn lại, đi với -이."],["전화를 안 받아서 문자를 ___.","남았어요","남겼어요",1,"Để lại tin nhắn."],["이 여행은 오래 기억에 ___ 거예요.","남을","남길",0,"기억에 남다."],["배불러서 밥을 반이나 ___.","남았어요","남겼어요",1,"Mình bỏ thừa cơm."],["방학이 일주일밖에 안 ___.","남았어요","남겼어요",0,"Kỳ nghỉ còn một tuần."]],"a":"còn lại, thừa","b":"để lại, chừa lại","both":"음식이 남다 (đồ ăn còn) / 음식을 남기다 (bỏ thừa).","ca":"기억에 남다 (đáng nhớ)","cb":"연락처를 남기다 (để lại số)"},
+{"x":"남다","y":"남기다","a":"còn lại, sót lại\ndùng khi diễn tả một thứ vẫn còn sau khi những thứ khác đã mất đi, được sử dụng hoặc hoàn thành.","b":"để lại, lưu lại, để thừa\ndùng khi chủ thể chủ động để lại một thứ gì đó; cũng dùng khi ăn không hết thức ăn hoặc lưu giữ kỷ niệm, thông tin.","quick":"남기다 nhấn mạnh hành động để lại thứ gì đó.\n남다 nhấn mạnh trạng thái còn lại của một thứ.","both":"Không hoàn toàn, vì một từ diễn tả hành động, một từ diễn tả trạng thái.\n- Muốn nói ai đó để thừa thức ăn, để lại lời nhắn → dùng 남기다.\n- Muốn nói thức ăn còn thừa, thời gian còn lại → dùng 남다.","ca":"음식이 남다 (thức ăn còn thừa); 시간이 남다 (còn thời gian); 기억에 남다 (đọng lại trong ký ức); 흔적이 남다 (còn lại dấu vết); 자리가 남다 (còn chỗ trống)","cb":"음식을 남기다 (để thừa thức ăn); 메모를 남기다 (để lại ghi chú); 사진을 남기다 (lưu lại ảnh); 댓글을 남기다 (để lại bình luận); 기록을 남기다 (lưu lại hồ sơ/ghi chép)","A":[["음식이 아직 많이 남았어요.","Thức ăn vẫn còn lại rất nhiều."],["시간이 10분밖에 안 남았어요.","Chỉ còn lại 10 phút thôi."],["기억에 오래 남는 여행이었어요.","Đó là chuyến du lịch để lại ấn tượng lâu dài."]],"B":[["음식을 너무 많이 남겼어요.","Tôi đã để thừa quá nhiều thức ăn."],["여행 사진을 많이 남겼어요.","Tôi đã lưu lại rất nhiều ảnh trong chuyến du lịch."],["책상 위에 메모를 남겼어요.","Tôi đã để lại một mẩu ghi chú trên bàn."]],"Q":[["___ : để lại, lưu lại, để thừa; dùng khi chủ thể chủ động để lại một thứ gì đó; cũng dùng khi ăn không hết thức ăn hoặc lưu giữ kỷ niệm, thông tin.","남다","남기다",1,"남기다"],["메모를 ___ (để lại ghi chú)","남다","남기다",1,"메모를 남기다"],["책상 위에 메모를 ___. (Tôi đã để lại một mẩu ghi chú trên bàn.)","남다","남기다",1,"책상 위에 메모를 남겼어요."],["음식이 아직 많이 ___. (Thức ăn vẫn còn lại rất nhiều.)","남다","남기다",0,"음식이 아직 많이 남았어요."],["여행 사진을 많이 ___. (Tôi đã lưu lại rất nhiều ảnh trong chuyến du lịch.)","남다","남기다",1,"여행 사진을 많이 남겼어요."],["사진을 ___ (lưu lại ảnh)","남다","남기다",1,"사진을 남기다"],["자리가 ___ (còn chỗ trống)","남다","남기다",0,"자리가 남다"],["시간이 10분밖에 안 ___. (Chỉ còn lại 10 phút thôi.)","남다","남기다",0,"시간이 10분밖에 안 남았어요."],["___ : còn lại, sót lại; dùng khi diễn tả một thứ vẫn còn sau khi những thứ khác đã mất đi, được sử dụng hoặc hoàn thành.","남다","남기다",0,"남다"],["음식을 너무 많이 ___. (Tôi đã để thừa quá nhiều thức ăn.)","남다","남기다",1,"음식을 너무 많이 남겼어요."],["흔적이 ___ (còn lại dấu vết)","남다","남기다",0,"흔적이 남다"],["기억에 오래 ___ 여행이었어요. (Đó là chuyến du lịch để lại ấn tượng lâu dài.)","남다","남기다",0,"기억에 오래 남는 여행이었어요."]],"nw":1798369800000},
 {"x":"넣다","y":"담다","A":[["커피에 설탕을 넣었어요.","Tôi cho đường vào cà phê."],["지갑을 주머니에 넣으세요.","Cất ví vào túi."],["통장에 돈을 넣었어요.","Tôi gửi tiền vào sổ."]],"B":[["접시에 과일을 담았어요.","Bày hoa quả ra đĩa."],["남은 반찬을 통에 담아요.","Cho thức ăn thừa vào hộp."],["마음을 담아 편지를 썼어요.","Viết thư bằng cả tấm lòng."]],"Q":[["국에 소금을 조금 ___.","넣었어요","담았어요",0,"Nêm gia vị: 넣다."],["진심을 ___ 사과했어요.","넣어","담아",1,"Chân thành: 진심을 담다."],["밥을 그릇에 ___ 주세요.","넣어","담아",1,"Xới cơm ra bát."],["은행 계좌에 돈을 ___.","넣었어요","담았어요",0,"Gửi tiền vào tài khoản."],["자판기에 동전을 ___.","넣으세요","담으세요",0,"Bỏ xu vào máy."]],"a":"cho vào, bỏ vào","b":"đựng, múc, gói vào (đồ chứa); chứa đựng tình cảm","both":"Cho đồ vào túi, hộp: dùng được cả hai.","ca":"설탕을 넣다 (cho đường)","cb":"마음을 담다 (gửi gắm tấm lòng)"},
 {"x":"켜다","y":"열다","A":[["불을 켜 주세요.","Bật đèn giúp tôi."],["에어컨을 켰어요.","Tôi bật điều hoà."],["컴퓨터를 켜고 일해요.","Bật máy tính làm việc."]],"B":[["창문을 열어도 돼요?","Tôi mở cửa sổ được không?"],["병뚜껑을 열어 주세요.","Mở nắp chai giúp tôi."],["그 가게는 열 시에 문을 열어요.","Tiệm đó 10 giờ mở cửa."]],"Q":[["어두우니까 불을 ___.","켭시다","엽시다",0,"Đèn: 켜다."],["답답하니까 문을 ___ 주세요.","켜","열어",1,"Cửa: 열다."],["텔레비전을 ___ 놓고 잤어요.","켜","열어",0,"Tivi: 켜다."],["책을 ___ 10쪽을 보세요.","켜고","펴고",1,"Mở sách: 책을 펴다."],["선물 상자를 ___ 봤어요.","켜","열어",1,"Mở hộp."]],"a":"bật (đèn, máy)","b":"mở (cửa, nắp, cửa hàng)","both":"Không thay cho nhau. Người Việt hay nói \"mở đèn\" nên dễ nhầm: đèn là 켜다.","ca":"불을 켜다 (bật đèn); 끄다 (tắt)","cb":"문을 열다 (mở cửa); 닫다 (đóng)"},
 {"x":"만나다","y":"마주치다","A":[["내일 친구를 만나요.","Mai tôi gặp bạn."],["여기에서 만납시다.","Gặp nhau ở đây nhé."],["좋은 선생님을 만났어요.","Tôi gặp được thầy tốt."]],"B":[["길에서 옛 친구와 마주쳤어요.","Chạm mặt bạn cũ ngoài đường."],["그와 눈이 마주쳤어요.","Ánh mắt chạm nhau."],["복도에서 사장님과 마주쳤어요.","Đụng mặt sếp ở hành lang."]],"Q":[["우리 몇 시에 ___까요?","만날","마주칠",0,"Hẹn trước: 만나다."],["발표하다가 선생님과 눈이 ___.","만났어요","마주쳤어요",1,"눈이 마주치다."],["주말에 부모님을 ___러 가요.","만나","마주치",0,"Chủ định đi thăm."],["피하고 싶었는데 엘리베이터에서 ___.","약속했어요","마주쳤어요",1,"Tình cờ đụng mặt."],["소개팅에서 그 사람을 처음 ___.","만났어요","마주쳤어요",0,"Buổi mai mối có hẹn."]],"a":"gặp (nói chung, thường có hẹn)","b":"chạm mặt, bắt gặp tình cờ","both":"Gặp tình cờ: 우연히 만나다 = 마주치다.","ca":"만날 약속 (hẹn gặp)","cb":"눈이 마주치다 (chạm mắt)"},
@@ -119,18 +119,30 @@ const PAIRS = [
 {"x":"발전","y":"발달","A":[["경제가 많이 발전했어요.","Kinh tế phát triển nhiều."],["회사의 발전을 위해 일해요.","Làm vì sự phát triển công ty."],["두 나라 관계가 발전했어요.","Quan hệ hai nước tiến triển."]],"B":[["아이의 언어 발달이 빨라요.","Ngôn ngữ của bé phát triển nhanh."],["개는 후각이 발달했어요.","Chó có khứu giác phát triển."],["이 지역은 교통이 발달했어요.","Vùng này giao thông phát triển."]],"Q":[["운동선수라서 근육이 잘 ___.","발전했어요","발달했어요",1,"Cơ thể."],["두 사람은 친구에서 연인으로 ___.","발전했어요","발달했어요",0,"Quan hệ tiến triển."],["아기의 두뇌 ___에 좋은 음식이에요.","발전","발달",1,"Não bộ."],["귀하의 무궁한 ___을 기원합니다.","발전","발달",0,"Lời chúc trang trọng."],["청각이 특히 ___ 동물이에요.","발전한","발달한",1,"Giác quan."]],"a":"phát triển (đi lên: xã hội, ngành, kinh tế)","b":"phát triển (hoàn thiện dần: khoa học, cơ thể, giác quan)","both":"Khoa học kỹ thuật: 발전 / 발달.","ca":"발전 가능성 (triển vọng)","cb":"신체 발달 (phát triển thể chất)"},
 {"x":"복습","y":"예습","A":[["배운 단어를 복습해요.","Ôn từ đã học."],["시험 전에 복습했어요.","Ôn trước khi thi."],["매일 복습하는 게 중요해요.","Ôn hằng ngày quan trọng."]],"B":[["내일 배울 내용을 예습했어요.","Xem trước bài mai."],["예습을 하면 수업이 쉬워요.","Xem trước thì học dễ."],["3과를 예습해 오세요.","Xem trước bài 3 nhé."]],"Q":[["지난주에 배운 문법을 ___했어요.","복습","예습",0,"Đã học."],["다음 시간에 배울 과를 미리 ___하세요.","복습","예습",1,"Chưa học."],["잊어버리지 않으려면 ___해야 해요.","복습","예습",0,"Ôn để nhớ."],["수업 전에 ___하면 이해가 빨라요.","복습","예습",1,"Trước giờ học."],["수업이 끝난 후에 바로 ___해요.","복습","예습",0,"Sau giờ học."]],"a":"ôn bài đã học","b":"xem trước bài mới","both":"Đều là tự học ngoài giờ.","ca":"복습 문제 (bài ôn)","cb":"예습 자료 (tài liệu xem trước)"},
 {"x":"마음","y":"심장","A":[["마음이 아파요.","Đau lòng."],["그 옷이 마음에 들어요.","Tôi ưng áo đó."],["마음을 먹었어요.","Đã quyết tâm."]],"B":[["심장이 빨리 뛰어요.","Tim đập nhanh."],["심장 수술을 받았어요.","Mổ tim."],["담배는 심장에 나빠요.","Thuốc lá hại tim."]],"Q":[["선물이 ___에 들었으면 좋겠어요.","마음","심장",0,"마음에 들다."],["할아버지는 ___병이 있으세요.","마음","심장",1,"Bệnh tim."],["___을 편하게 가지세요.","마음","심장",0,"Thả lỏng tâm trí."],["의사가 청진기로 ___ 소리를 들었어요.","마음","심장",1,"Cơ quan."],["따뜻한 ___을 가진 사람이에요.","마음","심장",0,"Tấm lòng."]],"a":"tấm lòng, tâm trí","b":"trái tim (cơ quan trong người)","both":"\"Tim đập\": 가슴이 뛰다, 심장이 뛰다.","ca":"마음에 들다 (ưng ý)","cb":"심장병 (bệnh tim)"},
-{"x":"시각","y":"시간","A":[["현재 시각은 3시입니다.","Bây giờ là 3 giờ."],["출발 시각을 확인하세요.","Xem giờ khởi hành."],["해 뜨는 시각이 언제예요?","Mặt trời mọc lúc nào?"]],"B":[["두 시간 걸려요.","Mất hai tiếng."],["시간이 없어요.","Không có thời gian."],["시간이 빨리 가요.","Thời gian trôi nhanh."]],"Q":[["서울까지 세 ___ 걸려요.","시각","시간",1,"Khoảng dài."],["숙제할 ___이 부족해요.","시각","시간",1,"Thời gian."],["뉴스: \"현재 ___은 오전 9시입니다.\"","시각","기간",0,"Mốc giờ."],["요즘 ___ 가는 줄 몰라요.","시각","시간",1,"Thời gian trôi."],["사고가 난 정확한 ___은 2시 15분이에요.","시각","기간",0,"Thời điểm."]],"a":"thời điểm, giờ (một mốc)","b":"thời gian (khoảng dài), tiếng đồng hồ","both":"Khẩu ngữ hay dùng 시간 cho cả hai.","ca":"도착 시각 (giờ đến)","cb":"시간이 걸리다 (mất thời gian)"}
+{"x":"시각","y":"시간","A":[["현재 시각은 3시입니다.","Bây giờ là 3 giờ."],["출발 시각을 확인하세요.","Xem giờ khởi hành."],["해 뜨는 시각이 언제예요?","Mặt trời mọc lúc nào?"]],"B":[["두 시간 걸려요.","Mất hai tiếng."],["시간이 없어요.","Không có thời gian."],["시간이 빨리 가요.","Thời gian trôi nhanh."]],"Q":[["서울까지 세 ___ 걸려요.","시각","시간",1,"Khoảng dài."],["숙제할 ___이 부족해요.","시각","시간",1,"Thời gian."],["뉴스: \"현재 ___은 오전 9시입니다.\"","시각","기간",0,"Mốc giờ."],["요즘 ___ 가는 줄 몰라요.","시각","시간",1,"Thời gian trôi."],["사고가 난 정확한 ___은 2시 15분이에요.","시각","기간",0,"Thời điểm."]],"a":"thời điểm, giờ (một mốc)","b":"thời gian (khoảng dài), tiếng đồng hồ","both":"Khẩu ngữ hay dùng 시간 cho cả hai.","ca":"도착 시각 (giờ đến)","cb":"시간이 걸리다 (mất thời gian)"},
+{"x":"끌다","y":"꺼내다","a":"kéo, lôi\ndùng khi di chuyển một vật bằng cách kéo nó theo hướng mình muốn; ngoài ra còn dùng với nghĩa kéo dài thời gian hoặc thu hút sự chú ý.","b":"lấy ra, lôi ra\ndùng khi lấy một vật từ bên trong ra bên ngoài; cũng có thể dùng khi đưa một chủ đề, suy nghĩ hoặc lời nói ra để đề cập.","quick":"끌다 nhấn mạnh hành động kéo một vật di chuyển.\n꺼내다 nhấn mạnh hành động lấy một thứ từ bên trong ra ngoài.","both":"Không, vì hai từ diễn tả hai hành động khác nhau.\n- Khi muốn kéo vali, kéo ghế hoặc kéo một vật → dùng 끌다.\n- Khi muốn lấy điện thoại ra khỏi túi, lấy đồ trong tủ lạnh hoặc đưa ra một chủ đề → dùng 꺼내다.","ca":"가방을 끌다 (kéo túi); 캐리어를 끌다 (kéo vali); 의자를 끌다 (kéo ghế); 시간을 끌다 (kéo dài thời gian); 관심을 끌다 (thu hút sự chú ý)","cb":"가방에서 물건을 꺼내다 (lấy đồ trong túi ra); 지갑을 꺼내다 (lấy ví ra); 책을 꺼내다 (lấy sách ra); 이야기를 꺼내다 (đề cập đến câu chuyện); 돈을 꺼내다 (lấy tiền ra)","A":[["무거운 캐리어를 끌고 공항에 갔어요.","Tôi kéo chiếc vali nặng đến sân bay."],["의자를 조금 앞으로 끌어 주세요.","Hãy kéo chiếc ghế lên phía trước một chút."],["회의를 너무 오래 끌지 마세요.","Đừng kéo dài cuộc họp quá lâu."]],"B":[["가방에서 휴대폰을 꺼냈어요.","Tôi lấy điện thoại ra khỏi túi."],["냉장고에서 물을 꺼내 주세요.","Hãy lấy nước ra khỏi tủ lạnh nhé."],["갑자기 옛날 이야기를 꺼냈어요.","Tự nhiên người đó lại nhắc đến chuyện ngày xưa."]],"Q":[["냉장고에서 물을 ___ 주세요. (Hãy lấy nước ra khỏi tủ lạnh nhé.)","끌다","꺼내다",1,"냉장고에서 물을 꺼내 주세요."],["지갑을 ___ (lấy ví ra)","끌다","꺼내다",1,"지갑을 꺼내다"],["갑자기 옛날 이야기를 ___. (Tự nhiên người đó lại nhắc đến chuyện ngày xưa.)","끌다","꺼내다",1,"갑자기 옛날 이야기를 꺼냈어요."],["캐리어를 ___ (kéo vali)","끌다","꺼내다",0,"캐리어를 끌다"],["___ : lấy ra, lôi ra; dùng khi lấy một vật từ bên trong ra bên ngoài; cũng có thể dùng khi đưa một chủ đề, suy nghĩ hoặc lời nói ra để đề cập.","끌다","꺼내다",1,"꺼내다"],["___ : kéo, lôi; dùng khi di chuyển một vật bằng cách kéo nó theo hướng mình muốn; ngoài ra còn dùng với nghĩa kéo dài thời gian hoặc thu hút sự chú ý.","끌다","꺼내다",0,"끌다"],["무거운 캐리어를 ___ 공항에 갔어요. (Tôi kéo chiếc vali nặng đến sân bay.)","끌다","꺼내다",0,"무거운 캐리어를 끌고 공항에 갔어요."],["가방을 ___ (kéo túi)","끌다","꺼내다",0,"가방을 끌다"],["가방에서 휴대폰을 ___. (Tôi lấy điện thoại ra khỏi túi.)","끌다","꺼내다",1,"가방에서 휴대폰을 꺼냈어요."],["회의를 너무 오래 ___ 마세요. (Đừng kéo dài cuộc họp quá lâu.)","끌다","꺼내다",0,"회의를 너무 오래 끌지 마세요."],["의자를 조금 앞으로 ___ 주세요. (Hãy kéo chiếc ghế lên phía trước một chút.)","끌다","꺼내다",0,"의자를 조금 앞으로 끌어 주세요."],["가방에서 물건을 ___ (lấy đồ trong túi ra)","끌다","꺼내다",1,"가방에서 물건을 꺼내다"]],"nw":1798369800000},
+{"x":"치열하다","y":"심하다","a":"khốc liệt, quyết liệt\ndùng khi nói về cạnh tranh, tranh đấu, tranh luận giữa các bên.","b":"nghiêm trọng, dữ dội, quá mức\ndùng khi nói về mức độ của một tình trạng hoặc sự việc vượt quá bình thường.","quick":"치열하다 nhấn mạnh tính chất quyết liệt của sự cạnh tranh, tranh đấu.\n심하다 nhấn mạnh mức độ nghiêm trọng hoặc quá mức của sự việc.","both":"Được, khi nói về cạnh tranh hoặc tranh luận gay gắt, nhưng sắc thái hơi khác nhau.\n- Khi nói về bệnh tật, đau đớn hoặc lời nói quá đáng → dùng 심하다.\n- Khi nói về cuộc cạnh tranh, tranh đấu quyết liệt → ưu tiên 치열하다.","ca":"경쟁이 치열하다 (cạnh tranh khốc liệt); 취업 경쟁이 치열하다 (cạnh tranh việc làm gay gắt); 논쟁이 치열하다 (tranh luận quyết liệt); 싸움이 치열하다 (cuộc chiến khốc liệt); 치열하게 경쟁하다 (cạnh tranh quyết liệt)","cb":"감기가 심하다 (bị cảm nặng); 스트레스가 심하다 (căng thẳng nghiêm trọng); 교통 체증이 심하다 (tắc đường nghiêm trọng); 통증이 심하다 (đau dữ dội); 말이 심하다 (lời nói quá đáng)","A":[["요즘 취업 경쟁이 정말 치열해요.","Dạo này cạnh tranh tìm việc rất khốc liệt."],["두 회사가 시장 점유율을 두고 치열하게 경쟁하고 있어요.","Hai công ty đang cạnh tranh gay gắt để giành thị phần."],["이번 경기에서 양 팀이 치열하게 싸웠어요.","Hai đội đã thi đấu rất quyết liệt trong trận đấu lần này."]],"B":[["오늘은 감기가 심해서 회사에 못 갔어요.","Hôm nay tôi bị cảm nặng nên không thể đến công ty."],["요즘 스트레스가 너무 심해요.","Dạo này tôi bị căng thẳng quá mức."],["장난이 너무 심한 거 아니에요?","Bạn đùa hơi quá rồi đấy?"]],"Q":[["두 회사가 시장 점유율을 두고 ___ 경쟁하고 있어요. (Hai công ty đang cạnh tranh gay gắt để giành thị phần.)","치열하다","심하다",0,"두 회사가 시장 점유율을 두고 치열하게 경쟁하고 있어요."],["경쟁이 ___ (cạnh tranh khốc liệt)","치열하다","심하다",0,"경쟁이 치열하다"],["___ : nghiêm trọng, dữ dội, quá mức; dùng khi nói về mức độ của một tình trạng hoặc sự việc vượt quá bình thường.","치열하다","심하다",1,"심하다"],["감기가 ___ (bị cảm nặng)","치열하다","심하다",1,"감기가 심하다"],["이번 경기에서 양 팀이 ___ 싸웠어요. (Hai đội đã thi đấu rất quyết liệt trong trận đấu lần này.)","치열하다","심하다",0,"이번 경기에서 양 팀이 치열하게 싸웠어요."],["스트레스가 ___ (căng thẳng nghiêm trọng)","치열하다","심하다",1,"스트레스가 심하다"],["오늘은 감기가 ___ 회사에 못 갔어요. (Hôm nay tôi bị cảm nặng nên không thể đến công ty.)","치열하다","심하다",1,"오늘은 감기가 심해서 회사에 못 갔어요."],["취업 경쟁이 ___ (cạnh tranh việc làm gay gắt)","치열하다","심하다",0,"취업 경쟁이 치열하다"],["요즘 취업 경쟁이 정말 ___. (Dạo này cạnh tranh tìm việc rất khốc liệt.)","치열하다","심하다",0,"요즘 취업 경쟁이 정말 치열해요."],["장난이 너무 ___ 거 아니에요? (Bạn đùa hơi quá rồi đấy?)","치열하다","심하다",1,"장난이 너무 심한 거 아니에요?"],["___ : khốc liệt, quyết liệt; dùng khi nói về cạnh tranh, tranh đấu, tranh luận giữa các bên.","치열하다","심하다",0,"치열하다"],["요즘 스트레스가 너무 ___. (Dạo này tôi bị căng thẳng quá mức.)","치열하다","심하다",1,"요즘 스트레스가 너무 심해요."]],"nw":1798369800000},
+{"x":"회식","y":"모임","a":"buổi liên hoan, ăn uống cùng đồng nghiệp\nthường là hoạt động do công ty hoặc nhóm làm việc tổ chức, thường có ăn uống sau giờ làm.","b":"buổi gặp mặt, cuộc tụ họp\ndùng chung cho nhiều kiểu gặp gỡ như bạn bè, gia đình, đồng nghiệp hoặc nhóm có cùng sở thích.","quick":"회식 nhấn mạnh đối tượng tham gia là đồng nghiệp, thành viên công ty.\n모임 nhấn mạnh việc mọi người tụ họp, không giới hạn đối tượng hay thời gian.\n송년회 nhấn mạnh thời điểm và mục đích gặp mặt cuối năm.","both":"- 회식 và 모임: Có thể dùng trong một số trường hợp, nhưng 회식 cụ thể hơn vì thường liên quan đến công ty, đồng nghiệp.\n- 송년회 và 모임: Có thể gọi 송년회 là một loại 모임, nhưng không phải 모임 nào cũng là 송년회.\n- 회식 và 송년회: Có thể trùng nhau nếu công ty tổ chức tiệc tất niên, nhưng hai từ nhấn mạnh những khía cạnh khác nhau.","ca":"회사 회식 (liên hoan công ty); 회식 자리 (bàn tiệc liên hoan); 회식에 참석하다 (tham gia liên hoan); 회식이 있다 (có buổi liên hoan)","cb":"친구 모임 (gặp mặt bạn bè); 가족 모임 (họp mặt gia đình); 모임을 갖다 (tổ chức buổi gặp mặt); 정기 모임 (buổi gặp mặt định kỳ)","A":[["오늘 저녁에 회사 회식이 있어요.","Tối nay công ty có buổi liên hoan."],["회식 때문에 집에 늦게 들어갔어요.","Vì buổi liên hoan mà tôi về nhà muộn."],["저는 술을 많이 마시는 회식은 별로 안 좋아해요.","Tôi không thích những buổi liên hoan phải uống nhiều rượu."]],"B":[["오늘 친구들 모임이 있어요.","Hôm nay tôi có buổi gặp mặt bạn bè."],["주말마다 독서 모임에 나가요.","Cuối tuần nào tôi cũng tham gia nhóm đọc sách."],["오랜만에 가족 모임을 했어요.","Lâu rồi gia đình tôi mới có buổi tụ họp."]],"Q":[["주말마다 독서 ___에 나가요. (Cuối tuần nào tôi cũng tham gia nhóm đọc sách.)","회식","모임",1,"주말마다 독서 모임에 나가요.",["송년회"]],["저는 술을 많이 마시는 ___은 별로 안 좋아해요. (Tôi không thích những buổi liên hoan phải uống nhiều rượu.)","회식","모임",0,"저는 술을 많이 마시는 회식은 별로 안 좋아해요.",["송년회"]],["오늘 친구들 ___이 있어요. (Hôm nay tôi có buổi gặp mặt bạn bè.)","회식","모임",1,"오늘 친구들 모임이 있어요.",["송년회"]],["다음 주에 회사 ___가 있어요. (Tuần sau công ty có tiệc tất niên.)","회식","모임",2,"다음 주에 회사 송년회가 있어요.",["송년회"]],["회사 ___ (liên hoan công ty)","회식","모임",0,"회사 회식",["송년회"]],["올해 ___에는 꼭 참석할 거예요. (Năm nay tôi nhất định sẽ tham gia tiệc tất niên.)","회식","모임",2,"올해 송년회에는 꼭 참석할 거예요.",["송년회"]],["___ : buổi liên hoan, ăn uống cùng đồng nghiệp; thường là hoạt động do công ty hoặc nhóm làm việc tổ chức, thường có ăn uống sau giờ làm.","회식","모임",0,"회식",["송년회"]],["___ : buổi gặp mặt, cuộc tụ họp; dùng chung cho nhiều kiểu gặp gỡ như bạn bè, gia đình, đồng nghiệp hoặc nhóm có cùng sở thích.","회식","모임",1,"모임",["송년회"]],["오랜만에 가족 ___을 했어요. (Lâu rồi gia đình tôi mới có buổi tụ họp.)","회식","모임",1,"오랜만에 가족 모임을 했어요.",["송년회"]],["오늘 저녁에 회사 ___이 있어요. (Tối nay công ty có buổi liên hoan.)","회식","모임",0,"오늘 저녁에 회사 회식이 있어요.",["송년회"]],["___ 장소를 예약했어요. (Tôi đã đặt địa điểm tổ chức tiệc cuối năm.)","회식","모임",2,"송년회 장소를 예약했어요.",["송년회"]],["___ 때문에 집에 늦게 들어갔어요. (Vì buổi liên hoan mà tôi về nhà muộn.)","회식","모임",0,"회식 때문에 집에 늦게 들어갔어요.",["송년회"]],["___ : tiệc tất niên, buổi gặp mặt cuối năm; thường được tổ chức vào dịp cuối năm để mọi người giao lưu, nhìn lại năm cũ và ăn mừng.","회식","모임",2,"송년회",["송년회"]],["친구 ___ (gặp mặt bạn bè)","회식","모임",1,"친구 모임",["송년회"]],["회사 ___ (tiệc tất niên công ty)","회식","모임",2,"회사 송년회",["송년회"]]],"z":"송년회","c":"tiệc tất niên, buổi gặp mặt cuối năm\nthường được tổ chức vào dịp cuối năm để mọi người giao lưu, nhìn lại năm cũ và ăn mừng.","C":[["다음 주에 회사 송년회가 있어요.","Tuần sau công ty có tiệc tất niên."],["송년회 장소를 예약했어요.","Tôi đã đặt địa điểm tổ chức tiệc cuối năm."],["올해 송년회에는 꼭 참석할 거예요.","Năm nay tôi nhất định sẽ tham gia tiệc tất niên."]],"cc":"회사 송년회 (tiệc tất niên công ty); 송년회 장소 (địa điểm tiệc tất niên); 송년회를 열다 (tổ chức tiệc tất niên); 송년회에 참석하다 (tham gia tiệc tất niên)","nw":1798369800000},
+{"x":"꾸미다","y":"장식하다","a":"trang trí, làm đẹp, tô điểm\ndùng khi sắp xếp hoặc thêm các chi tiết để khiến căn phòng, ngoại hình, không gian trở nên đẹp hơn; ngoài ra còn có nghĩa tô vẽ, dựng chuyện.","b":"trang trí, trang hoàng\ndùng khi thêm đồ vật, họa tiết hoặc phụ kiện để làm đẹp cho một vật hay không gian.","quick":"꾸미다 nhấn mạnh việc làm đẹp, tạo diện mạo tổng thể.\n장식하다 nhấn mạnh việc trang trí bằng các vật hoặc chi tiết cụ thể.","both":"Được, khi nói về trang trí phòng, cây thông Noel hoặc không gian.\nKhông hoàn toàn, vì 꾸미다 còn dùng với ngoại hình, phong cách, câu chuyện; 장식하다 thường tập trung vào việc trang trí bằng vật dụng hoặc họa tiết.","ca":"방을 꾸미다 (trang trí phòng); 집을 꾸미다 (trang trí nhà); 외모를 꾸미다 (chăm chút ngoại hình); 크리스마스 트리를 꾸미다 (trang trí cây thông Noel); 이야기를 꾸미다 (bịa chuyện, tô vẽ câu chuyện)","cb":"케이크를 장식하다 (trang trí bánh kem); 벽을 장식하다 (trang trí tường); 머리를 장식하다 (trang trí mái tóc); 선물 상자를 장식하다 (trang trí hộp quà); 무대를 장식하다 (trang trí sân khấu)","A":[["방을 예쁘게 꾸몄어요.","Tôi đã trang trí căn phòng thật đẹp."],["크리스마스 트리를 꾸미고 있어요.","Tôi đang trang trí cây thông Noel."],["오늘은 예쁘게 꾸미고 나갔어요.","Hôm nay tôi đã ăn diện thật đẹp rồi ra ngoài."]],"B":[["케이크를 딸기로 장식했어요.","Tôi đã trang trí bánh kem bằng dâu tây."],["벽을 사진으로 장식했어요.","Tôi đã trang trí bức tường bằng ảnh."],["선물 상자를 리본으로 장식했어요.","Tôi đã trang trí hộp quà bằng ruy băng."]],"Q":[["선물 상자를 리본으로 ___. (Tôi đã trang trí hộp quà bằng ruy băng.)","꾸미다","장식하다",1,"선물 상자를 리본으로 장식했어요."],["오늘은 예쁘게 ___ 나갔어요. (Hôm nay tôi đã ăn diện thật đẹp rồi ra ngoài.)","꾸미다","장식하다",0,"오늘은 예쁘게 꾸미고 나갔어요."],["___ : trang trí, trang hoàng; dùng khi thêm đồ vật, họa tiết hoặc phụ kiện để làm đẹp cho một vật hay không gian.","꾸미다","장식하다",1,"장식하다"],["방을 예쁘게 ___. (Tôi đã trang trí căn phòng thật đẹp.)","꾸미다","장식하다",0,"방을 예쁘게 꾸몄어요."],["벽을 사진으로 ___. (Tôi đã trang trí bức tường bằng ảnh.)","꾸미다","장식하다",1,"벽을 사진으로 장식했어요."],["케이크를 딸기로 ___. (Tôi đã trang trí bánh kem bằng dâu tây.)","꾸미다","장식하다",1,"케이크를 딸기로 장식했어요."],["집을 ___ (trang trí nhà)","꾸미다","장식하다",0,"집을 꾸미다"],["무대를 ___ (trang trí sân khấu)","꾸미다","장식하다",1,"무대를 장식하다"],["머리를 ___ (trang trí mái tóc)","꾸미다","장식하다",1,"머리를 장식하다"],["외모를 ___ (chăm chút ngoại hình)","꾸미다","장식하다",0,"외모를 꾸미다"],["크리스마스 트리를 ___ 있어요. (Tôi đang trang trí cây thông Noel.)","꾸미다","장식하다",0,"크리스마스 트리를 꾸미고 있어요."]],"nw":1798369800000},
+{"x":"축축하다","y":"눅눅하다","a":"ẩm ướt, ẩm sũng\ndùng khi một vật có độ ẩm cao, sờ vào thấy ướt hoặc hơi ẩm; thường dùng với quần áo, khăn, da, sàn nhà.","b":"ẩm, ỉu, không còn khô giòn\ndùng khi đồ vật bị ẩm do hơi nước hoặc độ ẩm không khí; thường dùng với bánh snack, bánh quy, chăn đệm, không khí.","quick":"축축하다 nhấn mạnh cảm giác ướt khi chạm vào.\n눅눅하다 nhấn mạnh tình trạng bị ẩm khiến đồ vật mất đi độ khô ráo hoặc giòn.","both":"Được, trong một số trường hợp như chăn, khăn hoặc quần áo bị ẩm.\nKhông, khi nói bánh snack bị ỉu, mất độ giòn thì nên dùng 눅눅하다; khi nói khăn hoặc tất bị ướt thì ưu tiên 축축하다.","ca":"옷이 축축하다 (quần áo ẩm ướt); 수건이 축축하다 (khăn ẩm); 양말이 축축하다 (tất ẩm ướt); 피부가 축축하다 (da ẩm ướt); 바닥이 축축하다 (sàn nhà ẩm ướt)","cb":"과자가 눅눅하다 (bánh snack bị ỉu); 빵이 눅눅하다 (bánh mì bị ẩm, ỉu); 김이 눅눅하다 (rong biển bị ỉu); 공기가 눅눅하다 (không khí ẩm thấp); 이불이 눅눅하다 (chăn bị ẩm)","A":[["비에 젖어서 옷이 축축해요.","Quần áo bị ướt mưa nên ẩm sũng."],["수건이 아직 축축해요.","Khăn vẫn còn ẩm."],["땀이 나서 등이 축축해졌어요.","Vì đổ mồ hôi nên lưng đã ướt đẫm."]],"B":[["과자가 눅눅해졌어요.","Bánh snack bị ỉu, không còn giòn nữa."],["장마철에는 집 안이 눅눅해요.","Vào mùa mưa, trong nhà thường ẩm thấp."],["빵을 오래 열어 뒀더니 눅눅해졌어요.","Vì để bánh mì mở quá lâu nên bánh bị ỉu."]],"Q":[["비에 젖어서 옷이 ___. (Quần áo bị ướt mưa nên ẩm sũng.)","축축하다","눅눅하다",0,"비에 젖어서 옷이 축축해요."],["과자가 ___. (Bánh snack bị ỉu, không còn giòn nữa.)","축축하다","눅눅하다",1,"과자가 눅눅해졌어요."],["김이 ___ (rong biển bị ỉu)","축축하다","눅눅하다",1,"김이 눅눅하다"],["옷이 ___ (quần áo ẩm ướt)","축축하다","눅눅하다",0,"옷이 축축하다"],["양말이 ___ (tất ẩm ướt)","축축하다","눅눅하다",0,"양말이 축축하다"],["빵을 오래 열어 뒀더니 ___. (Vì để bánh mì mở quá lâu nên bánh bị ỉu.)","축축하다","눅눅하다",1,"빵을 오래 열어 뒀더니 눅눅해졌어요."],["수건이 아직 ___. (Khăn vẫn còn ẩm.)","축축하다","눅눅하다",0,"수건이 아직 축축해요."],["장마철에는 집 안이 ___. (Vào mùa mưa, trong nhà thường ẩm thấp.)","축축하다","눅눅하다",1,"장마철에는 집 안이 눅눅해요."],["___ : ẩm ướt, ẩm sũng; dùng khi một vật có độ ẩm cao, sờ vào thấy ướt hoặc hơi ẩm; thường dùng với quần áo, khăn, da, sàn nhà.","축축하다","눅눅하다",0,"축축하다"],["땀이 나서 등이 ___. (Vì đổ mồ hôi nên lưng đã ướt đẫm.)","축축하다","눅눅하다",0,"땀이 나서 등이 축축해졌어요."],["빵이 ___ (bánh mì bị ẩm, ỉu)","축축하다","눅눅하다",1,"빵이 눅눅하다"],["___ : ẩm, ỉu, không còn khô giòn; dùng khi đồ vật bị ẩm do hơi nước hoặc độ ẩm không khí; thường dùng với bánh snack, bánh quy, chăn đệm, không khí.","축축하다","눅눅하다",1,"눅눅하다"]],"nw":1798369800000},
+{"x":"쌓이다","y":"쌓다","a":"được chất thành đống, tích tụ, chất đống\ndùng khi một thứ tự tích tụ hoặc được xếp chồng lên nhau; chủ thể không trực tiếp thực hiện hành động xếp.","b":"xếp chồng, chất đống, tích lũy\ndùng khi chủ thể chủ động xếp các vật lên nhau hoặc tích lũy kiến thức, kinh nghiệm, thành tích.","quick":"쌓다 nhấn mạnh chủ thể chủ động tích lũy hoặc xếp chồng thứ gì đó.\n쌓이다 nhấn mạnh thứ gì đó được tích tụ hoặc chất đống lên.","both":"Không hoàn toàn, vì một từ nhấn mạnh hành động chủ động, một từ nhấn mạnh trạng thái hoặc kết quả tích tụ.\n- Muốn nói tích lũy kinh nghiệm, xây chồng đồ vật → dùng 쌓다.\n- Muốn nói kinh nghiệm tích lũy được, công việc tồn đọng hoặc tuyết chất đống → dùng 쌓이다.","ca":"경험이 쌓이다 (kinh nghiệm được tích lũy); 실력이 쌓이다 (năng lực được tích lũy); 지식이 쌓이다 (kiến thức được tích lũy); 물건이 쌓이다 (đồ vật chất đống); 스트레스가 쌓이다 (căng thẳng tích tụ)","cb":"경험을 쌓다 (tích lũy kinh nghiệm); 실력을 쌓다 (trau dồi năng lực); 지식을 쌓다 (tích lũy kiến thức); 물건을 쌓다 (xếp chồng đồ vật); 스트레스를 쌓다 (tích tụ căng thẳng)","A":[["책상 위에 서류가 많이 쌓였어요.","Giấy tờ đã chất đống rất nhiều trên bàn."],["일이 계속 쌓여서 너무 바빠요.","Công việc cứ tồn đọng ngày càng nhiều nên tôi rất bận."],["눈이 많이 쌓였어요.","Tuyết đã tích tụ rất nhiều."]],"B":[["매일 조금씩 한국어 실력을 쌓고 있어요.","Tôi đang từng chút một tích lũy năng lực tiếng Hàn mỗi ngày."],["책을 책상 위에 쌓았어요.","Tôi đã xếp sách chồng lên bàn."],["회사에서 다양한 경험을 쌓고 싶어요.","Tôi muốn tích lũy nhiều kinh nghiệm khác nhau tại công ty."]],"Q":[["일이 계속 ___ 너무 바빠요. (Công việc cứ tồn đọng ngày càng nhiều nên tôi rất bận.)","쌓이다","쌓다",0,"일이 계속 쌓여서 너무 바빠요."],["실력이 ___ (năng lực được tích lũy)","쌓이다","쌓다",0,"실력이 쌓이다"],["회사에서 다양한 경험을 ___ 싶어요. (Tôi muốn tích lũy nhiều kinh nghiệm khác nhau tại công ty.)","쌓이다","쌓다",1,"회사에서 다양한 경험을 쌓고 싶어요."],["매일 조금씩 한국어 실력을 ___ 있어요. (Tôi đang từng chút một tích lũy năng lực tiếng Hàn mỗi ngày.)","쌓이다","쌓다",1,"매일 조금씩 한국어 실력을 쌓고 있어요."],["책상 위에 서류가 많이 ___. (Giấy tờ đã chất đống rất nhiều trên bàn.)","쌓이다","쌓다",0,"책상 위에 서류가 많이 쌓였어요."],["___ : được chất thành đống, tích tụ, chất đống; dùng khi một thứ tự tích tụ hoặc được xếp chồng lên nhau; chủ thể không trực tiếp thực hiện hành động xếp.","쌓이다","쌓다",0,"쌓이다"],["실력을 ___ (trau dồi năng lực)","쌓이다","쌓다",1,"실력을 쌓다"],["눈이 많이 ___. (Tuyết đã tích tụ rất nhiều.)","쌓이다","쌓다",0,"눈이 많이 쌓였어요."],["경험이 ___ (kinh nghiệm được tích lũy)","쌓이다","쌓다",0,"경험이 쌓이다"],["책을 책상 위에 ___. (Tôi đã xếp sách chồng lên bàn.)","쌓이다","쌓다",1,"책을 책상 위에 쌓았어요."],["경험을 ___ (tích lũy kinh nghiệm)","쌓이다","쌓다",1,"경험을 쌓다"],["___ : xếp chồng, chất đống, tích lũy; dùng khi chủ thể chủ động xếp các vật lên nhau hoặc tích lũy kiến thức, kinh nghiệm, thành tích.","쌓이다","쌓다",1,"쌓다"]],"nw":1798369800000},
+{"x":"완숙","y":"반숙","a":"chín hoàn toàn, chín kỹ\nthường dùng khi nói về trứng được luộc hoặc chế biến đến khi lòng đỏ và lòng trắng đều chín.","b":"chín một nửa, lòng đào\ndùng khi nói về trứng được chế biến chưa chín hoàn toàn, lòng đỏ vẫn còn mềm hoặc lỏng.","quick":"완숙 nhấn mạnh trứng đã chín hoàn toàn.\n반숙 nhấn mạnh trứng chỉ chín một phần, bên trong vẫn còn mềm hoặc lòng đào.","both":"Không, vì hai từ chỉ hai mức độ chín khác nhau.\n- Muốn gọi trứng chín kỹ, lòng đỏ cứng → dùng 완숙.\n- Muốn gọi trứng lòng đào, lòng đỏ còn mềm → dùng 반숙.","ca":"완숙 계란 (trứng chín kỹ); 계란을 완숙으로 삶다 (luộc trứng chín kỹ); 완숙으로 익히다 (nấu chín hoàn toàn); 완숙 달걀 (trứng luộc chín kỹ)","cb":"반숙 계란 (trứng lòng đào); 계란을 반숙으로 삶다 (luộc trứng lòng đào); 반숙으로 익히다 (nấu chín lòng đào); 반숙 달걀 (trứng luộc lòng đào)","A":[["저는 계란을 완숙으로 먹는 걸 좋아해요.","Tôi thích ăn trứng chín kỹ."],["계란을 완숙으로 삶아 주세요.","Hãy luộc trứng chín hoàn toàn giúp tôi."],["이 계란은 완숙이라서 노른자가 단단해요.","Quả trứng này đã chín kỹ nên lòng đỏ cứng."]],"B":[["저는 계란을 반숙으로 먹는 걸 좋아해요.","Tôi thích ăn trứng lòng đào."],["계란을 반숙으로 삶아 주세요.","Hãy luộc trứng lòng đào giúp tôi."],["라면에 반숙 계란을 넣으면 맛있어요.","Cho trứng lòng đào vào mì ramen thì rất ngon."]],"Q":[["저는 계란을 ___으로 먹는 걸 좋아해요. (Tôi thích ăn trứng lòng đào.)","완숙","반숙",1,"저는 계란을 반숙으로 먹는 걸 좋아해요."],["이 계란은 ___이라서 노른자가 단단해요. (Quả trứng này đã chín kỹ nên lòng đỏ cứng.)","완숙","반숙",0,"이 계란은 완숙이라서 노른자가 단단해요."],["저는 계란을 ___으로 먹는 걸 좋아해요. (Tôi thích ăn trứng chín kỹ.)","완숙","반숙",0,"저는 계란을 완숙으로 먹는 걸 좋아해요."],["___ : chín hoàn toàn, chín kỹ; thường dùng khi nói về trứng được luộc hoặc chế biến đến khi lòng đỏ và lòng trắng đều chín.","완숙","반숙",0,"완숙"],["___으로 익히다 (nấu chín lòng đào)","완숙","반숙",1,"반숙으로 익히다"],["___으로 익히다 (nấu chín hoàn toàn)","완숙","반숙",0,"완숙으로 익히다"],["라면에 ___ 계란을 넣으면 맛있어요. (Cho trứng lòng đào vào mì ramen thì rất ngon.)","완숙","반숙",1,"라면에 반숙 계란을 넣으면 맛있어요."],["___ 계란 (trứng lòng đào)","완숙","반숙",1,"반숙 계란"],["계란을 ___으로 삶아 주세요. (Hãy luộc trứng lòng đào giúp tôi.)","완숙","반숙",1,"계란을 반숙으로 삶아 주세요."],["___ : chín một nửa, lòng đào; dùng khi nói về trứng được chế biến chưa chín hoàn toàn, lòng đỏ vẫn còn mềm hoặc lỏng.","완숙","반숙",1,"반숙"],["___ 계란 (trứng chín kỹ)","완숙","반숙",0,"완숙 계란"],["계란을 ___으로 삶아 주세요. (Hãy luộc trứng chín hoàn toàn giúp tôi.)","완숙","반숙",0,"계란을 완숙으로 삶아 주세요."]],"nw":1798369800000},
 ];
 const CF_LESSONS = [
   ['Sơ cấp · TOPIK 1', [['Động từ đầu tiên', '좋다 보다 듣다 입다 켜다 작다'], ['Miêu tả hằng ngày', '춥다 덥다 키가_크다 다르다 만나다 벌써'], ['Thời gian, đồ vật quen thuộc', '시간 지금 나중에 도로 요리 값'], ['Sinh hoạt, học tập', '빌리다 빨다 벗다 배우다 가르치다 방금'], ['Câu cơ bản', '에 안 가다 있다 먹다 주다'], ['Thời gian, con số', '빨리 아침 저녁 영 도 새'], ['Giao tiếp, mua sắm', '소리 같이 말하다 넓다 사다 휴일']]],
   ['Trung cấp · TOPIK 2', [['Động từ hay nhầm', '잊다 낫다 만들다 바꾸다 남다 넣다'], ['Suy nghĩ, lựa chọn', '비슷하다 고르다 고치다 생각하다 걱정하다 계속'], ['Cảm giác, trạng thái', '늦다 피곤하다 심심하다 즐겁다 깨끗하다 소개하다'], ['Đi lại, công việc', '예약하다 구경하다 여행 회사 문제 준비하다'], ['Đời sống', '천천히 예쁘다 자주 배달 깨다 닦다'], ['Hành động', '깎다 끊다 끝나다 떨어지다 올라가다 받다'], ['Học tập, nhờ vả', '찾다 기억하다 묻다 뛰다 손님 때문에'], ['Đồ vật, tính chất', '빨래하다 청소하다 두껍다 얇다 쉽다 시원하다']]],
-  ['Nâng cao · TOPIK 3', [['Cặp từ gần âm, gần nghĩa', '맞히다 붙다 늘다 시간을_보내다 충분하다 마르다'], ['Từ trừu tượng', '드디어 습관 모습 이유 목적 경험'], ['Cảm xúc, tình trạng', '바라다 무섭다 부끄럽다 화나다 오래되다 건강하다'], ['Công việc, kế hoạch', '까다 동안 뜻 먼저 계획 방법'], ['Từ Hán Hàn', '기분 가족 발전 복습 마음 시각']]]
+  ['Nâng cao · TOPIK 3', [['Cặp từ gần âm, gần nghĩa', '맞히다 붙다 늘다 시간을_보내다 충분하다 마르다'], ['Từ trừu tượng', '드디어 습관 모습 이유 목적 경험'], ['Cảm xúc, tình trạng', '바라다 무섭다 부끄럽다 화나다 오래되다 건강하다'], ['Công việc, kế hoạch', '까다 동안 뜻 먼저 계획 방법'], ['Từ Hán Hàn', '기분 가족 발전 복습 마음 시각'], ['Đời sống, công việc', '끌다 치열하다 회식 꾸미다 축축하다 쌓이다 완숙']]]
 ];
 const CF = {
+  // Mỗi mục có 2 đến 4 từ; mỗi từ một bộ trường: tên, nghĩa, ví dụ, cách kết hợp
+  SLOT: [['x', 'a', 'A', 'ca'], ['y', 'b', 'B', 'cb'], ['z', 'c', 'C', 'cc'], ['w', 'd', 'D', 'cd']],
+  slots: p => CF.SLOT.filter(([w], i) => i < 2 || p[w]),
+  words: p => CF.slots(p).map(([w]) => p[w]),
+  kid: p => CF.words(p).join('|'),
   // Cặp tự thêm: ST.wdraft['cfu:từ1|từ2'] = {j, u}; xoá thì ghi {del} để máy khác cũng xoá
   mine() {
     return Object.entries(ST.wdraft || {}).filter(([k, v]) => k.startsWith('cfu:') && v && v.j && !v.del)
-      .map(([k, v]) => { try { return { ...JSON.parse(v.j), key: k.slice(4), own: true, at: v.at || v.u }; } catch (e) { return null; } })
+      .map(([k, v]) => { try { return { ...JSON.parse(v.j), key: k.slice(4), own: true, at: v.at || v.u, u: v.u }; } catch (e) { return null; } })
       .filter(Boolean).sort((a, b) => a.at - b.at);
   },
   // Toàn bộ cặp theo đúng thứ tự học (dễ → khó), cặp tự thêm ở cuối
@@ -140,11 +152,14 @@ const CF = {
       CF_LESSONS.forEach(([lv, ls]) => ls.forEach(([name, keys]) => { n++; keys.split(' ').forEach(k => { const p = PAIRS.find(p => p.x === k.replace(/_/g, ' ')); if (p) CF.base.push({ ...p, key: p.x, lv, lesson: `Bài ${n}. ${name}` }); }); }));
       PAIRS.filter(p => !CF.base.some(q => q.key === p.x)).forEach(p => CF.base.push({ ...p, key: p.x, lv: 'Khác', lesson: 'Khác' }));
     }
-    return CF.base.map(CF.edited).concat(CF.mine().map(p => CF.fill(p)));
+    // cặp tự thêm trùng từ với cặp có sẵn: chỉ hiện bản mới hơn, bản kia vẫn còn trong dữ liệu
+    const set = p => CF.words(p).sort().join('|'), mine = CF.mine(), mk = new Map(mine.map(p => [set(p), p.u]));
+    const base = CF.base.filter(p => !p.nw || !(mk.get(set(p)) >= p.nw)), bk = new Map(CF.base.filter(p => p.nw).map(p => [set(p), p.nw]));
+    return base.map(CF.edited).concat(mine.filter(p => !(p.u < bk.get(set(p)))).map(p => CF.fill(p)));
   },
   // Bản người học tự sửa của cặp có sẵn: ST.wdraft['cfe:khoá'] = {j, u}; về bản gốc thì ghi {del}
   edited(p) {
-    const e = (ST.wdraft || {})['cfe:' + p.key]; if (!e || e.del || !e.j) return p;
+    const e = (ST.wdraft || {})['cfe:' + p.key]; if (!e || e.del || !e.j || p.nw && e.u < p.nw) return p;
     try { return { ...p, ...JSON.parse(e.j), edited: true }; } catch (x) { return p; }
   },
   // Vị trí của từ (kể cả dạng đã chia) trong câu: động/tính từ lấy cả chữ đã chia, danh từ chỉ lấy đúng từ
@@ -172,20 +187,24 @@ const CF = {
       if (word.length > 1) pool.forEach(e => { if (e.ko && CF.find(e.ko, word, true)) add(e.ko, e.vi); });
       return found;
     };
-    const A = side(p.x, p.A), B = side(p.y, p.B), mean = w => (words.find(o => o.word === w && o.vi) || {}).vi || '';
+    const S = CF.slots(p), W = CF.words(p), mean = w => (words.find(o => o.word === w && o.vi) || {}).vi || '', E = S.map(([w, , e]) => side(p[w], p[e]));
     let Q = p.Q || [];
     if (!Q.length) {
-      const make = (ex, word, k) => ex.map(([ko, vi]) => { const f = CF.find(ko, word); return f ? [ko.slice(0, f.i) + '___' + ko.slice(f.i + f.len) + (vi ? ` (${vi})` : ''), p.x, p.y, k, ko] : null; }).filter(Boolean).slice(0, 3);
-      const a = make(A, p.x, 0), b = make(B, p.y, 1);
-      if (a.length && b.length) {
-        const mq = (m, w, k) => m && m.length <= 160 && !m.includes(p.x) && !m.includes(p.y) ? [[`___ : ${m.replace(/\s*\n\s*/g, '; ')}`, p.x, p.y, k, w]] : [];
+      const ask = (t, k, why) => [t, W[0], W[1], k, why, ...(W.length > 2 ? [W.slice(2)] : [])];
+      const make = (ex, k) => ex.map(([ko, vi]) => { const f = CF.find(ko, W[k]); return f ? ask(ko.slice(0, f.i) + '___' + ko.slice(f.i + f.len) + (vi ? ` (${vi})` : ''), k, ko) : null; }).filter(Boolean);
+      const M = E.map((e, k) => make(e, k).slice(0, 3));
+      if (M.every(m => m.length)) {
+        const mq = S.flatMap(([, m], k) => p[m] && p[m].length <= 160 && !W.some(w => p[m].includes(w)) ? [ask(`___ : ${p[m].replace(/\s*\n\s*/g, '; ')}`, k, W[k])] : []);
+        const typed = S.flatMap(([, , e]) => p[e] || []), mc = S.flatMap(([, , , c], k) => make(CF.coList(p[c]).filter(o => o[1] && !o[1].includes('Google dịch') && !typed.some(e => e[0].startsWith(o[0].slice(0, o[0].lastIndexOf(' ') + 1 || 99)))), k).slice(0, W.length > 2 ? 1 : 2));
         const h = q => [...q[0]].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7); // trộn thứ tự, lần nào cũng như nhau
-        Q = [...mq(p.a, p.x, 0), ...mq(p.b, p.y, 1), ...a, ...b].sort((m, n) => h(m) - h(n));
+        Q = [...mq, ...M.flat(), ...mc].sort((m, n) => h(m) - h(n));
       }
     }
-    return { ...p, a: p.a || mean(p.x), b: p.b || mean(p.y), quick: p.quick || '', both: p.both || '', ca: p.ca || '', cb: p.cb || '', A: A.slice(0, Math.max(3, (p.A || []).length)), B: B.slice(0, Math.max(3, (p.B || []).length)), Q, lv: 'Của tôi', lesson: 'Cặp tôi thêm' };
+    const out = { ...p, quick: p.quick || '', both: p.both || '', Q, lv: 'Của tôi', lesson: 'Cặp tôi thêm' };
+    S.forEach(([w, m, e, c], k) => { out[m] = p[m] || mean(p[w]); out[c] = p[c] || ''; out[e] = E[k].slice(0, Math.max(3, (p[e] || []).length)); });
+    return out;
   },
-  state: p => (ST.wdraft || {})['cf:' + p.key] || { a: {} },
+  state: p => { const s = (ST.wdraft || {})['cf:' + p.key]; return s && !(p.nw && s.u < p.nw) ? s : { a: {} }; },
   put(p, a) { ST.wdraft = ST.wdraft || {}; ST.wdraft['cf:' + p.key] = { a, u: Date.now() }; save(); },
   score(p) { const a = CF.state(p).a; return { done: Object.keys(a).length, ok: Object.entries(a).filter(([q, v]) => p.Q[q] && p.Q[q][3] === v).length }; },
   // Bấm đáp án: chọn; bấm lại đúng đáp án đã chọn: bỏ chọn
@@ -193,9 +212,9 @@ const CF = {
   reset() { CF.put(CF.cur, {}); CF.paint(); },
   quiz(p) {
     const a = CF.state(p).a, s = CF.score(p);
-    return p.Q.map((q, n) => { const [t, x, y, right, why] = q, v = a[n], done = v !== undefined;
-      return `<div class="cfq"><div class="ko"><b>${n + 1}.</b> ${esc(t).replace('___', done ? `<u>${esc([x, y][right])}</u>` : '_____')}</div>
-        <div class="cfo">${[x, y].map((o, k) => `<button class="ko ${done && k === right ? 'ok' : done && k === v ? 'bad' : ''}" onclick="CF.pick(${n},${k})">${esc(o)}</button>`).join('')}</div>
+    return p.Q.map((q, n) => { const [t, x, y, right, why, more = []] = q, opt = [x, y, ...more], v = a[n], done = v !== undefined;
+      return `<div class="cfq"><div class="ko"><b>${n + 1}.</b> ${esc(t).replace('___', done ? `<u>${esc(opt[right])}</u>` : '_____')}</div>
+        <div class="cfo">${opt.map((o, k) => `<button class="ko ${done && k === right ? 'ok' : done && k === v ? 'bad' : ''}" onclick="CF.pick(${n},${k})">${esc(o)}</button>`).join('')}</div>
         ${done ? `<div class="small muted">${v === right ? 'Đúng. ' : 'Chưa đúng. '}${esc(why)}</div>` : ''}</div>`; }).join('')
       + (s.done ? `<div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><b>${s.ok}/${p.Q.length} câu đúng</b><button class="btn sm ghost" onclick="CF.reset()">↺ Làm lại</button></div>` : '');
   },
@@ -204,48 +223,162 @@ const CF = {
   cards() {
     const q = fold(CF.q.trim()), all = CF.list(); let lv = '', lesson = '', html = '';
     all.forEach((p, k) => {
-      if (q && !fold([p.x, p.y, p.a, p.b].join(' ')).includes(q) && ![p.x, p.y].some(w => w.includes(CF.q.trim()))) return;
+      if (q && !fold(CF.slots(p).map(([w, m]) => p[w] + ' ' + p[m]).join(' ')).includes(q) && !CF.words(p).some(w => w.includes(CF.q.trim()))) return;
       if (p.lv !== lv) { lv = p.lv; html += `${lesson ? '</div>' : ''}<h2 class="cflv">${esc(lv)}</h2>`; lesson = ''; }
       if (p.lesson !== lesson) { html += `${lesson ? '</div>' : ''}<h3 class="cfls">${esc(p.lesson)}</h3><div class="cflist">`; lesson = p.lesson; }
       const s = CF.score(p);
-      html += `<button class="card cfcard" onclick="go('pairs/${k}')"><b class="ko">${esc(p.x)}</b><b class="ko">${esc(p.y)}</b><span class="small muted">${p.Q.length && s.done === p.Q.length ? `✓ ${s.ok}/${p.Q.length}` : s.done ? `đang làm ${s.done}/${p.Q.length}` : ''}</span></button>`;
+      html += `<button class="card cfcard" onclick="go('pairs/${k}')">${CF.words(p).map(w => `<b class="ko">${esc(w)}</b>`).join('')}<span class="small muted">${p.Q.length && s.done === p.Q.length ? `✓ ${s.ok}/${p.Q.length}` : s.done ? `đang làm ${s.done}/${p.Q.length}` : ''}</span></button>`;
     });
     return html ? html + '</div>' : `<p class="muted">Chưa có cặp này. Bấm “＋ Thêm cặp” để thêm nhé.</p>`;
   },
   search(v) { CF.q = v; $('#cfbox').innerHTML = CF.cards(); },
   // Một dòng ví dụ, một câu bài tập trong khung sửa
   exRow: ([ko, vi] = []) => `<div class="cfr cfr-ex"><input class="cfin ko" placeholder="Câu tiếng Hàn" value="${esc(ko || '')}"><button class="cfx" onclick="this.parentNode.remove()" aria-label="Xoá dòng này">×</button><input class="cfin" placeholder="Nghĩa tiếng Việt" value="${esc(vi || '')}"></div>`,
-  qRow: ([t, x, y, right, why] = []) => { const n = 'cfq' + (CF.qn = (CF.qn || 0) + 1);
+  qRow: ([t, x, y, right, why, more] = []) => { const n = 'cfq' + (CF.qn = (CF.qn || 0) + 1);
     return `<div class="cfr cfr-q"><input class="cfin ko" placeholder="Câu có chỗ trống ___" value="${esc(t || '')}"><button class="cfx" onclick="this.parentNode.remove()" aria-label="Xoá câu này">×</button>
-      <div class="cf2">${[x, y].map((o, i) => `<label class="cfan"><input type="radio" name="${n}" ${(right || 0) === i ? 'checked' : ''}><input class="cfin ko" placeholder="Đáp án ${i + 1}" value="${esc(o || '')}"></label>`).join('')}</div>
+      <div class="cf2">${(t === undefined ? CF.words(CF.draft).map(() => '') : [x, y, ...(more || [])]).map((o, i) => `<label class="cfan"><input type="radio" name="${n}" ${(right || 0) === i ? 'checked' : ''}><input class="cfin ko" placeholder="Đáp án ${i + 1}" value="${esc(o || '')}"></label>`).join('')}</div>
       <input class="cfin" placeholder="Giải thích" value="${esc(why || '')}"></div>`; },
   addRow(b, f) { b.previousElementSibling.insertAdjacentHTML('beforeend', CF[f]()); const l = b.previousElementSibling.lastElementChild; l.querySelector('input').focus(); },
   // Dán cả đoạn: "từ 1: nghĩa", "từ 2: nghĩa", "Phân biệt nhanh…", "Có thể dùng thay thế không…", ví dụ của từng từ
   add() {
     CF.editing = null;
     Modal.open(`<h3>Thêm cặp từ</h3>
-      <textarea id="cf_t" class="cfin cft" rows="15" oninput="CF.check()" placeholder="맞다: nghĩa + cách dùng\n옳다: nghĩa + cách dùng\n\nPhân biệt nhanh 2 từ này:\n…\n\nCó thể dùng thay thế không:\n…\n\nVí dụ 맞다:\n1. Câu tiếng Hàn. Giải thích tiếng Việt\n2. …\n3. …\n\nVí dụ 옳다:\n1. …\n2. …\n3. …"></textarea>
+      <textarea id="cf_t" class="cfin cft" rows="15" oninput="CF.check()" placeholder="맞다: nghĩa + cách dùng\n옳다: nghĩa + cách dùng\n\nPhân biệt nhanh 2 từ này:\n…\n\nCó thể dùng thay thế không:\n…\n\nVí dụ 맞다:\n1. Câu tiếng Hàn. Giải thích tiếng Việt\n2. …\n3. …\n\nVí dụ 옳다:\n1. …\n2. …\n3. …\n\nCách kết hợp thường gặp:\n답이 맞다 – đáp án đúng\n\n(Cặp tiếp theo dán ngay bên dưới)"></textarea>
       <div id="cf_ok" class="small muted cfok"></div>
       <button class="btn primary" style="width:100%;margin-top:10px" onclick="CF.save()">Lưu và tạo bài tập</button>
       <label class="btn ghost" style="display:block;text-align:center;margin-top:8px">Nhập file .txt<input type="file" accept=".txt,text/plain" hidden onchange="CF.file(this)"></label>`);
     $('#cf_t').focus();
   },
+  // Dán riêng một phần cho cặp đã thêm thì các phần khác giữ như cũ
+  join(p) {
+    // đã có cặp này nhưng ghi ngược thứ tự (쌓다 · 쌓이다 / 쌓이다 · 쌓다) thì theo cặp đã có, không tạo thêm
+    const same = !CF.editing && CF.mine().find(o => o.key !== CF.kid(p) && [...CF.words(o)].sort().join('|') === [...CF.words(p)].sort().join('|'));
+    if (same) { const t = { ...p }; CF.slots(same).forEach(([w, ...f], i) => { const from = CF.slots(p).find(([n]) => p[n] === same[w]); [w, ...f].forEach((k, n) => { t[k] = p[from[n]]; }); }); p = t; }
+    const d = (ST.wdraft || {})['cfu:' + CF.kid(p)]; if (CF.editing || !d || d.del) return p;
+    const old = JSON.parse(d.j), out = { ...old }, auto = JSON.stringify(old.Q || []) === JSON.stringify(CF.fill({ ...old, Q: [] }).Q);
+    Object.keys(p).forEach(k => { if (p[k].length) out[k] = p[k]; });
+    if (!p.Q.length && (auto || CF.slots(p).some(([, , e]) => p[e].length))) out.Q = [];
+    return out;
+  },
+  status(p) {
+    const S = CF.slots(p), n = S.reduce((n, [, , , c]) => n + CF.coList(p[c]).length, 0), lack = CF.lack(p), self = [...S.map(([w, m]) => !p[m] && !CF.gloss(p[w]) && 'nghĩa ' + esc(p[w])), !p.quick && 'phân biệt nhanh', !p.both && 'thay thế'].filter(Boolean);
+    const has = [S.every(([, m]) => p[m]) && `nghĩa ${S.length} từ`, p.quick && 'phân biệt nhanh', p.both && 'thay thế', ...S.map(([w, , e]) => p[e].length && `${p[e].length} ví dụ ${esc(p[w])}`), n && `${n} cách kết hợp`].filter(Boolean);
+    return has.join(', ') + (lack.length && (!CF.editing || CF.editing.own) ? `<br>Web sẽ tự thêm nếu tìm được: ${lack.join(', ')}` : '') + (self.length ? `<br><i>Bạn viết thêm: ${self.join(', ')}</i>` : '');
+  },
+  // Phần còn thiếu mà web tự tìm được
+  lack: p => { const S = CF.slots(p); return [S.some(([w, m]) => !p[m] && CF.gloss(p[w])) && 'nghĩa', S.some(([, , e]) => (p[e] || []).length < 3) && 'ví dụ', S.some(([, , , c]) => !p[c]) && 'cách kết hợp'].filter(Boolean); },
+  // Câu có sẵn trong web: ngữ pháp, luyện dịch (có nghĩa); bài đọc (chưa có nghĩa từng câu)
+  pool() {
+    const out = PAIRS.flatMap(q => q.A.concat(q.B)).concat(allWords().flatMap(w => w.ex.map(e => [e.ko, e.vi])));
+    Object.values(GRAM_LIB_TXT).forEach(t => t.split('\n').forEach(l => { const f = l.split('|').slice(5); for (let i = 0; i + 1 < f.length; i += 2) out.push([f[i].replace(/[[\]]/g, ''), f[i + 1]]); }));
+    trSets('vk').forEach(t => (t.items || []).forEach(i => out.push([i.ko, i.vi])));
+    const read = READ_LIB.concat(Object.values(ST.readings || {}).filter(r => !r.del)).flatMap(r => String(r.text || '').split(/\n|(?<=[.?!])\s+/)).map(t => [t.replace(/^[^:：]{1,8}[:：]\s*/, '').trim(), '']);
+    return out.concat(read).filter(([k]) => k && /[가-힣]/.test(k) && k.length <= 60 && !k.includes('/'));
+  },
+  // Nghĩa của từ: bộ từ của người học, cặp có sẵn, từ mới trong bài đọc. Không lấy Google vì dịch từ đơn hay sai (끌다 → "vẽ tranh")
+  gloss(w) {
+    const mine = allWords().find(o => o.word === w && o.vi), q = PAIRS.find(q => q.x === w && q.a || q.y === w && q.b); if (mine) return mine.vi; if (q) return q.x === w ? q.a : q.b;
+    for (const t of READ_LIB.concat(Object.values(ST.readings || {}).filter(r => !r.del))) { const n = Array.isArray(t.nw) && t.nw.find(n => (n.w || n[0]) === w); if (n) return n.vi || n[1] || ''; }
+    return '';
+  },
+  // Tìm nghĩa, ví dụ, cách kết hợp của một từ; chỗ nào dữ liệu chưa có nghĩa tiếng Việt thì dịch bằng Google
+  async look(w, need, own, pool) {
+    const out = {}, vi = async t => { try { const v = (await translate(t, 'vi', 'ko')).replace(/[.。]$/, ''); return v && v + ' · Google dịch'; } catch (e) { return ''; } };
+    if (need.mean) out.mean = CF.gloss(w);
+    const hits = pool.filter(([k]) => CF.find(k, w, true));
+    if (need.ex) {
+      const seen = new Set(own.map(e => e[0])), pick = hits.filter(([k]) => /[.?!]$/.test(k) && !seen.has(k) && seen.add(k)).sort((a, b) => !a[1] - !b[1] || a[0].length - b[0].length).slice(0, need.ex);
+      out.ex = await Promise.all(pick.map(async ([k, v]) => [k, v || await vi(k)]));
+    }
+    if (need.co) {
+      const list = [], seen = new Set(), add = (k, v) => { if (list.length < 5 && k !== w && !seen.has(k)) { seen.add(k); list.push([k, v]); } };
+      PAIRS.forEach(q => CF.coList(q.x === w ? q.ca : q.y === w ? q.cb : '').forEach(c => add(...c)));
+      allWords().filter(o => o.compounds).forEach(o => CF.coList(o.compounds).forEach(([k, v]) => { if (k.includes(' ') && CF.find(k, w, true)) add(k, v); }));
+      const known = KoLemma.known(), text = hits.map(h => h[0]).join('\n'), noun = (n, p) => !/^(저|나|너|우리|그|누구|이것|그것|저것|뭐|무엇|것|거|수)$/.test(n) && (known.has(n) || text.split(n + p + ' ').length > 2);
+      for (const [k] of [...own, ...hits]) {
+        const f = CF.find(k, w, true); if (!f) continue;
+        if (w.endsWith('다')) { const m = k.slice(0, f.i).match(/([가-힣]+)(을|를|이|가|에|에서)\s+$/); if (m && noun(m[1], m[2])) add(`${m[1]}${m[2]} ${w}`, ''); }
+        else { const m = k.slice(f.i + f.len).match(/^(을|를|이|가|에)\s+([가-힣]+)/), v = m && KoLemma.lemma(m[2]); if (v && v.endsWith('다') && known.has(v)) add(`${w}${m[1]} ${v}`, ''); }
+      }
+      out.co = (await Promise.all(list.map(async ([k, v]) => { const m = v || await vi(k); return CF.coItem(m ? k + ' | ' + m.replace(/[|]/g, '') : k); }))).filter(Boolean).join('; ');
+    }
+    return out;
+  },
+  // Tự thêm phần còn thiếu của cặp đã lưu, không đụng phần đã có
+  async enrich(key, only) {
+    const get = () => { const d = (ST.wdraft || {})['cfu:' + key]; return d && d.j && !d.del ? JSON.parse(d.j) : null; }, p = get(); if (!p) return;
+    const want = CF.lack(p).filter(k => !only || only.includes(k)); if (!want.length && p.quick && p.both) return;
+    const pool = CF.pool(), co = want.includes('cách kết hợp'), side = (w, m, ex, c) => CF.look(w, { mean: want.includes('nghĩa') && !m, ex: want.includes('ví dụ') ? Math.max(0, 3 - ex.length) : 0, co: co && !c }, ex, pool);
+    const S = CF.slots(p), got = await Promise.all(S.map(([w, m, e, c]) => side(p[w], p[m], p[e], p[c])));
+    const q = get(); if (!q) return; const done = [], before = JSON.stringify(q);
+    const auto = JSON.stringify(q.Q) === JSON.stringify(CF.fill({ ...q, Q: [] }).Q);
+    const set = (k, v, name) => { if (v && !q[k]) { q[k] = v; if (!done.includes(name)) done.push(name); } };
+    S.forEach(([, m, e, c], k) => {
+      set(m, got[k].mean, 'nghĩa'); set(c, got[k].co, 'cách kết hợp');
+      (got[k].ex || []).forEach(o => { if (q[e].length < 3 && !q[e].some(t => t[0] === o[0])) { q[e].push(o); if (!done.includes('ví dụ')) done.push('ví dụ'); } });
+    });
+    const twin = !q.z && PAIRS.find(o => o.x === q.x && o.y === q.y || o.x === q.y && o.y === q.x);
+    if (twin) { set('quick', twin.quick, 'phân biệt nhanh'); set('both', twin.both, 'thay thế'); }
+    if (JSON.stringify(q) === before) return;
+    if (auto || !q.Q.length) q.Q = [];
+    CF.keep(q); save(); toast('Web đã tự thêm: ' + done.join(', '));
+    if (CF.cur && CF.cur.key === key && $('#cfquiz') && !$('#cf_t') && !$('#cf_x')) CF.open(key);
+  },
   check() {
-    const ps = CF.pastes($('#cf_t').value), n = (l, w) => `${l.length} ví dụ ${esc(w)}`;
-    $('#cf_ok').innerHTML = ps.map(p => `<b class="ko">${esc(p.x)} · ${esc(p.y)}</b>: ${[p.a && p.b ? 'nghĩa 2 từ' : '<i>thiếu nghĩa</i>', p.quick ? 'phân biệt nhanh' : '<i>thiếu phân biệt nhanh</i>', p.both ? 'thay thế' : '<i>thiếu phần thay thế</i>', p.A.length ? n(p.A, p.x) : `<i>chưa có ví dụ ${esc(p.x)}</i>`, p.B.length ? n(p.B, p.y) : `<i>chưa có ví dụ ${esc(p.y)}</i>`].join(', ')}`).join('<br>');
+    const ps = CF.pastes($('#cf_t').value).map(CF.join);
+    $('#cf_ok').innerHTML = (ps.length > 1 ? `<b>${ps.length} ${ps.some(p => p.z) ? 'nhóm từ' : 'cặp'}</b><br>` : '') + ps.map(p => `<b class="ko">${esc(CF.words(p).join(' · '))}</b>: ${CF.status(p)}`).join('<br>');
   },
   // Lưu kèm bài tập đã tạo để câu hỏi không đổi về sau
-  keep(p) { CF.store(p.Q && p.Q.length ? p : { ...p, Q: CF.fill(p).Q }); },
+  keep(p) {
+    const k = CF.kid(p), d = (ST.wdraft || {})['cfu:' + k], Q = p.Q && p.Q.length ? p.Q : CF.fill(p).Q;
+    // câu hỏi đổi thì bài đã làm không còn khớp câu
+    if (d && !d.del && JSON.stringify(JSON.parse(d.j).Q) !== JSON.stringify(Q)) CF.put({ key: k }, {});
+    CF.store({ ...p, Q });
+  },
   save() {
-    const ps = CF.pastes($('#cf_t').value);
+    const ps = CF.pastes($('#cf_t').value).map(CF.join);
     if (!ps.length) return toast('Chưa thấy 2 từ. Hai dòng đầu ghi dạng “맞다: nghĩa”');
-    ps.forEach(CF.keep); save(); Modal.close(); if (ps.length > 1) toast(`Đã thêm ${ps.length} cặp`); CF.open(ps[0].x + '|' + ps[0].y);
+    ps.forEach(CF.keep); save(); Modal.close(); if (ps.length > 1) toast(`Đã thêm ${ps.length} cặp`); CF.open(CF.kid(ps[0]));
+    ps.reduce((q, p) => q.then(() => CF.enrich(CF.kid(p))), Promise.resolve());
+  },
+  // Một dòng chỉ có tên các từ: "끌다 · 꺼내다", "회식 vs 모임 vs 송년회", "시간을 끌다 / 시간을 보내다"
+  names(l) {
+    const t = l.replace(/\s*[:：]$/, '').split(/\s*(?:[·\/,|~+–-]|vs\.?|\svà\s)\s*/i), w = t.length > 1 ? t : l.split(/\s+/);
+    return (t.length > 1 ? w.length <= 4 : w.length === 2) && w.every(x => /^[가-힣][가-힣\s]*$/.test(x)) && new Set(w).size === w.length ? w : null;
+  },
+  CO: /^(?:(?:một số|các|những|vài)\s+)?(?:(?:cách|cụm|từ|cụm từ)\s+(?:từ\s+)?(?:kết hợp|(?:hay|thường) (?:đi|gặp|dùng|kết hợp))|kết hợp (?:từ\s+)?(?:thường|hay))/i,
+  // Dán liền nhiều cặp: mỗi cặp bắt đầu từ hai dòng nghĩa ngay trên "Phân biệt nhanh"
+  split(text) {
+    const L = text.normalize('NFC').split(/\r?\n/), bare = L.map(l => l.replace(/\*\*|__|`/g, '').replace(/^[\s#>•●▪◦·*✅❌👉📌💡🔹🔸–—-]+/u, '').replace(/^(\d{1,3}[.)]|[①-⑩])\s*/, '').trim());
+    const full = bare.filter(Boolean);
+    if (full.length > 1 && full.every(CF.names)) return full;
+    const word = l => { const m = l.match(/^(?:từ\s*(?:thứ\s*)?(?:1|2|một|hai|nhất)\s*[:.)–-]\s*)?([가-힣][가-힣\s]*?)\s*(?:\([^)]*\)\s*)?(?:[:：=–—].*|\s-\s.*|-\s.*)?$/i); return m && m[1]; };
+    const at = new Set(), strict = l => /^(từ\s*[12]\s*[:.)–-]\s*)?[가-힣][가-힣\s]*(\([^)]*\)\s*)?[:：]\s*[^\s가-힣]/i.test(l || ''); let from = 0;
+    bare.forEach((l, i) => {
+      if (!/^phân biệt/i.test(l)) return;
+      const w = []; let k = i; while (--k >= from && w.length < 2) if (word(bare[k])) w.push(k);
+      // từ thứ ba, thứ tư: dòng "từ: nghĩa" đứng ngay trên
+      const many = +(l.match(/(\d) từ/) || [])[1] || 0;
+      for (k = w[w.length - 1] - 1; w.length > 1 && w.length < 4 && k >= from; k--) { if (!bare[k]) continue; if (strict(bare[k]) || w.length < many && word(bare[k])) w.push(k); else break; }
+      if (w.length > 1) at.add(w[w.length - 1]);
+      from = i + 1;
+    });
+    // cặp không có phần phân biệt: hai dòng "từ: nghĩa" liền nhau, đứng sau dòng trống
+    bare.forEach((l, i) => { if (strict(l) && strict(bare[i + 1]) && (!i || !bare[i - 1] || /^cặp\b/i.test(bare[i - 1]))) at.add(i); });
+    // "2. 치열하다 vs 심하다", ngay dưới là dòng nghĩa của một trong các từ đó
+    bare.forEach((l, i) => { const n = l && CF.names(l); if (!n) return; let k = i + 1; while (k < bare.length && !bare[k]) k++; if (n.includes(word(bare[k] || ''))) at.add(k); });
+    // dòng tên cặp nằm trên hai dòng nghĩa: "Cặp 2", "맞다 / 옳다"
+    const cut = [...new Set([...at].map(a => { let t = a - 1; while (t >= 0 && !bare[t]) t--; return t >= 0 && (/^cặp\b/i.test(bare[t]) || (CF.names(bare[t]) || []).includes(word(bare[a]))) ? t : a; }))].sort((a, b) => a - b);
+    return cut.length < 2 ? [text] : cut.map((a, n) => L.slice(n ? a : 0, cut[n + 1]).join('\n'));
   },
   // Nhiều cặp cách nhau bằng dòng ---; nếu --- chỉ để ngăn các phần của một cặp thì đọc chung
   pastes(text) {
-    const parts = text.split(/\n\s*[-=*_]{3,}\s*(?=\n)/).filter(t => t.trim()), many = parts.map(CF.paste);
-    if (many.length > 1 && many.every(Boolean)) return many;
-    return [CF.paste(text)].filter(Boolean);
+    // phần sau dòng --- chỉ là cặp mới khi mở đầu bằng từ hoặc tên cặp; mở đầu bằng tiêu đề khác thì vẫn thuộc cặp trên
+    const parts = []; text.split(/\n\s*[-=*_]{3,}\s*(?=\n)/).filter(t => t.trim()).forEach(t => {
+      const first = t.trim().split('\n')[0].replace(/^[\s#>*_•\d.)–—-]+/, '');
+      if (!parts.length || /^([가-힣]|(từ|cặp)\s*\d)/i.test(first.normalize('NFC'))) parts.push(t); else parts[parts.length - 1] += '\n' + t;
+    });
+    return parts.flatMap(CF.split).map(CF.paste).filter(Boolean);
   },
   // Tách câu Hàn và lời giải thích trên cùng một dòng
   cut(line) {
@@ -256,48 +389,91 @@ const CF = {
     m = line.match(/^([^A-Za-zÀ-ỹ]*[가-힣][^A-Za-zÀ-ỹ가-힣]*)(\s[A-Za-zÀ-ỹ].*)$/); if (m) return tidy(m[1], m[2]);
     return [line.trim(), ''];
   },
+  // Cách kết hợp lưu dạng "cụm (nghĩa); cụm (nghĩa)"; khi sửa thì mỗi cụm một dòng "cụm | nghĩa"
+  coList: t => String(t || '').split('; ').filter(Boolean).map(c => { const m = c.match(/^(.+?) \(([^()]*)\)$/); return m ? [m[1], m[2]] : [c, '']; }),
+  coText: t => CF.coList(t).map(([k, v]) => k + (v ? ' | ' + v : '')).join('\n'),
+  coItem(t) {
+    t = t.replace(/\*\*|__|`/g, '').replace(/^\s*(?:[•●▪◦·*]|[-–—](?=\s)|\d{1,2}[.)])\s*/, '').trim(); if (!t) return '';
+    const [ko, vi] = / \+ /.test(t) && !t.includes('|') ? [t, ''] : CF.cut(t); return vi ? `${ko} (${vi.replace(/\s*;\s*/g, ', ').replace(/\s*[(（]/g, ', ').replace(/[)）]/g, '')})` : t.replace(/\s*;\s*/g, ', ');
+  },
+  coRead: t => t.split('\n').map(CF.coItem).filter(Boolean).join('; '),
+  // Bảng mỗi từ một cột: ngăn bằng tab, dấu | hoặc viết liền "cụm – nghĩa cụm – nghĩa"
+  coCells(raw) {
+    const ko = c => /[가-힣]/.test(c);
+    if (raw.includes('\t')) return raw.split('\t');
+    const bar = raw.replace(/^\s*\||\|\s*$/g, '').split('|'); if (bar.length > 1 && bar.every(ko)) return bar;
+    const m = raw.match(/^\s*([가-힣][^–—-]*\s[–—-]\s[^가-힣]+?)\s+([가-힣][^–—-]*\s[–—-]\s.+)$/); return m ? [m[1], ...(CF.coCells(m[2]) || [m[2]])] : null;
+  },
   paste(text) {
     const p = { x: '', y: '', a: '', b: '', quick: '', both: '', ca: '', cb: '', A: [], B: [], Q: [] }; let at = '', cur = null;
     const more = (k, t) => { if (t) p[k] += (p[k] ? '\n' : '') + t; };
     // tiêu đề có nói rõ là của từ nào không; từ ngắn nằm trong từ dài (들다, 만들다) thì xét từ dài trước
-    const who = t => { const [l, m] = [p.x, p.y].sort((a, b) => b.length - a.length), h = w => w === p.x ? 'A' : 'B', L = t.includes(l), M = t.replaceAll(l, ' ').includes(m); return /(từ|thứ)\s*(1|một|nhất|đầu)(?!\d)/i.test(t) ? 'A' : /(từ|thứ)\s*(2|hai)(?!\d)/i.test(t) ? 'B' : L && !M ? h(l) : M && !L ? h(m) : ''; };
-    const side = t => who(t) || (p.A.length ? 'B' : 'A');
+    const who = t => {
+      const m = t.match(/(?:từ|thứ)\s*(?:(1|một|nhất|đầu)|(2|hai)|(3|ba)|(4|tư|bốn))(?!\d)/i), W = CF.words(p), k = m ? [1, 2, 3, 4].findIndex(i => m[i]) : -1; if (k >= 0 && k < W.length) return 'ABCD'[k];
+      const hit = W.map((w, i) => [w, i]).sort((a, b) => b[0].length - a[0].length).filter(([w]) => t.includes(w) && ((t = t.replaceAll(w, ' ')), true)); return hit.length === 1 ? 'ABCD'[hit[0][1]] : '';
+    };
+    const side = t => who(t) || (CF.slots(p).find(([, , e]) => !p[e].length) || CF.slots(p).at(-1))[2];
+    // từ có mặt trong câu; nhiều từ cùng khớp thì lấy từ dài nhất
+    const inside = ko => CF.slots(p).filter(([w]) => CF.find(ko, p[w])).sort((a, b) => p[b[0]].length - p[a[0]].length)[0];
     const put = (k, line) => { const [ko, vi] = CF.cut(line); cur = [ko, vi]; p[k].push(cur); };
     // có dòng tiêu đề rõ ràng thì chỉ theo tiêu đề, không đoán
-    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, EX = /^(\d+\s*)?(câu )?ví dụ|^예문/i, hb = HB.test(text); let named = false;
+    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, EX = /^(\d+\s*)?(câu )?ví dụ|^예문/i, hb = HB.test(text), CO = CF.CO; let named = false, co = false, order = null, named2 = [];
     const he = /^[\W\d_]*(câu )?ví dụ/im.test(text);
     for (const raw of text.normalize('NFC').replace(/^\uFEFF/, '').split(/\r?\n/)) {
       const line = raw.replace(/\*\*|__|`/g, '').replace(/^[\s#>•●▪◦·*✅❌👉📌💡🔹🔸–—-]+/u, '').replace(/^(\d{1,2}[.)]|[①-⑩]|[a-c][.)])\s*/i, '').trim();
       if (!line || /^[-=*_]+$/.test(line)) continue;
       const head = line.match(/^(?:từ\s*(?:thứ\s*)?(?:1|2|một|hai|nhất)\s*[:.)–-]\s*)?([가-힣][가-힣\s\/~]*?)\s*(?:\([^)]*\)\s*)?(?:[:：=–—]|\s-\s|-\s|$)\s*(.*)$/i);
+      const title = CO.test(line) && (/[:：]/.test(line) || line.length < 60 && !/[.!]$/.test(line));
       if (!p.x || !p.y) {
+        // chỉ dán riêng bảng kết hợp: lấy hai từ ở dòng đầu bảng
+        if (!p.x && title) { co = true; continue; }
+        if (!p.x && co) { const w = (CF.coCells(raw) || raw.trim().split(/\s+/)).map(t => t.trim()); if (w.length > 1 && w.length < 5 && w.every(t => /^[가-힣]+$/.test(t))) { w.forEach((t, i) => { const [n, m, e, c] = CF.SLOT[i]; Object.assign(p, { [m]: '', [e]: [], [c]: '', [n]: t }); }); at = 'co'; continue; } }
+        if (!p.x && CF.names(line)) named2 = CF.names(line);
         // "맞다 / 옳다", "맞다 vs 옳다" ở dòng tên cặp thì bỏ qua, chờ dòng nghĩa của từng từ
         if (head && !/[\/~]/.test(head[1])) { if (p.x && head[1] === p.x) more('a', head[2]); else { at = p.x ? 'b' : 'a'; p[p.x ? 'y' : 'x'] = head[1]; more(at, head[2]); } }
         else if (p.x) more('a', line);
         continue;
       }
+      // từ thứ ba, thứ tư: còn đang ở phần nghĩa mà gặp dòng "từ: nghĩa" mới
+      if (/^[bcd]$/.test(at) && head && CF.slots(p).length < 4 && !CF.words(p).includes(head[1]) && (named2.includes(head[1]) || /^[^:：]{2,}[:：]\s*(?![가-힣])/.test(line) && head[1].length > 1)) {
+        const [n, m, e, c] = CF.SLOT[CF.slots(p).length]; Object.assign(p, { [n]: head[1], [m]: '', [e]: [], [c]: '' }); at = m; more(at, head[2]); continue;
+      }
       if (!named) named = text.split('\n').some(t => { t = t.replace(/^[\s#>•*\d.)–—-]+/, ''); return EX.test(t) && who(t.split(/[:：]/)[0]); });
       // gạch đầu dòng ở phần phân biệt, thay thế thì giữ lại
       const txt = (/^\s*[-–—•●▪◦·*](?!\*)\s*/.test(raw) ? '- ' : '') + line;
-      if (/^(các )?cụm (từ )?(hay|thường)/i.test(line)) { at = side(line) === 'A' ? 'ca' : 'cb'; more(at, (line.match(/[:：]\s*(.*)$/) || [])[1]); continue; }
+      if (title) { const w = who(line.split(/[:：]/)[0]); at = w ? 'c' + w.toLowerCase() : 'co'; if (w) more(at, (line.match(/[:：]\s*(.*)$/) || [])[1]); continue; }
       if (/^phân biệt/i.test(line)) { at = 'quick'; more(at, (line.match(/[:：?]\s*(.*)$/) || [])[1]); continue; }
-      if (at !== 'both' && (hb ? HB.test(line) && (!/^[AB]$/.test(at) || /[:：?]\s*$|không( và.*)?$/i.test(line)) : !/^[AB]$/.test(at) && /^(có|khi nào|khả năng|dùng|không|thay)[^:：?.]{0,70}thay|^thay (thế|cho)/i.test(line))) {
+      if (at !== 'both' && (hb ? HB.test(line) && (!/^[A-D]$/.test(at) || /[:：?]\s*$|không( và.*)?$/i.test(line)) : !/^[A-D]$/.test(at) && /^(có|khi nào|khả năng|dùng|không|thay)[^:：?.]{0,70}thay|^thay (thế|cho)/i.test(line))) {
         at = 'both'; const m = line.match(/^[^:：?.]*[:：?]\s*(.*)$/), title = /^có (thể )?(dùng )?thay thế (cho nhau )?(được )?không( và)?( trong)?( trường hợp nào)?$/i.test(line);
         more(at, m ? m[1] : title ? '' : txt); continue;
       }
       // “Ví dụ dễ nhớ:” nằm trong phần phân biệt, thay thế thì là nội dung của phần đó
       if (EX.test(line) && /^(quick|both)$/.test(at) && named && !who(line.split(/[:：]/)[0])) { more(at, txt); continue; }
       if (EX.test(line)) { at = side(line); const m = line.match(/[:：]\s*(.*)$/); if (m && m[1]) put(at, m[1]); continue; }
-      if (head && !head[2] && (head[1] === p.x || head[1] === p.y)) { at = head[1] === p.x ? 'A' : 'B'; continue; }
+      if (/^c[abcdo]$/.test(at)) {
+        const bare = t => t.replace(/\([^)]*\)|[\s*_#:：|-]/g, ''), cells = CF.coCells(raw), W = CF.words(p).map(bare), w = bare(line);
+        if (W.includes(w)) { at = CF.SLOT[W.indexOf(w)][3]; continue; }
+        // dòng tên cột: cột nào là của từ nào
+        const col = (cells || line.split(/\s*[·\/,]\s*|\s+/)).map(bare).filter(Boolean);
+        if (col.length > 1 && col.every(t => W.includes(t))) { order = col.map(t => W.indexOf(t)); at = 'co'; continue; }
+        if (w === W.join('')) { at = 'co'; continue; }
+        if (cells) cells.forEach((c, i) => { const t = CF.coItem(c), k = order ? order[i] : i; if (/[가-힣]/.test(t)) more(CF.SLOT[Math.min(k === undefined ? 9 : k, W.length - 1)][3], t); });
+        else if (/[가-힣]/.test(line)) { const t = CF.coItem(raw), f = at === 'co' && inside(CF.cut(t)[0]); more(at !== 'co' ? at : f ? f[3] : (CF.slots(p).filter(([, , , c]) => p[c]).at(-1) || CF.SLOT[0])[3], t); }
+        continue;
+      }
+      if (head && !head[2] && CF.words(p).includes(head[1])) { at = 'ABCD'[CF.words(p).indexOf(head[1])]; continue; }
       const sent = /^["“'‘(]?[가-힣A-Z0-9][^À-ỹ]*[가-힣]/.test(line) && /[가-힣]/.test(line.slice(0, 12));
-      if (/^[AB]$/.test(at)) { if (sent) put(at, line); else if (cur) cur[1] += (cur[1] ? ' ' : '') + line; continue; }
+      if (/^[A-D]$/.test(at)) { if (sent) put(at, line); else if (cur) cur[1] += (cur[1] ? ' ' : '') + line; continue; }
       // câu ví dụ viết ngay sau, không có dòng tiêu đề
       const ko = CF.cut(line)[0];
-      if (!he && at !== 'a' && at !== 'b' && sent && /[요다까죠네][.?!…]+["”’')]*$/.test(ko) && ko.includes(' ')) { at = CF.find(ko, p.x) ? 'A' : CF.find(ko, p.y) ? 'B' : 'A'; put(at, line); p.loose = true; continue; }
+      if (!he && !/^[a-d]$/.test(at) && sent && /[요다까죠네][.?!…]+["”’')]*$/.test(ko) && ko.includes(' ')) { at = (inside(ko) || CF.SLOT[0])[2]; put(at, line); p.loose = true; continue; }
       more(at, /^(quick|both)$/.test(at) ? txt : line);
     }
+    if (p.loose && p.z) { const all = CF.slots(p).flatMap(([, , e]) => p[e].map(o => [o, (inside(o[0]) || [, , e])[2]])); CF.slots(p).forEach(([, , e]) => { p[e] = all.filter(o => o[1] === e).map(o => o[0]); }); delete p.loose; }
     if (p.loose) { const all = [...p.A, ...p.B]; p.A = all.filter((e, i) => CF.find(e[0], p.x) || !CF.find(e[0], p.y) && i < all.length / 2); p.B = all.filter(e => !p.A.includes(e)); delete p.loose; }
-    p.a = CF.lines(p.a); p.b = CF.lines(p.b); p.ca = p.ca.replace(/\n/g, '; '); p.cb = p.cb.replace(/\n/g, '; ');
+    CF.slots(p).forEach(([, m, , c]) => { p[m] = CF.lines(p[m]); p[c] = p[c].replace(/\n/g, '; '); });
+    // chỉ gõ hai từ trên một dòng: "끌다 · 꺼내다"
+    if (!p.y) { const w = CF.names(text.normalize('NFC').trim().replace(/^\d{1,3}[.)]\s*/, '')); if (w) { p.a = ''; w.forEach((t, i) => { const [n, m, e, c] = CF.SLOT[i]; Object.assign(p, { [n]: t, [m]: '', [e]: [], [c]: '' }); }); } }
     return p.x && p.y && p.x !== p.y ? p : null;
   },
   // Khung sửa có hai dạng: cả đoạn (như lúc thêm) và từng ô; đổi dạng thì giữ phần đang sửa
@@ -312,26 +488,28 @@ const CF = {
   swap(mode) { if (mode === CF.mode) return; const p = CF.read(); if (!p) return; CF.draft = p; CF.view(mode); },
   toText(p) {
     const mean = t => String(t || '').replace(/\n/, ' + '), ex = (w, l) => `Ví dụ ${w}:\n${l.map(([k, v], i) => `${i + 1}. ${k}${v ? ' | ' + v : ''}`).join('\n')}`;
-    return [`${p.x}: ${mean(CF.lines(p.a))}\n${p.y}: ${mean(CF.lines(p.b))}`, `Phân biệt nhanh 2 từ này:\n${p.quick || ''}`, `Có thể dùng thay thế không:\n${p.both || ''}`, ex(p.x, p.A || []), ex(p.y, p.B || []),
-      p.ca || p.cb ? `Cụm hay đi kèm từ 1: ${p.ca || ''}\nCụm hay đi kèm từ 2: ${p.cb || ''}` : ''].filter(Boolean).map(t => t.trim()).join('\n\n');
+    const S = CF.slots(p);
+    return [S.map(([w, m]) => `${p[w]}: ${mean(CF.lines(p[m]))}`).join('\n'), `Phân biệt nhanh ${S.length} từ này:\n${p.quick || ''}`, `Có thể dùng thay thế không:\n${p.both || ''}`, ...S.map(([w, , e]) => ex(p[w], p[e] || [])),
+      ...S.map(([w, , , c]) => p[c] ? `Cách kết hợp thường gặp ${p[w]}:\n${CF.coText(p[c])}` : '')].filter(Boolean).map(t => t.trim()).join('\n\n');
   },
   // "nghĩa + cách dùng" → hai dòng
   lines: t => { t = String(t || ''); return t.includes('\n') ? t : t.replace(/\s+\+\s+/, '\n').replace(/^([^\n(]*?)\s*[;,.]\s*(?=(cách )?dùng )/i, '$1\n'); },
   cells(raw) {
+    const S = CF.slots(raw), th = ['nhất', 'hai', 'ba', 'tư'];
     const inp = (id, ph, v) => `<input id="${id}" class="cfin" placeholder="${ph}" value="${esc(v || '')}">`;
     const rows = (id, title, f, list) => `<h4 class="cfh">${title}</h4><div id="${id}">${(list && list.length ? list : f === 'exRow' ? [[]] : []).map(CF[f]).join('')}</div><button class="btn sm ghost" onclick="CF.addRow(this,'${f}')">＋ Thêm ${f === 'exRow' ? 'ví dụ' : 'câu'}</button>`;
     return `
-      <div class="cf2">${inp('cf_x', 'Từ thứ nhất', raw.x)}${inp('cf_y', 'Từ thứ hai', raw.y)}</div>
-      <div class="cf2">${['a', 'b'].map(i => `<textarea id="cf_${i}" class="cfin" rows="2" placeholder="Nghĩa, cách dùng">${esc(CF.lines(raw[i]))}</textarea>`).join('')}</div>
-      ${rows('cf_A', 'Ví dụ từ thứ nhất', 'exRow', raw.A)}${rows('cf_B', 'Ví dụ từ thứ hai', 'exRow', raw.B)}
-      <h4 class="cfh">Cụm hay đi kèm (cách nhau bằng dấu ;)</h4><div class="cf2">${inp('cf_ca', 'Của từ thứ nhất', raw.ca)}${inp('cf_cb', 'Của từ thứ hai', raw.cb)}</div>
+      <div class="cf2">${S.map(([w], i) => inp('cf_' + w, 'Từ thứ ' + th[i], raw[w])).join('')}</div>
+      <div class="cf2">${S.map(([, i]) => `<textarea id="cf_${i}" class="cfin" rows="2" placeholder="Nghĩa, cách dùng">${esc(CF.lines(raw[i]))}</textarea>`).join('')}</div>
+      ${S.map(([, , e], i) => rows('cf_' + e, 'Ví dụ từ thứ ' + th[i], 'exRow', raw[e])).join('')}
+      <h4 class="cfh">Cách kết hợp thường gặp</h4><div class="cf2">${S.map(([, , , i]) => `<textarea id="cf_${i}" class="cfin" rows="5" placeholder="Mỗi dòng: cụm | nghĩa">${esc(CF.coText(raw[i]))}</textarea>`).join('')}</div>
       <h4 class="cfh">Phân biệt nhanh</h4><textarea id="cf_quick" class="cfin" rows="2" placeholder="Khác nhau ở đâu">${esc(raw.quick || '')}</textarea>
       <h4 class="cfh">Dùng được cả hai?</h4><textarea id="cf_both" class="cfin" rows="2" placeholder="Khi nào thay được cho nhau">${esc(raw.both || '')}</textarea>
       ${rows('cf_Q', 'Bài tập chọn từ đúng', 'qRow', raw.Q)}`;
   },
   store(p) {
     ST.wdraft = ST.wdraft || {};
-    const k = 'cfu:' + p.x + '|' + p.y, old = ST.wdraft[k];
+    const k = 'cfu:' + CF.kid(p), old = ST.wdraft[k];
     ST.wdraft[k] = { j: JSON.stringify(p), at: (old && !old.del && old.at) || Date.now(), u: Date.now() };
   },
   drop(key) { ST.wdraft['cfu:' + key] = { del: 1, u: Date.now() }; delete ST.wdraft['cf:' + key]; },
@@ -340,15 +518,18 @@ const CF = {
     if (CF.mode === 'text') { const p = CF.paste($('#cf_t').value); if (!p) return toast('Chưa thấy 2 từ. Hai dòng đầu ghi dạng “맞다: nghĩa + cách dùng”'), null; return { ...p, Q: CF.draft.Q || [] }; }
     const v = id => $('#' + id).value.trim(), rows = id => [...$('#' + id).children].map(d => [...d.querySelectorAll('.cfin')].map(i => i.value.trim()).concat([...d.querySelectorAll('[type=radio]')].findIndex(r => r.checked)));
     const ex = id => rows(id).filter(e => e[0]).map(e => [e[0], e[1]]);
-    if (!v('cf_x') || !v('cf_y')) return toast('Bạn nhập đủ 2 từ nhé'), null;
-    const qs = rows('cf_Q').filter(q => q.slice(0, 4).some(Boolean)), bad = qs.findIndex(q => !q[0].includes('___') || !q[1] || !q[2]);
-    if (bad >= 0) return toast(`Bài tập câu ${bad + 1}: câu cần có ___ và đủ 2 đáp án`), null;
-    return { x: v('cf_x'), y: v('cf_y'), a: v('cf_a'), b: v('cf_b'), quick: v('cf_quick'), both: v('cf_both'), ca: v('cf_ca'), cb: v('cf_cb'), A: ex('cf_A'), B: ex('cf_B'), Q: qs.map(q => [q[0], q[1], q[2], q[4], q[3]]) };
+    const S = CF.slots(CF.draft); if (S.some(([w]) => !v('cf_' + w))) return toast('Bạn nhập đủ các từ nhé'), null;
+    // mỗi dòng: câu, các đáp án, giải thích, số thứ tự đáp án đúng
+    const qs = rows('cf_Q').filter(q => q.slice(0, -1).some(Boolean)), bad = qs.findIndex(q => !q[0].includes('___') || q.slice(1, -2).some(o => !o));
+    if (bad >= 0) return toast(`Bài tập câu ${bad + 1}: câu cần có ___ và đủ các đáp án`), null;
+    const p = { quick: v('cf_quick'), both: v('cf_both'), Q: qs.map(q => { const o = q.slice(1, -2); return [q[0], o[0], o[1], q.at(-1), q.at(-2), ...(o.length > 2 ? [o.slice(2)] : [])]; }) };
+    S.forEach(([w, m, e, c]) => Object.assign(p, { [w]: v('cf_' + w), [m]: v('cf_' + m), [e]: ex('cf_' + e), [c]: CF.coRead(v('cf_' + c)) }));
+    return p;
   },
   submit() {
     const p = CF.read(), old = CF.editing, raw = CF.raw; if (!p) return;
     const same = (m, n) => JSON.stringify(m) === JSON.stringify(n);
-    let key = p.x + '|' + p.y;
+    let key = CF.kid(p);
     if (!old.own) { key = old.key; ST.wdraft = ST.wdraft || {}; ST.wdraft['cfe:' + key] = { j: JSON.stringify(p), u: Date.now() }; }
     else {
       // bài tập do web tạo thì tạo lại theo nội dung mới; bài đã tự sửa thì giữ
@@ -358,6 +539,8 @@ const CF = {
     // đổi bài tập thì bài đã làm không còn khớp câu
     if (old.key === key && !same(old.Q, CF.list().find(o => o.key === key).Q)) CF.put(old, {});
     save(); Modal.close(); CF.open(key);
+    // phần vừa cố ý xoá thì để trống; phần vốn chưa có thì web tự thêm
+    if (old.own) CF.enrich(key, CF.lack({ A: [], B: [], ...raw }));
   },
   revert() {
     const k = CF.cur.key; if (!confirm('Bỏ phần đã sửa, về lại nội dung gốc của cặp này?')) return;
@@ -365,7 +548,7 @@ const CF = {
   },
   open(key) { const k = CF.list().findIndex(p => p.key === key); if (location.hash.replace(/^#\/?/, '') === 'pairs/' + k) Pairs(k); else go('pairs/' + k); },
   remove() {
-    if (!confirm('Xoá cặp ' + CF.cur.x + ' · ' + CF.cur.y + '?')) return;
+    if (!confirm('Xoá cặp ' + CF.words(CF.cur).join(' · ') + '?')) return;
     CF.drop(CF.cur.key); save(); go('pairs');
   },
   // File txt: "# từ1|từ2" rồi các dòng a, b, both, A, B, ca, cb, Q; hoặc đơn giản mỗi dòng "từ1|từ2"
@@ -391,6 +574,7 @@ const CF = {
     const t = await f.text(), old = CF.parse(t), ps = old.some(p => p.a || p.A.length || p.Q.length) || !CF.pastes(t).length ? old : CF.pastes(t);
     if (!ps.length) return toast('File chưa có cặp nào đúng mẫu');
     ps.forEach(CF.keep); save(); Modal.close(); toast(`Đã thêm ${ps.length} cặp`); Pairs();
+    ps.reduce((q, p) => q.then(() => CF.enrich(CF.kid(p))), Promise.resolve());
   }
 };
 function Pairs(id) {
@@ -399,17 +583,18 @@ function Pairs(id) {
     app().innerHTML = `${topBar('Phân biệt từ')}<div class="cfbar"><input class="cfin" type="search" placeholder="Tìm từ, nghĩa" value="${esc(CF.q)}" oninput="CF.search(this.value)"><button class="btn primary" onclick="CF.add()">＋ Thêm cặp</button></div><div id="cfbox">${CF.cards()}</div>`;
     return;
   }
-  CF.cur = p;
+  CF.cur = p; const S = CF.slots(p);
   const say = t => `<button class="say" data-t="${esc(t)}" onclick="TTS.speak(this.dataset.t)"></button>`;
-  const col = (w, line, ex, coll) => `<div class="card cfcol"><div class="row" style="gap:8px;align-items:center"><h2 class="ko">${esc(w)}</h2>${say(w)}</div>
-    ${line ? CF.lines(line).split('\n').map((t, i) => `<p class="${i ? 'cfuse' : ''}">${esc(t)}</p>`).join('') : ''}${ex.map(([k, v]) => `<div class="cfex"><div class="ko">${esc(k)} ${say(k)}</div><div class="small muted">${esc(v)}</div></div>`).join('')}
-    ${coll ? `<div class="small cfco">${coll.split('; ').map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}</div>`;
-  app().innerHTML = `${topBar(`<span class="ko">${esc(p.x)} · ${esc(p.y)}</span>`, 'pairs', `<span class="muted small">${i + 1}/${all.length}</span><button class="btn sm" onclick="CF.form(${i})">Sửa</button>`)}
+  const co = (w, t) => t ? `<div><b class="ko">${esc(w)}</b>${CF.coList(t).map(([k, v]) => `<div class="cfex"><div class="ko">${esc(k)} ${say(k)}</div>${v ? `<div class="small muted">${esc(v)}</div>` : ''}</div>`).join('')}</div>` : '';
+  const col = (w, line, ex) => `<div class="card cfcol"><div class="row" style="gap:8px;align-items:center"><h2 class="ko">${esc(w)}</h2>${say(w)}</div>
+    ${line ? CF.lines(line).split('\n').map((t, i) => `<p class="${i ? 'cfuse' : ''}">${esc(t)}</p>`).join('') : ''}${ex.map(([k, v]) => `<div class="cfex"><div class="ko">${esc(k)} ${say(k)}</div><div class="small muted">${esc(v)}</div></div>`).join('')}</div>`;
+  app().innerHTML = `${topBar(`<span class="ko">${esc(CF.words(p).join(' · '))}</span>`, 'pairs', `<span class="muted small">${i + 1}/${all.length}</span><button class="btn sm" onclick="CF.form(${i})">Sửa</button>`)}
     <div class="small muted" style="margin:0 2px 8px">${esc(p.lv)} · ${esc(p.lesson)}</div>
-    <div class="cfcols">${col(p.x, p.a, p.A, p.ca)}${col(p.y, p.b, p.B, p.cb)}</div>
+    <div class="cfcols n${S.length}">${S.map(([w, m, e]) => col(p[w], p[m], p[e])).join('')}</div>
     ${p.quick ? `<div class="card cfboth"><b>Phân biệt nhanh</b><p>${esc(p.quick)}</p></div>` : ''}
-    ${p.both ? `<div class="card cfboth"><b>Dùng được cả hai?</b><p>${esc(p.both)}</p></div>` : ''}
-    <div class="card"><h3>Chọn từ đúng</h3><div id="cfquiz">${p.Q.length ? CF.quiz(p) : `<p class="muted">Chưa đủ câu ví dụ cho ${esc([!p.A.length && p.x, !p.B.length && p.y].filter(Boolean).join(' và '))}. Bấm “Sửa” để thêm, web sẽ tự tạo bài tập.</p>`}</div></div>
+    ${p.both ? `<div class="card cfboth"><b>${p.z ? 'Thay thế cho nhau được không?' : 'Dùng được cả hai?'}</b><p>${esc(p.both)}</p></div>` : ''}
+    ${S.some(([, , , c]) => p[c]) ? `<div class="card cfboth"><b>Cách kết hợp thường gặp</b><div class="cfco n${S.length}">${S.map(([w, , , c]) => co(p[w], p[c])).join('')}</div></div>` : ''}
+    <div class="card"><h3>Chọn từ đúng</h3><div id="cfquiz">${p.Q.length ? CF.quiz(p) : `<p class="muted">Chưa đủ câu ví dụ cho ${esc(S.filter(([, , e]) => !p[e].length).map(([w]) => p[w]).join(' và '))}. Bấm “Sửa” để thêm, web sẽ tự tạo bài tập.</p>`}</div></div>
     ${p.own || p.edited ? `<div class="row" style="margin-top:12px"><button class="btn ghost grow" onclick="CF.${p.own ? 'remove()">Xoá cặp này' : 'revert()">Về nội dung gốc'}</button></div>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" ${i ? '' : 'disabled'} onclick="go('pairs/${i - 1}')">‹ Cặp trước</button><button class="btn ghost" ${i < all.length - 1 ? '' : 'disabled'} onclick="go('pairs/${i + 1}')">Cặp sau ›</button></div>`;
 }
