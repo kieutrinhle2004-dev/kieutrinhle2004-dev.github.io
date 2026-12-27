@@ -237,7 +237,8 @@ function fuzz(ivl) { if (ivl < 3) return ivl; const f = Math.max(1, Math.round(i
 // Từ cũ đã bấm Lại ở buổi trước: hôm nay ôn lại theo các bước như từ mới (vẫn tính là từ cũ)
 function relearnToday(s, now = Date.now()) {
   if (s.state !== 'review') return false;
-  if (s.hard) return s.hard === 1 && s.hardDay < dayStart(now);
+  // chỉ tính lần bấm Lại khi nó đã là từ cũ: bấm Lại trong ngày đầu học từ mới thì hôm sau vẫn giãn lịch theo ngày
+  if (s.hard) return s.hard === 1 && s.hardDay < dayStart(now) && dayStart(s.first || 0) < s.hardDay;
   return !s.v && !!s.lapses && s.ivl <= 1 && s.last < dayStart(now);   // !v: chấm bằng bản cũ, chưa ghi nút đã bấm → đoán theo số lần quên
 }
 
