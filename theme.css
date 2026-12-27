@@ -269,13 +269,15 @@ html.th :is(.zk,.zn,.bk-card,.game){transition:transform .15s}
 @media(hover:hover){html.th :is(.zk,.zn,.bk-card,.game:not([disabled])):hover{transform:translateY(-3px)}}
 html.lang-zh .zc{display:block}html.lang-zh .zc i{font-style:normal;white-space:pre-wrap}
 html.lang-zh.dk .bk-card{box-shadow:6px 8px 0 #0004,0 14px 30px #0005}
-/* Đọc, Cố cung: bìa gấm sơn son, khung vàng, biển tên chữ vàng */
-html.th-cung.lang-zh .zb{padding:22px 20px 18px;border-radius:10px;background:var(--cv);outline:2px solid #d9ad52;outline-offset:-9px;box-shadow:0 5px 0 #5a18121f,0 14px 28px rgba(90,24,18,.2)}
-html.th-cung .zb.c0{--cv:#9c2f26!important}html.th-cung .zb.c1{--cv:#2f4a66!important}html.th-cung .zb.c2{--cv:#2f5d53!important}html.th-cung .zb.c3{--cv:#8a5b22!important}html.th-cung .zb.c4{--cv:#633450!important}
+/* Đọc, Cố cung: bìa gấm màu nhạt, khung vàng mảnh, biển tên giấy ngà */
+html.th-cung.lang-zh .zb{padding:22px 20px 18px;border-radius:10px;background:var(--cv);outline:1px solid #c4a368;outline-offset:-9px;box-shadow:0 10px 22px rgba(90,50,30,.12)}
+html.th-cung .zb.c0{--cv:#ecd3ca!important}html.th-cung .zb.c1{--cv:#d2dce3!important}html.th-cung .zb.c2{--cv:#d5dfd2!important}html.th-cung .zb.c3{--cv:#eee0c4!important}html.th-cung .zb.c4{--cv:#e2d5dd!important}
 html.th-cung .zb .bk-stitch{display:none}
 html.th-cung .zb .bk-art{border:0;border-radius:0;clip-path:polygon(14% 0,86% 0,86% 6%,94% 6%,94% 13%,100% 13%,100% 87%,94% 87%,94% 94%,86% 94%,86% 100%,14% 100%,14% 94%,6% 94%,6% 87%,0 87%,0 13%,6% 13%,6% 6%,14% 6%)}
-html.th-cung .zb .bk-label{background:#0000002e;border:1px solid #d9ad52;outline:0;margin:0;border-radius:3px}
-html.th-cung .zb .bk-label b{color:#f8dfa4}
+html.th-cung .zb .bk-art svg{filter:saturate(.74) brightness(1.05)}
+html.th-cung .zb .bk-label{background:#fffaf0;border:1px solid #d8bf90;outline:0;margin:0;border-radius:3px}
+html.th-cung .zb .bk-label b{color:#5f2a22}html.th-cung .zb small{color:#6f5348}
+html.th-cung.dk .zb{filter:brightness(.86)}
 /* Đọc, Thuỷ mặc: sách giấy tuyên, nhãn tên dọc, cửa sổ tròn, triện đỏ */
 html.th-mac.lang-zh .zb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;gap:12px 14px;padding:18px 16px 14px 40px;min-height:270px;background:var(--cv);border:1px solid #cfc6b6;border-radius:3px 8px 8px 3px;box-shadow:4px 5px 0 #e9e2d5,0 12px 24px rgba(50,40,30,.12)}
 html.th-mac .zb.c0{--cv:#e6e9ea!important}html.th-mac .zb.c1{--cv:#f0e0d9!important}html.th-mac .zb.c2{--cv:#e0e7e1!important}html.th-mac .zb.c3{--cv:#efe5cf!important}html.th-mac .zb.c4{--cv:#e9e0e8!important}
@@ -437,11 +439,18 @@ html.th-hanok .zb .bk-art{border:0;border-radius:6px;aspect-ratio:1/.95}
 html.th-hanok .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #46536b66;outline:0;border-radius:2px;background:#fffdf8}html.th-hanok .zb .bk-label b{color:#2f3448;font-size:21px;line-height:1.35}html.th-hanok .zb small{color:#5b5247}
 .bk-label em{display:block;font-size:13px;font-style:normal;font-weight:500;color:#86786c}
 html.th-hanok .rsubh{margin-top:34px}
-/* Dịch, Hanok: diều khiên có lỗ tròn, đuôi vải */
-html.th-hanok.lang-ko #app .gsq.kite{aspect-ratio:auto;min-height:214px;padding:20px 10px 16px;justify-content:flex-start;gap:7px;overflow:visible;margin-bottom:26px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(var(--kt) 0 66px,var(--card) 66px);box-shadow:0 8px 18px rgba(74,58,44,.1)}
-html.th-hanok .kite.lv1{--kt:#c4695a}html.th-hanok .kite.lv2{--kt:#d49a4f}html.th-hanok .kite.lv3{--kt:#7f9a78}html.th-hanok .kite.lv4{--kt:#5f86a0}html.th-hanok .kite.lv5{--kt:#46536b}html.th-hanok .kite.lv6{--kt:#7c5a78}
-html.th-hanok.lang-ko #app .kite .gt{flex:none;display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:var(--card);border:3px solid var(--kt);color:var(--text);font-size:21px!important;line-height:1.15;word-spacing:99px;white-space:normal}
-html.th-hanok .kite::after{content:"";position:absolute;left:50%;bottom:-27px;width:52px;height:26px;margin-left:-26px;background:linear-gradient(var(--kt),var(--kt)) 0 0/7px 20px no-repeat,linear-gradient(var(--kt),var(--kt)) 50% 0/7px 26px no-repeat,linear-gradient(var(--kt),var(--kt)) 100% 0/7px 20px no-repeat;opacity:.75}
+/* Dịch, Hanok */
+.kt-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}
+.kt{position:relative;display:flex;flex-direction:column;padding:0;border:0;background:var(--card);color:var(--text);text-align:center;transition:transform .15s}
+.kt-art svg{display:block;width:100%;height:100%}.kt-tx{display:flex;flex-direction:column;align-items:center}.kt :is(em,u){font-style:normal;text-decoration:none}
+@media(hover:hover){.kt:hover{transform:translateY(-3px)}}
+html.th-hanok #app .diffcard{border:1px solid var(--line)!important;box-shadow:0 4px 14px rgba(74,58,44,.07)!important}
+html.th-hanok .kt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+html.th-hanok .kt{flex-direction:row;align-items:stretch;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;box-shadow:0 6px 16px rgba(74,58,44,.08)}
+html.th-hanok .kt-art{flex:none;width:44%;min-height:168px;overflow:hidden}html.th-hanok .kt-tx{flex:1;align-items:flex-start;justify-content:center;gap:3px;padding:16px 18px}
+html.th-hanok .kt small{font-size:12px;letter-spacing:3px;color:var(--muted)}html.th-hanok .kt b{font:600 40px/1.05 var(--serif)}html.th-hanok .kt em{font-size:14.5px;font-weight:600}html.th-hanok .kt u{margin-top:6px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+@media(max-width:900px){html.th-hanok .kt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){html.th-hanok .kt-grid{gap:14px 12px}html.th-hanok .kt{flex-direction:column;text-align:center}html.th-hanok .kt-art{width:100%;min-height:0;height:112px}html.th-hanok .kt-tx{align-items:center;padding:12px 8px 14px}}
 /* Bài đọc: tờ giấy hanji */
 html.th-hanok.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #b8453a;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
 /* Luyện tập: ô cửa sổ gỗ */
