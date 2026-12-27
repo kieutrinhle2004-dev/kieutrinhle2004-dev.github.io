@@ -117,7 +117,7 @@ function ZBook(id, tab) {
   } else if (t === 'vocab') {
     body = `${zrNwHtml(r)}${(r.pn || []).length ? `<div class="card rnw"><h3 style="margin:0 0 6px">Tên riêng <span class="small muted">(${r.pn.length})</span></h3><div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${r.pn.map((x, i) => `<div class="nwi" data-q="${qKey(x.w, x.vi, x.py)}" onclick="TTS.speak('${esc(x.w)}');this.querySelector('.nwd').classList.toggle('hid')"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(x.py || '')}</span><span class="nwv">${esc(x.vi)}</span><div class="nwd hid">${esc(x.def || '')}</div></div>`).join('')}</div></div>` : ''}`;
   } else if (t === 'ex') body = ZRX.html(r);
-  app().innerHTML = `${topBar(esc(r.title), r.book ? 'read/' + r.book : 'zread', ko ? '' : `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
+  app().innerHTML = `${topBar(esc(r.title), r.book ? 'read/' + r.book : ko ? 'zread' : zBookPath(r).replace(/'/g, '%27'), ko ? '' : `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
     <div class="rtabs ${ko ? 'kbook' : ''}">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${k === 'refs' && LANG === 'zh' && PS.parse(r.refs) ? (r.tabs || {}).ps || 'Ngữ pháp' : (r.tabs || {})[k] || v}</button>`).join('')}</div>
     ${ko ? `<div class="kbook">${body}</div>` : body}
     <div class="center" style="margin-top:12px"><button class="btn ${isRead(id) ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${isRead(id) ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
@@ -139,6 +139,15 @@ function ZBook(id, tab) {
 
 /* Bài tập theo sách: fill (điền chỗ trống), choice (chọn A–D), pick (chọn cách tạo chữ…), match (nối), qa (trả lời câu hỏi)
    Bài làm lưu ở ST.wdraft['rx:<id>'] = {a:{khoá: giá trị}, c:{mục đã kiểm tra}, u} (đồng bộ cùng nháp). */
+// Tên tiếng Việt ngắn cho từng dạng bài (đề tiếng Trung giữ nguyên ở dòng dưới)
+const RX_NAMES = [[/造字/, 'Cách tạo chữ'], [/连线/, 'Nối đáp án'], [/关联词完成/, 'Hoàn thành câu với liên từ'], [/关联词填空/, 'Điền liên từ'], [/排列顺序/, 'Sắp xếp câu'], [/组成新词/, 'Ghép từ mới'],
+  [/四字词语.*位置/, 'Đặt thành ngữ đúng chỗ'], [/四字词语填空/, 'Điền thành ngữ'], [/搭配/, 'Kết hợp từ'], [/指定词语完成/, 'Hoàn thành câu bằng từ'], [/指定格式/, 'Hoàn thành câu theo mẫu'],
+  [/引用/, 'Phép trích dẫn'], [/仿词/, 'Phép phỏng từ'], [/拈连/, 'Phép niêm liên'], [/人格化/, 'Phép nhân hoá'], [/完成对比句/, 'Viết câu đối chiếu'], [/谚语/, 'Đối chiếu trong tục ngữ'], [/对比/, 'Phép đối chiếu'], [/比喻/, 'Phép ví von'],
+  [/表达训练/, 'Luyện nói'], [/写作训练/, 'Viết văn'], [/判断正误/, 'Đúng hay sai'], [/选择正确答案/, 'Chọn đáp án'], [/单项选择/, 'Trắc nghiệm'], [/简单概括/, 'Tóm tắt ý'], [/思考与回答/, 'Suy nghĩ và trả lời'],
+  [/划线/, 'Giải nghĩa phần gạch chân'], [/词语和句型回答/, 'Trả lời bằng từ và mẫu câu'], [/词语回答/, 'Trả lời bằng từ cho sẵn'], [/词语或成语/, 'Điền từ, thành ngữ'], [/成语填空|的成语/, 'Điền thành ngữ'], [/选词填空|词语填空|词语完成句子/, 'Điền từ'],
+  [/回答问题/, 'Trả lời câu hỏi'], [/填空/, 'Điền chỗ trống'], [/众说纷纭/, 'Bàn luận'], [/明察暗访/, 'Khảo sát thực tế'], [/新闻报告/, 'Thuyết trình tin tức'], [/针锋相对/, 'Tranh biện'], [/妙笔生花/, 'Viết bài'], [/调查报告/, 'Viết báo cáo khảo sát'], [/研究报告/, 'Báo cáo nghiên cứu'], [/录屏/, 'Bài quay màn hình']];
+const RX_GROUPS = { 词语练习: 'Từ vựng', 语法练习: 'Ngữ pháp', 修辞练习: 'Tu từ', 表达训练: 'Nói', 写作训练: 'Viết' };
+function rxName(h) { const hit = RX_NAMES.find(([re]) => re.test(h)); return hit ? hit[1] : ''; }
 const ZRX = {
   st(id) { ST.wdraft = ST.wdraft || {}; const o = ST.wdraft['rx:' + id] || { a: {}, c: {} }; o.a = o.a || {}; o.c = o.c || {}; return o; },
   put(id, o) { o.u = Date.now(); ST.wdraft['rx:' + id] = o; clearTimeout(this._t); this._t = setTimeout(save, 600); },
@@ -153,11 +162,12 @@ const ZRX = {
     r.ex.forEach((e, si) => {
       const m = /^(词语练习|语法练习|修辞练习|表达训练|写作训练)\s*/.exec(e.h), group = m ? m[1] : '';
       let name = m ? e.h.slice(m[0].length) : e.h;
-      if (group === '表达训练') name = '口头表达'; else if (group === '写作训练') name = '作文';
-      if (group !== last) { out += `${last === null ? '' : '</div>'}${group ? `<h3 class="ps-sec zhw">${group}</h3>` : ''}<div class="rxgridc">`; last = group; }
+      if (group === '表达训练') name = '口头表达'; else if (group === '写作训练') name = '命题作文';
+      if (group !== last) { out += `${last === null ? '' : '</div>'}${group ? `<h3 class="ps-sec">${RX_GROUPS[group]} <span class="rxzh zhw">${group}</span></h3>` : ''}<div class="rxgridc">`; last = group; }
+      const vi = rxName(e.h);
       const done = e.q.filter((_, qi) => Object.keys(o.a).some(k => (k === `${si}-${qi}` || k.startsWith(`${si}-${qi}-`)) && o.a[k] !== '')).length;
       const score = o.c[si] && (o.sc || {})[si];
-      out += `<button class="rxcard ${score ? 'ok' : ''}" onclick="ZRX.open(${si})"><b class="zhw">${esc(name)}</b><small>${score ? '✓ Đúng ' + score : done ? `Đã làm ${done}/${e.q.length} câu` : e.q.length + ' câu'}</small></button>`;
+      out += `<button class="rxcard ${score ? 'ok' : ''}" onclick="ZRX.open(${si})">${vi ? `<b>${vi}</b><span class="rxzh zhw">${esc(name)}</span>` : `<b class="zhw">${esc(name)}</b>`}<small>${score ? '✓ Đúng ' + score : done ? `Đã làm ${done}/${e.q.length} câu` : e.q.length + ' câu'}</small></button>`;
     });
     return out + '</div>';
   },
@@ -175,7 +185,7 @@ const ZRX = {
       else if (e.t === 'match') { const rs = this.shuf(e.q.map(x => x[1]), r.id + si); q = e.q.map((x, qi) => `<li class="rxq rxm"><span class="zhw" data-lk="${esc(x[0])}" data-lv="">${bkLook(x[0])}</span><span class="rxarrow">—</span><select class="zhw" data-k="${si}-${qi}" onchange="ZRX.inp(this)"><option value="">chọn…</option>${rs.map(v => `<option ${o.a[`${si}-${qi}`] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><div class="rxans"></div></li>`).join(''); }
       else if (e.t === 'qa') q = e.q.map((x, qi) => `<li class="rxq"><div data-lk="${esc(x.s)}" data-lv="">${bkLook(x.s)}</div><textarea class="rxta zhw" rows="3" data-k="${si}-${qi}" oninput="ZRX.inp(this)" placeholder="Viết câu trả lời…">${esc(o.a[`${si}-${qi}`] || '')}</textarea>${x.a ? `<details class="rxsamp"><summary>Đáp án tham khảo</summary><div data-lk="${esc(x.a)}" data-lv="">${bkLook(x.a)}</div></details>` : ''}</li>`).join('');
       const tool = e.t === 'qa' ? '' : `<div class="rxtool"><button class="btn sm primary" onclick="ZRX.check(${si})">Kiểm tra</button><button class="btn sm ghost" onclick="ZRX.reset(${si})">Làm lại</button><span class="rxsc" id="rxsc${si}"></span></div>`;
-      return `<div class="card rart rxsec look" id="rxs${si}"><h3 class="rxh zhw">${esc(e.h)}</h3>${e.img ? zbFig({ img: e.img }) : ''}${(e.bank || []).length ? `<div class="rxbank">${e.bank.map(w => `<button class="rxchip zhw" onclick="ZRX.chip(this,${si})">${esc(w)}</button>`).join('')}</div>` : ''}${e.t === 'pick' ? q : `<ol class="rxlist">${q}</ol>`}${tool}</div>`;
+      return `<div class="card rart rxsec look" id="rxs${si}">${rxName(e.h) ? `<h3 class="rxh">${rxName(e.h)}<span class="rxzh zhw">${esc(e.h)}</span></h3>` : `<h3 class="rxh zhw">${esc(e.h)}</h3>`}${e.img ? zbFig({ img: e.img }) : ''}${(e.bank || []).length ? `<div class="rxbank">${e.bank.map(w => `<button class="rxchip zhw" onclick="ZRX.chip(this,${si})">${esc(w)}</button>`).join('')}</div>` : ''}${e.t === 'pick' ? q : `<ol class="rxlist">${q}</ol>`}${tool}</div>`;
     }).join('');
   },
   after(r) { this.r = r; this._f = null; const o = this.st(r.id); r.ex.forEach((e, si) => { if (o.c[si]) this.check(si, true); this.used(si); }); },
@@ -249,5 +259,5 @@ async function ZReadImp(f) {
     for (const f of ['blocks', 'refs', 'notes', 'tip', 'pn', 'ex', 'tabs', 'book', 'gp', 'audio']) if (x[f]) ST.readings[id][f] = x[f];
     if (LANG !== 'ko' && (x.nw || []).length) zrMkDeck(id, true); nw += (x.nw || []).length;
   });
-  save(); Modal.close(); toast(`Đã thêm ${j.sets.length} bài đọc và ${nw} từ vựng`); if (LANG === 'ko') { go('read'); route(); } else go('zread');
+  save(); Modal.close(); toast(`Đã thêm ${j.sets.length} bài đọc và ${nw} từ vựng`); go(LANG === 'ko' ? 'read' : 'zread'); route();
 }

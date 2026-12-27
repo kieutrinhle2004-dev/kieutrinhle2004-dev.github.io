@@ -52,21 +52,39 @@ function topicHead(t, n, unit, col, extra) { return `<div class="cat-h rhead"><s
 
 /* ---------- Luyện đọc ---------- */
 function zReads() { return Object.values(ST.readings || {}).filter(r => !r.del).sort((a, b) => (a.created || 0) - (b.created || 0)); }
+// Mỗi cuốn sách một thẻ: tên sách là phần đầu của chủ đề "Sách · bài"; bài tự thêm gom vào "Bài đọc khác"
+const OTHER_READS = 'Bài đọc khác';
+function zBook(r) { const t = String(r.tag || ''), i = t.indexOf(' · '); return i > 0 ? t.slice(0, i) : r.src || OTHER_READS; }
+function zBookPath(r) { return 'zread/bk~' + encodeURIComponent(zBook(r)); }
+function zBooks(rs) { const m = new Map(); rs.forEach(r => { const b = zBook(r); m.has(b) || m.set(b, []); m.get(b).push(r); }); return [...m].sort((a, b) => (a[0] === OTHER_READS) - (b[0] === OTHER_READS)); }
+function ZReadRows(list, book) {
+  const num = r => String(r.no || ''), cmp = (a, b) => num(a).localeCompare(num(b), undefined, { numeric: true });
+  const tags = {}; [...list].sort(cmp).forEach(r => (tags[r.tag || OTHER_READS] = tags[r.tag || OTHER_READS] || []).push(r));
+  return Object.entries(tags).map(([t, l]) => { const col = topicColor('r:' + t), name = t.startsWith(book + ' · ') ? t.slice(book.length + 3) : t; return `${topicHead(name, l.length, 'bài', col)}
+    <div class="rlist">${l.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: r.text ? ZX.sents(r.text).length + ' câu' : '', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('');
+}
 function ZRead(id) {
-  if (id) return ZReadArt(id);
-  const rs = zReads(); const tags = {}; rs.forEach(r => (tags[r.tag || 'Bài đọc khác'] = tags[r.tag || 'Bài đọc khác'] || []).push(r));
-  app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
-
-    ${Object.entries(tags).map(([t, list]) => { const col = topicColor('r:' + t); return `${topicHead(t, list.length, 'bài', col)}
-      <div class="rlist">${list.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: ZX.sents(r.text).length + ' câu', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('')
-      || `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`}`;
+  let book = null;
+  if (id && id.startsWith('bk~')) { book = id.slice(3); try { book = decodeURIComponent(book); } catch (e) { } }
+  else if (id) return ZReadArt(id);
+  const books = zBooks(zReads()); const add = `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`;
+  if (book !== null) {
+    const hit = books.find(b => b[0] === book); if (!hit) return go('zread');
+    app().innerHTML = `${topBar(esc(book), 'zread', add)}${ZReadRows(hit[1], book)}`;
+    return;
+  }
+  let body;
+  if (!books.length) body = `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`;
+  else if (books.length === 1 && books[0][0] === OTHER_READS) body = ZReadRows(books[0][1], OTHER_READS);
+  else body = `<div class="bk-grid">${books.map(([b, l]) => `<button class="bk-card" onclick="go('${zBookPath(l[0]).replace(/'/g, '%27')}')"><b class="zhw">${esc(b)}</b><span>${l.filter(r => isRead(r.id)).length}/${l.length} bài đã đọc</span></button>`).join('')}</div>`;
+  app().innerHTML = `${topBar('Luyện đọc', '', add)}${body}`;
 }
 function ZReadArt(id) {
   const r = readById(id); if (!r || r.del) return go('zread');
   if (r.blocks) return ZBook(id);
   const P = ZX.paras(r.text); const sents = P.flatMap(p => p.ss); let k = 0;
   const spk = [...new Set(P.map(p => p.sp).filter(Boolean))];
-  app().innerHTML = `${topBar(esc(r.title), 'zread', `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
+  app().innerHTML = `${topBar(esc(r.title), zBookPath(r).replace(/'/g, '%27'), `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
     <div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="ZX.play(ZReadArt.s, this, ZReadArt.mark)">🔊 Nghe cả bài</button><button class="btn sm ghost" id="trall" onclick="trAll()">Dịch cả bài</button>${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button></div>
     <div class="card rart"><h2 class="zhw center" style="margin:4px 0 2px">${esc(r.title)}</h2>
