@@ -25,7 +25,12 @@ function zrExample(text, w) { const st = LANG === 'ko' ? nwStem(w.split(' ').pop
 function bkLook(t) { return LX ? LX.lookHtml(t) : exLookHtml(t, ''); }
 function bkPron(w) { if (LANG === 'ja') return JA.dict ? JA.info(w).kana || '' : ''; if (LANG === 'en') return EN.ipaM ? EN.info(w).ipa || '' : ''; if (LX) return LX.pinyin(w); const p = KoPron.of(w); return p ? '[' + p + ']' : ''; }
 function bkSents(t) { return LANG === 'ko' ? String(t).split('\n').flatMap(p => p.match(/(?:[^.?!…]|\.(?=\d))+(?:[.?!…]+["”’'\)]*|$)/g) || []).map(x => x.trim()).filter(Boolean) : ZX.sents(t); }
-function zrDeckRows(r) { return (r.nw || []).map(x => { const ex = zrExample(r.text, x.w); return { word: x.w, vi: x.vi, ex: ex ? [{ ko: ex, vi: '' }] : [] }; }); }
+function zrDeckRows(r) {
+  return (r.nw || []).map(x => {
+    const own = (x.ex || []).map(([ko, vi]) => ({ ko, vi })), ex = own.length ? '' : zrExample(r.text, x.w);
+    return { word: x.w, vi: x.vi, ex: own.length ? own : ex ? [{ ko: ex, vi: '' }] : [], compounds: x.syn || '', book: !!x.book };
+  });
+}
 function zrDropDeck(id) {
   const did = 'dk' + id; if (!ST.decks[did] || !confirm('Bỏ bộ từ vựng của bài này? Tiến độ học của bộ sẽ mất.')) return;
   wordsOf(did).forEach(w => { w.del = true; touch(w); }); const d = ST.decks[did]; d.del = true; touch(d); save(); toast('Đã bỏ bộ từ vựng'); route();
@@ -33,7 +38,7 @@ function zrDropDeck(id) {
 function zrMkDeck(id, quiet) {
   const r = readById(id); const did = 'dk' + id; const rows = zrDeckRows(r);
   const cur = ST.decks[did];
-  if (cur) for (const w of wordsOf(did)) if (w.ex.some(e => e.vi)) rows.forEach(r => { if (r.word === w.word) r.ex = []; });   // chị đã bổ sung ví dụ có dịch thì giữ
+  if (cur) for (const w of wordsOf(did)) if (w.ex.some(e => e.vi)) rows.forEach(r => { if (r.word === w.word && !r.book) r.ex = []; });   // chị đã bổ sung ví dụ có dịch thì giữ (trừ từ lấy ví dụ trong sách)
   if (cur && !cur.del) mergeDeck(did, rows);
   else if (cur) { cur.del = false; touch(cur); mergeDeck(did, rows); }
   else { const d = addDeck((r.no ? 'Bài ' + r.no + ' ' : '') + r.title, rows, true, did); d.cat = r.tag || 'Từ vựng bài đọc';
@@ -91,7 +96,7 @@ function ZBook(id, tab) {
     body = `${zrNwHtml(r)}${(r.pn || []).length ? `<div class="card rnw"><h3 style="margin:0 0 6px">Tên riêng <span class="small muted">(${r.pn.length})</span></h3><div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${r.pn.map((x, i) => `<div class="nwi" onclick="TTS.speak('${esc(x.w)}');this.querySelector('.nwd').classList.toggle('hid')"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(x.py || '')}</span><span class="nwv">${esc(x.vi)}</span><div class="nwd hid">${esc(x.def || '')}</div></div>`).join('')}</div></div>` : ''}`;
   } else if (t === 'ex') body = ZRX.html(r);
   app().innerHTML = `${topBar(esc(r.title), r.book ? 'read/' + r.book : 'zread', ko ? '' : `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
-    <div class="rtabs ${ko ? 'kbook' : ''}">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${(r.tabs || {})[k] || v}</button>`).join('')}</div>
+    <div class="rtabs ${ko ? 'kbook' : ''}">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${k === 'refs' && LANG === 'zh' && PS.parse(r.refs) ? 'Ngữ pháp' : (r.tabs || {})[k] || v}</button>`).join('')}</div>
     ${ko ? `<div class="kbook">${body}</div>` : body}
     <div class="center" style="margin-top:12px"><button class="btn ${isRead(id) ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${isRead(id) ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
@@ -197,8 +202,8 @@ async function ZReadImp(f) {
   j.sets.forEach((x, i) => {
     const id = String(x.id); const old = ST.readings[id] || { id, created: t0 + i };
     ST.readings[id] = { ...old, title: x.title, tag: x.tag || '', no: x.no || '', pre: x.pre || [], text: x.text, nw: x.nw || [], src: j.src || '', tv: old.text === x.text ? old.tv || [] : [], del: false, u: Date.now() };
-    for (const f of ['blocks', 'refs', 'notes', 'tip', 'pn', 'ex', 'tabs', 'book']) if (x[f]) ST.readings[id][f] = x[f];
-    if (LANG !== 'ko') zrMkDeck(id, true); nw += (x.nw || []).length;
+    for (const f of ['blocks', 'refs', 'notes', 'tip', 'pn', 'ex', 'tabs', 'book', 'gp']) if (x[f]) ST.readings[id][f] = x[f];
+    if (LANG !== 'ko' && (x.nw || []).length) zrMkDeck(id, true); nw += (x.nw || []).length;
   });
   save(); Modal.close(); toast(`Đã thêm ${j.sets.length} bài đọc và ${nw} từ vựng`); if (LANG === 'ko') { go('read'); route(); } else go('zread');
 }

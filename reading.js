@@ -510,6 +510,9 @@ const Export = {
   run(ws, fmt, name) {
     if (!ws.length) return toast('Chị chọn ít nhất một từ nhé');
     if (this.fromRead(ws)) {
+      // xuất để bổ sung ví dụ: bỏ những từ đã đủ nghĩa và 3 ví dụ có dịch
+      ws = ws.filter(w => !(w.vi && (w.ex || []).filter(e => e.ko && e.vi).length >= 3));
+      if (!ws.length) return toast('Các từ này đã đủ nghĩa và ví dụ, không cần xuất');
       const H = this.HEAD, R = this.rows, T = this.txt; this.HEAD = ['Từ vựng', 'Nghĩa tiếng Việt']; this.rows = l => l.map(w => [w.word, w.vi]);
       this.txt = l => l.map(w => [w.word, w.vi].map(v => String(v || '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
       try { this.write(ws, fmt, name); } finally { this.HEAD = H; this.rows = R; this.txt = T; }

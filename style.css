@@ -873,3 +873,14 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .cfin{font:inherit;color:inherit;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;margin-top:8px}.cfbar .cfin{margin:0}
 .cf2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cflv{margin:18px 2px 2px;font-size:20px}.cfls{margin:12px 2px 8px;font-size:15px;font-weight:600;opacity:.75}
+.ps-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 10px}.ps-head .ps-sec{margin:0}
+.ps-vi{font-weight:700;margin:10px 0 4px}.ps-syn{margin:4px 0;color:#8a5a4c}.ps-tr{font-size:15px;color:#8a7f78;line-height:1.5}
+.ps-pick{display:grid;gap:10px;margin-bottom:12px;font-weight:700}
+.ps-pick select,.ps-in-w{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-weight:400;border:1px solid #eaddd6;border-radius:12px;padding:10px 12px;background:#fff;color:#3d3330}
+.ps-in-w{margin:0;font-size:19px;min-width:0}
+.ps-num{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ps-num button{border:1px solid #eaddd6;background:#fffdf9;border-radius:999px;padding:8px 16px;color:#4a403c}
+.ps-num button.on{background:var(--pink2);border-color:var(--pink2);color:#fff}
+.ps-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-menu button:first-child{grid-column:1/-1}
+
+#rbody{overflow-wrap:anywhere}
+#rbody .rln,#rbody .rsent{white-space:normal;max-width:100%}
