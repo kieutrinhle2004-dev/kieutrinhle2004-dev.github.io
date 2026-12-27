@@ -225,7 +225,7 @@ const CF = {
   add() {
     CF.editing = null;
     Modal.open(`<h3>Thêm cặp từ</h3>
-      <textarea id="cf_t" class="cfin cft" rows="15" oninput="CF.check()" placeholder="맞다: nghĩa + cách dùng\n옳다: nghĩa + cách dùng\n\nPhân biệt nhanh 2 từ này:\n…\n\nCó thể dùng thay thế không:\n…\n\nVí dụ 맞다:\n1. Câu tiếng Hàn. Giải thích tiếng Việt\n2. …\n3. …\n\nVí dụ 옳다:\n1. …\n2. …\n3. …\n\nCách kết hợp thường gặp:\n답이 맞다 – đáp án đúng"></textarea>
+      <textarea id="cf_t" class="cfin cft" rows="15" oninput="CF.check()" placeholder="맞다: nghĩa + cách dùng\n옳다: nghĩa + cách dùng\n\nPhân biệt nhanh 2 từ này:\n…\n\nCó thể dùng thay thế không:\n…\n\nVí dụ 맞다:\n1. Câu tiếng Hàn. Giải thích tiếng Việt\n2. …\n3. …\n\nVí dụ 옳다:\n1. …\n2. …\n3. …\n\nCách kết hợp thường gặp:\n답이 맞다 – đáp án đúng\n\n(Cặp tiếp theo dán ngay bên dưới)"></textarea>
       <div id="cf_ok" class="small muted cfok"></div>
       <button class="btn primary" style="width:100%;margin-top:10px" onclick="CF.save()">Lưu và tạo bài tập</button>
       <label class="btn ghost" style="display:block;text-align:center;margin-top:8px">Nhập file .txt<input type="file" accept=".txt,text/plain" hidden onchange="CF.file(this)"></label>`);
@@ -304,7 +304,7 @@ const CF = {
   },
   check() {
     const ps = CF.pastes($('#cf_t').value).map(CF.join);
-    $('#cf_ok').innerHTML = ps.map(p => `<b class="ko">${esc(p.x)} · ${esc(p.y)}</b>: ${CF.status(p)}`).join('<br>');
+    $('#cf_ok').innerHTML = (ps.length > 1 ? `<b>${ps.length} cặp</b><br>` : '') + ps.map(p => `<b class="ko">${esc(p.x)} · ${esc(p.y)}</b>: ${CF.status(p)}`).join('<br>');
   },
   // Lưu kèm bài tập đã tạo để câu hỏi không đổi về sau
   keep(p) {
@@ -319,11 +319,36 @@ const CF = {
     ps.forEach(CF.keep); save(); Modal.close(); if (ps.length > 1) toast(`Đã thêm ${ps.length} cặp`); CF.open(ps[0].x + '|' + ps[0].y);
     ps.reduce((q, p) => q.then(() => CF.enrich(p.x + '|' + p.y)), Promise.resolve());
   },
+  // Một dòng chỉ có hai từ: "끌다 · 꺼내다", "시간을 끌다 / 시간을 보내다"
+  two: /^(?:[가-힣]+\s+[가-힣]+|[가-힣][가-힣\s]*?\s*(?:[·\/,|~+–-]|\svs\.?\s|\svà\s)\s*[가-힣][가-힣\s]*)$/i,
+  CO: /^(?:(?:một số|các|những|vài)\s+)?(?:(?:cách|cụm|từ|cụm từ)\s+(?:từ\s+)?(?:kết hợp|(?:hay|thường) (?:đi|gặp|dùng|kết hợp))|kết hợp (?:từ\s+)?(?:thường|hay))/i,
+  // Dán liền nhiều cặp: mỗi cặp bắt đầu từ hai dòng nghĩa ngay trên "Phân biệt nhanh"
+  split(text) {
+    const L = text.normalize('NFC').split(/\r?\n/), bare = L.map(l => l.replace(/\*\*|__|`/g, '').replace(/^[\s#>•●▪◦·*✅❌👉📌💡🔹🔸–—-]+/u, '').replace(/^(\d{1,3}[.)]|[①-⑩])\s*/, '').trim());
+    const two = CF.two, full = bare.filter(Boolean);
+    if (full.length > 1 && full.every(l => two.test(l))) return full;
+    const word = l => { const m = l.match(/^(?:từ\s*(?:thứ\s*)?(?:1|2|một|hai|nhất)\s*[:.)–-]\s*)?([가-힣][가-힣\s]*?)\s*(?:\([^)]*\)\s*)?(?:[:：=–—].*|\s-\s.*|-\s.*)?$/i); return m && m[1]; };
+    const at = new Set(), strict = l => /^(từ\s*[12]\s*[:.)–-]\s*)?[가-힣][가-힣\s]*(\([^)]*\)\s*)?[:：]\s*[^\s가-힣]/i.test(l || ''); let from = 0;
+    bare.forEach((l, i) => {
+      if (!/^phân biệt/i.test(l)) return;
+      const w = []; let k = i; while (--k >= from && w.length < 2) if (word(bare[k])) w.push(k);
+      if (w.length === 2) at.add(w[1]);
+      from = i + 1;
+    });
+    // cặp không có phần phân biệt: hai dòng "từ: nghĩa" liền nhau, đứng sau dòng trống
+    bare.forEach((l, i) => { if (strict(l) && strict(bare[i + 1]) && (!i || !bare[i - 1] || /^cặp\b/i.test(bare[i - 1]))) at.add(i); });
+    // dòng tên cặp nằm trên hai dòng nghĩa: "Cặp 2", "맞다 / 옳다"
+    const cut = [...at].sort((a, b) => a - b).map(a => { let t = a - 1; while (t >= 0 && !bare[t]) t--; return t >= 0 && (/^cặp\b/i.test(bare[t]) || bare[t].includes(word(bare[a])) && two.test(bare[t].replace(/\s*[:：]$/, ''))) ? t : a; });
+    return cut.length < 2 ? [text] : cut.map((a, n) => L.slice(n ? a : 0, cut[n + 1]).join('\n'));
+  },
   // Nhiều cặp cách nhau bằng dòng ---; nếu --- chỉ để ngăn các phần của một cặp thì đọc chung
   pastes(text) {
-    const parts = text.split(/\n\s*[-=*_]{3,}\s*(?=\n)/).filter(t => t.trim()), many = parts.map(CF.paste);
-    if (many.length > 1 && many.every(Boolean)) return many;
-    return [CF.paste(text)].filter(Boolean);
+    // phần sau dòng --- chỉ là cặp mới khi mở đầu bằng từ hoặc tên cặp; mở đầu bằng tiêu đề khác thì vẫn thuộc cặp trên
+    const parts = []; text.split(/\n\s*[-=*_]{3,}\s*(?=\n)/).filter(t => t.trim()).forEach(t => {
+      const first = t.trim().split('\n')[0].replace(/^[\s#>*_•\d.)–—-]+/, '');
+      if (!parts.length || /^([가-힣]|(từ|cặp)\s*\d)/i.test(first.normalize('NFC'))) parts.push(t); else parts[parts.length - 1] += '\n' + t;
+    });
+    return parts.flatMap(CF.split).map(CF.paste).filter(Boolean);
   },
   // Tách câu Hàn và lời giải thích trên cùng một dòng
   cut(line) {
@@ -357,7 +382,7 @@ const CF = {
     const side = t => who(t) || (p.A.length ? 'B' : 'A');
     const put = (k, line) => { const [ko, vi] = CF.cut(line); cur = [ko, vi]; p[k].push(cur); };
     // có dòng tiêu đề rõ ràng thì chỉ theo tiêu đề, không đoán
-    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, EX = /^(\d+\s*)?(câu )?ví dụ|^예문/i, hb = HB.test(text); CO = /^(?:(?:một số|các|những|vài)\s+)?(?:(?:cách|cụm|từ|cụm từ)\s+(?:từ\s+)?(?:kết hợp|(?:hay|thường) (?:đi|gặp|dùng|kết hợp))|kết hợp (?:từ\s+)?(?:thường|hay))/i; let named = false, co = false, flip = false;
+    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, EX = /^(\d+\s*)?(câu )?ví dụ|^예문/i, hb = HB.test(text), CO = CF.CO; let named = false, co = false, flip = false;
     const he = /^[\W\d_]*(câu )?ví dụ/im.test(text);
     for (const raw of text.normalize('NFC').replace(/^\uFEFF/, '').split(/\r?\n/)) {
       const line = raw.replace(/\*\*|__|`/g, '').replace(/^[\s#>•●▪◦·*✅❌👉📌💡🔹🔸–—-]+/u, '').replace(/^(\d{1,2}[.)]|[①-⑩]|[a-c][.)])\s*/i, '').trim();
@@ -407,7 +432,7 @@ const CF = {
     if (p.loose) { const all = [...p.A, ...p.B]; p.A = all.filter((e, i) => CF.find(e[0], p.x) || !CF.find(e[0], p.y) && i < all.length / 2); p.B = all.filter(e => !p.A.includes(e)); delete p.loose; }
     p.a = CF.lines(p.a); p.b = CF.lines(p.b); p.ca = p.ca.replace(/\n/g, '; '); p.cb = p.cb.replace(/\n/g, '; ');
     // chỉ gõ hai từ trên một dòng: "끌다 · 꺼내다"
-    if (!p.y) { const m = text.normalize('NFC').trim().match(/^([가-힣]+)\s*(?:[·\/,|~+–-]|vs\.?|và|\s)\s*([가-힣]+)$/i); if (m) { p.x = m[1]; p.y = m[2]; p.a = p.b = ''; } }
+    if (!p.y) { const t = text.normalize('NFC').trim(), m = CF.two.test(t) && (t.match(/^([가-힣\s]+?)\s*(?:[·\/,|~+–-]|\svs\.?\s|\svà\s)\s*([가-힣\s]+)$/i) || t.match(/^(\S+)\s+(\S+)$/)); if (m) { p.x = m[1]; p.y = m[2]; p.a = p.b = ''; } }
     return p.x && p.y && p.x !== p.y ? p : null;
   },
   // Khung sửa có hai dạng: cả đoạn (như lúc thêm) và từng ô; đổi dạng thì giữ phần đang sửa
