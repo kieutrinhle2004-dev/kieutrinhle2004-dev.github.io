@@ -119,14 +119,33 @@ const ART={
   ${mount('M20 200 Q110 120 196 54 Q256 120 320 170 V200Z',N,.93)}
   <path d="M96 204 C200 176 96 156 168 136 C236 118 160 100 196 62" fill="none" stroke="#f3e2c2" stroke-width="10" stroke-linecap="round" opacity=".95"/>
   <line x1="196" y1="58" x2="196" y2="26" stroke="${G}" stroke-width="3"/><path d="M196 26 L224 33 L196 42Z" fill="${T}"/>
-  ${mount('M0 176 Q60 150 130 200 H0Z','#6f8597')}${pine(30,178,1)}${pine(52,188,.75)}${pine(284,188,.85)}${cloud(62,110,.8)}${cloud(280,146,.9)}${bird(92,48,1)}${bird(116,62,.65)}`};
+  ${mount('M0 176 Q60 150 130 200 H0Z','#6f8597')}${pine(30,178,1)}${pine(52,188,.75)}${pine(284,188,.85)}${cloud(62,110,.8)}${cloud(280,146,.9)}${bird(92,48,1)}${bird(116,62,.65)}`,
+ // 成功篇 1: thuyền buồm trên sông, trăng lên
+ thuyen:`<rect width="320" height="200" fill="#f3e3cb"/><circle cx="206" cy="58" r="27" fill="#fbf3df"/><circle cx="206" cy="58" r="34" fill="#fbf3df" opacity=".45"/>
+  ${mount('M0 122 Q44 78 92 108 Q124 64 160 104 Q214 74 320 118 V150 H0Z','#cdb796')}${mount('M0 134 Q60 104 110 126 Q190 98 320 132 V150 H0Z','#a98d66')}
+  <rect y="138" width="320" height="62" fill="#8fa9ab"/><path d="M182 148 H232 M190 156 H224 M196 164 H216" stroke="#fbf3df" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M136 152 V70" stroke="#5a4028" stroke-width="3.5"/><path d="M139 72 Q180 92 174 146 L139 146Z" fill="${T}"/><path d="M139 96 Q160 100 171 104 M139 121 Q160 122 175 125" stroke="#f3e2c2" stroke-width="2" fill="none"/><path d="M133 86 Q112 108 106 146 H133Z" fill="#f7efdf"/>
+  <path d="M92 152 H186 Q178 174 160 174 H116 Q100 174 92 152Z" fill="#5a4028"/><path d="M84 184 Q104 178 124 184 T164 184 T204 184 T244 184" fill="none" stroke="#f7efdf" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>${bird(98,56,1)}${bird(118,70,.65)}`,
+ // 成功篇 2: cầu vòm, lá phong, sen
+ cau:`<rect width="320" height="200" fill="#efe1dc"/><circle cx="118" cy="60" r="25" fill="${T}" opacity=".8"/>
+  ${mount('M0 126 Q60 70 118 112 Q170 60 220 104 Q264 80 320 120 V160 H0Z','#b9a7b4')}<rect y="142" width="320" height="58" fill="#a3b7bd"/>
+  <path d="M60 152 Q160 68 260 152 L236 152 Q214 122 184 122 Q196 134 196 152 H124 Q124 134 136 122 Q106 122 84 152Z" fill="#f7efdf"/><path d="M124 154 Q124 118 160 118 Q196 118 196 154Z" fill="#a3b7bd"/><path d="M132 158 Q134 178 160 178 Q186 178 188 158Z" fill="#f7efdf" opacity=".45"/>
+  <path d="M60 148 Q160 62 260 148" fill="none" stroke="#5d4358" stroke-width="5"/>${[[92,124],[114,109],[137,99],[160,96],[183,99],[206,109],[228,124]].map(([x,y])=>`<path d="M${x} ${y} v-13" stroke="#5d4358" stroke-width="3.5" stroke-linecap="round"/>`).join('')}<path d="M88 112 Q160 58 232 112" fill="none" stroke="#5d4358" stroke-width="3"/>
+  <path d="M262 40 Q240 44 214 34 M244 42 Q232 56 222 58" stroke="#5a4028" stroke-width="4" fill="none" stroke-linecap="round"/>${[[214,34,10],[226,28,9],[238,36,11],[222,56,9],[234,52,8],[248,32,10],[206,44,6]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?'#d98a5a':T}"/>`).join('')}
+  ${[[92,180,1],[222,186,1.1],[116,190,.7]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="4" rx="17" ry="5" fill="#5f8a78"/><path d="M0 2 Q-12-4-8-14 Q-3-10 0-18 Q3-10 8-14 Q12-4 0 2Z" fill="#e3a3a0"/></g>`).join('')}`};
   return ART;
 })();
-const BK_COVER = ['#2d4560', '#9a4a38', '#3f5f66'];
+const BK_COVER = { ding: ['#2d4560', 0], wen: ['#9a4a38', 1], lu: ['#3f5f66', 2], thuyen: ['#80602f', 3], cau: ['#694a62', 4] };
+const inSuccess = name => /成功篇/.test(name); // bộ 成功篇 nằm riêng một hàng
 function zBookCard(name, list) {
-  const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : 'lu';
-  const i = { ding: 0, wen: 1, lu: 2 }[k], m = /^(.*?)\s+(\S*篇.*)$/.exec(name);
-  return coverCard(BKART[k], '0 0 320 200', m ? esc(m[1]) + '<br>' + esc(m[2]) : esc(name), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), BK_COVER[i]);
+  const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : inSuccess(name) ? (/2/.test(name) ? 'cau' : 'thuyen') : 'lu';
+  const m = /^(.*?)\s+(\S*篇.*)$/.exec(name);
+  // tách từng chữ để mẫu Thuỷ mặc xếp được tên sách theo cột dọc
+  const col = t => `<span class="zc">${(t.match(/\p{Script=Han}|[^\s\p{Script=Han}]+\s*/gu) || [t]).map(c => `<i>${esc(c)}</i>`).join('')}</span>`;
+  return coverCard(BKART[k], '0 0 320 200', m ? col(m[1]) + col(m[2]) : col(name), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), BK_COVER[k][0], 'zb c' + BK_COVER[k][1]);
+}
+function zShelf(books) {
+  return [books.filter(b => !inSuccess(b[0])), books.filter(b => inSuccess(b[0]))].filter(l => l.length).map(l => `<div class="bk-grid">${l.map(([b, x]) => zBookCard(b, x)).join('')}</div>`).join('');
 }
 function ZRead(id) {
   let book = null;
@@ -142,7 +161,7 @@ function ZRead(id) {
   let body;
   if (!books.length) body = `<div class="empty"><div class="big">📰</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`;
   else if (books.length === 1 && books[0][0] === OTHER_READS) body = ZReadRows(books[0][1], OTHER_READS);
-  else body = `<div class="bk-grid">${books.map(([b, l]) => zBookCard(b, l)).join('')}</div>`;
+  else body = zShelf(books);
   app().innerHTML = `${topBar('Luyện đọc', '', (books.length ? ZFind.btn() : '') + add)}${ZFind.box(null)}<div id="zflist">${body}</div>`;
   ZFind.run(ZFind.q);
 }
@@ -227,11 +246,21 @@ const panda=(x,y)=>`<g transform="translate(${x} ${y})">${E(0,42,34,32,W)}${E(-2
   cau: bg('#eee6d8')+bubble(24,42,108,74,N,'M50 110 L46 138 L78 114Z')+TX(78,92,40,LANG === 'ja' ? 'あ' : LANG === 'en' ? 'A' : '中','#f7f0e3')+bubble(78,110,100,68,T,'M150 172 L164 196 L128 176Z')+TX(128,156,32,'Việt',W),
   doan: bg('#f6e9d8')+P('M100 64 C76 48 44 48 24 58 V162 C44 152 76 152 100 168Z',W)+P('M100 64 C124 48 156 48 176 58 V162 C156 152 124 152 100 168Z',W)+L('M100 64 V168',G,3)+[82,100,118,136].map(y=>L(`M40 ${y} C56 ${y-5} 72 ${y-5} 86 ${y+2} M114 ${y+2} C128 ${y-5} 144 ${y-5} 160 ${y}`,S,3.5)).join('')+P('M140 44 h18 v44 l-9-10 -9 10Z',R),
   hoithoai: bg('#ece7de')+E(100,150,46,32,'#9a4a38')+P('M54 146 Q28 140 22 112 L36 110 Q44 132 62 134Z','#9a4a38')+L('M146 136 C176 128 176 172 142 168','#9a4a38',8)+Q(72,108,56,14,'#9a4a38',7)+O(100,104,7,G)+[[36,178],[164,184]].map(([x,y])=>P(`M${x-15} ${y} h30 q-2 18 -15 18 t-15-18Z`,N)).join('')+L('M92 88 q-10-14 2-26 M110 86 q-10-14 2-30',S,4),
-  mail: bg('#f3e6d2')+Q(36,70,128,90,W,8)+L('M40 76 L100 122 L160 76',G,5)+L('M40 154 L82 112 M160 154 L118 112',G,3)+O(100,122,15,R)+TX(100,128,16,'信',W)+P('M150 30 C176 44 160 70 118 100 L112 94 C120 60 132 40 150 30Z',N)+L('M114 98 L104 110',N,3) };
+  mail: bg('#f3e6d2')+Q(36,70,128,90,W,8)+L('M40 76 L100 122 L160 76',G,5)+L('M40 154 L82 112 M160 154 L118 112',G,3)+O(100,122,15,R)+TX(100,128,16,'信',W)+P('M150 30 C176 44 160 70 118 100 L112 94 C120 60 132 40 150 30Z',N)+L('M114 98 L104 110',N,3),
+  // sáu trò ở trang Luyện tập
+  mix: bg('#f3e6d2')+P('M100 104 L46 50 H154Z',N)+P('M100 104 L46 50 V158Z',T)+P('M154 50 V104 L127 77Z',G)+P('M100 104 L127 77 L154 104 L127 131Z',K)+P('M100 104 L127 131 H73Z',R)+P('M46 158 L73 131 H127 L100 158Z',S)+P('M154 104 V158 H100Z','#e3b887'),
+  quiz: bg('#eee6d8')+Q(48,40,92,132,W,6)+[66,98,130].map((y,i)=>Q(60,y,18,18,i===1?R:'#e6dcc8',4)+L(`M88 ${y+9} H126`,S,5)).join('')+L('M64 107 l4 5 l8-10',W,3)+P('M160 44 L170 50 L138 132 L124 146 L128 126Z',N)+P('M128 126 L138 132 L122 152Z','#22324a'),
+  match: bg('#f6e9d8')+L('M66 84 C80 128 120 88 136 128',G,4)+[[60,72,T],[142,138,N]].map(([x,y,c])=>L(`M${x} ${y-44} V${y-30}`,G,3)+Q(x-14,y-32,28,7,G,3)+E(x,y,30,27,c)+L(`M${x-13} ${y-22} Q${x-20} ${y} ${x-13} ${y+22} M${x+13} ${y-22} Q${x+20} ${y} ${x+13} ${y+22}`,'#f3dcb0',2)+Q(x-14,y+25,28,7,G,3)+L(`M${x} ${y+33} V${y+46}`,R,4)).join(''),
+  listen: bg('#ece7de')+L('M40 48 H160',N,9)+L('M100 50 V66',G,5)+P('M100 62 C70 64 66 96 62 138 H138 C134 96 130 64 100 62Z',G)+Q(54,134,92,13,'#a9834a',6)+O(100,156,9,N)+L('M78 104 H122 M75 116 H125','#a9834a',3)+L('M42 104 q-9 14 0 28 M30 96 q-14 22 0 44 M158 104 q9 14 0 28 M170 96 q14 22 0 44',T,4),
+  type: bg('#f3e6d2')+[[34,96,N,'文'],[104,96,T,'字'],[69,34,K,'汉']].map(([x,y,c,t])=>Q(x,y+8,62,62,'#0002',8)+Q(x,y,62,62,c,8)+Q(x+7,y+7,48,48,W,5)+TX(x+31,y+43,34,t,c)).join('') };
 })();
-const coverCard = (art, box, label, note, path, col) => `<button class="bk-card" style="--cv:${col}" onclick="go('${path}')"><i class="bk-stitch"></i>
+const coverCard = (art, box, label, note, path, col, cls = '') => `<button class="bk-card ${cls}" style="--cv:${col}" onclick="go('${path}')"><i class="bk-stitch"></i>
   <span class="bk-art"><svg viewBox="${box}" preserveAspectRatio="xMidYMid slice">${art}</svg></span>
   <span class="bk-label"><b class="zhw">${label}</b></span><small>${note}</small></button>`;
+// Thẻ của web tiếng Trung: type 'dich' = cuộn thư/quạt, 'viet' = tờ giấy viết; hình dáng theo từng mẫu giao diện nằm ở theme.css
+const zkCard = (type, art, label, note, path, col) => LANG !== 'zh' ? coverCard(art, '0 0 200 216', label, note, path, col)
+  : `<button class="zk zk-${type}" style="--cv:${col}" onclick="go('${path}')"><i class="zk-a"></i><span class="zk-in"><span class="zk-art"><svg viewBox="0 0 200 216" preserveAspectRatio="xMidYMid slice">${art}</svg></span><span class="zk-tx"><b>${label}</b><small>${note}</small></span></span><i class="zk-z"></i></button>`;
+const zkGrid = type => LANG === 'zh' ? `zk-grid zg-${type}` : 'bk-grid';
 const ZT_COVER = { bai: '#2d4560', cau: '#9a4a38', doan: '#3f5f66', hoithoai: '#7a5f3c' };
 const ztBack = s => 'ztrans/k~' + (s.kind || 'cau');
 // Danh sách bài dịch: nhóm theo chủ đề (tag), mỗi chủ đề một màu
@@ -256,7 +285,7 @@ function ZTrans(id) {
   const st = zStarList();
   app().innerHTML = `${topBar('Luyện dịch', '', `<button class="iconbtn" onclick="ZTImport.open()" title="Thêm bài dịch">＋</button>`)}
     ${st.length ? `<button class="newdeck" onclick="go('ztplay/star')"><span class="dname">⭐ Câu đánh dấu</span><span class="dsub">${st.length} câu cần ôn lại</span></button>` : ''}
-    <div class="bk-grid">${Object.entries(ZT_KIND).map(([k, [, nm]]) => coverCard(ZCART[k], '0 0 200 216', nm, of(k).length + ' bài', 'ztrans/k~' + k, ZT_COVER[k])).join('')}</div>`;
+    <div class="${zkGrid('dich')}">${Object.entries(ZT_KIND).map(([k, [, nm]]) => zkCard('dich', ZCART[k], nm, of(k).length + ' bài', 'ztrans/k~' + k, ZT_COVER[k])).join('')}</div>`;
 }
 function ZTSet(id) {
   const s = (ST.trans && ST.trans.sets || {})[id]; if (!s) return go('ztrans');
@@ -547,13 +576,12 @@ function ZMail(i) {
   if (LANG === 'en') return EWrite(i);
   const L = ZH_MAIL();
   if (i == null || i === '') {
-    app().innerHTML = `${topBar('Luyện viết')}<div class="bk-grid">${coverCard(ZCART.mail, '0 0 200 216', 'Viết email', L.length + ' chủ đề', 'zmail/list', '#2d4560')}</div>`;
+    app().innerHTML = `${topBar('Luyện viết')}<div class="${zkGrid('viet')}">${zkCard('viet', ZCART.mail, 'Viết email', L.length + ' chủ đề', 'zmail/list', '#2d4560')}</div>`;
     return;
   }
   if (i === 'list') {
     app().innerHTML = `${topBar('Viết email công việc', 'zmail')}
-
-      <div class="sq-grid">${L.map((m, k) => `<button class="rsq" style="--dc:${DECK_COLORS[k % DECK_COLORS.length]}" onclick="go('zmail/${k}')"><span class="rno">Bài ${k + 1}</span><span class="rt">${esc(m.t)}</span><span class="rtag">${esc(m.g)}</span></button>`).join('')}</div>`;
+      <div class="zn-grid">${L.map((m, k) => `<button class="zn zn-viet" onclick="go('zmail/${k}')"><span class="zn-no">Bài ${k + 1}</span><b>${esc(m.t)}</b><small>${esc(m.g)}</small></button>`).join('')}</div>`;
     return;
   }
   const m = L[+i]; if (!m) return go('zmail');
@@ -575,8 +603,7 @@ function ZSpeak(i) {
   const L = ZH_SPK();
   if (i == null || i === '') {
     app().innerHTML = `${topBar('Đề thi nói HSK')}
-
-      <div class="sq-grid">${L.map((m, k) => `<button class="rsq" style="--dc:${DECK_COLORS[(k + 3) % DECK_COLORS.length]}" onclick="go('zspeak/${k}')"><span class="rno">Đề ${k + 1}${ZRec.has(k) ? ' · 🎙️' : ''}</span><span class="rt zhw">${esc(m.q)}</span><span class="rtag">${esc(m.g)}</span></button>`).join('')}</div>`;
+      <div class="zn-grid">${L.map((m, k) => `<button class="zn zn-noi" onclick="go('zspeak/${k}')"><span class="zn-no">Đề ${k + 1}</span><b class="zhw">${esc(m.q)}</b><small>${esc(m.g)}</small>${ZRec.has(k) ? '<u>đã ghi âm</u>' : ''}</button>`).join('')}</div>`;
     ZRec.scan().then(ch => ch && route());
     return;
   }

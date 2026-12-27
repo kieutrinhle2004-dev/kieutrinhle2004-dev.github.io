@@ -484,7 +484,7 @@ function Study(scope) {
   if (scope && scope.startsWith('browse:')) return Browse(scope.slice(7));
   const deck = ST.decks[scope];
   const title = scope === 'idiom' ? 'Học ' + IDM.one : scope === 'all' ? 'Học hôm nay' : scope === 'evening' ? 'Ôn tối' : deck ? esc(deck.name) : 'Flashcard';
-  const back = deck ? 'deck/' + scope : scope === 'idiom' ? 'idiom' : '';
+  const back = deck ? 'deck/' + scope : scope === 'idiom' ? 'idiom' : 'vocab';
   let Q = buildQueue(scope);
   let seenU, cur = null, curKind = '', flipped = false, history = [], redo = [], extraNew = 0, newRun = 0;
   const dir = () => ST.settings.dir;
@@ -551,6 +551,7 @@ function Study(scope) {
           ${!['all', 'evening', 'idiom'].includes(scope) ? `<button class="btn" onclick="Study.more()">＋ Học thêm 10 từ mới</button><button class="btn ghost" onclick="go('study/browse:${scope}')">👀 Lật xem tự do</button>` : ''}
           ${history.length ? `<button class="btn ghost" onclick="Study.undo()">‹ Từ trước</button>` : ''}
           <button class="btn ghost" onclick="go('play/quiz/${scope === 'evening' ? 'morning' : scope === 'all' ? 'today' : scope === 'idiom' ? 'idiom' : 'deck:' + scope}')">✏️ Làm bài tập</button>
+          ${scope === 'all' ? `<button class="btn ghost" onclick="go('vocab')">Toàn bộ từ vựng</button>` : ''}
         </div></div>`;
       keep(); return;
     }
