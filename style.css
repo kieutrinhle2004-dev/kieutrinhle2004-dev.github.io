@@ -856,7 +856,7 @@ html.penonly .kwpad,html.penonly .wcell{touch-action:pan-x pan-y}
 button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 
 /* phân biệt từ */
-.cflist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cflist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:560px){.cflist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cfcard{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:16px 10px;font:inherit;color:inherit;cursor:pointer;margin:0}
 .cfcard b{font-size:21px}.cfcard b+b{border-top:1px solid var(--line);padding-top:4px;min-width:60%}
 .cfcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -869,3 +869,7 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .cfo button{font:inherit;color:inherit;background:none;border:1.5px solid var(--line);border-radius:12px;padding:8px 20px;min-width:110px;cursor:pointer}
 .cfo button.ok{background:#e3f1e6;border-color:#9cc7a6;color:#2f4a36}.cfo button.bad{background:#f8e1e1;border-color:#dca3a3;color:#5a3030}
 @media(max-width:700px){.cfcols{grid-template-columns:1fr}}
+.cfbar{display:flex;gap:10px;margin-bottom:6px}.cfbar input{flex:1;min-width:0}.cfbar .btn{white-space:nowrap}
+.cfin{font:inherit;color:inherit;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;margin-top:8px}.cfbar .cfin{margin:0}
+.cf2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cflv{margin:18px 2px 2px;font-size:20px}.cfls{margin:12px 2px 8px;font-size:15px;font-weight:600;opacity:.75}
