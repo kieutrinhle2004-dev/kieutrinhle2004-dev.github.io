@@ -160,11 +160,13 @@ ZReadArt.toTrans = async id => {
 const ZReadEdit = {
   open(id) {
     const r = id ? ST.readings[id] : null; this.id = id;
+    if (r && r.news && LANG === 'zh') return ZNews.open(id);
     const tags = [...new Set(zReads().map(x => x.tag).filter(Boolean))];
     Modal.open(`<h3>${r ? 'Sửa bài đọc' : 'Thêm bài đọc'}</h3>
       <div class="field"><label>Tiêu đề</label><input class="inp" id="re_t" value="${esc(r ? r.title : '')}" placeholder="Ví dụ: 中国经济的新动能"></div>
       <div class="field"><label>${LANG === 'en' ? 'Chủ đề' : 'Chủ đề / chuyên ngành'}</label><input class="inp" id="re_tag" list="re_tags" value="${esc(r ? r.tag || '' : '')}" placeholder="${LANG === 'en' ? 'VD: Công việc' : 'VD: Kinh tế – Thương mại'}"><datalist id="re_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
       <div class="field"><label class="btn sm ghost">📄 Lấy chữ từ file PDF hoặc txt<input type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden onchange="ReadPdf.pick(this.files[0])"></label> <span id="re_fn" class="small muted"></span><div id="re_pdf" class="card" hidden style="margin-top:8px"></div></div>
+      ${r || LANG !== 'zh' ? '' : `<div class="field"><button class="btn sm primary" onclick="ZNews.open()">📰 Thêm bài báo, tự lọc từ vựng</button></div>`}
       ${r ? '' : `<div class="field"><label class="btn sm ghost">📦 Nhập file bài đọc Claude gửi (.json)<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label></div>`}
       <div class="field"><label>Nội dung (dòng "A：…" sẽ hiện thành hội thoại)</label><textarea class="inp" id="re_x" rows="9">${esc(r ? r.text : '')}</textarea></div>
       <div class="row"><button class="btn primary block grow" onclick="ZReadEdit.save()">Lưu</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>
