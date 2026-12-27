@@ -177,9 +177,13 @@ const CF = {
     if (!Q.length) {
       const make = (ex, word, k) => ex.map(([ko, vi]) => { const f = CF.find(ko, word); return f ? [ko.slice(0, f.i) + '___' + ko.slice(f.i + f.len) + (vi ? ` (${vi})` : ''), p.x, p.y, k, ko] : null; }).filter(Boolean).slice(0, 3);
       const a = make(A, p.x, 0), b = make(B, p.y, 1);
-      if (a.length && b.length) for (let i = 0; i < 3; i++) Q.push(...[a[i], b[i]].filter(Boolean));
+      if (a.length && b.length) {
+        const mq = (m, w, k) => m && m.length <= 160 && !m.includes(p.x) && !m.includes(p.y) ? [[`___ : ${m.replace(/\s+/g, ' ')}`, p.x, p.y, k, w]] : [];
+        const h = q => [...q[0]].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7); // trộn thứ tự, lần nào cũng như nhau
+        Q = [...mq(p.a, p.x, 0), ...mq(p.b, p.y, 1), ...a, ...b].sort((m, n) => h(m) - h(n));
+      }
     }
-    return { ...p, a: p.a || mean(p.x), b: p.b || mean(p.y), both: p.both || '', ca: p.ca || '', cb: p.cb || '', A: A.slice(0, Math.max(3, (p.A || []).length)), B: B.slice(0, Math.max(3, (p.B || []).length)), Q, lv: 'Của tôi', lesson: 'Cặp tôi thêm' };
+    return { ...p, a: p.a || mean(p.x), b: p.b || mean(p.y), quick: p.quick || '', both: p.both || '', ca: p.ca || '', cb: p.cb || '', A: A.slice(0, Math.max(3, (p.A || []).length)), B: B.slice(0, Math.max(3, (p.B || []).length)), Q, lv: 'Của tôi', lesson: 'Cặp tôi thêm' };
   },
   state: p => (ST.wdraft || {})['cf:' + p.key] || { a: {} },
   put(p, a) { ST.wdraft = ST.wdraft || {}; ST.wdraft['cf:' + p.key] = { a, u: Date.now() }; save(); },
@@ -216,20 +220,88 @@ const CF = {
       <div class="cf2">${[x, y].map((o, i) => `<label class="cfan"><input type="radio" name="${n}" ${(right || 0) === i ? 'checked' : ''}><input class="cfin ko" placeholder="Đáp án ${i + 1}" value="${esc(o || '')}"></label>`).join('')}</div>
       <input class="cfin" placeholder="Giải thích" value="${esc(why || '')}"></div>`; },
   addRow(b, f) { b.previousElementSibling.insertAdjacentHTML('beforeend', CF[f]()); const l = b.previousElementSibling.lastElementChild; l.querySelector('input').focus(); },
+  // Dán cả đoạn: "từ 1: nghĩa", "từ 2: nghĩa", "Phân biệt nhanh…", "Có thể dùng thay thế không…", ví dụ của từng từ
+  add() {
+    CF.editing = null;
+    Modal.open(`<h3>Thêm cặp từ</h3>
+      <textarea id="cf_t" class="cfin cft" rows="15" oninput="CF.check()" placeholder="맞다: nghĩa, cách dùng\n옳다: nghĩa, cách dùng\n\nPhân biệt nhanh 2 từ này:\n…\n\nCó thể dùng thay thế không:\n…\n\nVí dụ 맞다:\n1. Câu tiếng Hàn. Giải thích tiếng Việt\n2. …\n3. …\n\nVí dụ 옳다:\n1. …\n2. …\n3. …"></textarea>
+      <div id="cf_ok" class="small muted cfok"></div>
+      <button class="btn primary" style="width:100%;margin-top:10px" onclick="CF.save()">Lưu và tạo bài tập</button>
+      <label class="btn ghost" style="display:block;text-align:center;margin-top:8px">Nhập file .txt<input type="file" accept=".txt,text/plain" hidden onchange="CF.file(this)"></label>`);
+    $('#cf_t').focus();
+  },
+  check() {
+    const ps = CF.pastes($('#cf_t').value), n = (l, w) => `${l.length} ví dụ ${esc(w)}`;
+    $('#cf_ok').innerHTML = ps.map(p => `<b class="ko">${esc(p.x)} · ${esc(p.y)}</b>: ${[p.a && p.b ? 'nghĩa 2 từ' : '<i>thiếu nghĩa</i>', p.quick ? 'phân biệt nhanh' : '<i>thiếu phân biệt nhanh</i>', p.both ? 'thay thế' : '<i>thiếu phần thay thế</i>', p.A.length ? n(p.A, p.x) : `<i>chưa có ví dụ ${esc(p.x)}</i>`, p.B.length ? n(p.B, p.y) : `<i>chưa có ví dụ ${esc(p.y)}</i>`].join(', ')}`).join('<br>');
+  },
+  // Lưu kèm bài tập đã tạo để câu hỏi không đổi về sau
+  keep(p) { CF.store(p.Q && p.Q.length ? p : { ...p, Q: CF.fill(p).Q }); },
+  save() {
+    const ps = CF.pastes($('#cf_t').value);
+    if (!ps.length) return toast('Chưa thấy 2 từ. Hai dòng đầu ghi dạng “맞다: nghĩa”');
+    ps.forEach(CF.keep); save(); Modal.close(); if (ps.length > 1) toast(`Đã thêm ${ps.length} cặp`); CF.open(ps[0].x + '|' + ps[0].y);
+  },
+  // Nhiều cặp cách nhau bằng dòng ---; nếu --- chỉ để ngăn các phần của một cặp thì đọc chung
+  pastes(text) {
+    const parts = text.split(/\n\s*[-=*_]{3,}\s*(?=\n)/).filter(t => t.trim()), many = parts.map(CF.paste);
+    if (many.length > 1 && many.every(Boolean)) return many;
+    return [CF.paste(text)].filter(Boolean);
+  },
+  // Tách câu Hàn và lời giải thích trên cùng một dòng
+  cut(line) {
+    const tidy = (ko, vi) => { const open = /[(（]\s*$/.test(ko) || /^\s*[(（]/.test(vi); vi = vi.replace(/^[\s(（:=→>|–—-]+/, '').trim(); return [ko.replace(/[\s(（:=→>|–—-]+$/, '').trim(), open ? vi.replace(/[)）]\s*$/, '') : vi]; };
+    let m = line.match(/^(.*?)\s*[|→⇒]\s*(.*)$/); if (m) return tidy(m[1], m[2]);
+    m = line.match(/^(.*?[가-힣)”"’'][.?!…]+["”’')]*)(?=\s*[^\s가-힣"“‘'])(.*)$/); if (m && /[A-Za-zÀ-ỹ]/.test(m[2])) return tidy(m[1], m[2]);
+    m = line.match(/^(.*?[가-힣][^A-Za-zÀ-ỹ가-힣]*?)\s*(?:\s[–—:=-]|[:=–—(（])\s*(.*)$/); if (m && /[A-Za-zÀ-ỹ]/.test(m[2])) return tidy(m[1], m[2]);
+    m = line.match(/^([^A-Za-zÀ-ỹ]*[가-힣][^A-Za-zÀ-ỹ가-힣]*)(\s[A-Za-zÀ-ỹ].*)$/); if (m) return tidy(m[1], m[2]);
+    return [line.trim(), ''];
+  },
+  paste(text) {
+    const p = { x: '', y: '', a: '', b: '', quick: '', both: '', A: [], B: [], Q: [] }; let at = '', cur = null;
+    const more = (k, t) => { if (t) p[k] += (p[k] ? '\n' : '') + t; };
+    const side = t => /(từ|thứ)\s*(1|một|nhất|đầu)(?!\d)/i.test(t) ? 'A' : /(từ|thứ)\s*(2|hai)(?!\d)/i.test(t) ? 'B' : t.includes(p.x) && !t.includes(p.y) ? 'A' : t.includes(p.y) && !t.includes(p.x) ? 'B' : p.A.length ? 'B' : 'A';
+    const put = (k, line) => { const [ko, vi] = CF.cut(line); cur = [ko, vi]; p[k].push(cur); };
+    for (const raw of text.normalize('NFC').replace(/^\uFEFF/, '').split(/\r?\n/)) {
+      const line = raw.replace(/\*\*|__|`/g, '').replace(/^[\s#>•●▪◦·*✅❌👉📌💡🔹🔸–—-]+/u, '').replace(/^(\d{1,2}[.)]|[①-⑩]|[a-c][.)])\s*/i, '').trim();
+      if (!line || /^[-=*_]+$/.test(line)) continue;
+      const head = line.match(/^(?:từ\s*(?:thứ\s*)?(?:1|2|một|hai|nhất)\s*[:.)–-]\s*)?([가-힣][가-힣\s\/~]*?)\s*(?:\([^)]*\)\s*)?(?:[:：=–—]|\s-\s|-\s|$)\s*(.*)$/i);
+      if (!p.x || !p.y) {
+        // "맞다 / 옳다", "맞다 vs 옳다" ở dòng tên cặp thì bỏ qua, chờ dòng nghĩa của từng từ
+        if (head && !/[\/~]/.test(head[1])) { if (p.x && head[1] === p.x) more('a', head[2]); else { at = p.x ? 'b' : 'a'; p[p.x ? 'y' : 'x'] = head[1]; more(at, head[2]); } }
+        else if (p.x) more('a', line);
+        continue;
+      }
+      if (/^phân biệt/i.test(line)) { at = 'quick'; more(at, (line.match(/[:：?]\s*(.*)$/) || [])[1]); continue; }
+      if (!/^[AB]$/.test(at) && /^(có|khi nào|khả năng|dùng|không|thay)[^:：?]{0,70}thay/i.test(line) || /^thay (thế|cho)|^(có|dùng)[^:：?]{0,40}thay (thế|cho)/i.test(line)) {
+        at = 'both'; const m = line.match(/^[^:：?]*[:：?]\s*(.*)$/), title = /^có (thể )?(dùng )?thay thế (cho nhau )?(được )?không( và)?( trong)?( trường hợp nào)?$/i.test(line);
+        more(at, m ? m[1] : title ? '' : line); continue;
+      }
+      if (/^(\d+\s*)?(câu )?ví dụ|^예문/i.test(line)) { at = side(line); const m = line.match(/[:：]\s*(.*)$/); if (m && m[1]) put(at, m[1]); continue; }
+      if (head && !head[2] && (head[1] === p.x || head[1] === p.y)) { at = head[1] === p.x ? 'A' : 'B'; continue; }
+      const sent = /^["“'‘(]?[가-힣A-Z0-9][^À-ỹ]*[가-힣]/.test(line) && /[가-힣]/.test(line.slice(0, 12));
+      if (/^[AB]$/.test(at)) { if (sent) put(at, line); else if (cur) cur[1] += (cur[1] ? ' ' : '') + line; continue; }
+      // câu ví dụ viết ngay sau, không có dòng tiêu đề
+      const ko = CF.cut(line)[0];
+      if (at !== 'a' && at !== 'b' && sent && /[요다까죠네][.?!…]+["”’')]*$/.test(ko) && ko.includes(' ')) { at = CF.find(ko, p.x) ? 'A' : CF.find(ko, p.y) ? 'B' : 'A'; put(at, line); p.loose = true; continue; }
+      more(at, line);
+    }
+    if (p.loose) { const all = [...p.A, ...p.B]; p.A = all.filter((e, i) => CF.find(e[0], p.x) || !CF.find(e[0], p.y) && i < all.length / 2); p.B = all.filter(e => !p.A.includes(e)); delete p.loose; }
+    return p.x && p.y && p.x !== p.y ? p : null;
+  },
   form(k) {
-    const p = k === undefined ? null : CF.list()[k], raw = !p ? {} : p.own ? JSON.parse(ST.wdraft['cfu:' + p.key].j) : p;
+    const p = CF.list()[k], raw = p.own ? JSON.parse(ST.wdraft['cfu:' + p.key].j) : p;
     const inp = (id, ph, v) => `<input id="${id}" class="cfin" placeholder="${ph}" value="${esc(v || '')}">`;
     const rows = (id, title, f, list) => `<h4 class="cfh">${title}</h4><div id="${id}">${(list && list.length ? list : f === 'exRow' ? [[]] : []).map(CF[f]).join('')}</div><button class="btn sm ghost" onclick="CF.addRow(this,'${f}')">＋ Thêm ${f === 'exRow' ? 'ví dụ' : 'câu'}</button>`;
     CF.editing = p;
-    Modal.open(`<h3>${p ? 'Sửa cặp từ' : 'Thêm cặp từ'}</h3>
+    Modal.open(`<h3>Sửa cặp từ</h3>
       <div class="cf2">${inp('cf_x', 'Từ thứ nhất', raw.x)}${inp('cf_y', 'Từ thứ hai', raw.y)}</div>
       <div class="cf2">${['a', 'b'].map(i => `<textarea id="cf_${i}" class="cfin" rows="2" placeholder="Nghĩa, cách dùng">${esc(raw[i] || '')}</textarea>`).join('')}</div>
       ${rows('cf_A', 'Ví dụ từ thứ nhất', 'exRow', raw.A)}${rows('cf_B', 'Ví dụ từ thứ hai', 'exRow', raw.B)}
       <h4 class="cfh">Cụm hay đi kèm (cách nhau bằng dấu ;)</h4><div class="cf2">${inp('cf_ca', 'Của từ thứ nhất', raw.ca)}${inp('cf_cb', 'Của từ thứ hai', raw.cb)}</div>
+      <h4 class="cfh">Phân biệt nhanh</h4><textarea id="cf_quick" class="cfin" rows="2" placeholder="Khác nhau ở đâu">${esc(raw.quick || '')}</textarea>
       <h4 class="cfh">Dùng được cả hai?</h4><textarea id="cf_both" class="cfin" rows="2" placeholder="Khi nào thay được cho nhau">${esc(raw.both || '')}</textarea>
       ${rows('cf_Q', 'Bài tập chọn từ đúng', 'qRow', raw.Q)}
-      <button class="btn primary" style="width:100%;margin-top:14px" onclick="CF.submit()">Lưu</button>
-      ${p ? '' : `<div class="row" style="gap:8px;margin-top:10px"><label class="btn ghost grow" style="text-align:center">Nhập file<input type="file" accept=".txt,text/plain" hidden onchange="CF.file(this)"></label><button class="btn ghost grow" onclick="CF.sample()">Tải file mẫu</button></div>`}`);
+      <button class="btn primary" style="width:100%;margin-top:14px" onclick="CF.submit()">Lưu</button>`);
   },
   store(p) {
     ST.wdraft = ST.wdraft || {};
@@ -244,10 +316,10 @@ const CF = {
     if (!x || !y) return toast('Bạn nhập đủ 2 từ nhé');
     const qs = rows('cf_Q').filter(q => q.slice(0, 4).some(Boolean)), bad = qs.findIndex(q => !q[0].includes('___') || !q[1] || !q[2]);
     if (bad >= 0) return toast(`Bài tập câu ${bad + 1}: câu cần có ___ và đủ 2 đáp án`);
-    const p = { x, y, a: v('cf_a'), b: v('cf_b'), both: v('cf_both'), ca: v('cf_ca'), cb: v('cf_cb'), A: ex('cf_A'), B: ex('cf_B'), Q: qs.map(q => [q[0], q[1], q[2], q[4], q[3]]) };
+    const p = { x, y, a: v('cf_a'), b: v('cf_b'), quick: v('cf_quick'), both: v('cf_both'), ca: v('cf_ca'), cb: v('cf_cb'), A: ex('cf_A'), B: ex('cf_B'), Q: qs.map(q => [q[0], q[1], q[2], q[4], q[3]]) };
     let key = x + '|' + y;
     if (old && !old.own) { key = old.key; ST.wdraft = ST.wdraft || {}; ST.wdraft['cfe:' + key] = { j: JSON.stringify(p), u: Date.now() }; }
-    else { if (old && old.key !== key) CF.drop(old.key); CF.store(p); }
+    else { if (old && old.key !== key) CF.drop(old.key); CF.keep(p); }
     // đổi bài tập thì bài đã làm không còn khớp câu
     if (old && old.key === key && JSON.stringify(old.Q) !== JSON.stringify(CF.list().find(o => o.key === key).Q)) CF.put(old, {});
     save(); Modal.close(); CF.open(key);
@@ -281,19 +353,15 @@ const CF = {
   },
   async file(el) {
     const f = el.files[0]; if (!f) return;
-    const ps = CF.parse(await f.text());
+    const t = await f.text(), old = CF.parse(t), ps = old.some(p => p.a || p.A.length || p.Q.length) || !CF.pastes(t).length ? old : CF.pastes(t);
     if (!ps.length) return toast('File chưa có cặp nào đúng mẫu');
-    ps.forEach(CF.store); save(); Modal.close(); toast(`Đã thêm ${ps.length} cặp`); Pairs();
-  },
-  sample() {
-    const t = '# 가다|오다\na đi (rời chỗ mình đang đứng)\nb đến (về phía người nói)\nboth Không thay cho nhau.\nA 학교에 가요.|Tôi đi học.\nB 우리 집에 오세요.|Mời đến nhà tôi.\nQ 내일 우리 집에 ___ 수 있어요?|갈|올|1|Đến chỗ người nói: 오다.\n';
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' })); a.download = 'mau-cap-tu.txt'; a.click();
+    ps.forEach(CF.keep); save(); Modal.close(); toast(`Đã thêm ${ps.length} cặp`); Pairs();
   }
 };
 function Pairs(id) {
   const all = CF.list(), i = id === undefined || id === '' ? -1 : +id, p = all[i];
   if (!p) {
-    app().innerHTML = `${topBar('Phân biệt từ')}<div class="cfbar"><input class="cfin" type="search" placeholder="Tìm từ, nghĩa" value="${esc(CF.q)}" oninput="CF.search(this.value)"><button class="btn primary" onclick="CF.form()">＋ Thêm cặp</button></div><div id="cfbox">${CF.cards()}</div>`;
+    app().innerHTML = `${topBar('Phân biệt từ')}<div class="cfbar"><input class="cfin" type="search" placeholder="Tìm từ, nghĩa" value="${esc(CF.q)}" oninput="CF.search(this.value)"><button class="btn primary" onclick="CF.add()">＋ Thêm cặp</button></div><div id="cfbox">${CF.cards()}</div>`;
     return;
   }
   CF.cur = p;
@@ -304,6 +372,7 @@ function Pairs(id) {
   app().innerHTML = `${topBar(`<span class="ko">${esc(p.x)} · ${esc(p.y)}</span>`, 'pairs', `<span class="muted small">${i + 1}/${all.length}</span><button class="btn sm" onclick="CF.form(${i})">Sửa</button>`)}
     <div class="small muted" style="margin:0 2px 8px">${esc(p.lv)} · ${esc(p.lesson)}</div>
     <div class="cfcols">${col(p.x, p.a, p.A, p.ca)}${col(p.y, p.b, p.B, p.cb)}</div>
+    ${p.quick ? `<div class="card cfboth"><b>Phân biệt nhanh</b><p>${esc(p.quick)}</p></div>` : ''}
     ${p.both ? `<div class="card cfboth"><b>Dùng được cả hai?</b><p>${esc(p.both)}</p></div>` : ''}
     <div class="card"><h3>Chọn từ đúng</h3><div id="cfquiz">${p.Q.length ? CF.quiz(p) : `<p class="muted">Chưa đủ câu ví dụ cho ${esc([!p.A.length && p.x, !p.B.length && p.y].filter(Boolean).join(' và '))}. Bấm “Sửa” để thêm, web sẽ tự tạo bài tập.</p>`}</div></div>
     ${p.own || p.edited ? `<div class="row" style="margin-top:12px"><button class="btn ghost grow" onclick="CF.${p.own ? 'remove()">Xoá cặp này' : 'revert()">Về nội dung gốc'}</button></div>` : ''}
