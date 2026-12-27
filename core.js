@@ -213,25 +213,36 @@ function isEvening() { return new Date().getHours() >= ST.settings.eveningHour |
 
 /* ---------- SRS kiểu Anki ---------- */
 const STEPS = [1, 10];         // phút
+// "Đã thuộc" (Kiss 27/12): nhớ được (Được/Dễ) đủ KNOW_DAYS ngày, không cần liền nhau; bấm Khó/Lại thì về đang học, đếm lại.
+// Chỉ là nhãn, không đụng tới lịch ôn. kn: 1 thuộc, 0 chưa; chưa có kn (dữ liệu trước đó) thì theo cách cũ: khoảng ôn từ 21 ngày
+const KNOW_DAYS = 3;
+const isKnown = s => s.state !== 'new' && (s.kn === 1 || (s.kn === undefined && s.state === 'review' && s.ivl >= 21));
 function status(w) {
   const s = w.srs;
   if (s.state === 'new') return 'new';
-  if (s.state === 'review' && s.ivl >= 21) return 'done';
-  return 'lrn';
+  return isKnown(s) ? 'done' : 'lrn';
+}
+// Ghi nhận một lần bấm vào s (lịch mới); known: trước lần bấm này đang là đã thuộc
+function markMemory(s, g, known, now = Date.now()) {
+  const day = dayStart(now);
+  if (g <= 2) { s.kn = 0; s.okN = 0; s.bad = day; delete s.okDay; return; }
+  if (known) { s.kn = 1; return; }
+  if (s.bad !== day && s.hardDay !== day && s.okDay !== day) { s.okN = (s.okN || 0) + 1; s.okDay = day; }   // ngày đã bấm Khó/Lại thì không tính
+  s.kn = (s.okN || 0) >= KNOW_DAYS ? 1 : 0;
 }
 const STATUS_TXT = { new: 'Mới', lrn: 'Đang học', done: 'Đã thuộc' };
 // Đánh dấu / bỏ đánh dấu "đã thuộc". Lịch cũ cất ở srs.kb để bỏ đánh dấu thì trở lại như trước
 function setKnown(w, on) {
   const s = w.srs;
-  if (on) {
-    if (status(w) === 'done') return;
+  if (on === (status(w) === 'done')) return;
+  if (on && s.state === 'new') {
+    // từ mới được đánh dấu: cần một lịch ôn; ghi là học từ hôm qua, để không tính vào số từ mới của hôm nay
     const { kb, ...old } = s;
-    // từ mới được đánh dấu: ghi là học từ hôm qua, để không tính vào số từ mới của hôm nay
-    w.srs = { ...old, state: 'review', ivl: 30, due: dayStart() + 30 * DAY, since: Date.now(), first: old.first || dayStart() - 1, kb: old };
-    delete w.srs.hard; delete w.srs.hardDay;
-  } else {
-    if (status(w) !== 'done') return;
-    w.srs = s.kb || { ...s, state: 'review', ivl: 1, due: dayStart(), since: Date.now() };
+    w.srs = { ...old, state: 'review', ivl: 30, due: dayStart() + 30 * DAY, since: Date.now(), first: old.first || dayStart() - 1, kb: old, kn: 1 };
+  } else if (on) s.kn = 1;          // từ đã học: chỉ đổi nhãn, lịch ôn giữ nguyên
+  else {
+    w.srs = { ...(s.kb || s), kn: 0, okN: 0 };
+    delete w.srs.okDay;
   }
   touchSrs(w);
 }
@@ -282,7 +293,9 @@ function fmtIvl(s, n, now = Date.now()) {
 function answer(w, g) {
   const now = Date.now(), wasNew = w.srs.state === 'new';
   const prev = JSON.parse(JSON.stringify(w.srs));
+  const known = isKnown(prev);
   w.srs = schedule(w.srs, g, now);
+  markMemory(w.srs, g, known, now);
   w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now; w.srs.v = 1; delete w.srs.kb;
   // Nhớ từ chưa thuộc (Lại = 1, Khó = 2): trong cùng ngày giữ mức nặng nhất, ngày sau bấm Được/Dễ thì bỏ
   const day = dayStart(now);
@@ -411,7 +424,8 @@ function setTodayCat(w, cat) {
     w.srs = newSrs();
     t.pick = [w.id].concat((t.pick || []).filter(x => x !== w.id)); t.pickAt = 1;
   } else if (cat === 'lrn') {
-    Object.assign(s, { state: 'learning', step: 0, ivl: 0, due: now, first: now, last: now, reps: Math.max(1, s.reps || 0) });
+    Object.assign(s, { state: 'learning', step: 0, ivl: 0, due: now, first: now, last: now, reps: Math.max(1, s.reps || 0), kn: 0, okN: 0 });
+    delete s.okDay;
     w.srs = s;
   } else {
     if (s.first >= ds || !s.first) s.first = ds - 1;

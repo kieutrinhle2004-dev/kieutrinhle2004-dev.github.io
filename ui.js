@@ -358,7 +358,8 @@ function WordPage(id) {
         <div class="face back">${renderFace(w, F.back)}</div>
       </div></div>
       <div class="catrow">${['new', 'lrn', 'rev', 'done'].map(c => `<button class="pill cat-${c} ${todayCat(w) === c ? 'on' : ''}" onclick="WordPage.cat('${c}')">${CAT_TXT[c]}</button>`).join('')}</div>
-      <p class="small muted center" style="margin:0 0 4px">${todayCat(w) === 'later' ? '<span class="chip">Chưa đến hạn</span> ' : ''}${status(w) === 'done' ? '<span class="chip done">Đã thuộc</span> ' : ''}Lần ôn tới: ${w.srs.state === 'new' ? 'Chưa học' : dueOf(w.srs) <= Date.now() ? 'Đến hạn ôn' : new Date(dueOf(w.srs)).toLocaleDateString('vi-VN')}${w.srs.lapses ? ` · quên ${w.srs.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
+      <p class="small muted center" style="margin:0 0 4px">${todayCat(w) === 'later' ? '<span class="chip">Chưa đến hạn</span> ' : ''}${status(w) === 'done' ? '<span class="chip done">Đã thuộc</span> ' : w.srs.state !== 'new' ? `<span class="chip">Nhớ được ${w.srs.okN || 0}/${KNOW_DAYS} ngày</span> ` : ''}Lần ôn tới: ${w.srs.state === 'new' ? 'Chưa học' : dueOf(w.srs) <= Date.now() ? 'Đến hạn ôn' : new Date(dueOf(w.srs)).toLocaleDateString('vi-VN')}${w.srs.lapses ? ` · quên ${w.srs.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''}</p>
+      <div class="center" style="margin:6px 0 10px"><button class="btn sm ghost knownbtn" onclick="WordPage.known()">${status(w) === 'done' ? '↺ Bỏ đã thuộc' : '✓ Đánh dấu đã thuộc'}</button></div>
       <div class="pager">
         <button class="btn" ${prev ? `onclick="go('word/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.word) : ''}</button>
         <button class="btn primary" onclick="WordPage.flip()">⟲ Lật thẻ</button>
@@ -369,6 +370,7 @@ function WordPage(id) {
   };
   WordPage.flip = () => { flipped = !flipped; $('#fc').classList.toggle('flip', flipped); };
   WordPage.redraw = draw;
+  WordPage.known = () => { const on = status(w) !== 'done'; setKnown(w, on); save(); toast(on ? 'Đã đánh dấu đã thuộc' : 'Đã bỏ đánh dấu đã thuộc'); draw(); };
   WordPage.cat = c => { setTodayCat(w, c); toast('Đã chuyển sang: ' + CAT_TXT[c]); draw(); };
   draw();
   const F0 = ST.settings.faces.view || DEFAULT_SETTINGS.faces.view;
@@ -593,7 +595,7 @@ function Study(scope) {
     const snap = { w, srs: JSON.parse(JSON.stringify(w.srs)), Q: { learn: [...Q.learn], rev: [...Q.rev], nw: [...Q.nw], cram: [...Q.cram] }, day: { ...today() }, g, kind: curKind };
     const rm = arr => { const i = arr.indexOf(w); if (i >= 0) arr.splice(i, 1); };
     rm(Q.learn); rm(Q.rev); rm(Q.nw); rm(Q.cram);
-    if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; w.srs.last = Date.now(); touchSrs(w); save(); }
+    if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; markMemory(w.srs, g, isKnown(w.srs)); w.srs.last = Date.now(); touchSrs(w); save(); }
     else answer(w, g);
     if (w.srs.state === 'learning') Q.learn.push(w);
     history.push(snap); if (history.length > 30) history.shift();
