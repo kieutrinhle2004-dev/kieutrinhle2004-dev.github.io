@@ -65,9 +65,9 @@ function KanaHome(t) {
       <div class="kbig">${['h', 'k', 'j'].map(x => { const T = JK.T[x], all = JK.ofType(x), rows = JK.rows(x); const done = rows.filter(r => JK.rowDone(r.id)).length;
         return `<button class="kcardb" style="--c:${T.c}" onclick="go('kana/${x}')"><span class="kic jaw">${T.ic}</span><b>${T.name}</b><span class="small">${T.sub}</span><span class="small muted">${all.length} chữ · ${JK.learned(all)} đã nhớ · ${done}/${rows.length} ${x === 'j' ? 'nhóm' : 'hàng'} đạt 90%</span></button>`; }).join('')}</div>
       <div class="hub" style="margin-top:14px">
-        <button class="game gm2" onclick="go('kwrite/t:h')"><span class="gi">✍️</span><span class="gtx"><b>Tập viết theo nét</b><small>Hiragana · Katakana · Kanji</small></span><span class="gar">›</span></button>
-        <button class="game gm0" onclick="go('kmy')"><span class="gi">⭐</span><span class="gtx"><b>Bảng của tôi</b><small>${my ? my + ' chữ chị đã chọn để ôn riêng' : 'Bấm ＋ ở đầu hàng hoặc trên chữ để thêm vào đây'}</small></span><span class="gar">›</span></button>
-        <button class="game gm1" onclick="go('kcard/due')" ${due ? '' : 'disabled'}><span class="gi">🃏</span><span class="gtx"><b>Ôn chữ đến hạn</b><small>${due ? due + ' chữ cần ôn hôm nay' : 'Chưa có chữ nào đến hạn'}</small></span><span class="gar">›</span></button>
+        <button class="game gm2" onclick="go('kwrite/t:h')"><span class="gi">${themed() ? sticker('but') : '✍️'}</span><span class="gtx"><b>Tập viết theo nét</b><small>Hiragana · Katakana · Kanji</small></span><span class="gar">›</span></button>
+        <button class="game gm0" onclick="go('kmy')"><span class="gi">${themed() ? sticker('bang') : '⭐'}</span><span class="gtx"><b>Bảng của tôi</b><small>${my ? my + ' chữ chị đã chọn để ôn riêng' : 'Bấm ＋ ở đầu hàng hoặc trên chữ để thêm vào đây'}</small></span><span class="gar">›</span></button>
+        <button class="game gm1" onclick="go('kcard/due')" ${due ? '' : 'disabled'}><span class="gi">${themed() ? sticker('bai3') : '🃏'}</span><span class="gtx"><b>Ôn chữ đến hạn</b><small>${due ? due + ' chữ cần ôn hôm nay' : 'Chưa có chữ nào đến hạn'}</small></span><span class="gar">›</span></button>
       </div>`;
     return;
   }
