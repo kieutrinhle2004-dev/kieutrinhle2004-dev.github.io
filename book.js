@@ -1,7 +1,7 @@
 // Bài đọc theo sách (dùng cho mọi tiếng, kể cả tiếng Hàn): trang bài, từ vựng, bài tập, nhập file
 var ZReadArt = window.ZReadArt || {};
 function zrNwHtml(r) {
-  const nw = r.nw || [], up = ST.readings && ST.readings[r.id] ? `<button class="btn sm ghost" onclick="Importer.pickArt('${r.id}')">＋ Nhập file từ vựng</button>` : '';
+  const nw = r.nw || [], up = `<button class="btn sm ghost" onclick="Importer.pickArt('${r.id}')">＋ Nhập file từ vựng</button>`;
   if (!nw.length) return r.news ? `<div class="card rnw"><h3 style="margin:0 0 10px">Từ vựng bài này</h3>${up}</div>` : '';
   const dk = ST.decks['dk' + r.id] && !ST.decks['dk' + r.id].del ? 'dk' + r.id : '';
   const mine = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? new Set(wordsOf(NEW_DECK).map(w => w.word)) : new Set();

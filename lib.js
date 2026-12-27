@@ -41,7 +41,7 @@ const Importer = {
   toArt(rows) {
     // Từ lặp trong file: giữ dòng cuối; từ đã lặp sẵn trong bài hoặc bộ từ: giữ một
     rows = [...new Map(rows.map(x => [x.word = String(x.word).trim(), x])).values()];
-    const id = this.art, r = ST.readings[id], did = 'dk' + id, list = r.nw = [...new Map((r.nw || []).map(x => [x.w, x])).values()], by = new Map(list.map((x, i) => [x.w, i])), e = nwEdit(id);
+    const id = this.art, own = (ST.readings || {})[id], r = own || { ...RLIB().find(x => x.id === id) }, did = 'dk' + id, list = r.nw = [...new Map((r.nw || []).map(x => [x.w, x])).values()], by = new Map(list.map((x, i) => [x.w, i])), e = nwEdit(id);
     for (const a of e.add) if (!by.has(a.w)) { by.set(a.w, list.length); list.push(a); }
     let added = 0, updated = 0;
     for (const x of rows) {
@@ -50,7 +50,9 @@ const Importer = {
       if (i === undefined) { by.set(x.word, list.length); list.push(n); added++; } else { list[i] = n; updated++; }
     }
     const inFile = new Set(rows.map(x => x.word));
-    if (e.add.length || e.del.some(w => inFile.has(w))) nwPut(id, { add: [], del: e.del.filter(w => !inFile.has(w)) });
+    // Bài có sẵn trong app không sửa được: từ mới và từ làm mới cất ở phần chỉnh của chị
+    if (!own) { const mine = new Set([...inFile, ...e.add.map(a => a.w)]); nwPut(id, { add: list.filter(x => mine.has(x.w)), del: e.del.filter(w => !inFile.has(w)) }); }
+    else if (e.add.length || e.del.some(w => inFile.has(w))) nwPut(id, { add: [], del: e.del.filter(w => !inFile.has(w)) });
     if (r.news && !Object.keys(((ST.wdraft || {})['rx:' + id] || {}).a || {}).length) r.ex = ZNews.fills(r.text, list);   // chưa làm bài thì tạo lại bài điền từ theo từ mới
     r.u = Date.now();
     if (!ST.decks[did] || ST.decks[did].del) zrMkDeck(id, true);
@@ -90,7 +92,7 @@ const Importer = {
       const exist = this.into ? ST.decks[this.into] : byName[x.name.toLowerCase()];
       const miss = LANG === 'en' ? 0 : x.rows.filter(r => LANG === 'zh' ? !r.en : !r.zh || !r.en).length;
       return `<div class="card" style="margin-bottom:10px">
-        <div class="field"><label>Tên ${LC.unit}</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : this.art ? ST.readings[this.art].title : x.name)}" ${this.into ? 'disabled' : ''}></div>
+        <div class="field"><label>Tên ${LC.unit}</label><input class="inp" id="imn${k}" value="${esc(exist ? exist.name : this.art ? readById(this.art).title : x.name)}" ${this.into ? 'disabled' : ''}></div>
         <div class="small">${x.rows.length} từ${exist ? ` · <b>đã có “${esc(exist.name)}”</b>: sẽ cập nhật, giữ nguyên tiến độ học` : ''}${miss ? ` · ${miss} từ thiếu nghĩa ${LANG === 'zh' ? 'Anh' : 'Trung/Anh'}` : ''}</div>
         <table class="prev" style="margin-top:8px"><tr><th>Từ</th><th>Nghĩa</th><th>Ví dụ 1 (${LC.ab} | Việt)</th></tr>
         ${x.rows.slice(0, 4).map(r => `<tr><td class="ko">${esc(r.word)}${r.form ? `<br><span class="muted">${esc(r.form)}</span>` : ''}</td><td>${esc(r.vi)}${r.zh ? `<br>${esc(r.zh)}` : ''}${r.en ? `<br><i>${esc(r.en)}</i>` : ''}</td><td><span class="ko">${esc(r.ex[0]?.ko || '')}</span><br><span class="muted">${esc(r.ex[0]?.vi || '')}</span></td></tr>`).join('')}
@@ -108,7 +110,7 @@ const Importer = {
     let msg = [], lastDeck = null;
     for (let k = 0; k < this.items.length; k++) {
       const x = this.items[k]; if (!x.rows.length) continue;
-      const name = this.art ? ST.readings[this.art].title : this.into ? ST.decks[this.into].name : ($('#imn' + k).value.trim() || x.name);
+      const name = this.art ? readById(this.art).title : this.into ? ST.decks[this.into].name : ($('#imn' + k).value.trim() || x.name);
       if (auto) {
         let n = 0;
         for (const r of x.rows) {
@@ -133,7 +135,7 @@ const Importer = {
       }
     }
     save(); Modal.close(); toast('Đã nhập ' + msg.join(' · '), 3500);
-    if (this.art) { if (ST.readings[this.art].blocks) ZBook(this.art, 'vocab'); else route(); }
+    if (this.art) { if (readById(this.art).blocks) ZBook(this.art, 'vocab'); else route(); }
     else if (lastDeck && this.items.length === 1) go('deck/' + lastDeck.id); else route();
   }
 };
