@@ -216,7 +216,7 @@ async function restore(inp) {
     const d = JSON.parse(await f.text());
     if (!d.words || !d.decks) throw 0;
     if (!confirm('Thay toàn bộ dữ liệu hiện tại bằng file sao lưu này?')) return;
-    ST = d; ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
+    ST = d; delete ST.sync; ST.settings = Object.assign({}, DEFAULT_SETTINGS, ST.settings);
     Object.values(ST.words).forEach(touch); Object.values(ST.decks).forEach(touch); touch(ST.settings);
     save(); toast('Đã khôi phục'); go('vocab');
   } catch (e) { toast('File không hợp lệ'); }
@@ -235,6 +235,14 @@ const SyncPack = {
     if (Array.isArray(v)) return v.map(x => this.dec(x));
     if (v && typeof v === 'object') { if (Array.isArray(v._arr)) return this.dec(v._arr); const o = {}; for (const [k, x] of Object.entries(v)) o[k] = this.dec(x); return o; }
     return v;
+  },
+  // dấu nội dung, không phụ thuộc thứ tự khoá, để không gửi lại phần không đổi
+  hash(v) {
+    const s = JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((a, b) => a[0] < b[0] ? -1 : 1)) : x);
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(36) + (a >>> 0).toString(36) + s.length.toString(36);
   },
   size: v => new TextEncoder().encode(JSON.stringify(v)).length,
   // phần quá lớn → chia thành k, k_1, k_2…
@@ -312,6 +320,8 @@ const Sync = {
       for (const k of Object.keys(l)) delete l[k]; Object.assign(l, r); changed = true; } } };
     if (remote.meta) {
       pick(ST.decks, remote.meta.decks);
+      // bộ có sẵn mỗi máy tự tạo một giờ khác nhau: lấy giờ sớm nhất, để hai máy không gửi qua gửi lại mãi
+      for (const [id, r] of Object.entries(remote.meta.decks || {})) if (r.created < ST.decks[id].created) { ST.decks[id].created = r.created; changed = true; }
       const rs = remote.meta.settings; if (rs && (ST.fresh || (rs.u || 0) > (ST.settings.u || 0))) { ST.settings = Object.assign({}, DEFAULT_SETTINGS, rs); changed = true; }
       for (const [k, d] of Object.entries(remote.meta.daily || {})) {
         const l = ST.daily[k] || (ST.daily[k] = { n: 0, r: 0, t: 0, ok: 0 });
@@ -352,18 +362,27 @@ const Sync = {
     if (!this.user || !navigator.onLine) return;
     this.busy = true; this.pending = false; this.err = ''; this.refreshBox();
     try {
-      const all = await this.mod.pull(this.user.uid), raw = {};
-      for (const [k, v] of Object.entries(all)) { if (LC.part ? k.startsWith(LC.part) : !k.includes('~')) raw[k.slice(LC.part.length)] = v; }
-      const firstEver = !Object.keys(raw).length;
+      const uid = this.user.uid, now = await this.mod.list(uid, LC.part);
+      for (const k of Object.keys(now)) if (LC.part ? !k.startsWith(LC.part) : k.includes('~')) delete now[k];
+      // ST.sync ghi mỗi phần trên mạng đã gộp vào máy này: t = giờ sửa, h = dấu nội dung. Nằm trong ST để luôn khớp với dữ liệu đã lưu
+      if (!ST.sync || ST.sync.uid !== uid) ST.sync = { uid, parts: {} };
+      const seen = ST.sync.parts, need = Object.keys(now).filter(k => !seen[k] || seen[k].t !== now[k]);
+      const got = need.length ? await this.mod.get(uid, need) : {}, raw = {};
+      for (const [k, x] of Object.entries(got)) { raw[k.slice(LC.part.length)] = x.data; now[k] = x.time; }
       let changed = this.merge(SyncPack.join(raw));
+      for (const [k, x] of Object.entries(got)) seen[k] = { t: x.time, h: SyncPack.hash(x.data) };
+      if (need.length) save({ noSync: true });
       if (ST.fresh) { delete ST.fresh; save({ noSync: true }); }
       if (dedupeDecks() | repairState()) changed = true;
       const enc = {}; for (const [k, v] of Object.entries(this.parts())) enc[k] = SyncPack.enc(v);
       const loc = SyncPack.split(enc), push = {};
-      // so sánh không phụ thuộc thứ tự khoá, để không gửi lại phần không đổi
-      const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => a[0] < b[0] ? -1 : 1)) : v);
-      for (const [k, v] of Object.entries(loc)) if (firstEver || canon(v) !== canon(raw[k] || null)) push[LC.part + k] = v;
-      for (const group of SyncPack.batches(push)) await this.mod.push(this.user.uid, group);
+      const hs = {};
+      for (const [k0, v] of Object.entries(loc)) { const k = LC.part + k0, h = SyncPack.hash(v); if (!now[k] || !seen[k] || seen[k].h !== h) { push[k] = v; hs[k] = h; } }
+      for (const group of SyncPack.batches(push)) {
+        const t = await this.mod.push(uid, group, now);
+        for (const k of Object.keys(group)) seen[k] = { t: t[k], h: hs[k] };
+        save({ noSync: true });
+      }
       this.last = Date.now();
       // đang gõ thì không vẽ lại trang, kẻo mất ô nhập và bàn phím (iPad)
       const typing = document.activeElement && document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable="true"]');
@@ -372,9 +391,13 @@ const Sync = {
         if (window.studyRefresh && !Modal.isOpen()) window.studyRefresh();
         if (!typing && !document.body.classList.contains('studying') && !Modal.isOpen()) { const y = window.scrollY; route(); window.scrollTo(0, y); }
       }
-    } catch (e) { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); this.schedule(30000); }   // thử lại sau
+    } catch (e) {
+      if (/^(failed-precondition|aborted|already-exists)$/.test(e.code)) this.again = true;   // máy khác vừa ghi: lấy bản mới về rồi gửi lại
+      else if (e.code === 'resource-exhausted') { this.err = 'Đã hết mức đồng bộ miễn phí, sẽ tự thử lại sau. Dữ liệu vẫn lưu trên máy này, đừng xoá bộ nhớ.'; this.schedule(1800000); }
+      else { console.error(e); this.err = 'Lỗi đồng bộ: ' + (e.code || e.message); this.schedule(30000); }   // thử lại sau
+    }
     this.busy = false; this.refreshBox();
-    if (this.again) { this.again = false; this.schedule(1000); }
+    if (this.again) { this.again = false; this.schedule(1000 + Math.random() * 2000); }
   }
 };
 window.Sync = Sync;   // save() trong core.js gọi qua window.Sync; thiếu dòng này thì không tự gửi dữ liệu lên mạng
