@@ -90,11 +90,11 @@ const ZFind = {
     out.innerHTML = hits.length ? `<div class="small muted" style="margin:0 2px 8px">Tìm thấy ${hits.length} bài</div><div class="rlist">${hits.map(([r, sub], i) => rowCard({ n: i + 1, title: r.title, sub, meta: '', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>` : '<div class="small muted center">Không tìm thấy bài nào</div>';
   }
 };
-const BK_COVER = { ding: ['#2d4560', 0], wen: ['#9a4a38', 1], lu: ['#3f5f66', 2], thuyen: ['#66507c', 4], cau: ['#66507c', 4] };
+const BK_COVER = { ding: ['#2d4560', 0], wen: ['#9a4a38', 1], lu: ['#3f5f66', 2], bao: ['#94692f', 3], thuyen: ['#66507c', 4], cau: ['#66507c', 4] };
 const inSuccess = name => /成功篇/.test(name); // bộ 成功篇 nằm riêng một hàng
 function zBookCard(name, list, i) {
   if (BK_ART[LANG] && themed()) return coverCard(BKART[BK_ART[LANG][i % BK_ART[LANG].length]], '0 0 320 200', esc(name), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), '#2d4560', 'zb c' + i % 5);
-  const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : inSuccess(name) ? (/2/.test(name) ? 'cau' : 'thuyen') : 'lu';
+  const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : /人民日报/.test(name) ? 'bao' : inSuccess(name) ? (/2/.test(name) ? 'cau' : 'thuyen') : 'lu';
   const m = /^(.*?)\s+(\S*篇.*)$/.exec(name);
   // tách từng chữ để mẫu Thuỷ mặc xếp được tên sách theo cột dọc
   const col = t => `<span class="zc">${(t.match(/\p{Script=Han}|[^\s\p{Script=Han}]+\s*/gu) || [t]).map(c => `<i>${esc(c)}</i>`).join('')}</span>`;
