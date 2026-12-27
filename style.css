@@ -894,3 +894,11 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .fgmove button:disabled{opacity:.3;cursor:default}
 .syn{width:100%;text-align:center;font-size:17px}
 .face .syn b,.syn b{font-weight:600;opacity:.75;font-size:14px}
+
+.lsearch{margin:8px 0 12px}
+.lsearch .small{margin:4px 2px 0}
+.lsearch .small:empty{display:none}
+.rnw .lsearch,.rnwbox .lsearch{margin:10px 0}
+
+#app .lsearch{position:static;background:none;padding:0}
+#app .rnw .lsearch,#app .rnwbox .lsearch{margin:10px 0;padding:0}

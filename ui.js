@@ -240,9 +240,11 @@ function NewWordsPage() {
         <button class="btn sm primary" onclick="NW.go('xlsx')">⬇ Excel</button><button class="btn sm primary" onclick="NW.go('txt')">⬇ txt</button>
         ${NWTab === 'done' ? `<button class="btn sm ghost" onclick="NW.back()">↩ Đưa về Chưa xuất</button>` : ''}<button class="btn sm ghost" onclick="NW.del()">🗑 Xoá</button></div>
       <div class="small muted" style="margin-top:6px">File gồm 3 cột: Từ tiếng Hàn · Nghĩa tiếng Việt · Câu ví dụ tiếng Hàn.</div></div>
-      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`; }).join('')}</div>`
+      ${listSearch('new')}
+      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" data-q="${wordQ(w)}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`; }).join('')}</div>`
     : NWTab === 'done' ? `<div class="card empty2"><b>Chưa xuất từ nào</b></div>`
     : `<div class="card empty2"><b>${done.length ? 'Đã xuất hết các từ' : 'Chưa có từ nào'}</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
+  listFilter();
 }
 const NW = {
   list() { const all = wordsOf(NEW_DECK); return NWTab === 'done' ? all.filter(w => w.exported) : all.filter(w => !w.exported); },
@@ -289,12 +291,14 @@ function DeckPage(id) {
     ${deckSel ? `<div class="card selbar"><label class="row small" style="gap:6px"><input type="checkbox" ${deckSel.size === ws.length ? 'checked' : ''} onchange="deckSelAll('${id}',this.checked)"> Chọn tất cả</label><span class="small grow">Đã chọn <b id="selN">${deckSel.size}</b> từ</span>
       <button class="btn sm primary" id="selK" onclick="deckSelKnown()" ${deckSel.size ? '' : 'disabled'}>${selKnownLabel()}</button><span class="small muted">Tải về:</span>
       <button class="btn sm ghost" onclick="deckSelGo('xlsx')">Excel</button><button class="btn sm ghost" onclick="deckSelGo('csv')">CSV</button><button class="btn sm ghost" onclick="deckSelGo('txt')">txt</button></div>` : ''}
+    ${ws.length ? listSearch('deck:' + id) : ''}
     ${ws.length ? `<div class="sq-grid words ${deckSel ? 'selecting' : ''}">${ws.map(w => deckSel ? selSquare(w) : wordSquare(w)).join('')}</div>`
       : `<div class="card empty2"><b>Chưa có từ nào</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
+  listFilter();
 }
 function selSquare(w) {
   const on = deckSel.has(w.id);
-  return `<button class="wsq ${on ? 'picked' : ''}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>${status(w) === 'done' ? '<span class="chip done knownchip">đã thuộc</span>' : ''}
+  return `<button class="wsq ${on ? 'picked' : ''}" data-q="${wordQ(w)}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>${status(w) === 'done' ? '<span class="chip done knownchip">đã thuộc</span>' : ''}
     <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`;
 }
 function deckSelToggle(id) { deckSel = deckSel ? null : Object.assign(new Set(), { deck: id }); DeckPage(id); }
@@ -312,9 +316,23 @@ function deckSelGo(fmt) { const d = ST.decks[deckSel.deck]; Export.run(wordsOf(d
 function wordPic(w) {
   return w.image ? `<img src="${esc(w.image)}" loading="lazy" alt="" onerror="this.replaceWith(document.createTextNode('${esc(w.emoji || '📘')}'))">` : esc(w.emoji || '📘');
 }
+/* ---------- Ô tìm trong một bộ từ / từ vựng một bài đọc: lọc tại chỗ ---------- */
+let LQ = { key: '', q: '' };
+function qKey(...parts) { return esc(fold(parts.filter(Boolean).join(' | '))); }
+function listSearch(key) {
+  if (LQ.key !== key) LQ = { key, q: '' };
+  const ph = LANG === 'zh' ? 'chữ Hán, pinyin hoặc tiếng Việt' : LANG === 'ja' ? 'chữ Nhật hoặc tiếng Việt' : LC.name + ' hoặc tiếng Việt';
+  return `<div class="search lsearch"><input class="inp" id="lsq" type="search" placeholder="🔎 Tìm bằng ${ph}…" value="${esc(LQ.q)}" oninput="LQ.q=this.value;listFilter()" autocomplete="off"><div class="small muted" id="lsn"></div></div>`;
+}
+function listFilter() {
+  const q = fold(LQ.q.trim()), c = q.replace(/\s/g, ''); let n = 0;
+  $$('#app [data-q]').forEach(el => { const t = el.dataset.q, ok = !q || t.includes(q) || t.replace(/ /g, '').includes(c); el.style.display = ok ? '' : 'none'; if (ok) n++; });
+  const out = $('#lsn'); if (out) out.textContent = q ? (n ? `Tìm thấy ${n} từ` : 'Không tìm thấy từ nào') : '';
+}
+const wordQ = w => qKey(w.word, w.form, w.vi, w.py, w.kana);
 function wordSquare(w) {
   const st = status(w);
-  return `<button class="wsq" onclick="go('word/${w.id}')"><span class="dot ${st}" title="${STATUS_TXT[st]}"></span>
+  return `<button class="wsq" data-q="${wordQ(w)}" onclick="go('word/${w.id}')"><span class="dot ${st}" title="${STATUS_TXT[st]}"></span>
     <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`;
 }
 function wordRow(w) {
