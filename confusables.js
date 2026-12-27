@@ -180,7 +180,8 @@ const CF = {
       if (a.length && b.length) {
         const mq = (m, w, k) => m && m.length <= 160 && !m.includes(p.x) && !m.includes(p.y) ? [[`___ : ${m.replace(/\s*\n\s*/g, '; ')}`, p.x, p.y, k, w]] : [];
         const h = q => [...q[0]].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7); // trộn thứ tự, lần nào cũng như nhau
-        Q = [...mq(p.a, p.x, 0), ...mq(p.b, p.y, 1), ...a, ...b].sort((m, n) => h(m) - h(n));
+        const mc = (t, w, k) => make(CF.coList(t).filter(c => c[1] && !c[1].includes('Google dịch') && ![...p.A, ...p.B].some(e => e[0].startsWith(c[0].slice(0, c[0].lastIndexOf(' ') + 1 || 99)))), w, k).slice(0, 2);
+        Q = [...mq(p.a, p.x, 0), ...mq(p.b, p.y, 1), ...a, ...b, ...mc(p.ca, p.x, 0), ...mc(p.cb, p.y, 1)].sort((m, n) => h(m) - h(n));
       }
     }
     return { ...p, a: p.a || mean(p.x), b: p.b || mean(p.y), quick: p.quick || '', both: p.both || '', ca: p.ca || '', cb: p.cb || '', A: A.slice(0, Math.max(3, (p.A || []).length)), B: B.slice(0, Math.max(3, (p.B || []).length)), Q, lv: 'Của tôi', lesson: 'Cặp tôi thêm' };
@@ -224,22 +225,99 @@ const CF = {
   add() {
     CF.editing = null;
     Modal.open(`<h3>Thêm cặp từ</h3>
-      <textarea id="cf_t" class="cfin cft" rows="15" oninput="CF.check()" placeholder="맞다: nghĩa + cách dùng\n옳다: nghĩa + cách dùng\n\nPhân biệt nhanh 2 từ này:\n…\n\nCó thể dùng thay thế không:\n…\n\nVí dụ 맞다:\n1. Câu tiếng Hàn. Giải thích tiếng Việt\n2. …\n3. …\n\nVí dụ 옳다:\n1. …\n2. …\n3. …"></textarea>
+      <textarea id="cf_t" class="cfin cft" rows="15" oninput="CF.check()" placeholder="맞다: nghĩa + cách dùng\n옳다: nghĩa + cách dùng\n\nPhân biệt nhanh 2 từ này:\n…\n\nCó thể dùng thay thế không:\n…\n\nVí dụ 맞다:\n1. Câu tiếng Hàn. Giải thích tiếng Việt\n2. …\n3. …\n\nVí dụ 옳다:\n1. …\n2. …\n3. …\n\nCách kết hợp thường gặp:\n답이 맞다 – đáp án đúng"></textarea>
       <div id="cf_ok" class="small muted cfok"></div>
       <button class="btn primary" style="width:100%;margin-top:10px" onclick="CF.save()">Lưu và tạo bài tập</button>
       <label class="btn ghost" style="display:block;text-align:center;margin-top:8px">Nhập file .txt<input type="file" accept=".txt,text/plain" hidden onchange="CF.file(this)"></label>`);
     $('#cf_t').focus();
   },
+  // Dán riêng một phần cho cặp đã thêm thì các phần khác giữ như cũ
+  join(p) {
+    const d = (ST.wdraft || {})['cfu:' + p.x + '|' + p.y]; if (CF.editing || !d || d.del) return p;
+    const old = JSON.parse(d.j), out = { ...old }, auto = JSON.stringify(old.Q || []) === JSON.stringify(CF.fill({ ...old, Q: [] }).Q);
+    Object.keys(p).forEach(k => { if (p[k].length) out[k] = p[k]; });
+    if (!p.Q.length && (auto || p.A.length || p.B.length)) out.Q = [];
+    return out;
+  },
+  status(p) {
+    const n = CF.coList(p.ca).length + CF.coList(p.cb).length, lack = CF.lack(p), self = [!p.a && !CF.gloss(p.x) && 'nghĩa ' + esc(p.x), !p.b && !CF.gloss(p.y) && 'nghĩa ' + esc(p.y), !p.quick && 'phân biệt nhanh', !p.both && 'thay thế'].filter(Boolean);
+    const has = [p.a && p.b && 'nghĩa 2 từ', p.quick && 'phân biệt nhanh', p.both && 'thay thế', p.A.length && `${p.A.length} ví dụ ${esc(p.x)}`, p.B.length && `${p.B.length} ví dụ ${esc(p.y)}`, n && `${n} cách kết hợp`].filter(Boolean);
+    return has.join(', ') + (lack.length && (!CF.editing || CF.editing.own) ? `<br>Web sẽ tự thêm nếu tìm được: ${lack.join(', ')}` : '') + (self.length ? `<br><i>Bạn viết thêm: ${self.join(', ')}</i>` : '');
+  },
+  // Phần còn thiếu mà web tự tìm được
+  lack: p => [(!p.a && CF.gloss(p.x) || !p.b && CF.gloss(p.y)) && 'nghĩa', (p.A.length < 3 || p.B.length < 3) && 'ví dụ', (!p.ca || !p.cb) && 'cách kết hợp'].filter(Boolean),
+  // Câu có sẵn trong web: ngữ pháp, luyện dịch (có nghĩa); bài đọc (chưa có nghĩa từng câu)
+  pool() {
+    const out = PAIRS.flatMap(q => q.A.concat(q.B)).concat(allWords().flatMap(w => w.ex.map(e => [e.ko, e.vi])));
+    Object.values(GRAM_LIB_TXT).forEach(t => t.split('\n').forEach(l => { const f = l.split('|').slice(5); for (let i = 0; i + 1 < f.length; i += 2) out.push([f[i].replace(/[[\]]/g, ''), f[i + 1]]); }));
+    trSets('vk').forEach(t => (t.items || []).forEach(i => out.push([i.ko, i.vi])));
+    const read = READ_LIB.concat(Object.values(ST.readings || {}).filter(r => !r.del)).flatMap(r => String(r.text || '').split(/\n|(?<=[.?!])\s+/)).map(t => [t.replace(/^[^:：]{1,8}[:：]\s*/, '').trim(), '']);
+    return out.concat(read).filter(([k]) => k && /[가-힣]/.test(k) && k.length <= 60 && !k.includes('/'));
+  },
+  // Nghĩa của từ: bộ từ của người học, cặp có sẵn, từ mới trong bài đọc. Không lấy Google vì dịch từ đơn hay sai (끌다 → "vẽ tranh")
+  gloss(w) {
+    const mine = allWords().find(o => o.word === w && o.vi), q = PAIRS.find(q => q.x === w && q.a || q.y === w && q.b); if (mine) return mine.vi; if (q) return q.x === w ? q.a : q.b;
+    for (const t of READ_LIB.concat(Object.values(ST.readings || {}).filter(r => !r.del))) { const n = Array.isArray(t.nw) && t.nw.find(n => (n.w || n[0]) === w); if (n) return n.vi || n[1] || ''; }
+    return '';
+  },
+  // Tìm nghĩa, ví dụ, cách kết hợp của một từ; chỗ nào dữ liệu chưa có nghĩa tiếng Việt thì dịch bằng Google
+  async look(w, need, own, pool) {
+    const out = {}, vi = async t => { try { const v = (await translate(t, 'vi', 'ko')).replace(/[.。]$/, ''); return v && v + ' · Google dịch'; } catch (e) { return ''; } };
+    if (need.mean) out.mean = CF.gloss(w);
+    const hits = pool.filter(([k]) => CF.find(k, w, true));
+    if (need.ex) {
+      const seen = new Set(own.map(e => e[0])), pick = hits.filter(([k]) => /[.?!]$/.test(k) && !seen.has(k) && seen.add(k)).sort((a, b) => !a[1] - !b[1] || a[0].length - b[0].length).slice(0, need.ex);
+      out.ex = await Promise.all(pick.map(async ([k, v]) => [k, v || await vi(k)]));
+    }
+    if (need.co) {
+      const list = [], seen = new Set(), add = (k, v) => { if (list.length < 5 && k !== w && !seen.has(k)) { seen.add(k); list.push([k, v]); } };
+      PAIRS.forEach(q => CF.coList(q.x === w ? q.ca : q.y === w ? q.cb : '').forEach(c => add(...c)));
+      allWords().filter(o => o.compounds).forEach(o => CF.coList(o.compounds).forEach(([k, v]) => { if (k.includes(' ') && CF.find(k, w, true)) add(k, v); }));
+      const known = KoLemma.known(), text = hits.map(h => h[0]).join('\n'), noun = (n, p) => !/^(저|나|너|우리|그|누구|이것|그것|저것|뭐|무엇|것|거|수)$/.test(n) && (known.has(n) || text.split(n + p + ' ').length > 2);
+      for (const [k] of [...own, ...hits]) {
+        const f = CF.find(k, w, true); if (!f) continue;
+        if (w.endsWith('다')) { const m = k.slice(0, f.i).match(/([가-힣]+)(을|를|이|가|에|에서)\s+$/); if (m && noun(m[1], m[2])) add(`${m[1]}${m[2]} ${w}`, ''); }
+        else { const m = k.slice(f.i + f.len).match(/^(을|를|이|가|에)\s+([가-힣]+)/), v = m && KoLemma.lemma(m[2]); if (v && v.endsWith('다') && known.has(v)) add(`${w}${m[1]} ${v}`, ''); }
+      }
+      out.co = (await Promise.all(list.map(async ([k, v]) => { const m = v || await vi(k); return CF.coItem(m ? k + ' | ' + m.replace(/[|]/g, '') : k); }))).filter(Boolean).join('; ');
+    }
+    return out;
+  },
+  // Tự thêm phần còn thiếu của cặp đã lưu, không đụng phần đã có
+  async enrich(key, only) {
+    const get = () => { const d = (ST.wdraft || {})['cfu:' + key]; return d && d.j && !d.del ? JSON.parse(d.j) : null; }, p = get(); if (!p) return;
+    const want = CF.lack(p).filter(k => !only || only.includes(k)); if (!want.length && p.quick && p.both) return;
+    const pool = CF.pool(), co = want.includes('cách kết hợp'), side = (w, m, ex, c) => CF.look(w, { mean: want.includes('nghĩa') && !m, ex: want.includes('ví dụ') ? Math.max(0, 3 - ex.length) : 0, co: co && !c }, ex, pool);
+    const [x, y] = await Promise.all([side(p.x, p.a, p.A, p.ca), side(p.y, p.b, p.B, p.cb)]);
+    const q = get(); if (!q) return; const done = [], before = JSON.stringify(q);
+    const auto = JSON.stringify(q.Q) === JSON.stringify(CF.fill({ ...q, Q: [] }).Q);
+    const set = (k, v, name) => { if (v && !q[k]) { q[k] = v; if (!done.includes(name)) done.push(name); } };
+    set('a', x.mean, 'nghĩa'); set('b', y.mean, 'nghĩa');
+    [['A', x.ex], ['B', y.ex]].forEach(([k, l]) => (l || []).forEach(e => { if (q[k].length < 3 && !q[k].some(o => o[0] === e[0])) { q[k].push(e); if (!done.includes('ví dụ')) done.push('ví dụ'); } }));
+    set('ca', x.co, 'cách kết hợp'); set('cb', y.co, 'cách kết hợp');
+    const twin = PAIRS.find(o => o.x === q.x && o.y === q.y || o.x === q.y && o.y === q.x);
+    if (twin) { set('quick', twin.quick, 'phân biệt nhanh'); set('both', twin.both, 'thay thế'); }
+    if (JSON.stringify(q) === before) return;
+    if (auto || !q.Q.length) q.Q = [];
+    CF.keep(q); save(); toast('Web đã tự thêm: ' + done.join(', '));
+    if (CF.cur && CF.cur.key === key && $('#cfquiz') && !$('#cf_t') && !$('#cf_x')) CF.open(key);
+  },
   check() {
-    const ps = CF.pastes($('#cf_t').value), n = (l, w) => `${l.length} ví dụ ${esc(w)}`;
-    $('#cf_ok').innerHTML = ps.map(p => `<b class="ko">${esc(p.x)} · ${esc(p.y)}</b>: ${[p.a && p.b ? 'nghĩa 2 từ' : '<i>thiếu nghĩa</i>', p.quick ? 'phân biệt nhanh' : '<i>thiếu phân biệt nhanh</i>', p.both ? 'thay thế' : '<i>thiếu phần thay thế</i>', p.A.length ? n(p.A, p.x) : `<i>chưa có ví dụ ${esc(p.x)}</i>`, p.B.length ? n(p.B, p.y) : `<i>chưa có ví dụ ${esc(p.y)}</i>`].join(', ')}`).join('<br>');
+    const ps = CF.pastes($('#cf_t').value).map(CF.join);
+    $('#cf_ok').innerHTML = ps.map(p => `<b class="ko">${esc(p.x)} · ${esc(p.y)}</b>: ${CF.status(p)}`).join('<br>');
   },
   // Lưu kèm bài tập đã tạo để câu hỏi không đổi về sau
-  keep(p) { CF.store(p.Q && p.Q.length ? p : { ...p, Q: CF.fill(p).Q }); },
+  keep(p) {
+    const k = p.x + '|' + p.y, d = (ST.wdraft || {})['cfu:' + k], Q = p.Q && p.Q.length ? p.Q : CF.fill(p).Q;
+    // câu hỏi đổi thì bài đã làm không còn khớp câu
+    if (d && !d.del && JSON.stringify(JSON.parse(d.j).Q) !== JSON.stringify(Q)) CF.put({ key: k }, {});
+    CF.store({ ...p, Q });
+  },
   save() {
-    const ps = CF.pastes($('#cf_t').value);
+    const ps = CF.pastes($('#cf_t').value).map(CF.join);
     if (!ps.length) return toast('Chưa thấy 2 từ. Hai dòng đầu ghi dạng “맞다: nghĩa”');
     ps.forEach(CF.keep); save(); Modal.close(); if (ps.length > 1) toast(`Đã thêm ${ps.length} cặp`); CF.open(ps[0].x + '|' + ps[0].y);
+    ps.reduce((q, p) => q.then(() => CF.enrich(p.x + '|' + p.y)), Promise.resolve());
   },
   // Nhiều cặp cách nhau bằng dòng ---; nếu --- chỉ để ngăn các phần của một cặp thì đọc chung
   pastes(text) {
@@ -256,6 +334,21 @@ const CF = {
     m = line.match(/^([^A-Za-zÀ-ỹ]*[가-힣][^A-Za-zÀ-ỹ가-힣]*)(\s[A-Za-zÀ-ỹ].*)$/); if (m) return tidy(m[1], m[2]);
     return [line.trim(), ''];
   },
+  // Cách kết hợp lưu dạng "cụm (nghĩa); cụm (nghĩa)"; khi sửa thì mỗi cụm một dòng "cụm | nghĩa"
+  coList: t => String(t || '').split('; ').filter(Boolean).map(c => { const m = c.match(/^(.+?) \(([^()]*)\)$/); return m ? [m[1], m[2]] : [c, '']; }),
+  coText: t => CF.coList(t).map(([k, v]) => k + (v ? ' | ' + v : '')).join('\n'),
+  coItem(t) {
+    t = t.replace(/\*\*|__|`/g, '').replace(/^\s*(?:[•●▪◦·*]|[-–—](?=\s)|\d{1,2}[.)])\s*/, '').trim(); if (!t) return '';
+    const [ko, vi] = / \+ /.test(t) && !t.includes('|') ? [t, ''] : CF.cut(t); return vi ? `${ko} (${vi.replace(/\s*;\s*/g, ', ').replace(/\s*[(（]/g, ', ').replace(/[)）]/g, '')})` : t.replace(/\s*;\s*/g, ', ');
+  },
+  coRead: t => t.split('\n').map(CF.coItem).filter(Boolean).join('; '),
+  // Bảng hai cột: ngăn bằng tab, dấu | hoặc viết liền "cụm – nghĩa cụm – nghĩa"
+  coCells(raw) {
+    const ko = c => /[가-힣]/.test(c);
+    if (raw.includes('\t')) { const c = raw.split('\t'); return [c[0], c.slice(1).join(' ')]; }
+    const bar = raw.replace(/^\s*\||\|\s*$/g, '').split('|'); if (bar.length === 2 && bar.every(ko)) return bar;
+    const m = raw.match(/^\s*([가-힣][^–—-]*\s[–—-]\s[^가-힣]+?)\s+([가-힣][^–—-]*\s[–—-]\s.+)$/); return m ? [m[1], m[2]] : null;
+  },
   paste(text) {
     const p = { x: '', y: '', a: '', b: '', quick: '', both: '', ca: '', cb: '', A: [], B: [], Q: [] }; let at = '', cur = null;
     const more = (k, t) => { if (t) p[k] += (p[k] ? '\n' : '') + t; };
@@ -264,13 +357,17 @@ const CF = {
     const side = t => who(t) || (p.A.length ? 'B' : 'A');
     const put = (k, line) => { const [ko, vi] = CF.cut(line); cur = [ko, vi]; p[k].push(cur); };
     // có dòng tiêu đề rõ ràng thì chỉ theo tiêu đề, không đoán
-    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, EX = /^(\d+\s*)?(câu )?ví dụ|^예문/i, hb = HB.test(text); let named = false;
+    const HB = /^[\W\d_]*có (thể )?(dùng )?thay (thế|cho)/im, EX = /^(\d+\s*)?(câu )?ví dụ|^예문/i, hb = HB.test(text); CO = /^(?:(?:một số|các|những|vài)\s+)?(?:(?:cách|cụm|từ|cụm từ)\s+(?:từ\s+)?(?:kết hợp|(?:hay|thường) (?:đi|gặp|dùng|kết hợp))|kết hợp (?:từ\s+)?(?:thường|hay))/i; let named = false, co = false, flip = false;
     const he = /^[\W\d_]*(câu )?ví dụ/im.test(text);
     for (const raw of text.normalize('NFC').replace(/^\uFEFF/, '').split(/\r?\n/)) {
       const line = raw.replace(/\*\*|__|`/g, '').replace(/^[\s#>•●▪◦·*✅❌👉📌💡🔹🔸–—-]+/u, '').replace(/^(\d{1,2}[.)]|[①-⑩]|[a-c][.)])\s*/i, '').trim();
       if (!line || /^[-=*_]+$/.test(line)) continue;
       const head = line.match(/^(?:từ\s*(?:thứ\s*)?(?:1|2|một|hai|nhất)\s*[:.)–-]\s*)?([가-힣][가-힣\s\/~]*?)\s*(?:\([^)]*\)\s*)?(?:[:：=–—]|\s-\s|-\s|$)\s*(.*)$/i);
+      const title = CO.test(line) && (/[:：]/.test(line) || line.length < 60 && !/[.!]$/.test(line));
       if (!p.x || !p.y) {
+        // chỉ dán riêng bảng kết hợp: lấy hai từ ở dòng đầu bảng
+        if (!p.x && title) { co = true; continue; }
+        if (!p.x && co) { const w = (CF.coCells(raw) || raw.trim().split(/\s+/)).map(t => t.trim()); if (w.length === 2 && w.every(t => /^[가-힣]+$/.test(t))) { [p.x, p.y] = w; at = 'co'; continue; } }
         // "맞다 / 옳다", "맞다 vs 옳다" ở dòng tên cặp thì bỏ qua, chờ dòng nghĩa của từng từ
         if (head && !/[\/~]/.test(head[1])) { if (p.x && head[1] === p.x) more('a', head[2]); else { at = p.x ? 'b' : 'a'; p[p.x ? 'y' : 'x'] = head[1]; more(at, head[2]); } }
         else if (p.x) more('a', line);
@@ -279,7 +376,7 @@ const CF = {
       if (!named) named = text.split('\n').some(t => { t = t.replace(/^[\s#>•*\d.)–—-]+/, ''); return EX.test(t) && who(t.split(/[:：]/)[0]); });
       // gạch đầu dòng ở phần phân biệt, thay thế thì giữ lại
       const txt = (/^\s*[-–—•●▪◦·*](?!\*)\s*/.test(raw) ? '- ' : '') + line;
-      if (/^(các )?cụm (từ )?(hay|thường)/i.test(line)) { at = side(line) === 'A' ? 'ca' : 'cb'; more(at, (line.match(/[:：]\s*(.*)$/) || [])[1]); continue; }
+      if (title) { const w = who(line.split(/[:：]/)[0]); at = w ? (w === 'A' ? 'ca' : 'cb') : 'co'; if (w) more(at, (line.match(/[:：]\s*(.*)$/) || [])[1]); continue; }
       if (/^phân biệt/i.test(line)) { at = 'quick'; more(at, (line.match(/[:：?]\s*(.*)$/) || [])[1]); continue; }
       if (at !== 'both' && (hb ? HB.test(line) && (!/^[AB]$/.test(at) || /[:：?]\s*$|không( và.*)?$/i.test(line)) : !/^[AB]$/.test(at) && /^(có|khi nào|khả năng|dùng|không|thay)[^:：?.]{0,70}thay|^thay (thế|cho)/i.test(line))) {
         at = 'both'; const m = line.match(/^[^:：?.]*[:：?]\s*(.*)$/), title = /^có (thể )?(dùng )?thay thế (cho nhau )?(được )?không( và)?( trong)?( trường hợp nào)?$/i.test(line);
@@ -288,6 +385,17 @@ const CF = {
       // “Ví dụ dễ nhớ:” nằm trong phần phân biệt, thay thế thì là nội dung của phần đó
       if (EX.test(line) && /^(quick|both)$/.test(at) && named && !who(line.split(/[:：]/)[0])) { more(at, txt); continue; }
       if (EX.test(line)) { at = side(line); const m = line.match(/[:：]\s*(.*)$/); if (m && m[1]) put(at, m[1]); continue; }
+      if (/^(co|ca|cb)$/.test(at)) {
+        const bare = t => t.replace(/\([^)]*\)|[\s*_#:：|-]/g, ''), cells = CF.coCells(raw), w = bare(line);
+        if (w === p.x || w === p.y) { at = w === p.x ? 'ca' : 'cb'; continue; }
+        if (w === p.x + p.y || w === p.y + p.x) { flip = w !== p.x + p.y; at = 'co'; continue; }
+        if (cells) cells.forEach((c, i) => { const t = CF.coItem(c); if (/[가-힣]/.test(t)) more(!i === !flip ? 'ca' : 'cb', t); });
+        else if (/[가-힣]/.test(line)) {
+          const t = CF.coItem(raw), ko = CF.cut(t)[0], a = CF.find(ko, p.x), b = CF.find(ko, p.y);
+          more(at !== 'co' ? at : a && b ? (p.x.length >= p.y.length ? 'ca' : 'cb') : b ? 'cb' : a || !p.ca ? 'ca' : 'cb', t);
+        }
+        continue;
+      }
       if (head && !head[2] && (head[1] === p.x || head[1] === p.y)) { at = head[1] === p.x ? 'A' : 'B'; continue; }
       const sent = /^["“'‘(]?[가-힣A-Z0-9][^À-ỹ]*[가-힣]/.test(line) && /[가-힣]/.test(line.slice(0, 12));
       if (/^[AB]$/.test(at)) { if (sent) put(at, line); else if (cur) cur[1] += (cur[1] ? ' ' : '') + line; continue; }
@@ -298,6 +406,8 @@ const CF = {
     }
     if (p.loose) { const all = [...p.A, ...p.B]; p.A = all.filter((e, i) => CF.find(e[0], p.x) || !CF.find(e[0], p.y) && i < all.length / 2); p.B = all.filter(e => !p.A.includes(e)); delete p.loose; }
     p.a = CF.lines(p.a); p.b = CF.lines(p.b); p.ca = p.ca.replace(/\n/g, '; '); p.cb = p.cb.replace(/\n/g, '; ');
+    // chỉ gõ hai từ trên một dòng: "끌다 · 꺼내다"
+    if (!p.y) { const m = text.normalize('NFC').trim().match(/^([가-힣]+)\s*(?:[·\/,|~+–-]|vs\.?|và|\s)\s*([가-힣]+)$/i); if (m) { p.x = m[1]; p.y = m[2]; p.a = p.b = ''; } }
     return p.x && p.y && p.x !== p.y ? p : null;
   },
   // Khung sửa có hai dạng: cả đoạn (như lúc thêm) và từng ô; đổi dạng thì giữ phần đang sửa
@@ -313,7 +423,7 @@ const CF = {
   toText(p) {
     const mean = t => String(t || '').replace(/\n/, ' + '), ex = (w, l) => `Ví dụ ${w}:\n${l.map(([k, v], i) => `${i + 1}. ${k}${v ? ' | ' + v : ''}`).join('\n')}`;
     return [`${p.x}: ${mean(CF.lines(p.a))}\n${p.y}: ${mean(CF.lines(p.b))}`, `Phân biệt nhanh 2 từ này:\n${p.quick || ''}`, `Có thể dùng thay thế không:\n${p.both || ''}`, ex(p.x, p.A || []), ex(p.y, p.B || []),
-      p.ca || p.cb ? `Cụm hay đi kèm từ 1: ${p.ca || ''}\nCụm hay đi kèm từ 2: ${p.cb || ''}` : ''].filter(Boolean).map(t => t.trim()).join('\n\n');
+      ...[[p.x, p.ca], [p.y, p.cb]].map(([w, t]) => t ? `Cách kết hợp thường gặp ${w}:\n${CF.coText(t)}` : '')].filter(Boolean).map(t => t.trim()).join('\n\n');
   },
   // "nghĩa + cách dùng" → hai dòng
   lines: t => { t = String(t || ''); return t.includes('\n') ? t : t.replace(/\s+\+\s+/, '\n').replace(/^([^\n(]*?)\s*[;,.]\s*(?=(cách )?dùng )/i, '$1\n'); },
@@ -324,7 +434,7 @@ const CF = {
       <div class="cf2">${inp('cf_x', 'Từ thứ nhất', raw.x)}${inp('cf_y', 'Từ thứ hai', raw.y)}</div>
       <div class="cf2">${['a', 'b'].map(i => `<textarea id="cf_${i}" class="cfin" rows="2" placeholder="Nghĩa, cách dùng">${esc(CF.lines(raw[i]))}</textarea>`).join('')}</div>
       ${rows('cf_A', 'Ví dụ từ thứ nhất', 'exRow', raw.A)}${rows('cf_B', 'Ví dụ từ thứ hai', 'exRow', raw.B)}
-      <h4 class="cfh">Cụm hay đi kèm (cách nhau bằng dấu ;)</h4><div class="cf2">${inp('cf_ca', 'Của từ thứ nhất', raw.ca)}${inp('cf_cb', 'Của từ thứ hai', raw.cb)}</div>
+      <h4 class="cfh">Cách kết hợp thường gặp</h4><div class="cf2">${['ca', 'cb'].map(i => `<textarea id="cf_${i}" class="cfin" rows="5" placeholder="Mỗi dòng: cụm | nghĩa">${esc(CF.coText(raw[i]))}</textarea>`).join('')}</div>
       <h4 class="cfh">Phân biệt nhanh</h4><textarea id="cf_quick" class="cfin" rows="2" placeholder="Khác nhau ở đâu">${esc(raw.quick || '')}</textarea>
       <h4 class="cfh">Dùng được cả hai?</h4><textarea id="cf_both" class="cfin" rows="2" placeholder="Khi nào thay được cho nhau">${esc(raw.both || '')}</textarea>
       ${rows('cf_Q', 'Bài tập chọn từ đúng', 'qRow', raw.Q)}`;
@@ -343,7 +453,7 @@ const CF = {
     if (!v('cf_x') || !v('cf_y')) return toast('Bạn nhập đủ 2 từ nhé'), null;
     const qs = rows('cf_Q').filter(q => q.slice(0, 4).some(Boolean)), bad = qs.findIndex(q => !q[0].includes('___') || !q[1] || !q[2]);
     if (bad >= 0) return toast(`Bài tập câu ${bad + 1}: câu cần có ___ và đủ 2 đáp án`), null;
-    return { x: v('cf_x'), y: v('cf_y'), a: v('cf_a'), b: v('cf_b'), quick: v('cf_quick'), both: v('cf_both'), ca: v('cf_ca'), cb: v('cf_cb'), A: ex('cf_A'), B: ex('cf_B'), Q: qs.map(q => [q[0], q[1], q[2], q[4], q[3]]) };
+    return { x: v('cf_x'), y: v('cf_y'), a: v('cf_a'), b: v('cf_b'), quick: v('cf_quick'), both: v('cf_both'), ca: CF.coRead(v('cf_ca')), cb: CF.coRead(v('cf_cb')), A: ex('cf_A'), B: ex('cf_B'), Q: qs.map(q => [q[0], q[1], q[2], q[4], q[3]]) };
   },
   submit() {
     const p = CF.read(), old = CF.editing, raw = CF.raw; if (!p) return;
@@ -358,6 +468,8 @@ const CF = {
     // đổi bài tập thì bài đã làm không còn khớp câu
     if (old.key === key && !same(old.Q, CF.list().find(o => o.key === key).Q)) CF.put(old, {});
     save(); Modal.close(); CF.open(key);
+    // phần vừa cố ý xoá thì để trống; phần vốn chưa có thì web tự thêm
+    if (old.own) CF.enrich(key, CF.lack({ A: [], B: [], ...raw }));
   },
   revert() {
     const k = CF.cur.key; if (!confirm('Bỏ phần đã sửa, về lại nội dung gốc của cặp này?')) return;
@@ -391,6 +503,7 @@ const CF = {
     const t = await f.text(), old = CF.parse(t), ps = old.some(p => p.a || p.A.length || p.Q.length) || !CF.pastes(t).length ? old : CF.pastes(t);
     if (!ps.length) return toast('File chưa có cặp nào đúng mẫu');
     ps.forEach(CF.keep); save(); Modal.close(); toast(`Đã thêm ${ps.length} cặp`); Pairs();
+    ps.reduce((q, p) => q.then(() => CF.enrich(p.x + '|' + p.y)), Promise.resolve());
   }
 };
 function Pairs(id) {
@@ -401,14 +514,15 @@ function Pairs(id) {
   }
   CF.cur = p;
   const say = t => `<button class="say" data-t="${esc(t)}" onclick="TTS.speak(this.dataset.t)"></button>`;
-  const col = (w, line, ex, coll) => `<div class="card cfcol"><div class="row" style="gap:8px;align-items:center"><h2 class="ko">${esc(w)}</h2>${say(w)}</div>
-    ${line ? CF.lines(line).split('\n').map((t, i) => `<p class="${i ? 'cfuse' : ''}">${esc(t)}</p>`).join('') : ''}${ex.map(([k, v]) => `<div class="cfex"><div class="ko">${esc(k)} ${say(k)}</div><div class="small muted">${esc(v)}</div></div>`).join('')}
-    ${coll ? `<div class="small cfco">${coll.split('; ').map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>` : ''}</div>`;
+  const co = (w, t) => t ? `<div><b class="ko">${esc(w)}</b>${CF.coList(t).map(([k, v]) => `<div class="cfex"><div class="ko">${esc(k)} ${say(k)}</div>${v ? `<div class="small muted">${esc(v)}</div>` : ''}</div>`).join('')}</div>` : '';
+  const col = (w, line, ex) => `<div class="card cfcol"><div class="row" style="gap:8px;align-items:center"><h2 class="ko">${esc(w)}</h2>${say(w)}</div>
+    ${line ? CF.lines(line).split('\n').map((t, i) => `<p class="${i ? 'cfuse' : ''}">${esc(t)}</p>`).join('') : ''}${ex.map(([k, v]) => `<div class="cfex"><div class="ko">${esc(k)} ${say(k)}</div><div class="small muted">${esc(v)}</div></div>`).join('')}</div>`;
   app().innerHTML = `${topBar(`<span class="ko">${esc(p.x)} · ${esc(p.y)}</span>`, 'pairs', `<span class="muted small">${i + 1}/${all.length}</span><button class="btn sm" onclick="CF.form(${i})">Sửa</button>`)}
     <div class="small muted" style="margin:0 2px 8px">${esc(p.lv)} · ${esc(p.lesson)}</div>
-    <div class="cfcols">${col(p.x, p.a, p.A, p.ca)}${col(p.y, p.b, p.B, p.cb)}</div>
+    <div class="cfcols">${col(p.x, p.a, p.A)}${col(p.y, p.b, p.B)}</div>
     ${p.quick ? `<div class="card cfboth"><b>Phân biệt nhanh</b><p>${esc(p.quick)}</p></div>` : ''}
     ${p.both ? `<div class="card cfboth"><b>Dùng được cả hai?</b><p>${esc(p.both)}</p></div>` : ''}
+    ${p.ca || p.cb ? `<div class="card cfboth"><b>Cách kết hợp thường gặp</b><div class="cfco">${co(p.x, p.ca)}${co(p.y, p.cb)}</div></div>` : ''}
     <div class="card"><h3>Chọn từ đúng</h3><div id="cfquiz">${p.Q.length ? CF.quiz(p) : `<p class="muted">Chưa đủ câu ví dụ cho ${esc([!p.A.length && p.x, !p.B.length && p.y].filter(Boolean).join(' và '))}. Bấm “Sửa” để thêm, web sẽ tự tạo bài tập.</p>`}</div></div>
     ${p.own || p.edited ? `<div class="row" style="margin-top:12px"><button class="btn ghost grow" onclick="CF.${p.own ? 'remove()">Xoá cặp này' : 'revert()">Về nội dung gốc'}</button></div>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" ${i ? '' : 'disabled'} onclick="go('pairs/${i - 1}')">‹ Cặp trước</button><button class="btn ghost" ${i < all.length - 1 ? '' : 'disabled'} onclick="go('pairs/${i + 1}')">Cặp sau ›</button></div>`;

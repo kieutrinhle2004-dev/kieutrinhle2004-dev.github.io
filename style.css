@@ -862,7 +862,7 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .cfcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cfcols>.card{margin:0}.cfcol h2{margin:0;font-size:28px}
 .cfex{padding:8px 0;border-top:1px solid var(--line)}.cfex .ko{font-size:17px}.cfex .say,.cfq .say{vertical-align:middle}
-.cfco{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cfco .chip{white-space:normal}
+.cfco{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin-top:10px}.cfco>div>b{display:block;margin-bottom:6px}.cfco .cfex .ko{font-size:16px}@media(max-width:560px){.cfco{gap:4px 14px}}
 .cfboth{margin:12px 0}.cfboth p{margin:6px 0 0}
 .cfq{padding:12px 0;border-top:1px solid var(--line);font-size:17px}
 .cfo{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}
