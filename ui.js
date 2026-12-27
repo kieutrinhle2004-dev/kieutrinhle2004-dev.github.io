@@ -396,7 +396,7 @@ function deckToTxt(ws) {
 function exportDeck(id) { const ws = wordsOf(id); if (Export.fromRead(ws)) return Export.run(ws, 'txt', ST.decks[id].name); download(ST.decks[id].name + '.txt', deckToTxt(ws)); }
 
 /* ---------- Hiển thị một mặt thẻ ---------- */
-const FIELD_NAMES = { word: 'Từ ' + LC.name + '', vi: 'Nghĩa tiếng Việt', zh: 'Nghĩa tiếng Trung', en: 'Nghĩa tiếng Anh', ex: 'Câu ví dụ', compounds: 'Từ ghép, cụm từ', topik: 'Cấp ' + LC.lv + '' };
+const FIELD_NAMES = { word: 'Từ ' + LC.name + '', vi: 'Nghĩa tiếng Việt', syn: 'Từ đồng nghĩa', zh: 'Nghĩa tiếng Trung', en: 'Nghĩa tiếng Anh', ex: 'Câu ví dụ', compounds: 'Từ ghép, cụm từ', topik: 'Cấp ' + LC.lv + '' };
 if (LANG === 'zh') delete FIELD_NAMES.zh;
 if (LANG === 'en') FIELD_NAMES.en = 'Định nghĩa tiếng Anh';
 function picHtml(w) {
@@ -407,18 +407,27 @@ function viHtml(v) {
   const s = String(v || ''), i = LANG === 'zh' ? s.indexOf(' — ') : -1;
   return i < 0 ? esc(s) : `<small class="vhv">${esc(s.slice(0, i))}</small><b class="vmean">${esc(s.slice(i + 3))}</b>`;
 }
+// Thứ tự hiện trong thẻ (chị tự sắp ở Cài đặt mặt thẻ)
+const FACE_ORDER = ['word', 'vi', 'syn', 'zh', 'en', 'topik', 'ex', 'compounds'];
+function faceOrder(F) { const o = (F && F.order || []).filter(k => FACE_ORDER.includes(k)); FACE_ORDER.forEach((k, i) => { if (!o.includes(k)) o.splice(i ? o.indexOf(FACE_ORDER[i - 1]) + 1 : 0, 0, k); }); return o; }
+// "Đồng nghĩa: …" trong ô từ ghép được hiện thành mục riêng
+function splitSyn(c) { const p = String(c || '').split(/\s*;\s*/).filter(Boolean), re = /^Đồng nghĩa\s*:\s*/i; return { syn: p.filter(x => re.test(x)).map(x => x.replace(re, '')).join('、'), comp: p.filter(x => !re.test(x)).join('; ') }; }
+function faceHas(F, side, k) { return F[side].includes(k) || (k === 'syn' && side === 'back' && !F.synSet); }   // mục mới: mặc định hiện ở mặt sau
 function renderFace(w, fields, opts = {}) {
-  const parts = [];
-  const set = new Set(fields);
-  if (set.has('word')) parts.push(`<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
-  if (set.has('vi') && w.vi) parts.push(`<div class="vi">${viHtml(w.vi)}</div>`);
-  if (set.has('vi') && w.origin) parts.push(`<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
-  if (set.has('zh') && w.zh) parts.push(`<div class="zh" lang="zh-CN">${esc(w.zh)}</div>`);
-  if (set.has('en') && w.en && !(LANG === 'zh' && isIdiom(w))) parts.push(`<div class="en">${esc(w.en)}</div>`);
-  if (set.has('topik') && w.topik) parts.push(`<span class="chip tp">${lvLabel(w.topik)}${w.topikGuess ? ' (gợi ý)' : ''}</span>`);
-  if (set.has('ex') && w.ex.length) parts.push(exHtml(w));
-  if (set.has('compounds') && w.compounds) parts.push(`<div class="comp"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>`);
-  return `<div class="mid">${parts.join('')}</div>`;
+  const parts = {}, put = (k, h) => { parts[k] = (parts[k] || '') + h; };
+  const set = new Set(fields), F = Object.values(ST.settings.faces || {}).find(f => f.front === fields || f.back === fields);
+  if (F && F.back === fields && faceHas(F, 'back', 'syn')) set.add('syn');
+  const sc = splitSyn(w.compounds);
+  if (set.has('word')) put('word', `<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
+  if (set.has('vi') && w.vi) put('vi', `<div class="vi">${viHtml(w.vi)}</div>`);
+  if (set.has('vi') && w.origin) put('vi', `<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
+  if (set.has('zh') && w.zh) put('zh', `<div class="zh" lang="zh-CN">${esc(w.zh)}</div>`);
+  if (set.has('en') && w.en && !(LANG === 'zh' && isIdiom(w))) put('en', `<div class="en">${esc(w.en)}</div>`);
+  if (set.has('topik') && w.topik) put('topik', `<span class="chip tp">${lvLabel(w.topik)}${w.topikGuess ? ' (gợi ý)' : ''}</span>`);
+  if (set.has('ex') && w.ex.length) put('ex', exHtml(w));
+  if (set.has('compounds') && sc.comp) put('compounds', `<div class="comp"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(sc.comp)}</span></div>`);
+  if (set.has('syn') && sc.syn) put('syn', `<div class="syn"><b>Đồng nghĩa:</b> <span class="ko">${esc(sc.syn)}</span></div>`);
+  return `<div class="mid">${faceOrder(F).map(k => parts[k] || '').join('')}</div>`;
 }
 // Cách đọc khi có biến âm, hiện dưới từ (chỉ tiếng Hàn)
 function pronHtml(word) { const p = LANG === 'ko' ? KoPron.of(word) : ''; return p ? `<div class="pron ko">[${esc(p)}]</div>` : ''; }
@@ -671,9 +680,9 @@ const WordView = {
     const w = ST.words[id]; if (!w) return;
     const st = status(w), s = w.srs;
     const next = s.state === 'new' ? 'Chưa học' : dueOf(s) <= Date.now() ? 'Đến hạn ôn' : new Date(dueOf(s)).toLocaleDateString('vi-VN');
-    Modal.open(`<div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['word', 'vi', 'zh', 'en', 'topik'])}</div>
+    Modal.open(`<div class="face" style="position:static;box-shadow:none;background:none;padding:0;overflow:visible">${renderFace(w, ['word', 'vi', 'syn', 'zh', 'en', 'topik'])}</div>
       ${w.ex.length ? exHtml(w) : ''}
-      ${w.compounds ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(w.compounds)}</span></div>` : ''}
+      ${splitSyn(w.compounds).comp ? `<div class="comp" style="margin-top:8px"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(splitSyn(w.compounds).comp)}</span></div>` : ''}
       ${w.note ? `<p class="small">📝 ${esc(w.note)}</p>` : ''}
       <p class="small muted center">${STATUS_TXT[st]} · Lần ôn tới: ${next}${s.lapses ? ` · quên ${s.lapses} lần` : ''}${w.wrong ? ` · sai bài tập ${w.wrong} lần` : ''} · ${esc(ST.decks[w.deck]?.name || '')}</p>
       <div class="row"><button class="btn block grow" onclick="WordEdit.open('${id}')">✎ Sửa thẻ</button><button class="btn ghost block grow" onclick="Modal.close()">Đóng</button></div>`);

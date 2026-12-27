@@ -117,8 +117,6 @@ const Importer = {
 /* ---------- Cài đặt ---------- */
 function Settings() {
   const S = ST.settings;
-  const fg = dir => `<div class="facegrid"><span class="small muted"></span><b class="small">Mặt trước</b><b class="small">Mặt sau</b>
-    ${Object.entries(FIELD_NAMES).map(([k, v]) => `<span>${v}</span><input type="checkbox" ${S.faces[dir].front.includes(k) ? 'checked' : ''} onchange="setFace('${dir}','front','${k}',this.checked)"><input type="checkbox" ${S.faces[dir].back.includes(k) ? 'checked' : ''} onchange="setFace('${dir}','back','${k}',this.checked)">`).join('')}</div>`;
   const voices = TTS.voices;
   app().innerHTML = `${topBar('Cài đặt')}
     <div class="card"><div class="switch"><span><b>Phiên bản ${typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''}</b><br><span class="small muted">Bấm để tải ngay bản mới nhất của web</span></span><button class="btn sm primary" onclick="updateApp(this)">🔄 Cập nhật web</button></div></div>
@@ -179,6 +177,7 @@ ${LANG === 'en' ? `        <p><b>iPhone / iPad:</b> Cài đặt → Trợ năng 
 function setS(k, v) { ST.settings[k] = v; touch(ST.settings); save(); }
 function setFace(dir, side, k, on) {
   const F = ST.settings.faces[dir] || (ST.settings.faces[dir] = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.faces[dir])));
+  if (k === 'syn' && !F.synSet) { if (!F.back.includes('syn')) F.back.push('syn'); F.synSet = 1; }
   const a = F[side]; const i = a.indexOf(k);
   if (on && i < 0) a.push(k); if (!on && i >= 0) a.splice(i, 1);
   touch(ST.settings); save();
@@ -191,9 +190,16 @@ const FaceEd = {
   html() {
     const S = ST.settings, d = this.cur, F = S.faces[d] || DEFAULT_SETTINGS.faces[d];
     return `<div class="seg" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(this.NAMES).map(([k, v]) => `<button class="${d === k ? 'on' : ''}" onclick="FaceEd.cur='${k}';FaceEd.refresh()">${v}</button>`).join('')}</div>
-      <div class="small muted" style="margin-bottom:8px">${d === 'view' ? 'Khi bấm vào một từ để xem thẻ' : 'Khi ôn bằng flashcard (đổi chiều bằng nút ⇄ khi học)'}: chọn trường hiện ở mỗi mặt</div>
-      <div class="facegrid"><span></span><b class="small">Mặt trước</b><b class="small">Mặt sau</b>
-      ${Object.entries(FIELD_NAMES).map(([k, v]) => `<span>${v}</span><input type="checkbox" ${F.front.includes(k) ? 'checked' : ''} onchange="setFace('${d}','front','${k}',this.checked)"><input type="checkbox" ${F.back.includes(k) ? 'checked' : ''} onchange="setFace('${d}','back','${k}',this.checked)">`).join('')}</div>`;
+      <div class="small muted" style="margin-bottom:8px">${d === 'view' ? 'Khi bấm vào một từ để xem thẻ' : 'Khi ôn bằng flashcard (đổi chiều bằng nút ⇄ khi học)'}: chọn mục hiện ở mỗi mặt, bấm ↑ ↓ để đổi thứ tự</div>
+      <div class="facegrid ordered"><span></span><b class="small">Mặt trước</b><b class="small">Mặt sau</b><b class="small">Thứ tự</b>
+      ${faceOrder(F).filter(k => FIELD_NAMES[k]).map((k, i, a) => `<span>${FIELD_NAMES[k]}</span>${['front', 'back'].map(s => `<input type="checkbox" ${faceHas(F, s, k) ? 'checked' : ''} onchange="setFace('${d}','${s}','${k}',this.checked)">`).join('')}<span class="fgmove"><button aria-label="Lên" ${i ? '' : 'disabled'} onclick="FaceEd.move('${d}','${k}',-1)">↑</button><button aria-label="Xuống" ${i < a.length - 1 ? '' : 'disabled'} onclick="FaceEd.move('${d}','${k}',1)">↓</button></span>`).join('')}</div>`;
+  },
+  move(d, k, step) {
+    const F = ST.settings.faces[d] || (ST.settings.faces[d] = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.faces[d])));
+    const all = faceOrder(F), shown = all.filter(x => FIELD_NAMES[x]), other = shown[shown.indexOf(k) + step];
+    if (!other) return;
+    const i = all.indexOf(k), j = all.indexOf(other); [all[i], all[j]] = [all[j], all[i]];
+    F.order = all; touch(ST.settings); save(); this.refresh(); if (this.after) this.after();
   },
   refresh() { const b = $('#faceed'); if (b) b.innerHTML = this.html(); },
   open(which, after) {

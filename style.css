@@ -887,3 +887,10 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 
 .wnote.shut .wnrow,.wnote.shut .wncount,.wnote.shut .wnclear{display:none}
 .wnote.shut .wnhead{margin-bottom:0}
+
+.facegrid.ordered{grid-template-columns:1fr auto auto auto;column-gap:12px}
+.fgmove{display:flex;gap:6px}
+.fgmove button{width:34px;height:30px;border:1px solid var(--line,#e5ddcc);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.fgmove button:disabled{opacity:.3;cursor:default}
+.syn{width:100%;text-align:center;font-size:17px}
+.face .syn b,.syn b{font-weight:600;opacity:.75;font-size:14px}
