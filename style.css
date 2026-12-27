@@ -902,3 +902,16 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 
 #app .lsearch{position:static;background:none;padding:0}
 #app .rnw .lsearch,#app .rnwbox .lsearch{margin:10px 0;padding:0}
+/* file nghe của sách + bảng phân biệt từ */
+.raud audio{width:100%;margin:8px 0}
+.raud-h{font-weight:600}
+.raud-btns{display:flex;flex-wrap:wrap;gap:6px}
+.raud-btns .btn.on{border-color:currentColor;font-weight:700}
+.raud .raud-add{display:none}
+.raud.noaud audio,.raud.noaud .raud-btns{display:none}
+.raud.noaud .raud-add{display:inline-block;margin-top:8px}
+.ps-tbw{overflow-x:auto;margin:8px 0}
+.ps-tb{border-collapse:collapse;width:100%;font-size:14px}
+.ps-tb th,.ps-tb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ps-tb tr:first-child th{text-align:center}
+.ps-tb th:first-child{width:22%;font-weight:600}

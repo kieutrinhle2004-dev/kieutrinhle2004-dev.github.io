@@ -59,6 +59,24 @@ const RImg = {
   },
   zoom(el) { if (!el.src) return; Modal.open(`<div class="rzoom"><img src="${el.src}"><div class="small muted center zhw">${esc(el.alt || '')}</div></div>`); }
 };
+// File nghe của bài (lưu riêng trong máy như hình, không đồng bộ)
+const RAud = {
+  m: null, urls: {},
+  async load() { if (!this.m) { try { this.m = (await IDB.get('raud')) || {}; } catch (e) { this.m = {}; } } return this.m; },
+  async add(o) { await this.load(); Object.assign(this.m, o); this.urls = {}; try { await IDB.set('raud', this.m); } catch (e) { console.warn(e); toast('Máy không đủ chỗ để lưu file nghe'); } },
+  html(id) { return `<div class="card raud" data-au="${esc(id)}"><div class="raud-h">🎧 File nghe của sách</div><audio controls preload="metadata"></audio>
+    <div class="raud-btns"><button class="btn sm ghost" onclick="RAud.seek(this,-5)">« 5 giây</button><button class="btn sm ghost" onclick="RAud.seek(this,5)">5 giây »</button>${[0.75, 1, 1.25].map(v => `<button class="btn sm ghost rate ${v === 1 ? 'on' : ''}" onclick="RAud.rate(this,${v})">${v}×</button>`).join('')}</div>
+    <label class="btn sm ghost raud-add">📦 Thêm file nghe (nhập lại file bài đọc)<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label></div>`; },
+  async fill(root) {
+    const box = (root || document).querySelector('.raud'); if (!box) return;
+    const id = box.dataset.au, d = (await this.load())[id]; if (!d) return box.classList.add('noaud');
+    if (!this.urls[id]) this.urls[id] = URL.createObjectURL(await (await fetch(d)).blob());
+    const a = box.querySelector('audio'); a.src = this.urls[id]; a.onplay = () => bkStop();
+  },
+  el(b) { return b.closest('.raud').querySelector('audio'); },
+  seek(b, s) { const a = this.el(b); a.currentTime = Math.max(0, a.currentTime + s); },
+  rate(b, v) { const a = this.el(b); a.playbackRate = a.defaultPlaybackRate = v; b.parentNode.querySelectorAll('.rate').forEach(x => x.classList.toggle('on', x === b)); }
+};
 function zbFig(b) {
   return `<figure class="rfig"><img data-ri="${esc(b.img)}" alt="${esc(b.cap || '')}" onclick="RImg.zoom(this)"><label class="rfadd small">🖼 Thêm hình<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label>${b.cap ? `<figcaption class="zhw" data-lk="${esc(b.cap)}" data-lv="">${bkLook(b.cap)}</figcaption>` : ''}</figure>`;
 }
@@ -73,13 +91,14 @@ function ZBook(id, tab) {
   if (tab) Remember.leave();
   if (tab) ZBook.tab = tab; if (ZBook.last !== id) { ZBook.last = id; if (!tab) ZBook.tab = localStorage.getItem('tv-bktab-' + id) || 'doc'; }
   localStorage.setItem('tv-bktab-' + id, ZBook.tab);
-  const has = { doc: 1, notes: (r.notes || []).length, refs: (r.refs || []).length, tip: (r.tip || []).length, vocab: (r.nw || []).length + (r.pn || []).length, ex: (r.ex || []).length };
-  const t = has[ZBook.tab] ? ZBook.tab : 'doc'; bkStop(); const ko = LANG === 'ko';
+  const has = { doc: (r.blocks || []).length, notes: (r.notes || []).length, refs: (r.refs || []).length, tip: (r.tip || []).length, vocab: (r.nw || []).length + (r.pn || []).length, ex: (r.ex || []).length };
+  const t = has[ZBook.tab] ? ZBook.tab : (ZB_TABS.find(([k]) => has[k]) || ['doc'])[0]; bkStop(); const ko = LANG === 'ko';
   let body = '', sents = [];
   if (t === 'doc') {
     let k = 0;
     body = `<div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="${ko ? 'bkPlay(this)' : 'ZX.play(ZReadArt.s, this, ZReadArt.mark)'}">🔊 Nghe cả bài</button><button class="btn sm ghost" id="trall" onclick="trAll()">Dịch cả bài</button>${ko ? '' : `${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button>`}</div>
+      ${r.audio ? RAud.html(r.audio) : ''}
       <div class="card rart"><h2 class="zhw center" style="margin:4px 0 6px">${esc(r.title)}</h2>
       ${(r.pre || []).length ? `<div class="rpre"><b>${ko ? 'Trước khi đọc' : '课前思考'}</b><ol>${r.pre.map(q => `<li data-lk="${esc(q)}" data-lv="">${bkLook(q)}</li>`).join('')}</ol></div>` : ''}
       <div id="rbody" class="rbody zhbody look">${r.blocks.map(b => {
@@ -98,7 +117,7 @@ function ZBook(id, tab) {
     body = `${zrNwHtml(r)}${(r.pn || []).length ? `<div class="card rnw"><h3 style="margin:0 0 6px">Tên riêng <span class="small muted">(${r.pn.length})</span></h3><div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${r.pn.map((x, i) => `<div class="nwi" data-q="${qKey(x.w, x.vi, x.py)}" onclick="TTS.speak('${esc(x.w)}');this.querySelector('.nwd').classList.toggle('hid')"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(x.py || '')}</span><span class="nwv">${esc(x.vi)}</span><div class="nwd hid">${esc(x.def || '')}</div></div>`).join('')}</div></div>` : ''}`;
   } else if (t === 'ex') body = ZRX.html(r);
   app().innerHTML = `${topBar(esc(r.title), r.book ? 'read/' + r.book : 'zread', ko ? '' : `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
-    <div class="rtabs ${ko ? 'kbook' : ''}">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${k === 'refs' && LANG === 'zh' && PS.parse(r.refs) ? 'Ngữ pháp' : (r.tabs || {})[k] || v}</button>`).join('')}</div>
+    <div class="rtabs ${ko ? 'kbook' : ''}">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${k === 'refs' && LANG === 'zh' && PS.parse(r.refs) ? (r.tabs || {}).ps || 'Ngữ pháp' : (r.tabs || {})[k] || v}</button>`).join('')}</div>
     ${ko ? `<div class="kbook">${body}</div>` : body}
     <div class="center" style="margin-top:12px"><button class="btn ${isRead(id) ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${isRead(id) ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
@@ -111,7 +130,7 @@ function ZBook(id, tab) {
   };
   ZReadArt.done = rid => { ST.rstat = ST.rstat || {}; ST.rstat[rid] = isRead(rid) ? { del: 1, u: Date.now() } : { best: 100, t: Date.now(), u: Date.now() }; save(); ZBook(rid); };
   if (t === 'ex') ZRX.after(r);
-  RImg.fill(app());
+  RImg.fill(app()); RAud.fill(app());
   window.scrollTo(0, 0);
   if (tab) Remember.restore();
   cleanup = () => bkStop();
@@ -201,10 +220,11 @@ async function ZReadImp(f) {
   if (!j || j.type !== 'tuvung-' + LANG + '-doc' || !Array.isArray(j.sets)) return toast('File này không phải file bài đọc');
   ST.readings = ST.readings || {}; const t0 = Date.now(); let nw = 0;
   if (j.imgs) await RImg.add(j.imgs);
+  if (j.audio) await RAud.add(j.audio);
   j.sets.forEach((x, i) => {
     const id = String(x.id); const old = ST.readings[id] || { id, created: t0 + i };
     ST.readings[id] = { ...old, title: x.title, tag: x.tag || '', no: x.no || '', pre: x.pre || [], text: x.text, nw: x.nw || [], src: j.src || '', tv: old.text === x.text ? old.tv || [] : [], del: false, u: Date.now() };
-    for (const f of ['blocks', 'refs', 'notes', 'tip', 'pn', 'ex', 'tabs', 'book', 'gp']) if (x[f]) ST.readings[id][f] = x[f];
+    for (const f of ['blocks', 'refs', 'notes', 'tip', 'pn', 'ex', 'tabs', 'book', 'gp', 'audio']) if (x[f]) ST.readings[id][f] = x[f];
     if (LANG !== 'ko' && (x.nw || []).length) zrMkDeck(id, true); nw += (x.nw || []).length;
   });
   save(); Modal.close(); toast(`Đã thêm ${j.sets.length} bài đọc và ${nw} từ vựng`); if (LANG === 'ko') { go('read'); route(); } else go('zread');

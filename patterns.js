@@ -12,8 +12,9 @@ const PS = {
         let t = String(b.h4).replace(/^\s*\d+\s*[.、．]\s*/, '').trim(), py = '';
         const m = /^(.*[\u3400-\u9fff）)。])\s*([A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüɡńňĀÁǍÀĒÉĚÈŌÓǑÒ][^\u3400-\u9fff]*)$/.exec(t);
         if (m && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(m[2])) { t = m[1].trim(); py = m[2].trim(); }
-        cur = { sec, title: t, py, expl: [], coll: [], ex: [] }; items.push(cur);
-      } else if (b.p && cur) {
+        cur = { sec, title: t, py, table: null, expl: [], coll: [], ex: [] }; items.push(cur);
+      } else if (b.table && cur) cur.table = b.table;
+      else if (b.p && cur) {
         const p = String(b.p).trim(), ex = /^[（(]\s*\d+\s*[)）]\s*/;
         if (ex.test(p)) cur.ex.push(p.replace(ex, ''));
         else if (/[～~｜]/.test(p)) cur.coll.push(p);
@@ -57,6 +58,7 @@ const PS = {
   toggle(i) { const o = this.state(this.id).open; o.has(i) ? o.delete(i) : o.add(i); this.paint(); },
   all() { const o = this.state(this.id).open; if (o.size) o.clear(); else this.items.forEach((_, i) => o.add(i)); this.paint(); },
   line(t) { return `<span class="zhw ps-zh" data-lk="${esc(t)}" data-lv="">${bkLook(t)}</span>`; },
+  table(rows) { return `<div class="ps-tbw"><table class="ps-tb">${rows.map((r, i) => `<tr>${r.map((c, j) => i && j ? `<td>${this.line(c)}</td>` : `<th class="zhw">${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`; },
   cards() {
     const s = this.state(this.id), ok = this.known(); let sec = null, out = '';
     this.items.forEach((x, i) => {
@@ -68,6 +70,7 @@ const PS = {
           ${x.vi ? `<p class="ps-vi">${esc(x.vi)}</p>` : ''}${x.syn.length ? `<p class="ps-syn">Đồng nghĩa: <span class="zhw">${x.syn.map(esc).join('、')}</span></p>` : ''}
           ${x.expl.map(p => `<p class="ps-expl">${this.line(p)}</p>`).join('')}
           ${x.coll.map(p => `<p class="ps-coll">${this.line(p)}</p>`).join('')}
+          ${x.table ? this.table(x.table) : ''}
           <ol>${x.ex.map((p, k) => `<li>${this.line(p)} <button class="say" data-t="${esc(p)}" onclick="TTS.speak(this.dataset.t)">🔊</button>${x.tr[k] ? `<div class="ps-tr">${esc(x.tr[k])}</div>` : ''}</li>`).join('')}</ol>
           <button class="btn sm primary" onclick="PS.review('c',${i})">Ôn thẻ này</button>
           <button class="btn sm ${ok.has(x.title) ? 'primary' : 'ghost'}" onclick="PS.mark(${i})">${ok.has(x.title) ? '✓ Đã thuộc' : 'Đã thuộc'}</button></div>` : ''}
