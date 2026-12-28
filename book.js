@@ -1,14 +1,14 @@
 // Bài đọc theo sách (dùng cho mọi tiếng, kể cả tiếng Hàn): trang bài, từ vựng, bài tập, nhập file
 var ZReadArt = window.ZReadArt || {};
 function zrNwHtml(r) {
-  const nw = r.nw || [], up = ST.readings && ST.readings[r.id] ? `<button class="btn sm ghost" onclick="Importer.pickArt('${r.id}')">＋ Tải file từ vựng</button>` : '';
+  const nw = r.nw || [], up = `<button class="btn sm ghost" onclick="Importer.pickArt('${r.id}')">＋ Nhập file từ vựng</button>`;
   if (!nw.length) return r.news ? `<div class="card rnw"><h3 style="margin:0 0 10px">Từ vựng bài này</h3>${up}</div>` : '';
   const dk = ST.decks['dk' + r.id] && !ST.decks['dk' + r.id].del ? 'dk' + r.id : '';
   const mine = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? new Set(wordsOf(NEW_DECK).map(w => w.word)) : new Set();
   const search = listSearch('nw:' + r.id); if (LQ.q) setTimeout(listFilter, 0);
   return `<div class="card rnw"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Từ vựng bài này <span class="small muted">(${nw.length} từ)</span></h3>
       <div class="row wrap" style="gap:8px;align-items:center"><span class="nwview"><button class="${nwView() === 'card' ? 'on' : ''}" onclick="nwView('card')">▦ Thẻ</button><button class="${nwView() === 'list' ? 'on' : ''}" onclick="nwView('list')">☰ Danh sách</button></span>
-      ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button><button class="btn sm ghost" onclick="zrDropDeck('${r.id}')">✕ Bỏ bộ từ</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}${up}</div></div>
+      ${dk ? `<button class="btn sm primary" onclick="go('deck/${dk}')">📚 Mở bộ từ vựng bài này</button>` : `<button class="btn sm primary" onclick="zrMkDeck('${r.id}')">＋ Tạo bộ từ vựng bài này</button>`}<button class="btn sm ghost" onclick="zrNwSave('${r.id}')">⬇ Tải từ vựng xuống</button>${up}</div></div>
     ${search}
     <div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${nw.map((x, i) => `<div class="nwi" data-q="${qKey(x.w, x.vi, bkPron(x.w))}" onclick="zrNwTap('${r.id}',${i},this)"><span class="nwn">${i + 1}</span><button class="tplus ${mine.has(x.w) ? 'on' : ''}" onclick="event.stopPropagation();zrNwAdd('${r.id}',${i},this)" title="Thêm vào Từ vựng mới">${mine.has(x.w) ? '✓' : '＋'}</button><button class="ndel" title="Xoá khỏi bài này" onclick="event.stopPropagation();artDel('${r.id}',${i})">✕</button><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(bkPron(x.w))} <button class="say exsay" data-t="${esc(x.w)}" onclick="event.stopPropagation();TTS.speak(this.dataset.t)">🔊</button></span><span class="nwv">${esc(x.vi)}</span>${x.def ? `<div class="nwd hid">${esc(x.def)}</div>` : ''}</div>`).join('')}</div></div>`;
 }
@@ -70,6 +70,12 @@ function zrDeckRows(r) {
     const own = (x.ex || []).map(([ko, vi]) => ({ ko, vi })), ex = own.length ? '' : zrExample(r.text, x.w);
     return { word: x.w, vi: x.vi, ex: own.length ? own : ex ? [{ ko: ex, vi: '' }] : [], compounds: x.syn || '', book: !!x.book };
   });
+}
+// Tải từ vựng của bài xuống Excel: chỉ từ và nghĩa, lấy nghĩa đang có trong bộ từ của bài
+function zrNwSave(id) {
+  const r = readById(id), did = 'dk' + id, m = new Map(ST.decks[did] && !ST.decks[did].del ? wordsOf(did).map(w => [w.word, w.vi]) : []);
+  Export.save(Export.xlsx((r.nw || []).map(x => ({ word: x.w, vi: m.get(x.w) || x.vi || '' })), r.title, ['Từ vựng', 'Nghĩa tiếng Việt']), `${r.title} - từ vựng ${new Date().toLocaleDateString('sv')}`.replace(/[\\/:*?"<>|]/g, ' ') + '.xlsx');
+  toast(`Đã tải xuống ${r.nw.length} từ`);
 }
 function zrDropDeck(id) {
   const did = 'dk' + id; if (!ST.decks[did] || !confirm('Bỏ bộ từ vựng của bài này? Tiến độ học của bộ sẽ mất.')) return;
