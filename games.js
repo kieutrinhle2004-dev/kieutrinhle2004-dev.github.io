@@ -142,6 +142,25 @@ function redoBar(list, restart) {
   redoBar.go = () => { list.splice(0, list.length, ...shuffle(bad)); list.redo = true; restart(); };
   h.insertAdjacentHTML('afterend', `<div style="margin:10px 0 6px"><button class="btn primary" onclick="redoBar.go()">Ôn tập các câu sai (${bad.length})</button></div>`);
 }
+/* Viết lại sau khi hiện đáp án: gõ phím chữ bất kỳ là câu cũ được thay bằng câu mới, phím cách thì xoá trống.
+   Ô gõ vẫn mở và chọn sẵn câu cũ, nên bộ gõ tiếng Hàn, Trung, Nhật ghép chữ bình thường ngay từ phím đầu. */
+const Rewrite = {
+  el: null,
+  // retry(true): bỏ phần đáp án nhưng giữ chữ vừa gõ
+  arm(el, retry) {
+    this.off(); el.blur(); el.disabled = false; el.readOnly = false; el.dataset.done = 1; this.el = el;
+    const had = el.value;
+    this.on = () => { if (el.value !== had) retry(true); };
+    el.addEventListener('input', this.on); el.addEventListener('focus', this.pick);
+    setTimeout(() => this.focus(), 50);
+  },
+  pick: e => e.target.select(),
+  // Máy có chuột, bàn phím thì đưa con trỏ vào sẵn; điện thoại thì không, để bàn phím không che đáp án
+  focus() { if (this.el && this.el.isConnected && !Modal.isOpen() && matchMedia('(pointer:fine)').matches) this.el.focus({ preventScroll: true }); },
+  off() { const el = this.el; if (!el) return; el.removeEventListener('input', this.on); el.removeEventListener('focus', this.pick); delete el.dataset.done; this.el = null; },
+  open(el, keep) { this.off(); el.disabled = false; el.readOnly = false; el.style.borderColor = ''; if (!keep) el.value = ''; el.focus(); }
+};
+document.addEventListener('click', e => { if (Rewrite.el && e.target.closest && e.target.closest('#app .say')) setTimeout(() => Rewrite.focus(), 0); });
 // Nút câu trước / câu sau (dùng được cả phím ← →); phím cách = Viết lại
 const QNav = { go: null };
 const qnavHtml = i => `<div class="qnav"><button class="btn ghost" ${i ? '' : 'disabled'} onclick="QNav.go(-1)">‹ Câu trước</button><button class="btn ghost" onclick="QNav.go(1)">Câu sau ›</button></div>`;
@@ -151,7 +170,7 @@ window.addEventListener('keydown', e => {
   const space = e.key === ' ', d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
   if (!space && !d) return;
   const t = e.target instanceof Element ? e.target : document.body;
-  const field = t.matches('input,textarea') && !t.readOnly && !t.disabled;
+  const field = t.matches('input,textarea') && !t.readOnly && !t.disabled && !t.dataset.done;
   if (space) {
     const b = [...document.querySelectorAll('#app [onclick$="retry()"], #app [onclick="kRetry()"]')].find(x => x.offsetParent);
     if (!b || field) return;
@@ -255,7 +274,8 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       ${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>` : ''}
       <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
     TTS.speak(q.e ? q.e.ko : w.word);
-    setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
+    if ((!ok || q.t === 'trans') && $('#ans')) Rewrite.arm($('#ans'), Quiz.retry);
+    else setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
   }
   Quiz.pick = el => {
     if ($('.opt.ok,.opt.bad')) return;
@@ -266,7 +286,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     feedback(ok, w);
   };
   Quiz.check = () => {
-    const inp = $('#ans'); if (!inp || inp.disabled) return;
+    const inp = $('#ans'); if (!inp || inp.disabled || inp.dataset.done) return;
     const { w, t, e } = qs[i]; const norm = s => (LANG === 'en' ? s.toLowerCase().replace(/[’']/g, '').replace(/\b(sb|sth|someone|something|somebody|one's|ones)\b/g, '') : s).replace(/\(.*?\)/g, '').replace(/[\s.?!\-~,]/g, '');
     if (t === 'trans') {
       const sim = similarity(inp.value, e.ko); const ok = sim >= 0.85;
@@ -281,9 +301,9 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     feedback(ok, w);
   };
   // Viết lại sau khi sai: gõ lại cho nhớ (câu vẫn tính là sai lần đầu)
-  Quiz.retry = () => {
+  Quiz.retry = keep => {
     const inp = $('#ans'); if (!inp) return;
-    qs[i].retry = true; inp.disabled = false; inp.value = ''; inp.style.borderColor = ''; $('#fb').innerHTML = ''; inp.focus();
+    qs[i].retry = true; $('#fb').innerHTML = ''; Rewrite.open(inp, keep);
   };
   Quiz.next = () => { i++; render(); };
   function goQ(d) { if (i + d >= 0) { i += d; render(); } }
@@ -429,7 +449,7 @@ function Trans(words, back, id, old) {
   }
   let shown = false, graded = false;
   Trans.star = btn => { const w = items[i].w; w.star = w.star ? 0 : 1; touch(w); save(); btn.classList.toggle('on', !!w.star); btn.textContent = w.star ? '★' : '☆'; toast(w.star ? 'Đã đánh dấu ⭐ — xem lại ở Luyện tập → “Đánh dấu ôn lại”' : 'Đã bỏ đánh dấu'); };
-  Trans.retry = () => { if (!shown) return; shown = false; $('#tfb').innerHTML = ''; const ta = $('#tans'); ta.value = ''; ta.disabled = false; ta.readOnly = false; ta.focus(); const b = $('#tchk'); if (b) b.style.display = ''; };
+  Trans.retry = keep => { if (!shown) return; shown = false; $('#tfb').innerHTML = ''; Rewrite.open($('#tans'), keep); const b = $('#tchk'); if (b) b.style.display = ''; };
   Trans.next = () => { i++; render(); };
   const tkey = ev => {
     if (!document.getElementById('tans')) { document.removeEventListener('keydown', tkey); return; }
@@ -455,7 +475,7 @@ function Trans(words, back, id, old) {
       ${vk ? '' : `<div class="ko small" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="margin:2px 0 4px">${exLookHtml(e.ko, w.word)}</div>`}
       ${mine ? `<div class="small muted" style="margin-top:6px">So sánh câu của bạn:</div><div class="diff ${vk ? 'ko' : ''}" style="font-size:17px">${diffHtml(mine, ans)}</div>` : ''}
       <div class="row" style="margin-top:12px"><button class="btn block grow ghost" onclick="Trans.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn block grow primary" onclick="Trans.next()">Câu tiếp theo <span class="kbd">Enter</span></button></div>`;
-    TTS.speak(e.ko);
+    Rewrite.arm($('#tans'), Trans.retry); TTS.speak(e.ko);
   };
   function finish() {
     PR.del(id);

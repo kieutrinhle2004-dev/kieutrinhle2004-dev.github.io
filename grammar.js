@@ -203,6 +203,7 @@ function GramPlay(scope) {
       <div class="small" style="margin-top:4px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)}</div>
       ${!ok && typed ? '<button class="btn block" style="margin-top:12px" onclick="GramPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>' : ''}
       <button class="btn primary block" style="margin-top:${!ok && typed ? 8 : 12}px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
+    if (!ok && typed) Rewrite.arm(typed, GramPlay.retry);
   }
   GramPlay.pick = el => {
     if ($('.opt.ok,.opt.bad')) return;
@@ -220,7 +221,7 @@ function GramPlay(scope) {
   };
   GramPlay.self = ok => { fb(!!ok); };
   GramPlay.next = () => { i++; render(); };
-  GramPlay.retry = () => { const el = $('#gin') || $('#gans'); el.readOnly = false; el.value = ''; el.style.borderColor = ''; $('#gfb').innerHTML = ''; if ($('#gchk')) $('#gchk').style.display = ''; el.focus(); };
+  GramPlay.retry = keep => { $('#gfb').innerHTML = ''; if ($('#gchk')) $('#gchk').style.display = ''; Rewrite.open($('#gin') || $('#gans'), keep); };
   function finish() {
     const total = Q.filter(x => !x.again).length;
     ST.gstat = ST.gstat || {};

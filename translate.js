@@ -292,9 +292,9 @@ async function TransPlay(src) {
     btn.classList.toggle('on', on); btn.textContent = on ? '★' : '☆'; toast(on ? 'Đã đánh dấu câu cần ôn lại ⭐' : 'Đã bỏ đánh dấu');
   };
   // Viết lại: ẩn đáp án, xoá câu đã gõ để viết lại (kết quả lần đầu vẫn giữ)
-  TransPlay.retry = () => {
+  TransPlay.retry = keep => {
     const ta = $('#tans'); if (!ta || !$('#tnext')) return;
-    ta.readOnly = false; ta.value = ''; ta.style.borderColor = ''; $('#tfb').innerHTML = ''; $('#tbtns').style.display = ''; items[i].retry = true; ta.focus();
+    $('#tfb').innerHTML = ''; $('#tbtns').style.display = ''; items[i].retry = true; Rewrite.open(ta, keep);
   };
   TransPlay.hint = () => {
     const it = items[i]; const toks = KoLemma.words(it.ko);
@@ -314,7 +314,7 @@ async function TransPlay(src) {
       <div class="small muted" style="margin-top:8px">Đáp án sách (rê chuột hoặc chạm vào từ để tra nghĩa):</div><div class="ko tansr" data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
       ${auto && sim === 1 ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = thừa/sai, xanh = thiếu):</div><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div>`}
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
-    TTS.speak(it.ko);
+    Rewrite.arm($('#tans'), TransPlay.retry); TTS.speak(it.ko);
   };
   TransPlay.ocheck = it => {
     if (ord.pick.length < ord.pool.length) return toast('Chị xếp hết các từ trước nhé');

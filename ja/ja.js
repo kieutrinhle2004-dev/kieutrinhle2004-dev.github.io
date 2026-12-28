@@ -255,10 +255,10 @@ function KanaPlay(sc) {
     $$('.kopt').forEach(b => { if (b.dataset.v === q.ans) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
     const it = q.it;
     $('#kfb').innerHTML = `<div class="${ok ? 'okc' : 'badc'}">${ok ? '✓ Đúng rồi!' : '✗ Đáp án: ' + esc(q.ans)}</div><div class="jaw" style="font-size:18px;margin-top:4px">${esc(it.ch)} · ${esc(it.type === 'j' ? it.k.hv + ' – ' + it.k.m : it.ro)} ${it.type !== 'j' ? `· ${it.exk ? JA.rubyHtml(it.exk, JA.hira(it.ex)) : esc(it.ex)} (${esc(it.vi)})` : ''}</div>${!ok && inp ? '<button class="btn" style="margin-top:10px;margin-right:8px" onclick="kRetry()">✏️ Viết lại</button>' : ''}<button class="btn primary" style="margin-top:10px" onclick="kNext()">Tiếp ›</button>`;
-    JK.say(it.ch);
+    if (!ok && inp) Rewrite.arm(inp, kRetry); JK.say(it.ch);
   };
   window.kNext = () => { S.i++; draw(); };
-  window.kRetry = () => { const el = $('#kans'); S.done = false; el.readOnly = false; el.value = ''; $('#kfb').innerHTML = ''; el.focus(); };
+  window.kRetry = keep => { S.done = false; $('#kfb').innerHTML = ''; Rewrite.open($('#kans'), keep); };
   window.kMatch = (b, side) => {
     const m = S.m; if (b.classList.contains('right')) return;
     if (side === 0) { $$('.kml').forEach(x => x.classList.remove('on')); b.classList.add('on'); m.sel = b.dataset.c; JK.say(m.sel); return; }
