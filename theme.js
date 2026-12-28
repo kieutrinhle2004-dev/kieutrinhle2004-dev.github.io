@@ -3,7 +3,7 @@
 (() => {
   // mẫu đầu tiên là mặc định; 'classic' = giao diện gốc của tiếng Hàn, tiếng Anh
   const THEMES = {
-    ko: [['classic', 'Hiện tại'], ['hanok', 'Hanok']],
+    ko: [['classic', 'Hiện tại'], ['hanok', 'Hanok'], ['jeju', 'Đảo Jeju']],
     en: [['classic', 'Hiện tại'], ['london', 'London']],
     zh: [['cung', 'Cố cung'], ['mac', 'Thuỷ mặc'], ['son', 'Sơn thuỷ']],
     ja: [['anhdao', 'Hoa anh đào'], ['washi', 'Washi kimono']],
@@ -14,6 +14,7 @@
     mac: { brand: 'Mặc Hương', seal: '墨', fx: 'petal', fxc: '#c23a30', round: true },
     son: { brand: 'Sơn Thuỷ', seal: '山', fx: 'leaf', fxc: '#d8603a' },
     anhdao: { brand: 'Sakura', seal: '桜', fx: 'petal', fxc: '#f28ca6' },
+    jeju: { brand: 'Đảo Jeju', seal: '귤', fx: 'petal', fxc: '#f2a03c' },
     hanok: { brand: 'Hanok', seal: '한', fx: 'leaf', fxc: '#d7191f' },
     london: { brand: 'London', seal: 'A', fx: 'petal', fxc: '#ee9ab0' },
     washi: { brand: 'Wagokoro', seal: '和', fx: 'petal', fxc: '#ee8da6', round: true },

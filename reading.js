@@ -129,7 +129,7 @@ function ReadHome(lv) {
   const books = [...new Set(all.filter(r => r.book).map(r => r.book))].sort();
   if (lv && String(lv)[0] === 'y') return ReadBook(all.filter(r => r.book === lv), lv);
   if (!lv) {
-    const cover = (i, name, sub, note, to) => coverCard(BKART[BK_ART.ko[i % 3]], '0 0 320 200', `${name}<em class="ko">${sub}</em>`, note, 'read/' + to, '#46536b', 'zb c' + i % 6);
+    const cover = (i, name, sub, note, to) => coverCard(bookArt(BK_ART.ko[i % 3]), '0 0 320 200', `${name}<em class="ko">${sub}</em>`, note, 'read/' + to, '#46536b', 'zb c' + i % 6);
     app().innerHTML = `${topBar('Luyện đọc', '', `<button class="iconbtn" onclick="ReadEdit.open()" title="Thêm bài đọc">＋</button>`)}
       ${themed() ? `<div class="bk-grid">${[1, 2, 3, 4, 5, 6].map(n => cover(n - 1, 'TOPIK ' + n, TOPIK_LV_NAME[n], all.filter(r => r.lv === n).length + ' bài', n)).join('')}</div>
       ${books.length ? `<h3 class="rsubh">Sách đọc</h3><div class="bk-grid">${books.map((b, i) => { const l = all.filter(r => r.book === b); return cover(i, 'Yonsei ' + b.slice(1), '연세 한국어 읽기', `${l.filter(r => isRead(r.id)).length}/${l.length} bài đã đọc`, b); }).join('')}</div>` : ''}` : `<div class="sq-grid">${[1, 2, 3, 4, 5, 6].map(n => { const k = all.filter(r => r.lv === n).length; return `<button class="gsq lv${n}" onclick="go('read/${n}')"><span class="gt" style="font-size:26px">TOPIK ${n}</span><span class="m">${TOPIK_LV_NAME[n]}</span><span class="chip tp">${k} bài</span></button>`; }).join('')}</div>

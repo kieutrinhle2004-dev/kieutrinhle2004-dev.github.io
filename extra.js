@@ -107,7 +107,7 @@ const BK_COVER = { ding: ['#2d4560', 0], wen: ['#9a4a38', 1], lu: ['#3f5f66', 2]
 const inSuccess = name => /成功篇/.test(name); // bộ 成功篇 nằm riêng một hàng
 function zBookCard(name, list) {
   const i = [...new Set(zReads().map(zBook))].sort((a, b) => (a === OTHER_READS) - (b === OTHER_READS)).indexOf(name);   // bìa theo thứ tự thêm sách, xếp lại không đổi bìa
-  if (BK_ART[LANG] && themed()) return coverCard(BKART[BK_ART[LANG][i % BK_ART[LANG].length]], '0 0 320 200', esc(RF.bookName(name)), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), '#2d4560', 'zb c' + i % 5);
+  if (BK_ART[LANG] && themed()) return coverCard(bookArt(BK_ART[LANG][i % BK_ART[LANG].length]), '0 0 320 200', esc(RF.bookName(name)), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), '#2d4560', 'zb c' + i % 5);
   const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : /人民日报/.test(name) ? 'bao' : inSuccess(name) ? (/2/.test(name) ? 'cau' : 'thuyen') : 'lu';
   const label = RF.bookName(name), m = /^(.*?)\s+(\S*篇.*)$/.exec(label);
   // tách từng chữ để mẫu Thuỷ mặc xếp được tên sách theo cột dọc

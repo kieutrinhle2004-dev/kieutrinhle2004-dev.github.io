@@ -7,6 +7,7 @@ html.th-son{--bg:#f8efe0;--bg2:#efe3cf;--card:#fffaf1;--line:#dfd0b6;--pink:#d97
 html.th-anhdao{--bg:#fff7f6;--bg2:#fceaee;--card:#ffffff;--line:#f5d6de;--pink:#ee9ab0;--pink2:#c9557a;--pinkbg:#fde5eb;--text:#4a2b38;--muted:#97737f;--gold:#e8b86a;--bar:#fff1f4;--bartx:#4a2b38;--baron:#e0718f;--barontx:#fff;--prim:linear-gradient(90deg,#e0718f,#ef97a8)}
 html.th-washi{--bg:#f7f0e3;--bg2:#ede2cc;--card:#fffaf0;--line:#dccba8;--pink:#d07078;--pink2:#b03a45;--pinkbg:#f6e0dc;--text:#33293a;--muted:#857567;--gold:#c9a45a;--bar:#2e3a5c;--bartx:#f7ead2;--baron:#e8b85c;--barontx:#2e3a5c;--prim:linear-gradient(135deg,#c9505a,#a8333f)}
 html.th-hanok{--bg:#fbf4e9;--bg2:#f3e7d4;--card:#fffdf8;--line:#e7d3b6;--pink:#dd8258;--pink2:#b4532f;--pinkbg:#fae6da;--text:#2f3448;--muted:#86786c;--gold:#d5a05c;--bar:#fffaf2;--bartx:#3b3f52;--baron:#b8322b;--barontx:#fff;--prim:linear-gradient(135deg,#d4683f,#b04a2c);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
+html.th-jeju{--bg:#f6f4ea;--bg2:#e6eee6;--card:#fffef9;--line:#d5dfd2;--pink:#e08a3c;--pink2:#a85a1c;--pinkbg:#fbe9d4;--text:#24414a;--muted:#6f827f;--gold:#e3a04a;--bar:#f1f7f4;--bartx:#24414a;--baron:#3d7f8f;--barontx:#fff;--prim:linear-gradient(135deg,#e8953f,#c96c24);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
 html.th-london{--bg:#f5f6fa;--bg2:#e8ebf4;--card:#ffffff;--line:#d9dcea;--pink:#c9555a;--pink2:#a9323c;--pinkbg:#f8e2e4;--text:#1f2a44;--muted:#6d7690;--gold:#c9a45a;--bar:#24365c;--bartx:#f6ecd6;--baron:#b8383f;--barontx:#fff;--prim:linear-gradient(135deg,#c2434a,#992b34);--cjk:Georgia,"Times New Roman",serif}
 /* --- nền tối --- */
 html.th.dk{color-scheme:dark;--shadow:0 6px 20px rgba(0,0,0,.35);--greenbg:#1f3a2c;--amberbg:#40331c;--redbg:#45242a;--bluebg:#22324a}
@@ -14,12 +15,14 @@ html.th-cung.dk{--bg:#1b0f12;--bg2:#2f1c1f;--card:#29181b;--line:#5a3a2e;--pink2
 html.th-mac.dk{--bg:#171513;--bg2:#282521;--card:#221f1c;--line:#453f35;--pink2:#e8897a;--pinkbg:#402723;--text:#eee5d4;--muted:#a99f8f;--bar:#171513;--bartx:#eee5d4}
 html.th-son.dk{--bg:#0f1a2b;--bg2:#1d2b40;--card:#18263a;--line:#33465c;--pink2:#f19873;--pinkbg:#3d2a2c;--text:#ecdfc9;--muted:#98a8b8;--bar:#0b1422;--bartx:#ecdfc9}
 html.th-anhdao.dk{--bg:#191526;--bg2:#2d2640;--card:#262036;--line:#4a3d60;--pink2:#f3a0b8;--pinkbg:#46283f;--text:#f6e4ea;--muted:#b39fae;--bar:#141120;--bartx:#f6e4ea}
+html.th-jeju.dk{--bg:#101d26;--bg2:#203440;--card:#192a34;--line:#32505c;--pink2:#f4ae62;--pinkbg:#43332a;--text:#eef3ea;--muted:#9fb2b0;--bar:#0b161d;--bartx:#e4efe9}
 html.th-hanok.dk{--bg:#171a27;--bg2:#2a2f42;--card:#232838;--line:#414860;--pink2:#f0a079;--pinkbg:#46302c;--text:#f3e8d8;--muted:#aaa29c;--bar:#10131f;--bartx:#efe4d4}
 html.th-london.dk{--bg:#111627;--bg2:#252c46;--card:#1d2339;--line:#39436a;--pink2:#f08d92;--pinkbg:#42273a;--text:#ebeefa;--muted:#9aa3c0;--bar:#0b0f1e}
 html.th-washi.dk{--bg:#161a2a;--bg2:#272d44;--card:#21263b;--line:#3f476a;--pink2:#ef8c93;--pinkbg:#432732;--text:#f3e9d6;--muted:#a9a4b4;--bar:#10142a}
 
 html.th,html.th body{background:var(--bg);color:var(--text)}
 html.th-hanok .side .seal{border-radius:50%}
+html.th-jeju .side .seal{border-radius:50%}
 html.th h1,html.th h2,html.th h3,html.th .modal h2,html.th .rtt,html.th .deck .dname,html.th .newdeck .dname{font-family:var(--serif)}
 html.th header.top .back{color:var(--pink2)}
 html.th .btn.primary{background:var(--prim);box-shadow:0 4px 14px rgba(0,0,0,.18)}
@@ -89,6 +92,7 @@ html.th-son .th-st{border-radius:50% 50% 16px 16px/34% 34% 16px 16px}
 html.th-anhdao .th-st{border-radius:26px}
 html.th-washi .th-st{border-radius:4px;border-top:6px solid var(--gold)}html.th-washi .th-st.now{border-top-color:#e8b85c}
 html.th-hanok .th-st{border-radius:14px;border-top:7px solid #46536b}html.th-hanok .th-st.now{border-top-color:#e9b872}
+html.th-jeju .th-st{border-radius:14px;border-top:7px solid #3d7f8f}html.th-jeju .th-st.now{border-top-color:#f0b45a}
 html.th-london .th-st{border-radius:10px;border-bottom:5px solid var(--gold)}
 html.th-london .th-quote{font-style:italic;letter-spacing:0;font-size:28px}
 .th-panel{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px 26px;box-shadow:var(--shadow)}
@@ -106,13 +110,15 @@ html.th-cung .th-door{border-radius:120px 120px 18px 18px;border-color:var(--gol
 html.th-mac .th-door{border:0;border-top:12px solid #6b3b28;border-bottom:12px solid #6b3b28;border-radius:8px;padding:12px}html.th-mac .th-door .art{aspect-ratio:6/5;border:8px solid #b9473c;border-radius:2px}
 html.th-washi .th-door{border-radius:4px}html.th-washi .th-door .art{border-radius:2px}
 html.th-hanok .th-door{border-radius:14px;border-top:8px solid #46536b}
+html.th-jeju .th-door{border-radius:14px;border-top:8px solid #3d7f8f}
 html.th-london .th-door{border-color:var(--gold)}
 @media(max-width:860px){
   .th-hero{flex-direction:column;min-height:0}
   .th-art,.th-hero.round .th-art{position:relative;inset:auto;height:210px;background-position:right bottom;flex:none}
   .th-hero.round .th-art{background-position:center;background-size:auto 96%;margin-top:8px}
   html.th-cung .th-art,html.th-son .th-art{background-position:82% bottom}
-  html.th-hanok .th-art{background-position:80% bottom}html.th-london .th-art{background-position:72% bottom}
+  html.th-hanok .th-art{background-position:80% bottom}html.th-jeju .th-art{background-position:80% bottom}html.th-london .th-art{background-position:72% bottom}
+  html.th-jeju .th-art{background-position:80% bottom}html.th-london .th-art{background-position:72% bottom}
   .th-txt{max-width:none;width:100%;padding:16px}
   .th-today button{flex:1;min-width:0}
   .th-doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -177,6 +183,7 @@ html.th .wsq .w{overflow-wrap:anywhere}
 html.th.lang-ko .sq-grid.words,html.th.lang-en .sq-grid.words.wm-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 html.th.lang-en .wm-grid .wsq .w{font-size:24px}
 html.th-hanok.dk .th-st{border-top-color:#66738c}html.th-hanok.dk .th-st.now{border-top-color:#e9b872}
+html.th-jeju.dk .th-st{border-top-color:#5a9aa8}html.th-jeju.dk .th-st.now{border-top-color:#f0b45a}
 /* --- cánh hoa / lá rơi --- */
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5;display:none}
 body.on-home #fx{display:block}
@@ -186,26 +193,42 @@ body.on-home #fx{display:block}
 @media(min-width:861px){html.th-london .side button .i{display:none}}
 /* --- Hanok: trang Từ vựng, ô giấy trắng ngà (Kiss chọn kiểu 1) --- */
 html.th-hanok.lang-ko .sq-grid:not(.words){gap:18px 16px}
+html.th-jeju.lang-ko .sq-grid:not(.words){gap:18px 16px}
 html.th-hanok.lang-ko #app .deck.sq,html.th-hanok.lang-ko #app .nd-row .newdeck{background:#fffdf9;border:1px solid #ece2d3;border-radius:16px;box-shadow:0 2px 10px rgba(74,58,44,.08);transition:transform .18s}
+html.th-jeju.lang-ko #app .deck.sq,html.th-jeju.lang-ko #app .nd-row .newdeck{background:#fffdf9;border:1px solid #ece2d3;border-radius:16px;box-shadow:0 2px 10px rgba(74,58,44,.08);transition:transform .18s}
 @media(hover:hover){html.th-hanok.lang-ko #app .deck.sq:hover,html.th-hanok.lang-ko #app .nd-row .newdeck:hover{transform:translateY(-3px)}}
+@media(hover:hover){html.th-jeju.lang-ko #app .deck.sq:hover,html.th-jeju.lang-ko #app .nd-row .newdeck:hover{transform:translateY(-3px)}}
 html.th-hanok.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#3b3f52;margin-top:22px}
+html.th-jeju.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#24414a;margin-top:22px}
 html.th-hanok.lang-ko #app .deck.sq .dname small{display:block;font:600 11px/1.6 -apple-system,sans-serif;letter-spacing:3px;color:#a39486}
+html.th-jeju.lang-ko #app .deck.sq .dname small{display:block;font:600 11px/1.6 -apple-system,sans-serif;letter-spacing:3px;color:#a39486}
 html.th-hanok.lang-ko #app .deck.sq.isdone .dname{color:#3b3f52}
+html.th-jeju.lang-ko #app .deck.sq.isdone .dname{color:#24414a}
 html.th-hanok.lang-ko #app .deck.sq .due{background:none;box-shadow:none;top:10px;right:10px}
+html.th-jeju.lang-ko #app .deck.sq .due{background:none;box-shadow:none;top:10px;right:10px}
 html.th-hanok.lang-ko #app .deck.sq .bar{height:4px;background:#eee6da}
+html.th-jeju.lang-ko #app .deck.sq .bar{height:4px;background:#eee6da}
 html.th-hanok.lang-ko #app .deck.sq .bar i{opacity:.55}
+html.th-jeju.lang-ko #app .deck.sq .bar i{opacity:.55}
 html.th-hanok.dk.lang-ko #app .deck.sq,html.th-hanok.dk.lang-ko #app .nd-row .newdeck{background:var(--card);border-color:var(--line)}
+html.th-jeju.dk.lang-ko #app .deck.sq,html.th-jeju.dk.lang-ko #app .nd-row .newdeck{background:var(--card);border-color:var(--line)}
 html.th-hanok.dk.lang-ko #app .deck.sq .dname{color:var(--text)}
+html.th-jeju.dk.lang-ko #app .deck.sq .dname{color:var(--text)}
 html.th-hanok.dk.lang-ko #app .deck.sq .bar{background:var(--bg2)}
+html.th-jeju.dk.lang-ko #app .deck.sq .bar{background:var(--bg2)}
 /* lá phong rơi (mẫu Hanok) */
 html.th-hanok #fx.leaf i{width:calc(27px * var(--s));height:calc(27px * var(--s));clip-path:none;opacity:.85;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'-108%20-108%20216%20216'%3E%3Cpath%20d%3D'M-3.1%2011.6%20L-9.0%2013.9%20L-14.4%2019.1%20L-15.4%2022.9%20L-19.9%2022.9%20L-22.8%2027.1%20L-26.2%2025.8%20L-34.2%2030.8%20L-28.4%2023.4%20L-29.4%2019.8%20L-24.9%2017.4%20L-24.4%2013.0%20L-20.5%2012.3%20L-14.8%207.5%20L-20.5%207.9%20L-25.7%206.9%20L-37.8%207.3%20L-43.1%2010.7%20L-48.5%206.0%20L-56.4%207.9%20L-59.1%202.6%20L-74.0%20-0.0%20L-59.1%20-2.6%20L-56.4%20-7.9%20L-48.5%20-6.0%20L-43.1%20-10.7%20L-37.8%20-7.3%20L-25.7%20-6.9%20L-20.3%20-8.4%20L-28.7%20-16.6%20L-39.7%20-26.8%20L-47.3%20-28.4%20L-47.8%20-37.4%20L-56.6%20-42.6%20L-54.3%20-49.7%20L-65.1%20-65.1%20L-49.7%20-54.3%20L-42.6%20-56.6%20L-37.4%20-47.8%20L-28.4%20-47.3%20L-26.8%20-39.7%20L-16.6%20-28.7%20L-8.4%20-20.3%20L-9.7%20-36.2%20L-10.3%20-53.1%20L-15.1%20-60.5%20L-8.4%20-68.1%20L-11.1%20-79.3%20L-3.6%20-83.1%20L0.0%20-104.0%20L3.6%20-83.1%20L11.1%20-79.3%20L8.4%20-68.1%20L15.1%20-60.5%20L10.3%20-53.1%20L9.7%20-36.2%20L8.4%20-20.3%20L16.6%20-28.7%20L26.8%20-39.7%20L28.4%20-47.3%20L37.4%20-47.8%20L42.6%20-56.6%20L49.7%20-54.3%20L65.1%20-65.1%20L54.3%20-49.7%20L56.6%20-42.6%20L47.8%20-37.4%20L47.3%20-28.4%20L39.7%20-26.8%20L28.7%20-16.6%20L20.3%20-8.4%20L25.7%20-6.9%20L37.8%20-7.3%20L43.1%20-10.7%20L48.5%20-6.0%20L56.4%20-7.9%20L59.1%20-2.6%20L74.0%200.0%20L59.1%202.6%20L56.4%207.9%20L48.5%206.0%20L43.1%2010.7%20L37.8%207.3%20L25.7%206.9%20L20.5%207.9%20L14.8%207.5%20L20.5%2012.3%20L24.4%2013.0%20L24.9%2017.4%20L29.4%2019.8%20L28.4%2023.4%20L34.2%2030.8%20L26.2%2025.8%20L22.8%2027.1%20L19.9%2022.9%20L15.4%2022.9%20L14.4%2019.1%20L9.0%2013.9%20L3.1%2011.6%20L2%208%20L5%2052%20L1%2053%20L-2%208%20Z'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'-108%20-108%20216%20216'%3E%3Cpath%20d%3D'M-3.1%2011.6%20L-9.0%2013.9%20L-14.4%2019.1%20L-15.4%2022.9%20L-19.9%2022.9%20L-22.8%2027.1%20L-26.2%2025.8%20L-34.2%2030.8%20L-28.4%2023.4%20L-29.4%2019.8%20L-24.9%2017.4%20L-24.4%2013.0%20L-20.5%2012.3%20L-14.8%207.5%20L-20.5%207.9%20L-25.7%206.9%20L-37.8%207.3%20L-43.1%2010.7%20L-48.5%206.0%20L-56.4%207.9%20L-59.1%202.6%20L-74.0%20-0.0%20L-59.1%20-2.6%20L-56.4%20-7.9%20L-48.5%20-6.0%20L-43.1%20-10.7%20L-37.8%20-7.3%20L-25.7%20-6.9%20L-20.3%20-8.4%20L-28.7%20-16.6%20L-39.7%20-26.8%20L-47.3%20-28.4%20L-47.8%20-37.4%20L-56.6%20-42.6%20L-54.3%20-49.7%20L-65.1%20-65.1%20L-49.7%20-54.3%20L-42.6%20-56.6%20L-37.4%20-47.8%20L-28.4%20-47.3%20L-26.8%20-39.7%20L-16.6%20-28.7%20L-8.4%20-20.3%20L-9.7%20-36.2%20L-10.3%20-53.1%20L-15.1%20-60.5%20L-8.4%20-68.1%20L-11.1%20-79.3%20L-3.6%20-83.1%20L0.0%20-104.0%20L3.6%20-83.1%20L11.1%20-79.3%20L8.4%20-68.1%20L15.1%20-60.5%20L10.3%20-53.1%20L9.7%20-36.2%20L8.4%20-20.3%20L16.6%20-28.7%20L26.8%20-39.7%20L28.4%20-47.3%20L37.4%20-47.8%20L42.6%20-56.6%20L49.7%20-54.3%20L65.1%20-65.1%20L54.3%20-49.7%20L56.6%20-42.6%20L47.8%20-37.4%20L47.3%20-28.4%20L39.7%20-26.8%20L28.7%20-16.6%20L20.3%20-8.4%20L25.7%20-6.9%20L37.8%20-7.3%20L43.1%20-10.7%20L48.5%20-6.0%20L56.4%20-7.9%20L59.1%20-2.6%20L74.0%200.0%20L59.1%202.6%20L56.4%207.9%20L48.5%206.0%20L43.1%2010.7%20L37.8%207.3%20L25.7%206.9%20L20.5%207.9%20L14.8%207.5%20L20.5%2012.3%20L24.4%2013.0%20L24.9%2017.4%20L29.4%2019.8%20L28.4%2023.4%20L34.2%2030.8%20L26.2%2025.8%20L22.8%2027.1%20L19.9%2022.9%20L15.4%2022.9%20L14.4%2019.1%20L9.0%2013.9%20L3.1%2011.6%20L2%208%20L5%2052%20L1%2053%20L-2%208%20Z'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
 html.th-hanok #fx.leaf i:nth-child(3n){background:#f0502e}
 html.th-hanok #fx.leaf i:nth-child(3n+1){background:#b5121b}
 /* --- Hanok: thẻ Ngữ pháp, Luyện đọc, Luyện dịch giống thẻ Lộ trình --- */
 html.th-hanok.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #46536b;border-radius:14px;box-shadow:none}
+html.th-jeju.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #3d7f8f;border-radius:14px;box-shadow:none}
 html.th-hanok.lang-ko #app :is(.gsq,.rsq) .gt,html.th-hanok.lang-ko #app .rsq .rno{color:var(--pink2)}
+html.th-jeju.lang-ko #app :is(.gsq,.rsq) .gt,html.th-jeju.lang-ko #app .rsq .rno{color:var(--pink2)}
 html.th-hanok.lang-ko #app .rsq::before{display:none}
+html.th-jeju.lang-ko #app .rsq::before{display:none}
 html.th-hanok.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#66738c}
+html.th-jeju.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#5a9aa8}
 /* --- lưới thành ngữ tiếng Trung: ô rộng, chữ vừa, đủ nghĩa --- */
 html.th #app .sq-grid.words.wm-idiom:not(.wm-list):not(.wm-big){grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 html.th #app .wm-idiom:not(.wm-big) .wsq{aspect-ratio:auto;justify-content:flex-start;overflow:visible;gap:8px;padding:20px 16px 18px;border:1px solid var(--line)}
@@ -433,32 +456,49 @@ html.th-london .game .gi{border-radius:12px}
 /* ===== Tiếng Hàn ===== */
 /* Đọc, Hanok: sách giấy hanji khâu chỉ đỏ */
 html.th-hanok .zb{padding:18px 16px 14px 44px;border-radius:3px 10px 10px 3px;box-shadow:0 10px 22px rgba(74,58,44,.13)}
+html.th-jeju .zb{padding:18px 16px 14px 44px;border-radius:3px 10px 10px 3px;box-shadow:0 10px 22px rgba(74,58,44,.13)}
 html.th-hanok .zb.c0{--cv:#e9cfc0!important}html.th-hanok .zb.c1{--cv:#cddbd2!important}html.th-hanok .zb.c2{--cv:#ecdcb4!important}html.th-hanok .zb.c3{--cv:#cbd6e2!important}html.th-hanok .zb.c4{--cv:#dfd0dc!important}html.th-hanok .zb.c5{--cv:#d8d6c0!important}
+html.th-jeju .zb.c0{--cv:#e9cfc0!important}html.th-jeju .zb.c1{--cv:#cddbd2!important}html.th-jeju .zb.c2{--cv:#ecdcb4!important}html.th-jeju .zb.c3{--cv:#cbd6e2!important}html.th-jeju .zb.c4{--cv:#dfd0dc!important}html.th-jeju .zb.c5{--cv:#d8d6c0!important}
 html.th-hanok .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#b8453a,#b8453a) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#b8453a 32px 34px,#0000 34px 66px)}
+html.th-jeju .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#e08a3c,#e08a3c) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#e08a3c 32px 34px,#0000 34px 66px)}
 html.th-hanok .zb .bk-art{border:0;border-radius:6px;aspect-ratio:1/.95}
+html.th-jeju .zb .bk-art{border:0;border-radius:6px;aspect-ratio:1/.95}
 html.th-hanok .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #46536b66;outline:0;border-radius:2px;background:#fffdf8}html.th-hanok .zb .bk-label b{color:#2f3448;font-size:21px;line-height:1.35}html.th-hanok .zb small{color:#5b5247}
+html.th-jeju .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #3d7f8f66;outline:0;border-radius:2px;background:#fffdf8}html.th-jeju .zb .bk-label b{color:#24414a;font-size:21px;line-height:1.35}html.th-jeju .zb small{color:#5b5247}
 .bk-label em{display:block;font-size:13px;font-style:normal;font-weight:500;color:#86786c}
 html.th-hanok .rsubh{margin-top:34px}
+html.th-jeju .rsubh{margin-top:34px}
 /* Dịch, Hanok */
 .kt-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}
 .kt{position:relative;display:flex;flex-direction:column;padding:0;border:0;background:var(--card);color:var(--text);text-align:center;transition:transform .15s}
 .kt-art svg{display:block;width:100%;height:100%}.kt-tx{display:flex;flex-direction:column;align-items:center}.kt :is(em,u){font-style:normal;text-decoration:none}
 @media(hover:hover){.kt:hover{transform:translateY(-3px)}}
 html.th-hanok #app .diffcard{border:1px solid var(--line)!important;box-shadow:0 4px 14px rgba(74,58,44,.07)!important}
+html.th-jeju #app .diffcard{border:1px solid var(--line)!important;box-shadow:0 4px 14px rgba(74,58,44,.07)!important}
 html.th-hanok .kt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+html.th-jeju .kt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 html.th-hanok .kt{flex-direction:row;align-items:stretch;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;box-shadow:0 6px 16px rgba(74,58,44,.08)}
+html.th-jeju .kt{flex-direction:row;align-items:stretch;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;box-shadow:0 6px 16px rgba(74,58,44,.08)}
 html.th-hanok .kt-art{flex:none;width:44%;min-height:168px;overflow:hidden}html.th-hanok .kt-tx{flex:1;align-items:flex-start;justify-content:center;gap:3px;padding:16px 18px}
+html.th-jeju .kt-art{flex:none;width:44%;min-height:168px;overflow:hidden}html.th-jeju .kt-tx{flex:1;align-items:flex-start;justify-content:center;gap:3px;padding:16px 18px}
 html.th-hanok .kt small{font-size:12px;letter-spacing:3px;color:var(--muted)}html.th-hanok .kt b{font:600 40px/1.05 var(--serif)}html.th-hanok .kt em{font-size:14.5px;font-weight:600}html.th-hanok .kt u{margin-top:6px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+html.th-jeju .kt small{font-size:12px;letter-spacing:3px;color:var(--muted)}html.th-jeju .kt b{font:600 40px/1.05 var(--serif)}html.th-jeju .kt em{font-size:14.5px;font-weight:600}html.th-jeju .kt u{margin-top:6px;font-size:13.5px;line-height:1.5;color:var(--muted)}
 @media(max-width:900px){html.th-hanok .kt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){html.th-jeju .kt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){html.th-hanok .kt-grid{gap:14px 12px}html.th-hanok .kt{flex-direction:column;text-align:center}html.th-hanok .kt-art{width:100%;min-height:0;height:112px}html.th-hanok .kt-tx{align-items:center;padding:12px 8px 14px}}
+@media(max-width:640px){html.th-jeju .kt-grid{gap:14px 12px}html.th-jeju .kt{flex-direction:column;text-align:center}html.th-jeju .kt-art{width:100%;min-height:0;height:112px}html.th-jeju .kt-tx{align-items:center;padding:12px 8px 14px}}
 /* Bài đọc: tờ giấy hanji */
 html.th-hanok.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #b8453a;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
+html.th-jeju.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #e08a3c;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
 /* Luyện tập: ô cửa sổ gỗ */
 html.th-hanok .game{border-radius:10px}html.th-hanok .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #9a6b4a;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-hanok .game .gi svg>rect:first-child{fill:none}
+html.th-jeju .game{border-radius:10px}html.th-jeju .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #3d7f8f;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-jeju .game .gi svg>rect:first-child{fill:none}
 @media(max-width:640px){
   html.th-washi .zb,html.th-hanok .zb,html.th-london .zb{padding:12px 10px 10px 32px}html.th-washi .zb .bk-stitch,html.th-hanok .zb .bk-stitch,html.th-london .zb .bk-stitch{width:20px}html.th-hanok .zb .bk-stitch{background-position:17px 0,0 0}
+  html.th-washi .zb,html.th-jeju .zb,html.th-london .zb{padding:12px 10px 10px 32px}html.th-washi .zb .bk-stitch,html.th-jeju .zb .bk-stitch,html.th-london .zb .bk-stitch{width:20px}html.th-jeju .zb .bk-stitch{background-position:17px 0,0 0}
   html.th .zb .bk-label b{font-size:17px}html.th-anhdao .zk-dich .zk-in{padding:50px 12px 14px}html.th-washi .zk-dich .zk-in{width:calc(100% - 14px);padding:24px 10px 42px}
   html.th-london .game{padding-top:40px}html.th-hanok .game .gi{width:100px;height:100px}
+  html.th-london .game{padding-top:40px}html.th-jeju .game .gi{width:100px;height:100px}
 }
 
 /* ---------- Luyện viết tiếng Trung: cách viết, bài mẫu, đề luyện ---------- */
