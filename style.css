@@ -1042,3 +1042,11 @@ html.lang-en #rbody .rtr{font-family:-apple-system,BlinkMacSystemFont,Arial,sans
 html.lang-en .rnotes{font-size:17.5px;line-height:1.75}
 html.lang-en .rnotes li{margin-bottom:20px}
 @media(max-width:640px){html.lang-en .rart{padding:28px 20px 26px}html.lang-en .rart h2.zhw{font-size:26px;margin-bottom:24px !important}html.lang-en #rbody{font-size:18.5px;line-height:1.75}html.lang-en #rbody .rh{font-size:21.5px}html.lang-en #rbody .rfig{margin:28px auto}}
+
+/* Luyện tập: hỏi làm tiếp bài đang dở */
+.pr-ask{padding:36px 20px}.pr-ask h2{margin:0 0 4px}.pr-ask p{margin:0 0 18px}
+.pr-num{font-size:16px;margin-bottom:10px}.pr-num b{font-size:30px}
+.pr-ask .progress{max-width:420px;margin:0 auto 24px}
+.pr-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.pr-btns .btn{min-width:170px}
+.pr-on{color:var(--pink2);font-weight:700}
+#prgo{outline:none}
