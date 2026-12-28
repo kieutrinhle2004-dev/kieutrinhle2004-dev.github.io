@@ -3,8 +3,8 @@
 (() => {
   // mẫu đầu tiên là mặc định; 'classic' = giao diện gốc của tiếng Hàn, tiếng Anh
   const THEMES = {
-    ko: [['classic', 'Hiện tại'], ['hanok', 'Hanok'], ['jeju', 'Đảo Jeju']],
-    en: [['classic', 'Hiện tại'], ['london', 'London']],
+    ko: [['classic', 'Hiện tại'], ['hanok', 'Hanok'], ['jeju', 'Đảo Jeju'], ['spring', 'Xuân hoa đào'], ['seoul', 'Seoul hoàng hôn'], ['cafe', 'Quán cà phê']],
+    en: [['classic', 'Hiện tại'], ['london', 'London'], ['oxford', 'Thư viện Oxford'], ['nyc', 'New York'], ['cots', 'Đồng quê Anh']],
     zh: [['cung', 'Cố cung'], ['mac', 'Thuỷ mặc'], ['son', 'Sơn thuỷ']],
     ja: [['anhdao', 'Hoa anh đào'], ['washi', 'Washi kimono']],
   }[LANG];
@@ -15,6 +15,12 @@
     son: { brand: 'Sơn Thuỷ', seal: '山', fx: 'leaf', fxc: '#d8603a' },
     anhdao: { brand: 'Sakura', seal: '桜', fx: 'petal', fxc: '#f28ca6' },
     jeju: { brand: 'Đảo Jeju', seal: '귤', fx: 'petal', fxc: '#f2a03c' },
+    spring: { brand: 'Xuân hoa đào', seal: '봄', fx: 'petal', fxc: '#f497b0' },
+    seoul: { brand: 'Seoul', seal: '서', fx: 'petal', fxc: '#f59a7a' },
+    cafe: { brand: 'Quán cà phê', seal: '곰', fx: 'leaf', fxc: '#c4764a' },
+    oxford: { brand: 'Oxford', seal: 'Ox', fx: 'leaf', fxc: '#b0603c' },
+    nyc: { brand: 'New York', seal: 'NY', fx: 'leaf', fxc: '#e0a52c' },
+    cots: { brand: 'Đồng quê', seal: 'En', fx: 'petal', fxc: '#e59aa0' },
     hanok: { brand: 'Hanok', seal: '한', fx: 'leaf', fxc: '#d7191f' },
     london: { brand: 'London', seal: 'A', fx: 'petal', fxc: '#ee9ab0' },
     washi: { brand: 'Wagokoro', seal: '和', fx: 'petal', fxc: '#ee8da6', round: true },
