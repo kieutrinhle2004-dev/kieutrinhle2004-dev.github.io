@@ -46,15 +46,63 @@ function Practice() {
     </div>
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2>${esc(themed() ? srcName(practiceSrc).replace(/^[^\p{L}\d]+/u, '') : srcName(practiceSrc))} <span class="cnt">${n} từ</span></h2></div>
       <label class="pr-n">Số câu <select class="inp" onchange="setS('quizN',+this.value)">${[10, 20, 30, 50, 0].map(v => `<option value="${v}" ${(ST.settings.quizN ?? 10) === v ? 'selected' : ''}>${v || 'Tất cả từ'}</option>`).join('')}</select></label></div>
-    <div class="hub">${Object.entries(GAMES).map(([k, g], i) => `<button class="game gm${i}" onclick="go('play/${k}/${practiceSrc}')" ${n ? '' : 'disabled'}><span class="gi">${themed() ? sticker(k === 'trans' ? 'cau' : k) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${g[2]}</small></span><span class="gar">›</span></button>`).join('')}</div>
+    <div class="hub">${Object.entries(GAMES).map(([k, g], i) => `<button class="game gm${i}" onclick="go('play/${k}/${practiceSrc}')" ${n ? '' : 'disabled'}><span class="gi">${themed() ? sticker(k === 'trans' ? 'cau' : k) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note(k + '/' + practiceSrc) || g[2]}</small></span><span class="gar">›</span></button>`).join('')}</div>
     ${n ? '' : '<p class="muted center">Nhóm này chưa có từ nào.</p>'}`;
 }
 
 function Play(game, src) {
-  const words = srcWords(src);
+  const words = srcWords(src), id = game + '/' + src;
   const back = src && src.startsWith('deck:') ? 'deck/' + src.slice(5) : 'practice';
-  if (!words.length) { app().innerHTML = `${topBar(GAMES[game]?.[1] || '', back)}<div class="empty"><div class="big">🌱</div>Chưa có từ nào trong nhóm này.</div>`; return; }
-  ({ mix: (w, b, s) => Quiz(w, b, null, true, s), quiz: (w, b, s) => Quiz(w, b, null, false, s), match: Match, trans: Trans, listen: (w, b) => Quiz(w, b, 'listen'), type: (w, b) => Quiz(w, b, 'type') }[game] || Quiz)(words, back, src);
+  const start = old => {
+    if (!old && !words.length) { app().innerHTML = `${topBar(GAMES[game]?.[1] || '', back)}<div class="empty"><div class="big">🌱</div>Chưa có từ nào trong nhóm này.</div>`; return; }
+    if (game === 'match') return Match(words, back, id, old);
+    if (game === 'trans') return Trans(words, back, id, old);
+    Quiz(words, back, game === 'listen' || game === 'type' ? game : null, game === 'mix', src, id, old);
+  };
+  const old = PR.get(id);
+  if (old) return PR.ask(GAMES[game]?.[1] || '', back, `${esc(srcName(src))} · ${PR.when(old.at)}`, old, () => start(old), () => start(null));
+  start(null);
+}
+
+/* ---------- Bài luyện tập đang làm dở (lưu trên máy này) ---------- */
+const PR = {
+  get key() { return 'tv-pr-' + LANG; },
+  all() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch (e) { return {}; } },
+  write(o) { try { localStorage.setItem(this.key, JSON.stringify(o)); } catch (e) { } },
+  get(id) { const s = this.all()[id]; return s && Date.now() - s.at < 14 * DAY ? s : null; },
+  // Giữ 12 bài dở gần nhất
+  put(id, s) {
+    if (!id) return; const o = { ...this.all(), [id]: { ...s, at: Date.now() } };
+    this.write(Object.fromEntries(Object.entries(o).sort((a, b) => b[1].at - a[1].at).slice(0, 12)));
+  },
+  del(id) { const o = this.all(); if (id in o) { delete o[id]; this.write(o); } },
+  note(id) { const s = this.get(id); return s ? `<span class="pr-on">Đang làm dở ${s.done}/${s.n}</span>` : ''; },
+  when(t) { const d = new Date(t), ds = dayStart(); return t >= ds ? 'hôm nay ' + d.toTimeString().slice(0, 5) : t >= ds - DAY ? 'hôm qua' : d.getDate() + '/' + (d.getMonth() + 1); },
+  // s: {done, n, good}
+  ask(title, back, sub, s, onOld, onNew) {
+    app().innerHTML = `${topBar(title, back)}<div class="card done-box pr-ask"><h2>Bài đang làm dở</h2><p class="muted">${sub}</p>
+      <div class="pr-num"><b>${s.done}</b>/${s.n} câu${s.good === undefined ? '' : ` · đúng ${s.good}`}</div>
+      <div class="progress"><i style="width:${s.done / s.n * 100}%"></i></div>
+      <div class="pr-btns"><button class="btn primary" id="prgo" onclick="PR.go(1)">Làm tiếp <span class="kbd">Enter</span></button><button class="btn ghost" onclick="PR.go(0)">Làm bài mới</button></div></div>`;
+    this.go = on => { window.scrollTo(0, 0); on ? onOld() : onNew(); };
+    $('#prgo').focus({ preventScroll: true });
+  },
+  // Cờ của một câu ↔ số gọn để lưu
+  F: ['again', 'graded', 'queued', 'bad'],
+  pack(q) { return this.F.reduce((n, k, i) => n + (q[k] ? 1 << i : 0), 0); },
+  flags(n) { return Object.fromEntries(this.F.map((k, i) => [k, n >> i & 1 ? k === 'again' ? 1 : true : k === 'again' ? 0 : false])); },
+  // Vị trí câu kế tiếp chưa làm, sau khi bỏ các từ đã bị xoá
+  resume(list, at) { let i = list.slice(0, at).filter(Boolean).length; const qs = list.filter(Boolean); while (i < qs.length && qs[i].graded) i++; return [qs, i]; }
+};
+/* ---------- Từ làm sai: ưu tiên nhắc lại ở mọi bài luyện tập, tới khi làm đúng ở 2 bài khác ---------- */
+function remind(w) { w.miss = 2; w.missAt = Date.now(); touch(w); save(); }
+// since = lúc bắt đầu bài này: vừa sai trong chính bài này thì chưa tính là đã nhớ
+function markRight(w, since) { if (w && w.miss > 0 && (w.missAt || 0) < since) { w.miss--; w.missAt = Date.now(); touch(w); save(); } }
+// Xếp xen kẽ để các từ cần nhắc lại ra sớm
+function missFirst(list, get = x => x) {
+  const a = list.filter(x => get(x)?.miss > 0), b = list.filter(x => !(get(x)?.miss > 0)), out = [];
+  while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); }
+  return out;
 }
 
 // Hiện đáp án xong thì đọc đáp án (hoặc cả câu), đúng hay sai đều đọc; bỏ qua chữ tiếng Việt
@@ -66,7 +114,7 @@ function markWrong(w) {
   w.wrong = (w.wrong || 0) + 1;
   // sai trong bài tập → đưa về "cần ôn" hôm nay (không xoá tiến độ)
   if (w.srs.state === 'review' && dueOf(w.srs) > Date.now()) { w.srs.due = Date.now(); w.srs.since = Date.now(); w.srs.t = Date.now(); }
-  touch(w); save();
+  remind(w);
 }
 function pool(words) { const all = allWords(); return all.length >= 4 ? all : words; }
 function distract(w, words, key, n = 3) {
@@ -115,19 +163,19 @@ window.addEventListener('keydown', e => {
 const TODAY_SRC = ['hn', 'new', 'lrn', 'rev', 'done', 'today', 'morning'];
 // Độ cần ôn của một từ: mới học trong ngày, bấm Lại/Khó (càng nhiều lần càng cao), làm bài sai
 const hardScore = w => (w.srs.hard ? 30 : 0) + Math.min(10, w.srs.hardN || 0) * 10 + Math.min(10, w.wrong || 0) * 8 + Math.min(10, w.srs.lapses || 0) * 8;
-const practiceScore = w => (firstToday(w) ? 100 : 0) + hardScore(w);
-// Thứ tự luyện: từ chưa được hỏi hôm nay trước (để ôn được hết), trong đó từ cần ôn nhất đứng đầu
+const practiceScore = w => (w.miss > 0 ? 300 : 0) + (firstToday(w) ? 100 : 0) + hardScore(w);
+// Thứ tự luyện: từ vừa làm sai, rồi tới từ chưa được hỏi hôm nay trước (để ôn được hết), trong đó từ cần ôn nhất đứng đầu
 function practiceOrder(words) {
   const ds = dayStart(), asked = w => (w.qz || 0) >= ds ? 1 : 0;
-  return shuffle(words).sort((a, b) => asked(a) - asked(b) || practiceScore(b) - practiceScore(a));
+  return shuffle(words).sort((a, b) => (b.miss > 0) - (a.miss > 0) || asked(a) - asked(b) || practiceScore(b) - practiceScore(a));
 }
 function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
-function Quiz(words, back, onlyType, mix, src) {
+function Quiz(words, back, onlyType, mix, src, id, old) {
   const want = ST.settings.quizN ?? 10;
   const N = want ? want : words.length;
   // 'blank' (điền từ vào câu) xuất hiện gấp đôi các dạng khác
   const types = onlyType ? [onlyType] : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'trans'] : ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type'];
-  const qs = [], used = new Map();
+  let qs = []; const used = new Map(), since = old ? old.since : Date.now();
   // một câu hỏi cho từ w, ưu tiên dạng từ này chưa gặp trong lượt
   const make = w => {
     const had = used.get(w) || used.set(w, new Set()).get(w);
@@ -138,21 +186,37 @@ function Quiz(words, back, onlyType, mix, src) {
     had.add(t);
     return { w, t, e: t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
   };
-  // Lượt đầu: mỗi từ một câu (hỏi được nhiều từ nhất). Còn chỗ thì từ hay sai, bấm Khó được hỏi thêm dạng khác
-  const order = practiceOrder(words);
-  qs.push(...shuffle(order.slice(0, N)).map(make));
-  const tough = [...order].sort((a, b) => practiceScore(b) - practiceScore(a));
-  if (want) while (qs.length < N && order.length) for (const w of tough) { if (qs.length >= N) break; qs.push(make(w)); }
-  else if (!onlyType) qs.push(...tough.filter(w => hardScore(w) > 0).slice(0, Math.ceil(words.length * 0.4)).map(make));
-  // Luyện từ của hôm nay: thỉnh thoảng chèn một câu nối từ (5 cặp)
-  const mw = words.filter(w => w.vi);
-  if (!onlyType && TODAY_SRC.includes(src) && mw.length >= 4) {
-    for (let k = 12; k <= qs.length; k += 13) qs.splice(k, 0, { t: 'match', set: shuffle(mw).slice(0, 5) });
+  // Làm tiếp bài dở: dựng lại đúng các câu đã lưu
+  const load = ({ w: id, t, x, m, f }) => {
+    if (m) { const set = m.map(k => ST.words[k]).filter(w => w && !w.del && w.vi); return set.length > 1 && { t: 'match', set, ...PR.flags(f) }; }
+    const w = ST.words[id]; if (!w || w.del) return null;
+    let e = x >= 0 ? w.ex[x] : null;
+    if (t === 'blank' && !(e && blankSentence(e.ko, w.word)) || t === 'trans' && !(e && e.ko && e.vi)) { t = 'ko2vi'; e = null; }
+    return { w, t, e, ...PR.flags(f) };
+  };
+  if (!old) {
+    // Lượt đầu: mỗi từ một câu (hỏi được nhiều từ nhất). Còn chỗ thì từ hay sai, bấm Khó được hỏi thêm dạng khác
+    const order = practiceOrder(words);
+    qs.push(...missFirst(shuffle(order.slice(0, N))).map(make));
+    const tough = [...order].sort((a, b) => practiceScore(b) - practiceScore(a));
+    if (want) while (qs.length < N && order.length) for (const w of tough) { if (qs.length >= N) break; qs.push(make(w)); }
+    else if (!onlyType) qs.push(...tough.filter(w => hardScore(w) > 0).slice(0, Math.ceil(words.length * 0.4)).map(make));
+    // Luyện từ của hôm nay: thỉnh thoảng chèn một câu nối từ (5 cặp)
+    const mw = words.filter(w => w.vi);
+    if (!onlyType && TODAY_SRC.includes(src) && mw.length >= 4) {
+      for (let k = 12; k <= qs.length; k += 13) qs.splice(k, 0, { t: 'match', set: missFirst(shuffle(mw)).slice(0, 5) });
+    }
   }
   let i = 0, score = 0, wrongs = [];
+  if (old) { [qs, i] = PR.resume(old.q.map(load), old.i); score = old.score; wrongs = old.wr.map(k => ST.words[k]).filter(Boolean); }
+  const keep = () => {
+    const first = qs.filter(q => q.graded).length; if (!first) return;
+    PR.put(id, { i, score, since, done: first, n: qs.length, good: score, wr: [...new Set(wrongs)].map(w => w.id), q: qs.map(q => q.t === 'match' ? { m: q.set.map(w => w.id), f: PR.pack(q) } : { w: q.w.id, t: q.t, x: q.e ? q.w.ex.indexOf(q.e) : -1, f: PR.pack(q) }) });
+  };
   const T = { match: 'Nối từ', ko2vi: 'Chọn nghĩa đúng', vi2ko: 'Chọn từ ' + LC.name + '', blank: 'Điền vào chỗ trống', listen: 'Nghe và chọn từ', type: 'Gõ từ ' + LC.name + '', trans: 'Dịch câu sang ' + LC.name + '' };
   function render() {
     if (i >= qs.length) return finish();
+    keep();
     const { w, t } = qs[i];
     if (t === 'match') return renderMatch();
     let body = '', opts = [];
@@ -179,7 +243,7 @@ function Quiz(words, back, onlyType, mix, src) {
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
     const q = qs[i];
-    if (!q.graded) { if (!q.retry && !q.again) { if (ok) score++; else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); q.graded = true; }
+    if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); q.graded = true; keep(); }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
@@ -244,9 +308,9 @@ function Quiz(words, back, onlyType, mix, src) {
     if (el.dataset.s === 'k') TTS.speak(el.textContent);
     if (!msel || msel.dataset.s === el.dataset.s) { $$('.tile.sel').forEach(x => x.classList.remove('sel')); msel = el; el.classList.add('sel'); return; }
     if (msel.dataset.id === el.dataset.id) {
-      msel.classList.add('ok'); el.classList.add('ok'); msel = null;
+      msel.classList.add('ok'); el.classList.add('ok'); msel = null; markRight(ST.words[el.dataset.id], since);
       if ($$('.tile:not(.ok)').length === 0) {
-        if (!qs[i].graded) { if (mbad) requeue(qs, i); else if (!qs[i].again) score++; qs[i].graded = true; }
+        if (!qs[i].graded) { if (mbad) requeue(qs, i); else if (!qs[i].again) score++; qs[i].graded = true; keep(); }
         const at = i; setTimeout(() => { if (alive && i === at) Quiz.next(); }, 700);
       }
     } else {
@@ -256,6 +320,7 @@ function Quiz(words, back, onlyType, mix, src) {
     }
   };
   function finish() {
+    PR.del(id);
     const total = qs.filter(x => !x.again).length;
     const pct = Math.round(score / total * 100);
     app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div>
@@ -269,16 +334,19 @@ function Quiz(words, back, onlyType, mix, src) {
 
 /* ---------- Nối từ ---------- */
 // Chạy liền một mạch: cặp nối đúng biến mất, từ mới lấp vào chỗ trống cho tới hết, không chia lượt
-function Match(words, back) {
-  const all = shuffle(words.filter(w => w.vi));
-  const PER = 5; let queue = [], done = 0, sel = null, start = Date.now(), mistakes = 0, timer, alive = true;
+function Match(words, back, id, old) {
+  const live = ids => ids.map(k => ST.words[k]).filter(w => w && !w.del && w.vi);
+  const all = old ? live(old.all) : missFirst(shuffle(words.filter(w => w.vi))), left = new Set(old ? live(old.left) : all);
+  const since = old ? old.since : Date.now();
+  const PER = 5; let queue = [], done = all.length - left.size, sel = null, start = Date.now() - (old ? old.ms : 0), mistakes = old ? old.mistakes : 0, timer, alive = true;
+  const keep = () => { if (done && done < all.length) PR.put(id, { since, mistakes, ms: Date.now() - start, all: all.map(w => w.id), left: [...left].map(w => w.id), done, n: all.length }); };
   const tile = (w, s) => `<button class="tile ${s === 'k' ? 'ko' : ''}" data-id="${w.id}" data-s="${s}" onclick="Match.tap(this)">${s === 'k' ? esc(w.word) : viHtml(w.vi)}</button>`;
   function render() {
-    queue = [...all]; const set = queue.splice(0, PER);
+    queue = [...left]; const set = queue.splice(0, PER);
     if (!set.length) return finish();
     app().innerHTML = `${topBar('Nối từ', back, `<span class="muted" id="tm">0s</span>`)}
-      <div class="progress"><i id="mbar" style="width:0%"></i></div>
-      <p class="small muted center">Chạm một từ ${LC.name} rồi chạm nghĩa của nó · <span id="mcnt">0/${all.length}</span></p>
+      <div class="progress"><i id="mbar" style="width:${done / all.length * 100}%"></i></div>
+      <p class="small muted center">Chạm một từ ${LC.name} rồi chạm nghĩa của nó · <span id="mcnt">${done}/${all.length}</span></p>
       <div class="match"><div class="col">${shuffle(set).map(w => tile(w, 'k')).join('')}</div>
       <div class="col">${shuffle(set).map(w => tile(w, 'v')).join('')}</div></div>`;
   }
@@ -297,7 +365,7 @@ function Match(words, back) {
     if (!sel || sel.dataset.s === el.dataset.s) { $$('.tile.sel').forEach(x => x.classList.remove('sel')); sel = el; el.classList.add('sel'); return; }
     if (sel.dataset.id === el.dataset.id) {
       sel.classList.remove('sel'); sel.classList.add('ok'); el.classList.add('ok'); sel = null;
-      done++; $('#mbar').style.width = done / all.length * 100 + '%'; $('#mcnt').textContent = done + '/' + all.length;
+      const w = ST.words[el.dataset.id]; left.delete(w); markRight(w, since); done++; keep(); $('#mbar').style.width = done / all.length * 100 + '%'; $('#mcnt').textContent = done + '/' + all.length;
       if (done === all.length) setTimeout(() => alive && finish(), 350); else setTimeout(refill, 350);
     } else {
       mistakes++; const a = sel; a.classList.add('bad'); el.classList.add('bad');
@@ -306,7 +374,7 @@ function Match(words, back) {
     }
   };
   function finish() {
-    clearInterval(timer);
+    clearInterval(timer); PR.del(id);
     const s = Math.round((Date.now() - start) / 1000);
     app().innerHTML = `${topBar('Nối từ', back)}<div class="card done-box"><div class="big">🎉</div><h2>Hoàn thành ${all.length} từ</h2>
       <p class="muted">Thời gian ${s} giây · sai ${mistakes} lần</p>
@@ -319,14 +387,24 @@ function Match(words, back) {
 
 /* ---------- Dịch câu ---------- */
 let transDir = 'vk';
-function Trans(words, back) {
+function Trans(words, back, id, old) {
+  const since = old ? old.since : Date.now();
   // mỗi từ một câu, từ cần ôn nhất trước
-  const items = shuffle(practiceOrder(words.filter(w => w.ex.some(e => e.ko && e.vi))).slice(0, 10).map(w => ({ w, e: shuffle(w.ex.filter(e => e.ko && e.vi))[0] })));
+  let items = old ? [] : missFirst(shuffle(practiceOrder(words.filter(w => w.ex.some(e => e.ko && e.vi))).slice(0, 10).map(w => ({ w, e: shuffle(w.ex.filter(e => e.ko && e.vi))[0] }))), x => x.w);
   items.forEach(x => markAsked(x.w));
-  if (!items.length) { app().innerHTML = `${topBar('Dịch câu', back)}<div class="empty">Các từ này chưa có câu ví dụ.</div>`; return; }
   let i = 0, good = 0;
+  if (old) {
+    [items, i] = PR.resume(old.q.map(q => { const w = ST.words[q.w], e = w && !w.del && w.ex[q.x]; return e && e.ko && e.vi ? { w, e, ...PR.flags(q.f) } : null; }), old.i);
+    good = old.good; transDir = old.dir;
+  }
+  if (!items.length) { app().innerHTML = `${topBar('Dịch câu', back)}<div class="empty">Các từ này chưa có câu ví dụ.</div>`; return; }
+  const keep = () => {
+    const n = items.filter(x => x.graded).length;
+    if (n) PR.put(id, { i, good, since, dir: transDir, done: n, n: items.length, q: items.map(x => ({ w: x.w.id, x: x.w.ex.indexOf(x.e), f: PR.pack(x) })) });
+  };
   function render() {
     if (i >= items.length) return finish();
+    keep();
     const { w, e } = items[i];
     const vk = transDir === 'vk';
     app().innerHTML = `${topBar('Dịch câu', back, `<div class="seg"><button class="${vk ? 'on' : ''}" onclick="transDir='vk';Trans.r()">Việt→${LC.ab}</button><button class="${vk ? '' : 'on'}" onclick="transDir='kv';Trans.r()">${LC.ab}→Việt</button></div>`)}
@@ -362,7 +440,7 @@ function Trans(words, back) {
     const sim = mine ? similarity(mine, ans) : 0;
     const ok = mine && sim >= (vk ? .85 : .6);
     const cur = items[i];
-    if (!graded && !cur.graded) { graded = true; if (!ok) requeue(items, i); if (!cur.again) { if (ok) good++; else markWrong(w); } cur.graded = true; }
+    if (!graded && !cur.graded) { graded = true; if (!ok) requeue(items, i); if (!cur.again) { if (ok) { good++; markRight(w, since); } else markWrong(w); } cur.graded = true; keep(); }
     $('#tans').readOnly = true;
     shown = true;
     const b = $('#tchk'); if (b) b.style.display = 'none';
@@ -375,6 +453,7 @@ function Trans(words, back) {
     TTS.speak(e.ko);
   };
   function finish() {
+    PR.del(id);
     const total = items.filter(x => !x.again).length;
     app().innerHTML = `${topBar('Dịch câu', back)}<div class="card done-box"><div class="big">📝</div><h2>${good}/${total} câu đúng</h2>
       <div class="row" style="justify-content:center"><button class="btn primary" onclick="route()">Lượt mới</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`;

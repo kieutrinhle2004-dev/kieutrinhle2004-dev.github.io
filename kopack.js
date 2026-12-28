@@ -34,7 +34,7 @@ function QuizHome() {
 function QuizPlay(id) {
   const s = (ST.quiz || {})[id]; if (!s) return go('quiz');
   const PK = 'tv-qz-' + id;
-  let order = s.items.slice(), i = 0, wrong = [], done = false, redo = false;
+  let order = s.items.slice(), i = 0, wrong = [], done = false, redo = false; const since = Date.now();
   try {
     const p = JSON.parse(localStorage.getItem(PK));
     if (p && p.i > 0) {
@@ -59,6 +59,7 @@ function QuizPlay(id) {
   QuizPlay.pick = k => {
     if (done) return; done = true; const q = order[i]; const b = $$('.opt'); const ok = k === q.a;
     b[q.a].classList.add('ok'); if (!ok) b[k].classList.add('bad');
+    if (!q.graded && !q.again) { const w = allWords().find(x => x.word === q.o[q.a]); if (w) ok ? markRight(w, since) : remind(w); }
     if (!q.graded) { if (!ok) { if (!q.again) wrong.push(q); requeue(order, i); } q.graded = true; keep(); }
     TTS.speak(q.q.replace(/\(\s*\)/, q.o[q.a]).replace(/을\/를|이\/가|은\/는|\(.?\)/g, ''));
     $('#qfb').innerHTML = `<button class="btn primary block" id="qnext" onclick="QuizPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
@@ -81,8 +82,11 @@ function QuizPlay(id) {
     if (!done && /^[1-4]$/.test(e.key)) QuizPlay.pick(+e.key - 1);
     else if (done && e.key === 'Enter' && $('#qnext')) { e.preventDefault(); QuizPlay.next(); }
   };
-  document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
-  render();
+  const begin = () => { document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key); render(); };
+  if (!i) return begin();
+  const firsts = order.filter(q => q.graded && !q.again).length;
+  PR.ask(esc(s.title), 'quiz', 'Trắc nghiệm TOPIK II', { done: order.filter(q => q.graded).length, n: order.length, good: Math.max(0, firsts - wrong.length) }, begin,
+    () => { order = s.items.slice(); i = 0; wrong = []; begin(); });
 }
 
 /* ---------- Từ vựng tham khảo (Hán Hàn) ---------- */
