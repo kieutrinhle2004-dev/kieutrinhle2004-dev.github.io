@@ -7,7 +7,7 @@ const ZNews = {
   id: null, d: null,
   open(id) {
     const r = id ? ST.readings[id] : null; this.id = r ? id : null;
-    const tag = String(r ? r.tag || '' : ''), i = tag.indexOf(' · ');
+    const tag = r ? RF.tag(r) : '', i = tag.indexOf(' · ');
     this.d = { title: r ? r.title : '', book: r ? (i > 0 ? tag.slice(0, i) : tag || NEWS_BOOK) : NEWS_BOOK, topic: i > 0 ? tag.slice(i + 3) : '', src: r ? r.newsSrc || '' : '', text: r ? r.text : '', words: null, min: 0 };
     this.form();
   },
@@ -92,7 +92,8 @@ const ZNews = {
     await Promise.race([work, new Promise(r => setTimeout(r, 12000))]);
     const nw = on.map((x, i) => { const p = prev.get(x.w); return { ...(p && p.own ? { own: 1 } : {}), w: x.w, vi: x.vi.trim(), ex: p && p.own ? p.ex : p && (p.ex || []).length && d.text.includes(p.ex[0][0]) && p.ex[0][1] ? p.ex : ex[i] ? [[ex[i], vi[ex[i]] || '']] : [] }; });
     ST.readings = ST.readings || {};
-    const r = ST.readings[id] = { ...old, news: 1, newsSrc: d.src, title: d.title, tag: d.book + (d.topic ? ' · ' + d.topic : ' · 新闻'), text: d.text, blocks: d.text.split('\n').map(p => ({ p })), nw, ex: this.fills(d.text, nw), tip: d.src ? ['Nguồn: ' + d.src] : [], tabs: { tip: 'Nguồn báo' }, tv: old.text === d.text ? old.tv || [] : [], del: false, u: Date.now() };
+    const r = { ...old, news: 1, newsSrc: d.src, title: d.title, text: d.text, blocks: d.text.split('\n').map(p => ({ p })), nw, ex: this.fills(d.text, nw), tip: d.src ? ['Nguồn: ' + d.src] : [], tabs: { tip: 'Nguồn báo' }, tv: old.text === d.text ? old.tv || [] : [], del: false, u: Date.now() }, tag = d.book + ' · ' + (d.topic || '新闻');
+    if (tag !== RF.tag(old)) RF.setTag(r, tag); ST.readings[id] = r;
     if (old.text !== undefined && ST.wdraft && ST.wdraft['rx:' + id]) ST.wdraft['rx:' + id] = { a: {}, c: {}, u: Date.now() };   // câu hỏi đổi thì bỏ bài làm cũ
     const keep = new Set(nw.map(x => x.w)); wordsOf('dk' + id).forEach(w => { if (prev.has(w.word) && !keep.has(w.word)) { w.del = true; touch(w); } });
     if (nw.length) zrMkDeck(id, true);

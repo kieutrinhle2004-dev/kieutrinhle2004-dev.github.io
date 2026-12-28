@@ -52,16 +52,15 @@ function topicHead(t, n, unit, col, extra) { return `<div class="cat-h rhead"><s
 
 /* ---------- Luyện đọc ---------- */
 function zReads() { return Object.values(ST.readings || {}).filter(r => !r.del).sort((a, b) => (a.created || 0) - (b.created || 0)); }
-// Mỗi cuốn sách một thẻ: tên sách là phần đầu của chủ đề "Sách · bài"; bài tự thêm gom vào "Bài đọc khác"
-const OTHER_READS = 'Bài đọc khác';
-function zBook(r) { const t = String(r.tag || ''), i = t.indexOf(' · '); return i > 0 ? t.slice(0, i) : r.src || OTHER_READS; }
+// Mỗi cuốn sách một thẻ: tên sách là phần đầu của chủ đề "Sách · bài"; bài tự thêm gom vào "Bài đọc khác". Tên, thứ tự chị đã sửa: RF (folders.js)
+const zBook = r => RF.book(r);
 function zBookPath(r) { return 'zread/bk~' + encodeURIComponent(zBook(r)); }
-function zBooks(rs) { const m = new Map(); rs.forEach(r => { const b = zBook(r); m.has(b) || m.set(b, []); m.get(b).push(r); }); return [...m].sort((a, b) => (a[0] === OTHER_READS) - (b[0] === OTHER_READS)); }
-function ZReadRows(list, book) {
-  const num = r => String(r.no || ''), cmp = (a, b) => num(a).localeCompare(num(b), undefined, { numeric: true });
-  const tags = {}; [...list].sort(cmp).forEach(r => (tags[r.tag || OTHER_READS] = tags[r.tag || OTHER_READS] || []).push(r));
-  return Object.entries(tags).map(([t, l]) => { const col = topicColor('r:' + t), name = t.startsWith(book + ' · ') ? t.slice(book.length + 3) : t; return `${topicHead(name, l.length, 'bài', col)}
-    <div class="rlist">${l.map((r, i) => rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: r.text ? ZX.sents(r.text).length + ' câu' : '', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col })).join('')}</div>`; }).join('');
+function zReadRow(r, i, col) { return rowCard({ n: i + 1, title: r.title, sub: nwOf(r).length ? nwOf(r).length + ' từ mới' : '', meta: r.text ? ZX.sents(r.text).length + ' câu' : '', badge: isRead(r.id) ? '✓ đã đọc' : '', onclick: `go('zread/${r.id}')`, col }); }
+function ZReadRows(book) {
+  const F = RF.topics(book); if (ReadMove.on) return ReadMove.html(F, book);
+  ReadMove.g = book;
+  return `<div class="fd-bar">${ReadMove.btn()}</div>` + F.map(([t, l]) => { const col = topicColor('r:' + (l[0].tag || OTHER_READS)); return `<div class="cat-h rhead"><span class="rdot" style="background:${col[1]}"></span>${ReadMove.head(t)}<span class="small muted">${l.length} bài</span></div>
+    <div class="rlist">${l.map((r, i) => zReadRow(r, i, col)).join('')}</div>`; }).join('');
 }
 // Tìm bài đọc theo tên bài, chủ đề, sách hoặc chữ trong bài; book = chỉ tìm trong cuốn đang mở
 const ZFind = {
@@ -83,7 +82,7 @@ const ZFind = {
     const head = [], body = [];
     for (const r of zReads()) {
       if (this.book !== null && zBook(r) !== this.book) continue;
-      if (has(r.title) || has(r.tag) || (LX && has(LX.pinyin(r.title)))) head.push([r, r.tag || '']);
+      if (has(r.title) || has(RF.tag(r)) || (LX && has(LX.pinyin(r.title)))) head.push([r, RF.tag(r)]);
       else { const x = ZX.sents(r.text || '').find(has); if (x) body.push([r, x]); }
     }
     const hits = [...head, ...body], col = topicColor('r:find');
@@ -92,34 +91,41 @@ const ZFind = {
 };
 const BK_COVER = { ding: ['#2d4560', 0], wen: ['#9a4a38', 1], lu: ['#3f5f66', 2], bao: ['#94692f', 3], thuyen: ['#66507c', 4], cau: ['#66507c', 4] };
 const inSuccess = name => /成功篇/.test(name); // bộ 成功篇 nằm riêng một hàng
-function zBookCard(name, list, i) {
-  if (BK_ART[LANG] && themed()) return coverCard(BKART[BK_ART[LANG][i % BK_ART[LANG].length]], '0 0 320 200', esc(name), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), '#2d4560', 'zb c' + i % 5);
+function zBookCard(name, list) {
+  const i = [...new Set(zReads().map(zBook))].sort((a, b) => (a === OTHER_READS) - (b === OTHER_READS)).indexOf(name);   // bìa theo thứ tự thêm sách, xếp lại không đổi bìa
+  if (BK_ART[LANG] && themed()) return coverCard(BKART[BK_ART[LANG][i % BK_ART[LANG].length]], '0 0 320 200', esc(RF.bookName(name)), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), '#2d4560', 'zb c' + i % 5);
   const k = /顶石/.test(name) ? 'ding' : /中国文化/.test(name) ? 'wen' : /人民日报/.test(name) ? 'bao' : inSuccess(name) ? (/2/.test(name) ? 'cau' : 'thuyen') : 'lu';
-  const m = /^(.*?)\s+(\S*篇.*)$/.exec(name);
+  const label = RF.bookName(name), m = /^(.*?)\s+(\S*篇.*)$/.exec(label);
   // tách từng chữ để mẫu Thuỷ mặc xếp được tên sách theo cột dọc
   const col = t => `<span class="zc">${(t.match(/\p{Script=Han}|[^\s\p{Script=Han}]+\s*/gu) || [t]).map(c => `<i>${esc(c)}</i>`).join('')}</span>`;
-  return coverCard(bookArt(k), '0 0 320 200', m ? col(m[1]) + col(m[2]) : col(name), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), BK_COVER[k][0], 'zb c' + BK_COVER[k][1]);
+  return coverCard(bookArt(k), '0 0 320 200', m ? col(m[1]) + col(m[2]) : col(label), `${list.filter(r => isRead(r.id)).length}/${list.length} bài đã đọc`, zBookPath(list[0]).replace(/'/g, '%27'), BK_COVER[k][0], 'zb c' + BK_COVER[k][1]);
+}
+// Bộ 成功篇 nằm riêng một hàng; "Bài đọc khác" đứng cuối khi chị chưa tự xếp
+function zShelves(books) {
+  if (!(RF.v.b || []).length) books = [...books].sort((a, b) => (a[0] === OTHER_READS) - (b[0] === OTHER_READS));
+  return [books.filter(b => !inSuccess(b[0])), books.filter(b => inSuccess(b[0]))].filter(l => l.length);
 }
 function zShelf(books) {
-  return [books.filter(b => !inSuccess(b[0])), books.filter(b => inSuccess(b[0]))].filter(l => l.length).map(l => `<div class="bk-grid">${l.map(([b, x], i) => zBookCard(b, x, i)).join('')}</div>`).join('');
+  if (BookMove.on) return BookMove.html();
+  return `<div class="fd-bar">${BookMove.btn()}</div>` + zShelves(books).map(l => `<div class="bk-grid">${l.map(([b, x]) => zBookCard(b, x)).join('')}</div>`).join('');
 }
 function ZRead(id) {
   let book = null;
   if (id && id.startsWith('bk~')) { book = id.slice(3); try { book = decodeURIComponent(book); } catch (e) { } }
   else if (id) return ZReadArt(id);
-  const books = zBooks(zReads()); const add = `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`;
+  const books = RF.books(); const add = `<button class="iconbtn" onclick="ZReadEdit.open()" title="Thêm bài đọc">＋</button>`;
   if (book !== null) {
     const hit = books.find(b => b[0] === book); if (!hit) return go('zread');
-    app().innerHTML = `${topBar(esc(book), 'zread', ZFind.btn() + add)}${ZFind.box(book)}<div id="zflist">${ZReadRows(hit[1], book)}</div>`;
-    ZFind.run(ZFind.q);
+    app().innerHTML = `${topBar(`<span class="fd-bk" data-c="${esc(book)}" onclick="BookMove.menu(this.dataset.c)">${esc(RF.bookName(book))}</span>`, 'zread', ReadMove.on ? '' : `<button class="iconbtn" data-c="${esc(book)}" onclick="BookMove.menu(this.dataset.c)" title="Đổi tên sách">✎</button>` + ZFind.btn() + add)}${ReadMove.on ? '' : ZFind.box(book)}<div id="zflist">${ZReadRows(book)}</div>`;
+    if (ReadMove.on) ReadMove.wire(); else ZFind.run(ZFind.q);
     return;
   }
   let body;
   if (!books.length) body = `<div class="empty"><div class="big">${themed() ? sticker('doan').replace('<svg', '<svg class="bigart"') : '📰'}</div>Chưa có bài đọc.<br><button class="btn primary" style="margin-top:12px" onclick="ZReadEdit.open()">＋ Thêm bài đọc</button></div>`;
-  else if (books.length === 1 && books[0][0] === OTHER_READS) body = ZReadRows(books[0][1], OTHER_READS);
+  else if (!BookMove.on && books.length === 1 && books[0][0] === OTHER_READS) body = ZReadRows(OTHER_READS);
   else body = zShelf(books);
-  app().innerHTML = `${topBar('Luyện đọc', '', (books.length ? ZFind.btn() : '') + add)}${ZFind.box(null)}<div id="zflist">${body}</div>`;
-  ZFind.run(ZFind.q);
+  app().innerHTML = `${topBar('Luyện đọc', '', ReadMove.on || BookMove.on ? '' : (books.length ? ZFind.btn() : '') + add)}${ReadMove.on || BookMove.on ? '' : ZFind.box(null)}<div id="zflist">${body}</div>`;
+  if (ReadMove.on) ReadMove.wire(); else if (BookMove.on) BookMove.wire(); else ZFind.run(ZFind.q);
 }
 function ZReadArt(id) {
   const r = readById(id); if (!r || r.del) return go('zread');
@@ -161,10 +167,10 @@ const ZReadEdit = {
   open(id) {
     const r = id ? ST.readings[id] : null; this.id = id;
     if (r && r.news && LANG === 'zh') return ZNews.open(id);
-    const tags = [...new Set(zReads().map(x => x.tag).filter(Boolean))];
+    const tags = [...new Set(zReads().map(x => RF.tag(x)).filter(Boolean))];
     Modal.open(`<h3>${r ? 'Sửa bài đọc' : 'Thêm bài đọc'}</h3>
       <div class="field"><label>Tiêu đề</label><input class="inp" id="re_t" value="${esc(r ? r.title : '')}" placeholder="Ví dụ: 中国经济的新动能"></div>
-      <div class="field"><label>${LANG === 'en' ? 'Chủ đề' : 'Chủ đề / chuyên ngành'}</label><input class="inp" id="re_tag" list="re_tags" value="${esc(r ? r.tag || '' : '')}" placeholder="${LANG === 'en' ? 'VD: Công việc' : 'VD: Kinh tế – Thương mại'}"><datalist id="re_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
+      <div class="field"><label>${LANG === 'en' ? 'Chủ đề' : 'Chủ đề / chuyên ngành'}</label><input class="inp" id="re_tag" list="re_tags" value="${esc(r ? RF.tag(r) : '')}" placeholder="${LANG === 'en' ? 'VD: Công việc' : 'VD: Kinh tế – Thương mại'}"><datalist id="re_tags">${tags.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div>
       <div class="field"><label class="btn sm ghost">📄 Lấy chữ từ file PDF hoặc txt<input type="file" accept=".pdf,.txt,application/pdf,text/plain" hidden onchange="ReadPdf.pick(this.files[0])"></label> <span id="re_fn" class="small muted"></span><div id="re_pdf" class="card" hidden style="margin-top:8px"></div></div>
       ${r || LANG !== 'zh' ? '' : `<div class="field"><button class="btn sm primary" onclick="ZNews.open()">📰 Thêm bài báo, tự lọc từ vựng</button></div>`}
       ${r ? '' : `<div class="field"><label class="btn sm ghost">📦 Nhập file bài đọc Claude gửi (.json)<input type="file" accept=".json,application/json" hidden onchange="ZReadImp(this.files[0])"></label></div>`}
@@ -178,7 +184,8 @@ const ZReadEdit = {
     ST.readings = ST.readings || {};
     const id = this.id || ZX.newId('zr');
     const old = ST.readings[id] || { id, created: Date.now() };
-    ST.readings[id] = { ...old, title: title || text.slice(0, 16), text, tag, tv: old.text === text ? old.tv : [], u: Date.now() };
+    const r = { ...old, title: title || text.slice(0, 16), text, tv: old.text === text ? old.tv : [], u: Date.now() };
+    if (tag !== RF.tag(old)) RF.setTag(r, tag); ST.readings[id] = r;
     save(); Modal.close(); go('zread/' + id);
   },
   del() { if (!confirm('Xoá bài đọc này?')) return; Object.assign(ST.readings[this.id], { del: true, u: Date.now() }); save(); Modal.close(); go('zread'); }
@@ -191,22 +198,24 @@ function zStarList() { const S = ST.tstar || {}; const out = []; for (const s of
 const ZT_COVER = { bai: '#2d4560', cau: '#9a4a38', doan: '#3f5f66', hoithoai: '#7a5f3c' };
 const ztBack = s => 'ztrans/k~' + (s.kind || 'cau');
 // Danh sách bài dịch: nhóm theo chủ đề (tag), mỗi chủ đề một màu
-function zTransRows(list, k) {
-  const g = {}; list.forEach(s => (g[s.tag || 'Khác'] = g[s.tag || 'Khác'] || []).push(s));
-  const many = Object.keys(g).length > 1;
-  return Object.entries(g).map(([t, L]) => { const col = topicColor('t:' + t); return `${many ? `<div class="rsubh" style="color:${col[2]}">${esc(t)} <span class="small muted">· ${L.length} bài</span></div>` : ''}<div class="rlist">${L.map((s, i) => {
-    const st = (ST.tstat || {})[s.id]; const bd = k === 'bai' ? ztbDone(s) : 0;
-    const badge = k === 'bai' ? (bd ? `✓ ${bd}/${s.items.length}` : '') : st ? st.best + '%' : '';
-    return rowCard({ n: i + 1, title: s.title, sub: many ? '' : s.tag || '', meta: s.items.length + ' ' + (k === 'cau' ? 'câu' : 'đoạn'), badge, onclick: `go('ztset/${s.id}')`, col });
-  }).join('')}</div>`; }).join('');
+function zTransRow(s, i, col, sub) {
+  const st = (ST.tstat || {})[s.id], k = s.kind || 'cau', bd = k === 'bai' ? ztbDone(s) : 0;
+  const badge = k === 'bai' ? (bd ? `✓ ${bd}/${s.items.length}` : '') : st ? st.best + '%' : '';
+  return rowCard({ n: i + 1, title: s.title, sub: sub || '', meta: s.items.length + ' ' + (k === 'cau' ? 'câu' : 'đoạn'), badge, onclick: `go('ztset/${s.id}')`, col });
+}
+function zTransRows(k) {
+  SetMove.g = k; const F = SetMove.F(); if (SetMove.on) return SetMove.html(F, k);
+  const many = F.length > 1;
+  return `<div class="fd-bar">${SetMove.btn()}</div>` + F.map(([t, L]) => { const col = topicColor('t:' + t); return `${many ? `<div class="rsubh fd-r" style="color:${col[2]}">${SetMove.head(t)} <span class="small muted">· ${L.length} bài</span></div>` : ''}<div class="rlist">${L.map((s, i) => zTransRow(s, i, col, many ? '' : s.tag)).join('')}</div>`; }).join('');
 }
 function ZTrans(id) {
   const sets = zSets(), of = k => sets.filter(s => (s.kind || 'cau') === k);
   const k = String(id || '').replace(/^k~/, '');
   if (ZT_KIND[k]) {
     const list = of(k);
-    app().innerHTML = `${topBar(ZT_KIND[k][1], 'ztrans', `<button class="iconbtn" onclick="ZTImport.open('${k}')" title="Thêm bài">＋</button>`)}
-      ${list.length ? zTransRows(list, k) : '<div class="small muted center">Chưa có bài.</div>'}`;
+    app().innerHTML = `${topBar(ZT_KIND[k][1], 'ztrans', SetMove.on ? '' : `<button class="iconbtn" onclick="ZTImport.open('${k}')" title="Thêm bài">＋</button>`)}
+      <div id="ztlist">${list.length ? zTransRows(k) : '<div class="small muted center">Chưa có bài.</div>'}</div>`;
+    if (SetMove.on && list.length) SetMove.wire();
     return;
   }
   const st = zStarList();
@@ -452,7 +461,7 @@ const ZTImport = {
     ST.trans = ST.trans || { sets: {} }; let n = 0, m = 0;
     for (const x of d.sets) {
       if (!x.id || !x.items || !x.items.length) continue; const old = ST.trans.sets[x.id];
-      ST.trans.sets[x.id] = { ...x, kind: 'bai', created: old && !old.del ? old.created : Date.now() + n, u: Date.now() }; n++; m += x.items.length;
+      ST.trans.sets[x.id] = { ...x, kind: 'bai', created: old && !old.del ? old.created : Date.now() + n, u: Date.now(), ...(old && old.ord ? { ord: old.ord } : {}), ...(old && old.own ? { tag: old.tag, own: 1 } : {}) }; n++; m += x.items.length;
     }
     save(); Modal.close(); toast(`Đã thêm ${n} bài (${m} đoạn)`); go('ztrans');
   },
@@ -493,7 +502,7 @@ const ZTImport = {
     Modal.open(`<h3>${esc(s.title)}</h3><div class="field"><label>Tên bài</label><input class="inp" id="zt_t" value="${esc(s.title)}"></div><div class="field"><label>Chủ đề</label><input class="inp" id="zt_g" value="${esc(s.tag || '')}"></div>
       <div class="row"><button class="btn primary block grow" onclick="ZTImport.rename('${id}')">Lưu</button><button class="btn ghost block grow" style="color:#c35f5f" onclick="ZTImport.del('${id}')">🗑 Xoá bài</button></div>`);
   },
-  rename(id) { const s = ST.trans.sets[id]; s.title = $('#zt_t').value.trim() || s.title; s.tag = $('#zt_g').value.trim(); s.u = Date.now(); save(); Modal.close(); route(); },
+  rename(id) { const s = ST.trans.sets[id]; s.title = $('#zt_t').value.trim() || s.title; { const t = $('#zt_g').value.trim(); if (t !== (s.tag || '')) { s.tag = t; s.own = 1; delete s.ord; } } s.u = Date.now(); save(); Modal.close(); route(); },
   del(id) { if (!confirm('Xoá bài luyện dịch này?')) return; Object.assign(ST.trans.sets[id], { del: true, u: Date.now() }); save(); Modal.close(); go('ztrans'); }
 };
 
