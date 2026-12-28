@@ -167,7 +167,7 @@ html.th .wm-big .wsq .w{font-size:56px}html.th .wm-big .wsq .m{font-size:19px}
 /* --- nền tối: những chỗ vốn tô màu sáng cố định --- */
 html.th.dk :is(.inp,select,textarea,.vrow,.vrow.on,.rpop,.road-card,.rpart,.rstep,.ktile,.kplus,.kfb,.mailbox,.diffcard,.tplus,.oans,.ochip,.nwi,.tbok,.rpre,.npk,.rsq .rtag,.seg button.on,.chip.new,.gsq,.catrow .pill.on,.filters select,.nwview button.on,.rtabs button.on,.rxin,.rxo,.rxpk,.rxm select,.rxchip){background:var(--card);color:var(--text);border-color:var(--line)}
 html.th.dk :is(.vrow.on,.rxo.on){background:var(--pinkbg)}
-html.th.dk .rsent:hover,html.th.dk .rbody.look .rw:hover,html.th.dk .rw.on,html.th.dk .ex .rw:hover{background:var(--pinkbg);color:var(--text)}
+html.th.dk .rsent:hover,html.th.dk .rbody.look .rw:hover,html.th.dk .rw.on,html.th.dk :is(.ex,.zh,.en) .rw:hover{background:var(--pinkbg);color:var(--text)}
 html.th.dk .rfig img{background:#fff}
 html.th.dk .say{background-color:var(--pinkbg);box-shadow:none}
 html.th.dk mark{background:var(--pinkbg);color:var(--pink2)}

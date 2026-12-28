@@ -441,8 +441,8 @@ function renderFace(w, fields, opts = {}) {
   if (set.has('word')) put('word', `<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
   if (set.has('vi') && w.vi) put('vi', `<div class="vi">${viHtml(w.vi)}</div>`);
   if (set.has('vi') && w.origin) put('vi', `<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
-  if (set.has('zh') && w.zh) put('zh', `<div class="zh" lang="zh-CN">${esc(w.zh)}</div>`);
-  if (set.has('en') && w.en && !(LANG === 'zh' && isIdiom(w))) put('en', `<div class="en">${esc(w.en)}</div>`);
+  if (set.has('zh') && w.zh) put('zh', `<div class="zh" lang="zh-CN">${LANG === 'ko' ? XL.html(w.zh, 'zh') : esc(w.zh)}</div>`);
+  if (set.has('en') && w.en && !(LANG === 'zh' && isIdiom(w))) put('en', `<div class="en">${LANG === 'ko' ? XL.html(w.en, 'en') : esc(w.en)}</div>`);
   if (set.has('topik') && w.topik) put('topik', `<span class="chip tp">${lvLabel(w.topik)}${w.topikGuess ? ' (gợi ý)' : ''}</span>`);
   if (set.has('ex') && w.ex.length) put('ex', exHtml(w));
   if (set.has('compounds') && sc.comp) put('compounds', `<div class="comp"><b>Từ ghép, cụm từ:</b> <span class="ko">${esc(sc.comp)}</span></div>`);

@@ -943,3 +943,7 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .cft{line-height:1.65;min-height:46vh}.cfok{margin-top:8px;line-height:1.6}.cfok i{font-style:normal;color:#c0564c}.cfcol p,.cfboth p,.cfex .muted{white-space:pre-line}
 .cfcol p.cfuse{margin-top:-6px;color:var(--muted)}.cfseg{margin-bottom:10px}
 .cfcols.n3,.cfco.n3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:700px){.cfcols.n3,.cfco.n3,.cfcols.n4,.cfco.n4{grid-template-columns:1fr}}
+/* Nghĩa Trung, Anh trên thẻ tiếng Hàn: bấm để tra */
+.zh .rw,.en .rw{cursor:help}.zh .rw:hover,.en .rw:hover{background:#fde2ea;border-radius:4px;box-shadow:0 2px 0 var(--pink2)}
+.xl-go{cursor:pointer}.xl-go:hover b{text-decoration:underline}
+.wl-sub .ipa{font-size:14.5px;color:var(--muted)}

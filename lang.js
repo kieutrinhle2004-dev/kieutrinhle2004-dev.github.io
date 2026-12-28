@@ -15,7 +15,7 @@ const XT = LANG === 'en' ? { mail: 'Writing', mailN: 'đề', mailS: 'IELTS Task
 const IDM = LANG === 'en' ? { ic: '🧩', name: 'Cụm từ', one: 'cụm từ', sub: 'phrasal verbs · collocations' } : { ic: '🀄', name: 'Thành ngữ', one: 'thành ngữ', sub: 'HSK 6–9' };
 // Nhãn cấp độ của từ: TOPIK 1–6 hoặc HSK 1–9 (7 = HSK 7–9)
 const CEFR = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-function lvLabel(n) { return LANG === 'ja' ? (n >= 1 && n <= 5 ? 'N' + (6 - n) : 'Ngoài JLPT') : LANG === 'zh' ? (n >= 8 ? 'Ngoài HSK' : n >= 7 ? 'HSK 7–9' : 'HSK ' + n) : LANG === 'en' ? (CEFR[n] || 'Khác') : 'TOPIK ' + n; }
+function lvLabel(n, l = LANG) { return l === 'ja' ? (n >= 1 && n <= 5 ? 'N' + (6 - n) : 'Ngoài JLPT') : l === 'zh' ? (n >= 8 ? 'Ngoài HSK' : n >= 7 ? 'HSK 7–9' : 'HSK ' + n) : l === 'en' ? (CEFR[n] || 'Khác') : 'TOPIK ' + n; }
 function lvList() { return LANG === 'ja' ? [1, 2, 3, 4, 5, 6] : LANG === 'zh' ? [1, 2, 3, 4, 5, 6, 7, 8] : LANG === 'en' ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6]; }
 function setLang(l) {
   if (l === LANG) return;
