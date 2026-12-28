@@ -395,6 +395,7 @@ function deckMenu(id) {
   Modal.open(`<h3>${esc(d.name)}</h3>
     <div class="field"><label>Tên ${LC.unit}</label><input class="inp" id="dn" value="${esc(d.name)}"></div>
     <button class="btn block" onclick="renameDeck('${id}')">Lưu tên</button><hr class="sep">
+    ${LANG === 'ko' ? '' : `<button class="btn block ghost" onclick="Modal.close();DeckMove.g=vgOf(ST.decks['${id}']);DeckMove.ask('${id}')">📁 Chuyển sang thư mục khác</button><div style="height:8px"></div>`}
     <button class="btn block ghost" onclick="Importer.pick('${id}')">📥 Nhập thêm/cập nhật từ file (txt, Excel, CSV)</button><div style="height:8px"></div>
     <button class="btn block ghost" onclick="exportDeck('${id}')">📤 Xuất ${LC.unit} này ra file txt</button><div style="height:8px"></div>
     <button class="btn block ghost" onclick="resetDeck('${id}')">↺ Học lại từ đầu (xoá tiến độ)</button><div style="height:8px"></div>
@@ -784,14 +785,14 @@ function zhSub(w) {
 // Tiếng Trung: trang Từ vựng chia nhóm (giống thẻ Lộ trình ở trang chủ)
 const VGROUPS = [['seed', '壹', 'Chuyên ngành'], ['read', '贰', 'Từ bài đọc'], ['new', '叁', 'Sổ từ mới'], ['mine', '肆', 'Kho của tôi'], ['idiom', '伍', 'Thành ngữ']];
 const vGroup = () => { const v = localStorage.getItem('tv-vgroup'); return VGROUPS.some(g => g[0] === v && v !== 'new') ? v : 'seed'; };
-function pickVGroup(k) { if (k === 'new') return go('deck/' + NEW_DECK); localStorage.setItem('tv-vgroup', k); VocabPageZh(); }
+function pickVGroup(k) { if (k === 'new') return go('deck/' + NEW_DECK); localStorage.setItem('tv-vgroup', k); DeckMove.sel.clear(); VocabPageZh(); }
 function vGroupDecks(k) {
   if (k === 'idiom') return idiomDecks();
   if (k === 'new') return ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? [ST.decks[NEW_DECK]] : [];
-  return vocabDecks().filter(d => k === 'seed' ? d.seed : !d.seed && /^dk/.test(d.id) === (k === 'read'));
+  return vocabDecks().filter(d => vgOf(d) === k);
 }
 function vGroupCards(cur) {
-  return `<div class="th-road vg-road">${VGROUPS.map(([k, ic, name]) => { const ws = vGroupDecks(k).flatMap(d => wordsOf(d.id)); const done = ws.filter(w => w.srs.state !== 'new').length; return `<button class="th-st ${k === cur ? 'now' : ''}" onclick="pickVGroup('${k}')"><u>${ic}</u><b>${name}</b><small>${ws.length ? done + '/' + ws.length + (k === 'idiom' ? ' câu' : ' từ') : 'chưa có'}</small></button>`; }).join('')}</div>`;
+  return `<div class="th-road vg-road">${VGROUPS.map(([k, ic, name]) => { const ws = vGroupDecks(k).flatMap(d => wordsOf(d.id)); const done = ws.filter(w => w.srs.state !== 'new').length; return `<button class="th-st ${k === cur ? 'now' : ''}" data-g="${k}" onclick="pickVGroup('${k}')"><u>${ic}</u><b>${name}</b><small>${ws.length ? done + '/' + ws.length + (k === 'idiom' ? ' câu' : ' từ') : 'chưa có'}</small></button>`; }).join('')}</div>`;
 }
 function vStudyBtn() {
   const P = todayPlan(), now = Date.now();
@@ -802,18 +803,19 @@ function VocabPageZh() {
   const zh = LANG === 'zh', g = zh ? vGroup() : '';
   const decks = zh ? vGroupDecks(g) : vocabDecks(); const words = decks.flatMap(d => wordsOf(d.id));
   const nd = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? wordsOf(NEW_DECK) : [];
-  const cats = {}; decks.forEach(d => (cats[d.cat || 'Bộ từ khác'] = cats[d.cat || 'Bộ từ khác'] || []).push(d));
+  const cats = deckFolders(decks, g), mv = DeckMove.on;
   const Q = s => esc(s).replace(/'/g, '&#39;');
   app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
-    <div class="search"><input class="inp" id="vq" type="search" placeholder="🔎 ${LANG === 'ja' ? 'Tìm bằng chữ Nhật, romaji hoặc tiếng Việt…' : LANG === 'en' ? 'Tìm bằng tiếng Anh hoặc tiếng Việt…' : 'Tìm bằng chữ Hán, pinyin hoặc tiếng Việt…'}" value="${esc(VQ)}" oninput="VQ=this.value;vocabSearch()" autocomplete="off"></div>
+    <div class="search" ${mv ? 'hidden' : ''}><input class="inp" id="vq" type="search" placeholder="🔎 ${LANG === 'ja' ? 'Tìm bằng chữ Nhật, romaji hoặc tiếng Việt…' : LANG === 'en' ? 'Tìm bằng tiếng Anh hoặc tiếng Việt…' : 'Tìm bằng chữ Hán, pinyin hoặc tiếng Việt…'}" value="${esc(VQ)}" oninput="VQ=this.value;vocabSearch()" autocomplete="off"></div>
     <div id="vres"></div>
     <div id="vmain">
-    ${zh ? vStudyBtn() + vGroupCards(g) : ''}
-    <div class="row wrap small muted" style="margin:4px 2px 12px">${zh ? '' : Object.keys(cats).length + ' chủ đề · '}${decks.length} bộ · ${words.length} ${g === 'idiom' ? 'câu' : 'từ'} <span class="grow"></span>${phonTog()}</div>
-    ${zh ? (g === 'idiom' ? `<div class="vg-more"><button class="btn sm ghost" onclick="go('idiom')">Học và luyện thành ngữ</button></div>` : '') : `<button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ chị lưu khi tra từ' : 'Từ chị lưu khi tra từ sẽ nằm ở đây'}</span></button>`}
-    ${Object.entries(cats).map(([c, ds]) => `<div class="cat-h"><h3>${esc(c)}</h3><span class="small muted">${ds.length} bộ · ${ds.reduce((a, d) => a + wordsOf(d.id).length, 0)} từ</span><span class="grow"></span><button class="btn sm ghost" onclick="Importer.pick(null, ${g === 'idiom' ? "null, 'idiom'" : `'${Q(c)}'`})">＋ Thêm bộ</button></div>
+    ${zh ? (mv ? '' : vStudyBtn()) + vGroupCards(g) : ''}
+    <div class="row wrap small muted" style="margin:4px 2px 12px">${zh ? '' : cats.length + ' chủ đề · '}${decks.length} bộ · ${words.length} ${g === 'idiom' ? 'câu' : 'từ'} <span class="grow"></span>${mv ? '' : phonTog() + (decks.length ? '<button class="btn sm ghost" onclick="DeckMove.start()">Sắp xếp</button>' : '')}</div>
+    ${mv ? '' : zh ? (g === 'idiom' ? `<div class="vg-more"><button class="btn sm ghost" onclick="go('idiom')">Học và luyện thành ngữ</button></div>` : '') : `<button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ chị lưu khi tra từ' : 'Từ chị lưu khi tra từ sẽ nằm ở đây'}</span></button>`}
+    ${mv ? DeckMove.html(cats, g) : cats.map(([c, ds]) => `<div class="cat-h"><h3>${esc(c)}</h3><span class="small muted">${ds.length} bộ · ${ds.reduce((a, d) => a + wordsOf(d.id).length, 0)} từ</span><span class="grow"></span><button class="btn sm ghost" onclick="Importer.pick(null, ${g === 'idiom' ? "null, 'idiom'" : `'${Q(c)}'`})">＋ Thêm bộ</button></div>
       <div class="sq-grid">${ds.map(deckCard).join('')}</div>`).join('') || `<div class="empty"><div class="big">📂</div>${g === 'read' ? 'Chưa có từ từ bài đọc.' : 'Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.'}</div>`}
-    <div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div></div>`;
+    ${mv ? '' : '<div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div>'}</div>`;
+  if (mv) DeckMove.wire();
   if (VQ) vocabSearch();
 }
 // Bật/tắt pinyin (tiếng Trung) hoặc đổi IPA Mỹ/Anh (tiếng Anh)
@@ -890,10 +892,9 @@ const NewPick = {
   idm: false,
   open(idm) {
     this.idm = !!idm;
-    const p = idm ? idiomPick() : newPickDecks(), sel = new Set(p === 'all' ? [] : p), cats = {};
-    (idm ? decksSorted().filter(d => d.id !== NEW_DECK && d.kind === 'idiom') : vocabDecks()).forEach(d => (cats[d.cat || 'Bộ từ khác'] = cats[d.cat || 'Bộ từ khác'] || []).push(d));
+    const p = idm ? idiomPick() : newPickDecks(), sel = new Set(p === 'all' ? [] : p), cats = deckFolders(idm ? idiomDecks() : vocabDecks(), idm ? 'idiom' : 'mine');
     const left = d => wordsOf(d.id).filter(w => w.srs.state === 'new').length;
-    Modal.open(`<h3>${idm ? 'Học thành ngữ ở bộ nào?' : 'Lấy từ mới từ bộ nào?'}</h3><div class="npk">${Object.entries(cats).map(([c, ds]) => `<div class="npk-c">${esc(c)}</div>${ds.filter(d => !d.done && left(d)).map(d => `<label class="npk-i"><input type="checkbox" value="${d.id}" ${sel.has(d.id) ? 'checked' : ''}><span class="grow">${esc(d.name)}</span><span class="small muted">${left(d)} ${idm ? 'câu' : 'từ'} mới</span></label>`).join('')}`).join('')}</div>
+    Modal.open(`<h3>${idm ? 'Học thành ngữ ở bộ nào?' : 'Lấy từ mới từ bộ nào?'}</h3><div class="npk">${cats.map(([c, ds]) => `<div class="npk-c">${esc(c)}</div>${ds.filter(d => !d.done && left(d)).map(d => `<label class="npk-i"><input type="checkbox" value="${d.id}" ${sel.has(d.id) ? 'checked' : ''}><span class="grow">${esc(d.name)}</span><span class="small muted">${left(d)} ${idm ? 'câu' : 'từ'} mới</span></label>`).join('')}`).join('')}</div>
       <div class="row" style="margin-top:12px;gap:8px"><button class="btn primary block grow" onclick="NewPick.save()">Lưu</button><button class="btn ghost block grow" onclick="NewPick.save(true)">Lấy từ tất cả</button></div>`);
     document.querySelectorAll('.npk-c').forEach(h => { if (!h.nextElementSibling || h.nextElementSibling.classList.contains('npk-c')) h.remove(); });
   },
