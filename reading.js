@@ -192,27 +192,28 @@ function ReadArticle(id) {
   const showPop = async (el, sentIdx) => {
     const tok = cleanTok(el.textContent); if (!tok) return;
     curTok = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
-    const base = guessBase(tok); const sent = sents[sentIdx] || '';
+    const base = KoBase.base(tok); const sent = sents[sentIdx] || '';
     const mine = allWords().find(w => w.word === base);
     pop.hidden = false;
-    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak('${esc(tok).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="ReadArticle.closePop()">✕</button></span></div>
-      <div id="rpm" class="muted">Đang tra…</div>
-      ${base !== tok ? `<div class="small" style="margin-top:6px">Từ gốc (đoán): <b class="ko">${esc(base)}</b> <span id="rpb" class="muted"></span></div>` : ''}
+    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(base)}</b><span><button class="say" onclick="TTS.speak('${esc(base).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="ReadArticle.closePop()">✕</button></span></div>
+      <div id="rpm">Đang tra…</div>
+      ${inSent(tok, base, 'ko')}
       ${artBtn(base, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="ReadArticle.add()">＋ Thêm vào Từ vựng mới</button>')}`;
     const ab = pop.querySelector('[data-art]'); if (ab) ab.onclick = async e => { e.stopPropagation(); ReadArticle.closePop(); artAdd(r.id, base, (await trVi(base).catch(() => '')) || ''); };
+    GramFind.attach(pop, el, tv[sentIdx] || '', () => place(el));
     place(el);
-    const t0 = el;
-    const m = await trVi(tok).catch(() => '(không tra được, cần mạng)');
-    if (curTok !== t0) return; $('#rpm') && ($('#rpm').textContent = m);
-    if (base !== tok) { const mb = await trVi(base).catch(() => ''); if (curTok === t0 && $('#rpb')) $('#rpb').textContent = mb ? '— ' + mb : ''; }
-    ReadArticle._cur = { tok, base, sent, mean: base !== tok ? (RCACHE[base] || m) : m };
+    const t0 = el; ReadArticle._cur = { tok, base, sent, mean: '' };
+    const m = await trVi(base).catch(() => '');
+    if (curTok !== t0) return; $('#rpm') && ($('#rpm').textContent = m || '(không tra được, cần mạng)');
+    ReadArticle._cur.mean = m; place(el);
+    inSentMean(pop, tok, base, m);
   };
   const place = el => {
     if (coarse || innerWidth < 600) { pop.classList.add('sheet'); return; }
     pop.classList.remove('sheet');
     const b = el.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(innerWidth - 300, b.left + scrollX - 20)) + 'px';
-    const h = pop.offsetHeight || 150; pop.style.top = (b.top > h + 70 ? b.top + scrollY - h - 8 : b.bottom + scrollY + 8) + 'px';
+    const h = pop.offsetHeight || 150; pop.style.top = scrollY + (b.top > h + 70 ? b.top - h - 8 : Math.max(8, Math.min(b.bottom + 8, innerHeight - h - 8))) + 'px';
   };
   body.addEventListener('mouseover', e => {
     const w = e.target.closest('.rw'); if (!w || !readOpt.look || coarse) return;
@@ -546,6 +547,12 @@ function exLookHtml(ko, word) {
   }).join('');
 }
 // Một khung nghĩa chung (gắn vào body, position fixed) cho mọi câu ví dụ có class .ex: trang thẻ từ, học flashcard, duyệt thẻ, xem chi tiết
+// Dòng "Trong câu: 먹었어요": dạng đang đứng trong câu, khi khác dạng nguyên mẫu ở trên
+const inSent = (tok, base, cls, ipa) => tok === base ? '' : `<div class="small muted insent" style="margin-top:4px">Trong câu: <b class="${cls}">${esc(tok)}</b>${ipa ? ` <span class="ipa">${esc(ipa)}</span>` : ''} <button class="say" style="width:26px;height:26px;font-size:12px" data-t="${esc(tok)}" onclick="event.stopPropagation();TTS.speak(this.dataset.t)">🔊</button> <span class="ism"></span></div>`;
+async function inSentMean(pop, tok, base, m) {
+  const el = pop.querySelector('.insent .ism'); if (!el || tok === base) return;
+  const v = await trVi(tok).catch(() => ''); if (v && el.isConnected && fold(v) !== fold(m || '')) el.textContent = v;
+}
 const WLook = {
   init() {
     if (this.pop) return;
@@ -573,7 +580,7 @@ const WLook = {
     pop.classList.remove('sheet');
     const r = el.getBoundingClientRect();
     pop.style.left = Math.max(8, Math.min(innerWidth - 300, r.left - 20)) + 'px';
-    const h = pop.offsetHeight || 150; pop.style.top = (r.top > h + 16 ? r.top - h - 8 : r.bottom + 8) + 'px';
+    const h = pop.offsetHeight || 150; pop.style.top = (r.top > h + 16 ? r.top - h - 8 : Math.max(8, Math.min(r.bottom + 8, innerHeight - h - 8))) + 'px';
   },
   async show(el) {
     if (el.dataset.xl) return XL.show(el);
@@ -583,20 +590,18 @@ const WLook = {
     const pop = this.pop; const tok = cleanTok(el.textContent); if (!tok) return;
     this.cur = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
     const exEl = el.closest('[data-lk]'); const sent = exEl && exEl.dataset.lk || ''; const sentVi = exEl && exEl.dataset.lv || '';
-    const base = guessBase(tok); const mine = allWords().find(w => w.word === base || w.word === tok);
+    const base = KoBase.base(tok); const mine = allWords().find(w => w.word === base || w.word === tok);
     pop.hidden = false;
-    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak('${esc(tok).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
-      <div id="wlm" class="muted">Đang tra…</div>
-      ${base !== tok ? `<div class="small" style="margin-top:6px">Từ gốc (đoán): <b class="ko">${esc(base)}</b> <span id="wlb" class="muted"></span></div>` : ''}
+    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(base)}</b><span><button class="say" onclick="TTS.speak('${esc(base).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
+      <div id="wlm">Đang tra…</div>
+      ${inSent(tok, base, 'ko')}
       ${artBtn(base, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
-    this.artWire(pop);
+    this.artWire(pop); GramFind.attach(pop, el, sentVi, () => this.place(el));
     this.place(el);
-    const t0 = el;
-    const m = await trVi(tok).catch(() => '(không tra được, cần mạng)');
-    if (this.cur !== t0) return; const mm = $('#wlm'); if (mm) mm.textContent = m;
-    let mb = '';
-    if (base !== tok) { mb = await trVi(base).catch(() => ''); const bb = $('#wlb'); if (this.cur === t0 && bb) bb.textContent = mb ? '— ' + mb : ''; }
-    this._cur = { tok, base, sent, sentVi, mean: base !== tok ? (mb || m) : m };
+    const t0 = el; this._cur = { tok, base, sent, sentVi, mean: '' };
+    const m = await trVi(base).catch(() => '');
+    if (this.cur !== t0) return; const mm = $('#wlm'); if (mm) mm.textContent = m || '(không tra được, cần mạng)';
+    this._cur.mean = m; inSentMean(pop, tok, base, m);
     if (!pop.classList.contains('sheet')) this.place(el);
   },
   // Bản tiếng Trung: pinyin, Hán Việt, cấp HSK, nghĩa CVDICT, từng chữ; Google dịch thêm
@@ -642,7 +647,7 @@ const WLook = {
       ${I.chars.length ? `<div class="small zhchars" style="margin-top:6px">${I.chars.map(c => `<div><b class="jaw">${esc(c.c)}</b> ${c.hv ? esc(c.hv.split(',')[0].toUpperCase()) : ''}${c.on ? ' · On: ' + esc(c.on.split(',').slice(0, 2).join('、')) : ''}${c.kun ? ' · Kun: ' + esc(c.kun.split(',').slice(0, 2).join('、')) : ''}</div>`).join('')}</div>` : ''}
       ${surf && surf !== tok ? `<div class="small muted" style="margin-top:4px">Trong câu: ${esc(surf)}</div>` : ''}
       ${artBtn(tok, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
-    this.artWire(pop);
+    this.artWire(pop); GramFind.attach(pop, el, sentVi, () => this.place(el));
     this._cur = { tok, base: tok, sent, sentVi, mean: '' };
     this.place(el);
     const m = await trVi(tok).catch(() => '');
@@ -657,22 +662,21 @@ const WLook = {
     const exEl = el.closest('[data-lk]'); const sent = exEl && exEl.dataset.lk || ''; const sentVi = exEl && exEl.dataset.lv || '';
     const t0 = el;
     if (!EN.ipaM) { pop.hidden = false; pop.innerHTML = '<div class="muted">Đang tải từ điển…</div>'; this.place(el); await EN.loadDict(); if (this.cur !== t0) return; }
-    const I = EN.info(tok); const base = I.base; const lw = tok.toLowerCase();
+    const base = EN.info(tok).base; const lw = tok.toLowerCase(); const I = EN.info(base); const head = base === lw ? tok : base;
     const mine = allWords().find(w => { const x = w.word.toLowerCase(); return x === lw || x === base; });
     const uk = !!ST.settings.ipaUk;
     pop.hidden = false;
-    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:24px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(tok)}">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
+    pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:24px">${esc(head)}</b><span><button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(head)}">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
       <div class="small ipa" style="margin-top:2px">${I.ipa ? `<span class="${uk ? 'muted' : ''}">🇺🇸 ${esc(I.ipa)}</span>` : ''}${I.ipaUk && I.ipaUk !== I.ipa ? ` &nbsp;<span class="${uk ? '' : 'muted'}">🇬🇧 ${esc(I.ipaUk)}</span>` : ''}${I.lv ? ` <span class="chip tp">${lvLabel(I.lv)}</span>` : ''}</div>
       <div id="wlm" style="margin-top:6px">Đang tra…</div>
-      ${base !== lw ? `<div class="small" style="margin-top:6px">Từ gốc: <b>${esc(base)}</b> <span class="ipa muted">${esc(I.bipa)}</span> <span id="wlb" class="muted"></span></div>` : ''}
+      ${inSent(lw, base, '', EN.info(tok).ipa)}
       ${artBtn(base, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
     this.artWire(pop);
     this._cur = { tok: lw, base, sent, sentVi, mean: '' };
     this.place(el);
-    const m = await trVi(tok).catch(() => '');
+    const m = await trVi(head).catch(() => '');
     if (this.cur !== t0) return; const mm = $('#wlm'); if (mm) mm.textContent = m || '(không tra được, cần mạng)';
-    let mb = ''; if (base !== lw) { mb = await trVi(base).catch(() => ''); const bb = $('#wlb'); if (this.cur === t0 && bb) bb.textContent = mb ? '— ' + mb : ''; }
-    this._cur.mean = base !== lw ? (mb || m) : m;
+    this._cur.mean = m; inSentMean(pop, lw, base, m);
     if (!pop.classList.contains('sheet')) this.place(el);
   },
   artWire(pop) {

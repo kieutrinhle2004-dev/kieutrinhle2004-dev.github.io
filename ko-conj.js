@@ -174,5 +174,5 @@ const KoConj = (() => {
     const more = `<table class="kc">${x.conj.map(c => `<tr><td class="ko">${esc(c.w)}</td><td class="ko">→ <b class="kc-r">${esc(c.a.split('/').join(' · '))}</b></td></tr>`).join('')}</table>`;
     return `<div class="section-t" style="margin-top:16px"><h3>Cách chia</h3></div>${x.form ? `<div class="small muted ko">Dạng: ${esc(x.form)}</div>` : ''}${auto}<div class="kc-h">${auto ? 'Thêm ví dụ' : 'Ví dụ chia'}</div>${more}`;
   }
-  return { conj, ending, table, type };
+  return { conj, ending, table, type, aeo };
 })();

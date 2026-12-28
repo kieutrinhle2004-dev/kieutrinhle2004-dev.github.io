@@ -26,8 +26,9 @@ function gramById(id) { return (ST.grammar || {})[id] || (typeof GRAMMAR_LIB !==
 const gramDiffs = lv => (typeof GRAM_DIFF !== 'undefined' ? GRAM_DIFF : []).filter(d => !lv || d.lv === lv);
 function gramStat(id) { ST.gstat = ST.gstat || {}; return ST.gstat[id] || { n: 0, best: 0, ok: false }; }
 function exHtmlGram(e, hid) {
-  const k = LANG === 'ja' ? JA.markHtml(e.ko) : esc(e.ko).replace(/\[(.+?)\]/g, '<mark>$1</mark>');
-  return `<div class="ex"><div class="row" style="align-items:flex-start"><div class="k ko grow">${k}</div><button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko.replace(/[\[\]]/g, ''))}">🔊</button></div>
+  const raw = e.ko.replace(/[\[\]]/g, '');
+  const k = LANG === 'ja' ? JA.markHtml(e.ko) : e.ko.split(/(\[.+?\])/).map(p => /^\[.+\]$/.test(p) ? `<mark>${exLookHtml(p.slice(1, -1))}</mark>` : exLookHtml(p)).join('');
+  return `<div class="ex"><div class="row" style="align-items:flex-start"><div class="k ko grow" data-lk="${esc(raw)}" data-lv="${esc(e.vi || '')}">${k}</div><button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(raw)}">🔊</button></div>
     ${e.vi ? `<div class="v ${hid ? 'hid' : ''}" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}</div>`;
 }
 
@@ -37,7 +38,7 @@ function GrammarPage(lv) {
   const all = grammarList();
   const list = gramLv ? all.filter(g => g.lv === gramLv) : all;
   const sample = all.some(g => g.sample);
-  app().innerHTML = `${topBar('Ngữ pháp', '', `<button class="iconbtn" onclick="GramImport.pick()" title="Nhập ngữ pháp (txt hoặc file tài liệu .json)">＋</button>`)}
+  app().innerHTML = `${topBar('Ngữ pháp', '', `<button class="iconbtn" onclick="GramPaste.open()" title="Thêm ngữ pháp (dán văn bản hoặc chọn file)">＋</button>`)}
     <div class="search"><input class="inp" id="gq" type="search" placeholder="🔎 Tìm ngữ pháp bằng ${LC.name} hoặc tiếng Việt…" value="${esc(GQ)}" oninput="GQ=this.value;gramSearch()" autocomplete="off"></div>
     <div id="gres"></div>
     <div id="gmain">
@@ -245,7 +246,7 @@ const GramImport = {
   pick() {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,.tsv,.json,text/plain,application/json'; inp.multiple = true; inp.style.display = 'none';
     document.body.appendChild(inp);
-    inp.onchange = async () => { const j = [...inp.files].find(f => /\.json$/i.test(f.name)); if (j) { inp.remove(); return KoPack.read(j); } const rows = []; for (const f of inp.files) rows.push(...this.parse(await f.text())); inp.remove(); this.preview(rows); };
+    inp.onchange = async () => { const j = [...inp.files].find(f => /\.json$/i.test(f.name)); if (j) { inp.remove(); return KoPack.read(j); } const texts = []; for (const f of inp.files) texts.push(await f.text()); inp.remove(); GramPaste.fill(texts.join('\n\n')); };
     inp.click();
   },
   parse(text) {
@@ -259,24 +260,103 @@ const GramImport = {
     }
     return out;
   },
-  preview(rows) {
-    Modal.open(`<h3>Nhập ${rows.length} ngữ pháp</h3>
-      ${rows.length ? `<table class="prev"><tr><th>Cấp</th><th>Ngữ pháp</th><th>Nghĩa</th><th>Ví dụ</th></tr>${rows.slice(0, 6).map(r => `<tr><td>${r.lv}</td><td class="ko">${esc(r.title)}</td><td>${esc(r.mean)}</td><td>${r.ex.length}</td></tr>`).join('')}</table>${rows.length > 6 ? `<div class="small muted">…và ${rows.length - 6} ngữ pháp nữa</div>` : ''}`
-        : '<p class="small" style="color:#c35f5f">Không đọc được dòng nào. Mỗi dòng: cấp TOPIK | ngữ pháp | ý nghĩa | cách kết hợp | giải thích | ví dụ…, cách nhau bằng Tab.</p>'}
-      <div class="row" style="margin-top:12px"><button class="btn primary block grow" ${rows.length ? '' : 'disabled'} onclick="GramImport.commit()">Nhập</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
-    this.rows = rows;
-  },
   commit() {
     ST.grammar = ST.grammar || {};
     const byTitle = {}; Object.values(ST.grammar).forEach(g => byTitle[g.lv + '|' + g.title] = g);
     let n = Object.keys(ST.grammar).length;
     for (const r of this.rows) {
       const old = byTitle[r.lv + '|' + r.title];
-      if (old) Object.assign(old, r, { del: false }), touch(old);
+      if (old) { for (const k in r) if (Array.isArray(r[k]) ? r[k].length : r[k]) old[k] = r[k]; old.del = false; touch(old); }
       else { const g = touch({ id: uid('g'), idx: n++, ...r }); ST.grammar[g.id] = g; }
     }
     save(); Modal.close(); toast('Đã nhập ' + this.rows.length + ' ngữ pháp'); go('grammar');
   }
+};
+
+/* ---------- Thêm ngữ pháp bằng văn bản ----------
+   Mỗi ngữ pháp một đoạn, mỗi dòng "Nhãn: nội dung" (Ngữ pháp, Cấp, Nghĩa, Cách kết hợp, Giải thích, Ví dụ).
+   Ví dụ viết "câu = bản dịch" hoặc bản dịch ở dòng dưới. Nhãn viết không dấu, thiếu nhãn, dán từ bảng (Tab) đều đọc được. */
+const GramPaste = {
+  JA: LANG === 'ja',
+  get sample() {
+    return this.JA ? `Ngữ pháp: Vたまま
+Cấp: N3
+Nghĩa: Vẫn giữ nguyên trạng thái…
+Cách kết hợp: Vた + まま · Nの + まま
+Giải thích: Làm việc khác khi trạng thái trước chưa thay đổi.
+Ví dụ: 電気を[つけたまま]寝ました。 = Tôi để đèn mà ngủ.
+Ví dụ: 靴を[はいたまま]入らないでください。 = Đừng đi nguyên giày vào.` : `Ngữ pháp: V-는 바람에
+Cấp: 3
+Nghĩa: Tại vì… nên… (kết quả không mong muốn)
+Cách kết hợp: Gốc động từ + -는 바람에
+Giải thích: Nguyên nhân bất ngờ dẫn tới kết quả xấu, vế sau thường ở quá khứ.
+Ví dụ: 늦잠을 [자는 바람에] 지각했어요. = Tại ngủ quên nên tôi đến muộn.
+Ví dụ: 버스를 [놓치는 바람에] 택시를 탔어요. = Tại lỡ xe buýt nên tôi đi taxi.`;
+  },
+  LABEL: [['title', /^(ngu phap|cau truc|mau cau|ten ngu phap|문법|文法|文型)( so)?( \d+)?$/], ['lv', /^(cap|cap do|trinh do|topik|jlpt|level|bac)$/], ['mean', /^(nghia|y nghia|nghia tieng viet|meaning|뜻|의미|意味)$/],
+    ['form', /^(cach ket hop|ket hop|cong thuc|cach chia|cach noi|접속|接続)$/], ['explain', /^(giai thich|cach dung|ghi chu|luu y|chu y|설명|説明)$/], ['syn', /^(thay the|co the thay the|dong nghia|tuong tu|ngu phap (tuong tu|thay the))$/], ['ex', /^(vi du|vd|ex|example|cau vi du|예문|例文|例)( \d+)?$/]],
+  FL() { return this.JA ? /[\u3040-\u30ff\u3400-\u9fff]/ : /[가-힣]/; },
+  level(s) { const n = +((String(s).match(/[1-6]/) || [])[0] || 0); return !n ? 0 : this.JA ? (n < 6 ? 6 - n : 0) : n; },
+  // "câu = bản dịch", "câu (bản dịch)", "câu – bản dịch"…
+  ex(line) {
+    const FL = this.FL(); let k = -1; for (let i = 0; i < line.length; i++) if (FL.test(line[i])) k = i;
+    if (k < 0) return { ko: '', vi: line.trim() };
+    const q = line.match(/^(.+?)\s*(?:=|\t|\|)\s*(.+)$/); if (q && FL.test(q[1])) return { ko: q[1].trim(), vi: q[2].trim() };
+    k++; while (k < line.length && /[.?!…~"'”’\])」』。！？）]/.test(line[k])) k++;
+    return { ko: line.slice(0, k).trim(), vi: line.slice(k).replace(/^[\s\-–—:/>]+/, '').replace(/^\((.*)\)$/, '$1').trim() };
+  },
+  parse(text, lv0) {
+    text = String(text || '').replace(/^\uFEFF/, '').replace(/\r/g, '');
+    const lines = text.split('\n');
+    if (lines.filter(l => l.split('\t').length >= 3).length > lines.filter(l => l.trim()).length / 2) return GramImport.parse(text);
+    const FL = this.FL(), out = []; let cur = null, f = '', gap = false, dl = 0;
+    const start = t => { const m = t.match(/^(.*?)\s*[（(]?\b(?:TOPIK|JLPT)\s*(N?[1-6])[)）]?\s*$/i); cur = { lv: m ? this.level(m[2]) : 0, d: dl, title: (m ? m[1] : t).trim(), mean: '', form: '', explain: '', ex: [] }; out.push(cur); f = 'title'; };
+    const addEx = s => { const e = this.ex(s); if (!e) return; const last = cur.ex[cur.ex.length - 1]; if (e.ko) cur.ex.push(e); else if (last && !last.vi) last.vi = e.vi; else if (last && e.vi) last.vi += ' ' + e.vi; };
+    const sent = s => FL.test(s) && /[.?!。？！…]["”』」)]?(\s|$|\s*[=–—])/.test(s) && s.replace(/[^가-힣\u3040-\u30ff\u3400-\u9fff]/g, '').length > 4;
+    for (const raw of lines) {
+      const line = raw.replace(/^[\s•●▪■*#>]+|[\s*]+$/g, '').replace(/^[-–]\s+/, ''); if (!line) { gap = true; continue; }
+      const m = line.match(/^(?:\d+[.)]\s*)?([^:：=]{1,28}?)\s*[:：]\s*(.*)$/); const key = m && fold(m[1]).replace(/[^a-z0-9가-힣\u3400-\u9fff ]/g, '').trim(); const lab = key && this.LABEL.find(([, re]) => re.test(key));
+      if (lab) {
+        const v = m[2].trim(); f = lab[0]; gap = false;
+        if (f === 'title') { start(v); if (!v) cur.wait = 1; continue; }
+        if (f === 'lv') { if (cur && !cur.lv) cur.lv = this.level(v); else if (!cur) dl = this.level(v); continue; }
+        if (!cur) continue; if (!v) continue;
+        if (f === 'ex') addEx(v); else if (f === 'syn') cur.syn = v.split(/\s*[,;、]\s*/).filter(Boolean); else cur[f] = cur[f] ? cur[f] + '\n' + v : v;
+        continue;
+      }
+      if (/^(TOPIK|JLPT|Cấp|N)\s*N?[1-6]$/i.test(line)) { dl = this.level(line); gap = true; continue; }
+      if (cur && cur.wait) { cur.title = line; delete cur.wait; gap = false; continue; }
+      const head = line.replace(/^\d+[.)]\s*/, '');
+      if (!sent(head) && (!cur || gap) && (FL.test(head) || /^[〜~]/.test(head))) { const p = head.split(/\s*[:：=–—]\s*|\s+-\s+/); start(p[0]); cur.mean = p.slice(1).join(' – ').trim(); gap = false; continue; }
+      gap = false; if (!cur) continue;
+      if (sent(head) || f === 'ex') { f = 'ex'; addEx(head); continue; }
+      if (!cur.mean) { cur.mean = line; f = 'mean'; } else if (!cur.form && /\+/.test(line) && f !== 'explain') { cur.form = line; f = 'form'; } else cur.explain = cur.explain ? cur.explain + '\n' + line : line;
+    }
+    return out.filter(g => g.title).map(({ d, wait, ...g }) => ({ ...g, lv: g.lv || d || lv0 || 1, ex: g.ex.map(e => /\[.+?\]/.test(e.ko) ? e : { ko: GramFind.mark(g.title, e.ko), vi: e.vi }) }));
+  },
+  open(text) {
+    const lv = gramLv || this.lv || (this.JA ? 1 : 3);
+    Modal.open(`<h3>Thêm ngữ pháp</h3>
+      <div class="field"><label>Dán văn bản theo mẫu, thêm nhiều ngữ pháp thì cách nhau một dòng trống</label>
+        <textarea class="inp ko gp-x" id="gp_x" rows="9" placeholder="${esc(this.sample)}" oninput="GramPaste.show()"></textarea></div>
+      <div class="row wrap" style="gap:8px"><button class="btn sm" onclick="GramPaste.tpl()">Điền mẫu</button><button class="btn sm" onclick="GramPaste.copy()">Chép mẫu</button><button class="btn sm" onclick="GramImport.pick()">📄 Chọn file</button>
+        <label class="small gp-lv">Cấp <select class="inp" id="gp_lv" onchange="GramPaste.show()">${(this.JA ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6]).map(n => `<option value="${n}" ${n === lv ? 'selected' : ''}>${GLV(n)}</option>`).join('')}</select></label></div>
+      <div id="gp_p" class="gp-p"></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary block grow" id="gp_ok" onclick="GramPaste.commit()" disabled>Thêm</button><button class="btn ghost block grow" onclick="Modal.close()">Huỷ</button></div>`);
+    $('.modal-bg').dataset.sticky = '1';
+    $('#gp_x').value = text || ''; this.show();
+  },
+  fill(text) { if ($('#gp_x')) { const x = $('#gp_x'); x.value = x.value.trim() ? x.value.trim() + '\n\n' + text : text; this.show(); } else this.open(text); },
+  tpl() { this.fill(this.sample); $('#gp_x').focus(); },
+  async copy() { try { await navigator.clipboard.writeText(this.sample); } catch (e) { const t = document.createElement('textarea'); t.value = this.sample; $('.modal').appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } toast('Đã chép mẫu'); },
+  show() {
+    const t = $('#gp_x').value; this.lv = +$('#gp_lv').value; const rows = GramImport.rows = t.trim() ? this.parse(t, this.lv) : [];
+    const ok = $('#gp_ok'); ok.disabled = !rows.length; ok.textContent = rows.length ? `Thêm ${rows.length} ngữ pháp` : 'Thêm';
+    const has = r => Object.values(ST.grammar || {}).some(g => !g.del && g.lv === r.lv && g.title === r.title);
+    $('#gp_p').innerHTML = rows.length ? rows.slice(0, 30).map(r => `<div class="gp-r"><span class="chip tp">${GLV(r.lv)}</span><span class="grow"><b class="ko">${esc(r.title)}</b> <span class="muted">${esc(r.mean)}</span><small>${[r.form && 'cách kết hợp', r.explain && 'giải thích', r.ex.length + ' ví dụ', has(r) && 'cập nhật bản đã có'].filter(Boolean).join(' · ')}</small></span></div>`).join('') + (rows.length > 30 ? `<div class="small muted">và ${rows.length - 30} ngữ pháp nữa</div>` : '')
+      : t.trim() ? '<div class="small" style="color:#c35f5f">Chưa thấy tên ngữ pháp. Dòng đầu mỗi đoạn viết: Ngữ pháp: …</div>' : '';
+  },
+  commit() { this.show(); if (GramImport.rows.length) GramImport.commit(); }
 };
 
 const GramEdit = {
@@ -285,7 +365,7 @@ const GramEdit = {
     const ex = [0, 1, 2].map(i => g.ex[i] || { ko: '', vi: '' });
     Modal.open(`<h3>Sửa ngữ pháp</h3>
       <div class="row"><div class="field grow"><label>Ngữ pháp</label><input class="inp ko" id="g_t" value="${esc(g.title)}"></div>
-      <div class="field" style="width:30%"><label>Cấp</label><select class="inp" id="g_lv">${[1, 2, 3, 4, 5, 6].map(n => `<option ${g.lv === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+      <div class="field" style="width:30%"><label>Cấp</label><select class="inp" id="g_lv">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${g.lv === n ? 'selected' : ''}>${GLV(n)}</option>`).join('')}</select></div></div>
       <div class="field"><label>Ý nghĩa</label><input class="inp" id="g_m" value="${esc(g.mean)}"></div>
       <div class="field"><label>Cách kết hợp</label><input class="inp ko" id="g_f" value="${esc(g.form)}"></div>
       <div class="field"><label>Giải thích</label><textarea class="inp" id="g_e">${esc(g.explain)}</textarea></div>
@@ -295,7 +375,7 @@ const GramEdit = {
   },
   save() {
     const v = id => $('#' + id).value.trim(), g = this.g;
-    Object.assign(g, { title: v('g_t'), lv: +v('g_lv'), mean: v('g_m'), form: v('g_f'), explain: v('g_e'), ex: [0, 1, 2].map(i => ({ ko: v('g_k' + i), vi: v('g_v' + i) })).filter(e => e.ko) });
+    Object.assign(g, { title: v('g_t'), lv: +v('g_lv'), mean: v('g_m'), form: v('g_f'), explain: v('g_e'), ex: [0, 1, 2].map(i => ({ ko: v('g_k' + i), vi: v('g_v' + i) })).filter(e => e.ko).concat(g.ex.slice(3)) });
     touch(g); save(); Modal.close(); route();
   },
   del() { if (!confirm('Xoá ngữ pháp này?')) return; this.g.del = true; touch(this.g); save(); Modal.close(); go('grammar'); }
