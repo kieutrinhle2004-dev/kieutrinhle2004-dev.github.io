@@ -576,6 +576,7 @@ const WLook = {
     const h = pop.offsetHeight || 150; pop.style.top = (r.top > h + 16 ? r.top - h - 8 : r.bottom + 8) + 'px';
   },
   async show(el) {
+    if (el.dataset.xl) return XL.show(el);
     if (LANG === 'zh') return this.showZh(el);
     if (LANG === 'en') return this.showEn(el);
     if (LANG === 'ja') return this.showJa(el);
