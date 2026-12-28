@@ -2,7 +2,7 @@
 var ZReadArt = window.ZReadArt || {};
 function zrNwHtml(r) {
   const nw = r.nw || [], up = `<button class="btn sm ghost" onclick="Importer.pickArt('${r.id}')">＋ Nhập file từ vựng</button>`;
-  if (!nw.length) return r.news ? `<div class="card rnw"><h3 style="margin:0 0 10px">Từ vựng bài này</h3>${up}</div>` : '';
+  if (!nw.length) return r.news || (r.blocks && LANG !== 'ko') ? `<div class="card rnw"><h3 style="margin:0 0 10px">Từ vựng bài này</h3>${up}</div>` : '';
   const dk = ST.decks['dk' + r.id] && !ST.decks['dk' + r.id].del ? 'dk' + r.id : '';
   const mine = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? new Set(wordsOf(NEW_DECK).map(w => w.word)) : new Set();
   const search = listSearch('nw:' + r.id); if (LQ.q) setTimeout(listFilter, 0);
@@ -131,13 +131,13 @@ function zbBlocks(list) {
 }
 const ZB_TABS = [['doc', 'Bài đọc'], ['notes', 'Chú thích'], ['refs', 'Tư liệu'], ['tip', 'Gợi ý'], ['vocab', 'Từ vựng'], ['ex', 'Bài tập']];
 function ZBook(id, tab) {
-  const r = withNw(ST.readings[id]); ZBook.id = id;
+  const r = withNw(ST.readings[id]), ko = LANG === 'ko'; ZBook.id = id;
   if (tab) Remember.leave();
   if (tab === 'ex') ZRX.sel = {};
   if (tab) ZBook.tab = tab; if (ZBook.last !== id) { ZBook.last = id; if (!tab) ZBook.tab = localStorage.getItem('tv-bktab-' + id) || 'doc'; }
   localStorage.setItem('tv-bktab-' + id, ZBook.tab);
-  const has = { doc: (r.blocks || []).length, notes: (r.notes || []).length, refs: (r.refs || []).length, tip: (r.tip || []).length, vocab: (r.nw || []).length + (r.pn || []).length + (r.news ? 1 : 0), ex: (r.ex || []).length };
-  const t = has[ZBook.tab] ? ZBook.tab : (ZB_TABS.find(([k]) => has[k]) || ['doc'])[0]; bkStop(); const ko = LANG === 'ko';
+  const has = { doc: (r.blocks || []).length, notes: (r.notes || []).length, refs: (r.refs || []).length, tip: (r.tip || []).length, vocab: (r.nw || []).length + (r.pn || []).length + (ko ? 0 : 1), ex: (r.ex || []).length };
+  const t = has[ZBook.tab] ? ZBook.tab : (ZB_TABS.find(([k]) => has[k]) || ['doc'])[0]; bkStop();
   let body = '', sents = [];
   if (t === 'doc') {
     let k = 0;
@@ -150,7 +150,7 @@ function ZBook(id, tab) {
         if (b.img) return zbFig(b);
         if (b.h) return `<h3 class="rh zhw" data-lk="${esc(b.h)}" data-lv="">${bkLook(b.h)}</h3>`;
         if (b.h4) return `<h4 class="rh4 zhw" data-lk="${esc(b.h4)}" data-lv="">${bkLook(b.h4)}</h4>`;
-        return `<p><span class="rln">${bkSents(b.p).map(x => { const i = k++; sents.push(x); return `<span class="rsent" data-i="${i}" data-lk="${esc(x)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${bkLook(x)}</span><span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join(ko ? ' ' : '')}</span></p>`;
+        return `<p><span class="rln">${bkSents(b.p).map(x => { const i = k++; sents.push(x); return `<span class="rsent" data-i="${i}" data-lk="${esc(x)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${bkLook(x)}</span><span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join(ko || LANG === 'en' ? ' ' : '')}</span></p>`;
       }).join('')}</div></div>`;
   } else if (t === 'notes') {
     body = `<div class="card rart look"><ol class="rnotes">${r.notes.map(n => `<li><b class="zhw" data-lk="${esc(n.t)}" data-lv="">${bkLook(n.t)}</b><div data-lk="${esc(n.d)}" data-lv="">${bkLook(n.d)}</div></li>`).join('')}</ol></div>`;

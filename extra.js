@@ -4,8 +4,22 @@
 'use strict';
 const ZX = {
   // Tách câu tiếng Trung (giữ dấu câu và ngoặc đóng)
+  // Tiếng Anh: không cắt ở số thập phân (0.99), tên miền, viết tắt (p.m., U.S., Dr.) hay chữ tắt tên riêng (B. F. Skinner)
+  sentsEn(text) {
+    const out = [];
+    for (const line of String(text).split('\n')) {
+      let st = 0; const re = /[.!?…]+["'”’)\]]*(?=\s+["'“‘(\[]*[A-Z0-9]|[A-Z][a-z]|\s*$)/g;
+      for (let m; (m = re.exec(line));) {
+        const bf = line.slice(st, m.index), end = m.index + m[0].length;
+        if (m[0] === '.' && line.slice(end).trim() && (/(^|[\s(“"])(Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|vs|No|Fig|e\.g|i\.e|[A-Z])$/.test(bf) || /(^|\W)([A-Z]\.)+[A-Z]$/.test(bf) || !/^\s/.test(line.slice(end)) && !/[a-z]$/.test(bf) || !bf.trim().replace(/^\d+$/, ''))) continue;
+        out.push(line.slice(st, end)); st = end;
+      }
+      out.push(line.slice(st));
+    }
+    return out.map(s => s.trim()).filter(s => /[A-Za-z0-9]/.test(s));
+  },
   sents(text) {
-    if (LANG === 'en') return (String(text).match(/[^.!?…\n]+(?:[.!?…]+["'”’)\]]*|$)/g) || []).map(s => s.trim()).filter(s => /[A-Za-z0-9]/.test(s));
+    if (LANG === 'en') return this.sentsEn(text);
     return (String(text).match(/[^。！？!?…；;\n]+[。！？!?…；;]*[”’」』）)]*|[。！？!?…]+/g) || []).map(s => s.trim()).filter(s => s && /[^\s。！？!?…；;”’」』）)]/.test(s)); },
   SPK: /^([^\s:：]{1,10})\s*[：:]\s*/,
   paras(text) {
