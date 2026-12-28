@@ -193,7 +193,7 @@ function GramPlay(scope) {
     const ok = q.ans.split('/').some(a => n(a) === n(el.value)) || (!!q.full && n(q.full) === n(el.value));
     el.readOnly = true; el.style.borderColor = ok ? 'var(--green)' : 'var(--red)'; $('#gchk').style.display = 'none';
     fb(ok, `<div class="ko" style="font-size:19px;font-weight:600;margin-bottom:6px">${esc(q.full || q.ans.split('/').join(' · '))}</div>`);
-    if (q.full) TTS.speak(q.full);
+    TTS.speak(q.full || q.ans.split('/')[0]);
   };
   function fb(ok, extra = '') {
     const q = Q[i];
@@ -208,7 +208,7 @@ function GramPlay(scope) {
     if ($('.opt.ok,.opt.bad')) return;
     const q = Q[i]; const ok = el.dataset.v === q.ans;
     $$('.opt').forEach(b => { if (b.dataset.v === q.ans) b.classList.add('ok'); }); if (!ok) el.classList.add('bad');
-    if (q.t === 'blank') TTS.speak(q.prompt.replace('＿＿＿', q.ans));
+    TTS.speak(q.t === 'blank' ? q.prompt.replace('＿＿＿', q.ans) : q.ans);
     fb(ok);
   };
   GramPlay.check = () => {

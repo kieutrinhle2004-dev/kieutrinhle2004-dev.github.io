@@ -169,6 +169,7 @@ function KVPlay(id) {
     $('#kvfb').innerHTML = `${mine ? `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">Giống đáp án ${Math.round(sim * 100)}%</div>` : ''}
       <div class="small muted" style="margin-top:8px">Đáp án sách</div><div style="font-size:18px;font-weight:600">${esc(it.vi)}</div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="KVPlay.retry()">✏️ Viết lại</button><button class="btn primary grow" id="kvnext" onclick="KVPlay.next()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
+    TTS.speak(clean(it.ko));
   };
   KVPlay.retry = () => { done = false; const ta = $('#kvans'); ta.readOnly = false; ta.value = ''; ta.focus(); $('#kvfb').innerHTML = ''; $('#kvbtn').style.display = ''; };
   const keep = () => list.redo || localStorage.setItem(PK, JSON.stringify({ i, score, order: list.map(x => [x.k, x.again ? 1 : 0, x.graded ? 1 : 0]) }));

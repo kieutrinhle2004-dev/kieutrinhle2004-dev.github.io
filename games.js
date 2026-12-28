@@ -57,6 +57,11 @@ function Play(game, src) {
   ({ mix: (w, b, s) => Quiz(w, b, null, true, s), quiz: (w, b, s) => Quiz(w, b, null, false, s), match: Match, trans: Trans, listen: (w, b) => Quiz(w, b, 'listen'), type: (w, b) => Quiz(w, b, 'type') }[game] || Quiz)(words, back, src);
 }
 
+// Hiện đáp án xong thì đọc đáp án (hoặc cả câu), đúng hay sai đều đọc; bỏ qua chữ tiếng Việt
+function sayAnswer(...texts) {
+  const t = texts.find(x => x && !/[ăâđêôơưàảãáạèẻẽéẹìỉĩíịòỏõóọùủũúụỳỷỹýỵ\u1ea0-\u1ef9]/i.test(x));
+  if (t) TTS.speak(t);
+}
 function markWrong(w) {
   w.wrong = (w.wrong || 0) + 1;
   // sai trong bài tập → đưa về "cần ôn" hôm nay (không xoá tiến độ)
@@ -180,7 +185,7 @@ function Quiz(words, back, onlyType, mix, src) {
       ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
       ${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>` : ''}
       <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
-    if (ok) TTS.speak(qs[i].t === 'blank' && qs[i].e ? qs[i].e.ko : w.word);
+    TTS.speak(q.e ? q.e.ko : w.word);
     setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
   }
   Quiz.pick = el => {
@@ -199,7 +204,6 @@ function Quiz(words, back, onlyType, mix, src) {
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
       feedback(ok, w);
       $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">Đáp án: <b>${exLookHtml(e.ko, w.word)}</b> <span class="muted small">(giống ${Math.round(sim * 100)}%)</span></div>${ok ? '' : `<div class="ko small" style="margin-bottom:8px">${diffHtml(inp.value, e.ko)}</div>`}`);
-      TTS.speak(e.ko);
       return;
     }
     // Bản tiếng Trung: gõ chữ Hán hoặc pinyin (không cần dấu thanh)
@@ -368,7 +372,7 @@ function Trans(words, back) {
       ${vk ? '' : `<div class="ko small" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="margin:2px 0 4px">${exLookHtml(e.ko, w.word)}</div>`}
       ${mine ? `<div class="small muted" style="margin-top:6px">So sánh câu của bạn:</div><div class="diff ${vk ? 'ko' : ''}" style="font-size:17px">${diffHtml(mine, ans)}</div>` : ''}
       <div class="row" style="margin-top:12px"><button class="btn block grow ghost" onclick="Trans.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn block grow primary" onclick="Trans.next()">Câu tiếp theo <span class="kbd">Enter</span></button></div>`;
-    if (vk) TTS.speak(e.ko);
+    TTS.speak(e.ko);
   };
   function finish() {
     const total = items.filter(x => !x.again).length;
