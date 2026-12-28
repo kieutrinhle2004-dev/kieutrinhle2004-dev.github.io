@@ -3,13 +3,15 @@
 const SOURCES = {
   // Học hôm nay: từ mới học hôm nay + từ cũ đã ôn hôm nay
   hn: ['📅 Học hôm nay', () => srsWords().filter(w => w.srs.last && w.srs.last >= dayStart())],
-  new: ['Từ mới', () => todayNewWords()],
+  y1: ['Học hôm qua', () => studiedAgo(1)],
+  y2: ['Học hôm kia', () => studiedAgo(2)],
   lrn: ['Đang học', () => todayPlan().lrn],
-  rev: ['Cần ôn', () => todayPlan().rev],
   done: ['Đã ôn', () => todayPlan().done],
   learned: ['Tất cả từ đã học', () => allWords().filter(w => w.srs.state !== 'new')],
   all: ['Tất cả từ', () => allWords()],
   // ẩn, dùng cho các nút cũ
+  new: ['Từ mới', () => todayNewWords(), 1],
+  rev: ['Cần ôn', () => todayPlan().rev, 1],
   today: ['Từ học hôm nay', () => allWords().filter(w => w.srs.last && w.srs.last >= dayStart()), 1],
   morning: ['Từ mới sáng nay', () => allWords().filter(firstToday), 1],
   star: ['⭐ Đánh dấu ôn lại', () => allWords().filter(w => w.star)],
@@ -36,12 +38,13 @@ const GAMES = {
 let practiceSrc = 'hn';
 function Practice() {
   const decks = decksSorted();
-  if (!srcWords(practiceSrc).length && !(practiceSrc === 'hn' && Practice.picked)) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
+  if (!srcWords(practiceSrc).length && !Practice.picked) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
   const n = srcWords(practiceSrc).length;
+  const srcs = Object.entries(SOURCES).filter(([k, v]) => !v[2]);
   app().innerHTML = `${topBar('Luyện tập & trò chơi')}
     ${LANG === 'ko' ? `<button class="diffcard" onclick="go('quiz')"><span class="gi">${themed() ? sticker('doan') : '📝'}</span><span class="gtx"><b>Trắc nghiệm từ vựng TOPIK II</b><small>${quizSets().length ? quizSets().reduce((a, s) => a + s.items.length, 0) + ' câu, mỗi bộ 50 câu' : 'Nhập file tài liệu để làm bài'}</small></span><span class="gar">›</span></button>` : ''}
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chọn nhóm từ để luyện</div>
-      <div class="row wrap srcs" style="gap:8px">${Object.entries(SOURCES).filter(([k, v]) => !v[2]).map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice.picked=1;Practice()">${themed() ? `<span>${v[0].replace(/^[^\p{L}]+/u, '')}</span>` : v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
+      <div class="row wrap srcs" style="gap:8px;--sc:${srcs.length % 4 ? 5 : 4}">${srcs.map(([k, v]) => `<button class="pill ${practiceSrc === k ? 'on' : ''}" onclick="practiceSrc='${k}';Practice.picked=1;Practice()">${themed() ? `<span>${v[0].replace(/^[^\p{L}]+/u, '')}</span>` : v[0]} <span class="muted">${v[1]().length}</span></button>`).join('')}</div>
       <select class="inp" style="margin-top:10px" onchange="if(this.value){practiceSrc=this.value;Practice()}"><option value="">…hoặc chọn một ${LC.unit}</option>${decks.map(d => `<option value="deck:${d.id}" ${practiceSrc === 'deck:' + d.id ? 'selected' : ''}>${esc(d.name)} (${wordsOf(d.id).length} từ)</option>`).join('')}</select>
     </div>
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2>${esc(themed() ? srcName(practiceSrc).replace(/^[^\p{L}\d]+/u, '') : srcName(practiceSrc))} <span class="cnt">${n} từ</span></h2></div>
@@ -160,7 +163,7 @@ window.addEventListener('keydown', e => {
   e.preventDefault(); e.stopPropagation(); if (!b.disabled) b.click();
 }, true);
 /* ---------- Trắc nghiệm nhiều dạng ---------- */
-const TODAY_SRC = ['hn', 'new', 'lrn', 'rev', 'done', 'today', 'morning'];
+const TODAY_SRC = ['hn', 'y1', 'y2', 'new', 'lrn', 'rev', 'done', 'today', 'morning'];
 // Độ cần ôn của một từ: mới học trong ngày, bấm Lại/Khó (càng nhiều lần càng cao), làm bài sai
 const hardScore = w => (w.srs.hard ? 30 : 0) + Math.min(10, w.srs.hardN || 0) * 10 + Math.min(10, w.wrong || 0) * 8 + Math.min(10, w.srs.lapses || 0) * 8;
 const practiceScore = w => (w.miss > 0 ? 300 : 0) + (firstToday(w) ? 100 : 0) + hardScore(w);

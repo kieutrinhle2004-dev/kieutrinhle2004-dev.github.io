@@ -467,7 +467,7 @@ html.th-mac .zn-noi{padding:20px 18px 16px 66px;border-radius:2px;border-left:3p
 html.th-mac .zn-noi .zn-no{position:absolute;left:14px;top:20px;padding:8px 5px;border-radius:4px;writing-mode:vertical-rl;background:#a8332a;color:#fff;letter-spacing:.05em}
 html.th-mac .zn-noi b{font-family:var(--cjk)}
 /* Luyện tập */
-html.th .srcs{display:grid!important;align-items:stretch;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px!important}
+html.th .srcs{display:grid!important;align-items:stretch;grid-template-columns:repeat(var(--sc,4),minmax(0,1fr));gap:10px!important}
 html.th .srcs .pill{display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;gap:2px;padding:10px 14px;border-radius:12px;text-align:left;white-space:normal;line-height:1.3;font-size:14px}
 html.th .srcs .pill .muted{font-size:21px;font-weight:700;color:var(--text);font-family:var(--serif)}
 html.th .srcs .pill.on{background:var(--prim);border-color:#0000;color:#fff}html.th .srcs .pill.on .muted{color:#fff}
