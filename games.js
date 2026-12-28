@@ -167,10 +167,12 @@ const TODAY_SRC = ['hn', 'y1', 'y2', 'new', 'lrn', 'rev', 'done', 'today', 'morn
 // Độ cần ôn của một từ: mới học trong ngày, bấm Lại/Khó (càng nhiều lần càng cao), làm bài sai
 const hardScore = w => (w.srs.hard ? 30 : 0) + Math.min(10, w.srs.hardN || 0) * 10 + Math.min(10, w.wrong || 0) * 8 + Math.min(10, w.srs.lapses || 0) * 8;
 const practiceScore = w => (w.miss > 0 ? 300 : 0) + (firstToday(w) ? 100 : 0) + hardScore(w);
-// Thứ tự luyện: từ vừa làm sai, rồi tới từ chưa được hỏi hôm nay trước (để ôn được hết), trong đó từ cần ôn nhất đứng đầu
-function practiceOrder(words) {
-  const ds = dayStart(), asked = w => (w.qz || 0) >= ds ? 1 : 0;
-  return shuffle(words).sort((a, b) => (b.miss > 0) - (a.miss > 0) || asked(a) - asked(b) || practiceScore(b) - practiceScore(a));
+// Thứ tự luyện cho một lượt n câu, để mỗi lượt đổi từ và đi hết cả nhóm rồi mới quay lại:
+// từ vừa làm sai (tối đa 3/10 số câu, từ lâu chưa hỏi đứng trước), từ chưa hỏi hôm nay (từ cần ôn nhất đứng trước), từ đã hỏi lâu nhất
+function practiceOrder(words, n = words.length) {
+  const ds = dayStart(), at = w => (w.qz || 0) >= ds ? w.qz : 0, list = shuffle(words);
+  const miss = new Set(list.filter(w => w.miss > 0).sort((a, b) => at(a) - at(b)).slice(0, Math.max(1, Math.round(n * .3))));
+  return [...miss, ...list.filter(w => !miss.has(w)).sort((a, b) => at(a) - at(b) || practiceScore(b) - practiceScore(a))];
 }
 function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
 function Quiz(words, back, onlyType, mix, src, id, old) {
@@ -199,7 +201,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   };
   if (!old) {
     // Lượt đầu: mỗi từ một câu (hỏi được nhiều từ nhất). Còn chỗ thì từ hay sai, bấm Khó được hỏi thêm dạng khác
-    const order = practiceOrder(words);
+    const order = practiceOrder(words, N);
     qs.push(...missFirst(shuffle(order.slice(0, N))).map(make));
     const tough = [...order].sort((a, b) => practiceScore(b) - practiceScore(a));
     if (want) while (qs.length < N && order.length) for (const w of tough) { if (qs.length >= N) break; qs.push(make(w)); }
@@ -393,7 +395,7 @@ let transDir = 'vk';
 function Trans(words, back, id, old) {
   const since = old ? old.since : Date.now();
   // mỗi từ một câu, từ cần ôn nhất trước
-  let items = old ? [] : missFirst(shuffle(practiceOrder(words.filter(w => w.ex.some(e => e.ko && e.vi))).slice(0, 10).map(w => ({ w, e: shuffle(w.ex.filter(e => e.ko && e.vi))[0] }))), x => x.w);
+  let items = old ? [] : missFirst(shuffle(practiceOrder(words.filter(w => w.ex.some(e => e.ko && e.vi)), 10).slice(0, 10).map(w => ({ w, e: shuffle(w.ex.filter(e => e.ko && e.vi))[0] }))), x => x.w);
   items.forEach(x => markAsked(x.w));
   let i = 0, good = 0;
   if (old) {
