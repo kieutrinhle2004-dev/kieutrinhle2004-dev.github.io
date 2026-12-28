@@ -9,7 +9,7 @@ html.th-washi{--bg:#f7f0e3;--bg2:#ede2cc;--card:#fffaf0;--line:#dccba8;--pink:#d
 html.th-hanok{--bg:#fbf4e9;--bg2:#f3e7d4;--card:#fffdf8;--line:#e7d3b6;--pink:#dd8258;--pink2:#b4532f;--pinkbg:#fae6da;--text:#2f3448;--muted:#86786c;--gold:#d5a05c;--bar:#fffaf2;--bartx:#3b3f52;--baron:#b8322b;--barontx:#fff;--prim:linear-gradient(135deg,#d4683f,#b04a2c);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
 html.th-jeju{--bg:#f6f4ea;--bg2:#e6eee6;--card:#fffef9;--line:#d5dfd2;--pink:#e08a3c;--pink2:#a85a1c;--pinkbg:#fbe9d4;--text:#24414a;--muted:#6f827f;--gold:#e3a04a;--bar:#f1f7f4;--bartx:#24414a;--baron:#3d7f8f;--barontx:#fff;--prim:linear-gradient(135deg,#e8953f,#c96c24);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
 html.th-spring{--bg:#fdf5f4;--bg2:#f9e7e9;--card:#fffdfc;--line:#f1d6da;--pink:#e2708c;--pink2:#b04262;--pinkbg:#fce2e8;--text:#4a3240;--muted:#8f7480;--gold:#e3ab7c;--bar:#fff0f2;--bartx:#5a3a4a;--baron:#d9607e;--barontx:#fff;--prim:linear-gradient(135deg,#e77f98,#c95673);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
-html.th-seoul{--bg:#fbf3ee;--bg2:#f5e4da;--card:#fffdfb;--line:#ecd8cd;--pink:#e2714f;--pink2:#a8432f;--pinkbg:#fbe2d8;--text:#3a2834;--muted:#8d747a;--gold:#eca95a;--bar:#4f3040;--bartx:#fbe9da;--baron:#dd6c4c;--barontx:#fff;--prim:linear-gradient(135deg,#e2714f,#b8453a);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
+html.th-seoul{--bg:#f6f3f1;--bg2:#ebe6e9;--card:#fffdfc;--line:#e2d9dc;--pink:#e07a5a;--pink2:#b04c38;--pinkbg:#fbe4da;--text:#2b3050;--muted:#7b7a90;--gold:#e8ad6a;--bar:#333b60;--bartx:#f8ead9;--baron:#d96f52;--barontx:#fff;--prim:linear-gradient(135deg,#e07a5a,#b8453a);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
 html.th-cafe{--bg:#f8f1e7;--bg2:#efe2d0;--card:#fffcf6;--line:#e5d2ba;--pink:#c4764a;--pink2:#94512c;--pinkbg:#f6e2d0;--text:#43322a;--muted:#8d7767;--gold:#cf9c5e;--bar:#f3e7d5;--bartx:#4b382d;--baron:#8a5a3c;--barontx:#fff;--prim:linear-gradient(135deg,#b97a4f,#8a5232);--cjk:"Apple SD Gothic Neo","Nanum Myeongjo","Noto Serif CJK KR",serif}
 html.th-oxford{--bg:#f5eee0;--bg2:#ebe0c9;--card:#fffbf2;--line:#ddcbaa;--pink:#9a4a38;--pink2:#7d3628;--pinkbg:#f2ded2;--text:#33291f;--muted:#857563;--gold:#c49a4e;--bar:#3f302a;--bartx:#f4e6c9;--baron:#9a4a38;--barontx:#fff;--prim:linear-gradient(135deg,#9a4a38,#6f2f24);--cjk:Georgia,"Times New Roman",serif}
 html.th-nyc{--bg:#f4f5f7;--bg2:#e7ebf0;--card:#ffffff;--line:#d8dee7;--pink:#d99a1e;--pink2:#8f640c;--pinkbg:#fbeecb;--text:#232b3d;--muted:#6b7488;--gold:#f0b73a;--bar:#2a3145;--bartx:#f4f1e6;--baron:#f0b73a;--barontx:#232b3d;--prim:linear-gradient(135deg,#3f5b86,#2a3d62);--cjk:Georgia,"Times New Roman",serif}
@@ -23,7 +23,7 @@ html.th-son.dk{--bg:#0f1a2b;--bg2:#1d2b40;--card:#18263a;--line:#33465c;--pink2:
 html.th-anhdao.dk{--bg:#191526;--bg2:#2d2640;--card:#262036;--line:#4a3d60;--pink2:#f3a0b8;--pinkbg:#46283f;--text:#f6e4ea;--muted:#b39fae;--bar:#141120;--bartx:#f6e4ea}
 html.th-jeju.dk{--bg:#101d26;--bg2:#203440;--card:#192a34;--line:#32505c;--pink2:#f4ae62;--pinkbg:#43332a;--text:#eef3ea;--muted:#9fb2b0;--bar:#0b161d;--bartx:#e4efe9}
 html.th-spring.dk{--bg:#1f1720;--bg2:#3a2a38;--card:#2d212c;--line:#56404f;--pink2:#ffa9bf;--pinkbg:#4a2a38;--text:#fbeaf0;--muted:#baa0ae;--bar:#170f18;--bartx:#f6e0e8}
-html.th-seoul.dk{--bg:#1f1620;--bg2:#3a2936;--card:#2d202c;--line:#564052;--pink2:#ffa585;--pinkbg:#4a2c2c;--text:#fbeae2;--muted:#b9a0a6;--bar:#160f18;--bartx:#f6e2d8}
+html.th-seoul.dk{--bg:#151a2e;--bg2:#292f4a;--card:#212740;--line:#3d466a;--pink2:#ffa585;--pinkbg:#43303a;--text:#eef0fa;--muted:#a0a5c0;--bar:#0e1122;--bartx:#e6e8f6}
 html.th-cafe.dk{--bg:#1f1815;--bg2:#3a2e27;--card:#2d231e;--line:#53433a;--pink2:#eeb083;--pinkbg:#46302a;--text:#f5e9dc;--muted:#b5a293;--bar:#17110f;--bartx:#efe0d0}
 html.th-oxford.dk{--bg:#1c1713;--bg2:#352c24;--card:#29211b;--line:#4e4034;--pink2:#e8a08a;--pinkbg:#432c26;--text:#f3e9d6;--muted:#b0a08a;--bar:#15110e;--bartx:#efe2c6}
 html.th-nyc.dk{--bg:#10141f;--bg2:#232b3f;--card:#1b2233;--line:#37415c;--pink2:#f6c65a;--pinkbg:#43391f;--text:#eef0f6;--muted:#9aa2b8;--bar:#0b0e17}
@@ -108,7 +108,7 @@ html.th-anhdao .th-st{border-radius:26px}
 html.th-washi .th-st{border-radius:4px;border-top:6px solid var(--gold)}html.th-washi .th-st.now{border-top-color:#e8b85c}
 html.th-hanok .th-st{border-radius:14px;border-top:7px solid #46536b}html.th-hanok .th-st.now{border-top-color:#e9b872}
 html.th-spring .th-st{border-radius:14px;border-top:7px solid #d9728d}html.th-spring .th-st.now{border-top-color:#ffc7a0}
-html.th-seoul .th-st{border-radius:14px;border-top:7px solid #7a4652}html.th-seoul .th-st.now{border-top-color:#ffc46b}
+html.th-seoul .th-st{border-radius:14px;border-top:7px solid #46536b}html.th-seoul .th-st.now{border-top-color:#e8ad6a}
 html.th-cafe .th-st{border-radius:14px;border-top:7px solid #8a5a3c}html.th-cafe .th-st.now{border-top-color:#e3b060}
 html.th-jeju .th-st{border-radius:14px;border-top:7px solid #3d7f8f}html.th-jeju .th-st.now{border-top-color:#f0b45a}
 html.th-london .th-st{border-radius:10px;border-bottom:5px solid var(--gold)}
@@ -135,7 +135,7 @@ html.th-mac .th-door{border:0;border-top:12px solid #6b3b28;border-bottom:12px s
 html.th-washi .th-door{border-radius:4px}html.th-washi .th-door .art{border-radius:2px}
 html.th-hanok .th-door{border-radius:14px;border-top:8px solid #46536b}
 html.th-spring .th-door{border-radius:14px;border-top:8px solid #d9728d}
-html.th-seoul .th-door{border-radius:14px;border-top:8px solid #7a4652}
+html.th-seoul .th-door{border-radius:14px;border-top:8px solid #46536b}
 html.th-cafe .th-door{border-radius:14px;border-top:8px solid #8a5a3c}
 html.th-jeju .th-door{border-radius:14px;border-top:8px solid #3d7f8f}
 html.th-london .th-door{border-color:var(--gold)}
@@ -223,7 +223,7 @@ html.th.lang-ko .sq-grid.words,html.th.lang-en .sq-grid.words.wm-grid{grid-templ
 html.th.lang-en .wm-grid .wsq .w{font-size:24px}
 html.th-hanok.dk .th-st{border-top-color:#66738c}html.th-hanok.dk .th-st.now{border-top-color:#e9b872}
 html.th-spring.dk .th-st{border-top-color:#e492a8}html.th-spring.dk .th-st.now{border-top-color:#ffc7a0}
-html.th-seoul.dk .th-st{border-top-color:#b9626a}html.th-seoul.dk .th-st.now{border-top-color:#ffc46b}
+html.th-seoul.dk .th-st{border-top-color:#6b76a0}html.th-seoul.dk .th-st.now{border-top-color:#e8ad6a}
 html.th-cafe.dk .th-st{border-top-color:#a9765a}html.th-cafe.dk .th-st.now{border-top-color:#e3b060}
 html.th-jeju.dk .th-st{border-top-color:#5a9aa8}html.th-jeju.dk .th-st.now{border-top-color:#f0b45a}
 /* --- cánh hoa / lá rơi --- */
@@ -254,7 +254,7 @@ html.th-jeju.lang-ko #app .deck.sq,html.th-jeju.lang-ko #app .nd-row .newdeck{ba
 @media(hover:hover){html.th-jeju.lang-ko #app .deck.sq:hover,html.th-jeju.lang-ko #app .nd-row .newdeck:hover{transform:translateY(-3px)}}
 html.th-hanok.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#3b3f52;margin-top:22px}
 html.th-spring.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#4a3240;margin-top:22px}
-html.th-seoul.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#3a2834;margin-top:22px}
+html.th-seoul.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#2b3050;margin-top:22px}
 html.th-cafe.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#43322a;margin-top:22px}
 html.th-jeju.lang-ko #app .deck.sq .dname{font:600 40px/1.1 var(--serif);color:#24414a;margin-top:22px}
 html.th-hanok.lang-ko #app .deck.sq .dname small{display:block;font:600 11px/1.6 -apple-system,sans-serif;letter-spacing:3px;color:#a39486}
@@ -264,7 +264,7 @@ html.th-cafe.lang-ko #app .deck.sq .dname small{display:block;font:600 11px/1.6 
 html.th-jeju.lang-ko #app .deck.sq .dname small{display:block;font:600 11px/1.6 -apple-system,sans-serif;letter-spacing:3px;color:#a39486}
 html.th-hanok.lang-ko #app .deck.sq.isdone .dname{color:#3b3f52}
 html.th-spring.lang-ko #app .deck.sq.isdone .dname{color:#4a3240}
-html.th-seoul.lang-ko #app .deck.sq.isdone .dname{color:#3a2834}
+html.th-seoul.lang-ko #app .deck.sq.isdone .dname{color:#2b3050}
 html.th-cafe.lang-ko #app .deck.sq.isdone .dname{color:#43322a}
 html.th-jeju.lang-ko #app .deck.sq.isdone .dname{color:#24414a}
 html.th-hanok.lang-ko #app .deck.sq .due{background:none;box-shadow:none;top:10px;right:10px}
@@ -304,7 +304,7 @@ html.th-hanok #fx.leaf i:nth-child(3n+1){background:#b5121b}
 /* --- Hanok: thẻ Ngữ pháp, Luyện đọc, Luyện dịch giống thẻ Lộ trình --- */
 html.th-hanok.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #46536b;border-radius:14px;box-shadow:none}
 html.th-spring.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #d9728d;border-radius:14px;box-shadow:none}
-html.th-seoul.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #7a4652;border-radius:14px;box-shadow:none}
+html.th-seoul.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #46536b;border-radius:14px;box-shadow:none}
 html.th-cafe.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #8a5a3c;border-radius:14px;box-shadow:none}
 html.th-jeju.lang-ko #app :is(.gsq,.rsq,.diffcard){background:var(--card);border:1.5px solid var(--line);border-top:7px solid #3d7f8f;border-radius:14px;box-shadow:none}
 html.th-hanok.lang-ko #app :is(.gsq,.rsq) .gt,html.th-hanok.lang-ko #app .rsq .rno{color:var(--pink2)}
@@ -319,7 +319,7 @@ html.th-cafe.lang-ko #app .rsq::before{display:none}
 html.th-jeju.lang-ko #app .rsq::before{display:none}
 html.th-hanok.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#66738c}
 html.th-spring.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#e492a8}
-html.th-seoul.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#b9626a}
+html.th-seoul.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#6b76a0}
 html.th-cafe.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#a9765a}
 html.th-jeju.dk.lang-ko #app :is(.gsq,.rsq,.diffcard){border-top-color:#5a9aa8}
 /* --- lưới thành ngữ tiếng Trung: ô rộng, chữ vừa, đủ nghĩa --- */
@@ -605,7 +605,7 @@ html.th-cafe .zb.c0{--cv:#e9cfc0!important}html.th-cafe .zb.c1{--cv:#cddbd2!impo
 html.th-jeju .zb.c0{--cv:#e9cfc0!important}html.th-jeju .zb.c1{--cv:#cddbd2!important}html.th-jeju .zb.c2{--cv:#ecdcb4!important}html.th-jeju .zb.c3{--cv:#cbd6e2!important}html.th-jeju .zb.c4{--cv:#dfd0dc!important}html.th-jeju .zb.c5{--cv:#d8d6c0!important}
 html.th-hanok .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#b8453a,#b8453a) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#b8453a 32px 34px,#0000 34px 66px)}
 html.th-spring .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#e2708c,#e2708c) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#e2708c 32px 34px,#0000 34px 66px)}
-html.th-seoul .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#d96a4a,#d96a4a) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#d96a4a 32px 34px,#0000 34px 66px)}
+html.th-seoul .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#e07a5a,#e07a5a) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#e07a5a 32px 34px,#0000 34px 66px)}
 html.th-cafe .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#c4764a,#c4764a) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#c4764a 32px 34px,#0000 34px 66px)}
 html.th-jeju .zb .bk-stitch{width:30px;border-right:0;background:linear-gradient(#e08a3c,#e08a3c) 26px 0/2px 100% no-repeat,repeating-linear-gradient(#0000 0 32px,#e08a3c 32px 34px,#0000 34px 66px)}
 html.th-hanok .zb .bk-art{border:0;border-radius:6px;aspect-ratio:1/.95}
@@ -615,7 +615,7 @@ html.th-cafe .zb .bk-art{border:0;border-radius:6px;aspect-ratio:1/.95}
 html.th-jeju .zb .bk-art{border:0;border-radius:6px;aspect-ratio:1/.95}
 html.th-hanok .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #46536b66;outline:0;border-radius:2px;background:#fffdf8}html.th-hanok .zb .bk-label b{color:#2f3448;font-size:21px;line-height:1.35}html.th-hanok .zb small{color:#5b5247}
 html.th-spring .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #d9728d66;outline:0;border-radius:2px;background:#fffdf8}html.th-spring .zb .bk-label b{color:#4a3240;font-size:21px;line-height:1.35}html.th-spring .zb small{color:#5b5247}
-html.th-seoul .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #7a465266;outline:0;border-radius:2px;background:#fffdf8}html.th-seoul .zb .bk-label b{color:#3a2834;font-size:21px;line-height:1.35}html.th-seoul .zb small{color:#5b5247}
+html.th-seoul .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #46536b66;outline:0;border-radius:2px;background:#fffdf8}html.th-seoul .zb .bk-label b{color:#2b3050;font-size:21px;line-height:1.35}html.th-seoul .zb small{color:#5b5247}
 html.th-cafe .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #8a5a3c66;outline:0;border-radius:2px;background:#fffdf8}html.th-cafe .zb .bk-label b{color:#43322a;font-size:21px;line-height:1.35}html.th-cafe .zb small{color:#5b5247}
 html.th-jeju .zb .bk-label{order:-1;min-height:74px;margin:0;border:1px solid #3d7f8f66;outline:0;border-radius:2px;background:#fffdf8}html.th-jeju .zb .bk-label b{color:#24414a;font-size:21px;line-height:1.35}html.th-jeju .zb small{color:#5b5247}
 .bk-label em{display:block;font-size:13px;font-style:normal;font-weight:500;color:#86786c}
@@ -667,13 +667,13 @@ html.th-jeju .kt small{font-size:12px;letter-spacing:3px;color:var(--muted)}html
 /* Bài đọc: tờ giấy hanji */
 html.th-hanok.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #b8453a;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
 html.th-spring.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #e2708c;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
-html.th-seoul.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #d96a4a;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
+html.th-seoul.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #e07a5a;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
 html.th-cafe.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #c4764a;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
 html.th-jeju.lang-ko #app .rsq{border:1px solid var(--line);border-left:3px double #e08a3c;border-radius:3px 12px 12px 3px;box-shadow:0 6px 14px rgba(74,58,44,.08)}
 /* Luyện tập: ô cửa sổ gỗ */
 html.th-hanok .game{border-radius:10px}html.th-hanok .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #9a6b4a;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-hanok .game .gi svg>rect:first-child{fill:none}
 html.th-spring .game{border-radius:10px}html.th-spring .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #c0667e;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-spring .game .gi svg>rect:first-child{fill:none}
-html.th-seoul .game{border-radius:10px}html.th-seoul .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #7a4652;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-seoul .game .gi svg>rect:first-child{fill:none}
+html.th-seoul .game{border-radius:10px}html.th-seoul .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #46536b;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-seoul .game .gi svg>rect:first-child{fill:none}
 html.th-cafe .game{border-radius:10px}html.th-cafe .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #9a6b4a;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-cafe .game .gi svg>rect:first-child{fill:none}
 html.th-jeju .game{border-radius:10px}html.th-jeju .game .gi{width:132px;height:132px;padding:9px;border-radius:4px;border:5px solid #3d7f8f;background:repeating-linear-gradient(90deg,#0000 0 27px,#c9a58066 27px 29px),repeating-linear-gradient(#0000 0 27px,#c9a58066 27px 29px),#fbf3e4}html.th-jeju .game .gi svg>rect:first-child{fill:none}
 @media(max-width:640px){
