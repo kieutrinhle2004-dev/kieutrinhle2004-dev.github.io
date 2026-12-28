@@ -500,3 +500,4 @@ html.th-hanok .game{border-radius:10px}html.th-hanok .game .gi{width:132px;heigh
 .nws-r input[type=checkbox]{width:18px;height:18px}
 .nws-w{display:flex;flex-direction:column}.nws-w b{font-size:19px;cursor:pointer}.nws-w small{color:var(--muted)}
 .nws-add{gap:8px;margin-bottom:12px}
+html.th.dk .rtr{background:var(--bg2);color:var(--text)}

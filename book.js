@@ -129,6 +129,19 @@ function zbLookP(t, cls) { return `<p class="${cls || ''}" data-lk="${esc(t)}" d
 function zbBlocks(list) {
   return list.map(b => b.img ? zbFig(b) : b.h ? `<h3 class="rh zhw" data-lk="${esc(b.h)}" data-lv="">${bkLook(b.h)}</h3>` : b.h4 ? `<h4 class="rh4 zhw" data-lk="${esc(b.h4)}" data-lv="">${bkLook(b.h4)}</h4>` : zbLookP(b.p)).join('');
 }
+// Trang đọc tiếng Anh: tên chương tách hai dòng, tiêu đề in hoa đổi về chữ thường, các dòng liệt kê ngắn xếp sát nhau
+const EnPage = {
+  split(t) { const m = /^(Chapter \d+|Introduction|Conclusion): (.+)$/.exec(t); return m ? [m[1], m[2]] : ['', t]; },
+  top(t) { return this.split(t)[0] || t; },
+  title(t) { const [a, b] = this.split(t); return `${a ? `<small>${esc(a)}</small>` : ''}${esc(b)}`; },
+  SMALL: /^(a|an|and|as|at|but|by|for|in|of|on|or|the|to|with|vs)$/,
+  head(t) {
+    if (/[a-z]/.test(t)) return t; let start = true;
+    return t.toLowerCase().replace(/[a-z][a-z’']*/g, (w, i, s) => { const low = !start && !/[:(]\s*$/.test(s.slice(0, i)) && this.SMALL.test(w); start = false; return low ? w : w[0].toUpperCase() + w.slice(1); });
+  },
+  item(b) { return !!b && !!b.p && b.p.length < 64 && !/:$/.test(b.p) && !/^[“"]/.test(b.p) && !/[a-z][.!?] [A-Z]/.test(b.p); },
+  cls(l, i) { if (LANG !== 'en' || !this.item(l[i])) return ''; const a = this.item(l[i - 1]), z = this.item(l[i + 1]); return a || z ? `rli${z ? '' : ' last'}` : ''; }
+};
 const ZB_TABS = [['doc', 'Bài đọc'], ['notes', 'Chú thích'], ['refs', 'Tư liệu'], ['tip', 'Gợi ý'], ['vocab', 'Từ vựng'], ['ex', 'Bài tập']];
 function ZBook(id, tab) {
   const r = withNw(ST.readings[id]), ko = LANG === 'ko'; ZBook.id = id;
@@ -144,13 +157,13 @@ function ZBook(id, tab) {
     body = `<div class="rtool"><button class="btn sm" id="zrplay" data-t="🔊 Nghe cả bài" onclick="${ko ? 'bkPlay(this)' : 'ZX.play(ZReadArt.s, this, ZReadArt.mark)'}">🔊 Nghe cả bài</button><button class="btn sm ghost" id="trall" onclick="trAll()">Dịch cả bài</button>${ko ? '' : `${ZX.pyBtn()}
       <button class="btn sm ghost" onclick="ZReadArt.toTrans('${id}')">💬 Luyện dịch bài này</button>`}</div>
       ${r.audio ? RAud.html(r.audio) : ''}
-      <div class="card rart"><h2 class="zhw center" style="margin:4px 0 6px">${esc(r.title)}</h2>
+      <div class="card rart"><h2 class="zhw center" style="margin:4px 0 6px">${LANG === 'en' ? EnPage.title(r.title) : esc(r.title)}</h2>
       ${(r.pre || []).length ? `<div class="rpre"><b>${ko ? 'Trước khi đọc' : '课前思考'}</b><ol>${r.pre.map(q => `<li data-lk="${esc(q)}" data-lv="">${bkLook(q)}</li>`).join('')}</ol></div>` : ''}
-      <div id="rbody" class="rbody zhbody look">${r.blocks.map(b => {
-        if (b.img) return zbFig(b);
+      <div id="rbody" class="rbody zhbody look">${r.blocks.map((b, bi) => {
+        if (b.img) return zbFig(b); if (b.h && LANG === 'en') b = { h: EnPage.head(b.h) };
         if (b.h) return `<h3 class="rh zhw" data-lk="${esc(b.h)}" data-lv="">${bkLook(b.h)}</h3>`;
         if (b.h4) return `<h4 class="rh4 zhw" data-lk="${esc(b.h4)}" data-lv="">${bkLook(b.h4)}</h4>`;
-        return `<p><span class="rln">${bkSents(b.p).map(x => { const i = k++; sents.push(x); return `<span class="rsent" data-i="${i}" data-lk="${esc(x)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${bkLook(x)}</span><span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join(ko || LANG === 'en' ? ' ' : '')}</span></p>`;
+        return `<p class="${EnPage.cls(r.blocks, bi)}"><span class="rln">${bkSents(b.p).map(x => { const i = k++; sents.push(x); return `<span class="rsent" data-i="${i}" data-lk="${esc(x)}" data-lv="${esc((r.tv || [])[i] || '')}" onclick="ZReadArt.sent(${i})">${bkLook(x)}</span><span class="rtr hid" id="rtr${i}" onclick="event.stopPropagation();this.classList.toggle('hid')"></span>`; }).join(ko || LANG === 'en' ? ' ' : '')}</span></p>`;
       }).join('')}</div></div>`;
   } else if (t === 'notes') {
     body = `<div class="card rart look"><ol class="rnotes">${r.notes.map(n => `<li><b class="zhw" data-lk="${esc(n.t)}" data-lv="">${bkLook(n.t)}</b><div data-lk="${esc(n.d)}" data-lv="">${bkLook(n.d)}</div></li>`).join('')}</ol></div>`;
@@ -161,7 +174,7 @@ function ZBook(id, tab) {
   } else if (t === 'vocab') {
     body = `${zrNwHtml(r)}${(r.pn || []).length ? `<div class="card rnw"><h3 style="margin:0 0 6px">Tên riêng <span class="small muted">(${r.pn.length})</span></h3><div class="nwlist ${nwView() === 'list' ? 'nwrows' : 'nwcards'}">${r.pn.map((x, i) => `<div class="nwi" data-q="${qKey(x.w, x.vi, x.py)}" onclick="TTS.speak('${esc(x.w)}');this.querySelector('.nwd').classList.toggle('hid')"><span class="nwn">${i + 1}</span><span class="nww zhw">${esc(x.w)}</span><span class="nwp">${esc(x.py || '')}</span><span class="nwv">${esc(x.vi)}</span><div class="nwd hid">${esc(x.def || '')}</div></div>`).join('')}</div></div>` : ''}`;
   } else if (t === 'ex') body = ZRX.html(r);
-  app().innerHTML = `${topBar(esc(r.title), r.book ? 'read/' + r.book : ko ? 'zread' : zBookPath(r).replace(/'/g, '%27'), ko ? '' : `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
+  app().innerHTML = `${topBar(esc(LANG === 'en' ? EnPage.top(r.title) : r.title), r.book ? 'read/' + r.book : ko ? 'zread' : zBookPath(r).replace(/'/g, '%27'), ko ? '' : `<button class="iconbtn" onclick="ZReadEdit.open('${id}')" title="Sửa bài">✎</button>`)}
     <div class="rtabs ${ko ? 'kbook' : ''}">${ZB_TABS.filter(([k]) => has[k]).map(([k, v]) => `<button class="${k === t ? 'on' : ''}" onclick="ZBook('${id}','${k}')">${k === 'refs' && LANG === 'zh' && PS.parse(r.refs) ? (r.tabs || {}).ps || 'Ngữ pháp' : (r.tabs || {})[k] || v}</button>`).join('')}</div>
     ${ko ? `<div class="kbook">${body}</div>` : body}
     <div class="center" style="margin-top:12px"><button class="btn ${isRead(id) ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${isRead(id) ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
