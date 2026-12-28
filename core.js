@@ -136,7 +136,7 @@ function repairState() {
   }
   for (const w of Object.values(ST.words)) {
     const s = w.srs; if (w.del || !s) continue;
-    if (s.state === 'learning' && !s.lapses && !(s.ivl > 0) && !s.fromDone && s.last && s.last < ds) { w.srs = { ...newSrs(), t: srsTime(w) + 1 }; touch(w); back.push(w.id); n++; }
+    if (s.state === 'learning' && !s.lapses && !(s.ivl > 0) && !s.fromDone && s.last && s.last < ds) { w.srs = { ...newSrs(), t: srsTime(w) + 1, dl: studyDays(s) }; touch(w); back.push(w.id); n++; }
   }
   if (back.length) { const t = today(); t.pick = back.concat((t.pick || []).filter(x => !back.includes(x))); }
   return n;
@@ -290,13 +290,26 @@ function fmtIvl(s, n, now = Date.now()) {
   if (d < 365) return (Math.round(d / 3) / 10).toFixed(1).replace('.0', '') + ' tháng';
   return (d / 365).toFixed(1).replace('.0', '') + ' năm';
 }
+/* Những ngày đã học một từ (srs.dl, giữ 5 ngày gần nhất), cho nhóm "Học hôm qua", "Học hôm kia" ở Luyện tập */
+function studyDays(s) {
+  if (s.dl) return s.dl;
+  // Từ học trước khi có sổ này: đoán theo các mốc còn lưu. Mốc đúng 1ms trước 0 giờ là do web tự đặt, không phải lúc học
+  const real = t => t > 1 && dayStart(t + 1) !== t + 1;
+  return [...new Set([s.first, s.last].filter(real).concat(s.okDay || [], s.hardDay || []).map(t => dayKey(t)))].sort();
+}
+function logDay(s, old = s) { s.dl = [...new Set([...studyDays(old), dayKey()])].sort().slice(-5); }
+// Từ đã học cách đây n ngày (1 = hôm qua): từ mới và từ cũ ôn trong ngày đó
+function studiedAgo(n) {
+  let d = dayStart(); while (n--) d = dayStart(d - 1);
+  const k = dayKey(d); return srsWords().filter(w => studyDays(w.srs).includes(k));
+}
 function answer(w, g) {
   const now = Date.now(), wasNew = w.srs.state === 'new';
   const prev = JSON.parse(JSON.stringify(w.srs));
   const known = isKnown(prev);
   w.srs = schedule(w.srs, g, now);
   markMemory(w.srs, g, known, now);
-  w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now; w.srs.v = 1; delete w.srs.kb;
+  w.srs.reps = (w.srs.reps || 0) + 1; w.srs.last = now; w.srs.v = 1; delete w.srs.kb; logDay(w.srs, prev);
   // Nhớ từ chưa thuộc (Lại = 1, Khó = 2): trong cùng ngày giữ mức nặng nhất, ngày sau bấm Được/Dễ thì bỏ
   const day = dayStart(now);
   if (g <= 2) { w.srs.hardN = (w.srs.hardN || 0) + 1; if (w.srs.hardDay !== day || g < w.srs.hard) w.srs.hard = g; w.srs.hardDay = day; }
@@ -425,13 +438,13 @@ function setTodayCat(w, cat) {
     t.pick = [w.id].concat((t.pick || []).filter(x => x !== w.id)); t.pickAt = 1;
   } else if (cat === 'lrn') {
     Object.assign(s, { state: 'learning', step: 0, ivl: 0, due: now, first: now, last: now, reps: Math.max(1, s.reps || 0), kn: 0, okN: 0 });
-    delete s.okDay;
+    delete s.okDay; logDay(s, w.srs);
     w.srs = s;
   } else {
     if (s.first >= ds || !s.first) s.first = ds - 1;
     s.state = 'review'; s.step = 0; s.ivl = Math.max(1, s.ivl || 0); s.reps = Math.max(1, s.reps || 0);
-    if (cat === 'rev') { s.since = now; s.due = now - 1000; s.last = Math.min(s.last || 0, ds - 1); }
-    else { s.last = now; s.due = ds + s.ivl * DAY; }
+    if (cat === 'rev') { s.since = now; s.due = now - 1000; s.dl = studyDays(s).filter(k => k !== dayKey()); s.last = Math.min(s.last || 0, ds - 1); }
+    else { logDay(s, w.srs); s.last = now; s.due = ds + s.ivl * DAY; }
     w.srs = s;
   }
   touchSrs(w); save();

@@ -598,7 +598,7 @@ function Study(scope) {
     const snap = { w, srs: JSON.parse(JSON.stringify(w.srs)), Q: { learn: [...Q.learn], rev: [...Q.rev], nw: [...Q.nw], cram: [...Q.cram] }, day: { ...today() }, g, kind: curKind };
     const rm = arr => { const i = arr.indexOf(w); if (i >= 0) arr.splice(i, 1); };
     rm(Q.learn); rm(Q.rev); rm(Q.nw); rm(Q.cram);
-    if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; markMemory(w.srs, g, isKnown(w.srs)); w.srs.last = Date.now(); touchSrs(w); save(); }
+    if (curKind === 'cram' && g > 1) { const t = today(); t.t++; t.ok++; markMemory(w.srs, g, isKnown(w.srs)); logDay(w.srs, snap.srs); w.srs.last = Date.now(); touchSrs(w); save(); }
     else answer(w, g);
     if (w.srs.state === 'learning') Q.learn.push(w);
     history.push(snap); if (history.length > 30) history.shift();
