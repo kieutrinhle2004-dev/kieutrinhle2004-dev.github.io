@@ -361,7 +361,7 @@ function ZTBai(id) {
     if ((o.x || '') === x) return; if (!x && !o.x) return;
     ST.wdraft[key] = { x, u: Date.now() }; clearTimeout(ZTBai._t); if (force) save(); else ZTBai._t = setTimeout(save, 800);
   };
-  ZTBai.to = j => { ZTBai.keep(true); if (j < 0 || j >= items.length) return; i = j; draw(); };
+  ZTBai.to = j => { ZTBai.keep(true); if (j < 0 || j >= items.length) return; if (shown) speechSynthesis.cancel(); i = j; draw(); };
   ZTBai.hint = () => { ZTBai.keep(true); localStorage.setItem('tv-zhint', hintOn() ? '0' : '1'); draw(); };
   ZTBai.check = () => {
     if (shown) return ZTBai.to(i + 1 < items.length ? i + 1 : i);
@@ -373,6 +373,7 @@ function ZTBai(id) {
     a.style.display = 'none'; $('#zpeek').innerHTML = ''; $('#zpeek').dataset.j = ''; $$('.tbpk .on').forEach(b => b.classList.remove('on'));
     $('#zbtn').innerHTML = `<button class="btn block grow ghost" onclick="ZTBai.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn block grow primary" onclick="ZTBai.check()">${i + 1 < items.length ? 'Đoạn tiếp theo' : 'Xong'} <span class="kbd">Enter</span></button>`;
     if (i + 1 >= items.length) $('#zbtn .primary').onclick = () => go('ztset/' + s.id);
+    TTS.speak(it.ko);
   };
   ZTBai.retry = () => { shown = false; $('#zfb').innerHTML = ''; const a = $('#zans'); a.style.display = ''; a.focus(); $('#zbtn').innerHTML = `<button class="btn primary block grow" onclick="ZTBai.check()">Xem đáp án <span class="kbd">Enter</span></button>`; };
   const key = e => {
@@ -408,7 +409,7 @@ function ZTPlay(src) {
     if (shown) return ZTPlay.next();
     const it = items[i]; const mine = $('#zans').value.trim(); const ans = vz() ? it.ko : it.vi;
     const p = Math.round(ZX.sim(mine, ans) * 100); shown = true; if (it.score === undefined) it.score = p;
-    $('#zans').readOnly = true; if (vz()) TTS.speak(it.ko);
+    $('#zans').readOnly = true; TTS.speak(it.ko);
     $('#zfb').innerHTML = `<div class="small muted" style="margin-top:12px">Đáp án ${mine ? `· giống <b style="color:${p >= 85 ? 'var(--green)' : p >= 60 ? '#c08a2b' : 'var(--red)'}">${p}%</b>` : ''}</div>
       <div class="ex-ans ${vz() ? 'zhw' : ''}" style="font-size:18px;font-weight:600;margin:4px 0;white-space:pre-line">${vz() ? ZX.lookMulti(it.ko) : esc(it.vi)} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
       ${mine && vz() ? `<div class="small muted" style="margin-top:6px">So sánh câu của chị:</div><div class="diff zhw" style="font-size:17px">${diffHtml(mine, it.ko)}</div>` : ''}`;

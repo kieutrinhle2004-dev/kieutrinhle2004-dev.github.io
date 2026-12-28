@@ -208,7 +208,9 @@ const CF = {
   put(p, a) { ST.wdraft = ST.wdraft || {}; ST.wdraft['cf:' + p.key] = { a, u: Date.now() }; save(); },
   score(p) { const a = CF.state(p).a; return { done: Object.keys(a).length, ok: Object.entries(a).filter(([q, v]) => p.Q[q] && p.Q[q][3] === v).length }; },
   // Bấm đáp án: chọn; bấm lại đúng đáp án đã chọn: bỏ chọn
-  pick(q, v) { const p = CF.cur, a = { ...CF.state(p).a }; if (a[q] === v) delete a[q]; else a[q] = v; CF.put(p, a); CF.paint(); },
+  pick(q, v) { const p = CF.cur, a = { ...CF.state(p).a }; if (a[q] === v) delete a[q]; else { a[q] = v; CF.say(p.Q[q]); } CF.put(p, a); CF.paint(); },
+  // Đọc cả câu đã điền đáp án đúng; câu hỏi nghĩa thì đọc từ
+  say([t, x, y, right, , more = []]) { const w = [x, y, ...more][right]; TTS.speak(/^___ ?:/.test(t) ? w : t.split('___').join(w).replace(/\s*\([^가-힣]*\)\s*$/, '')); },
   reset() { CF.put(CF.cur, {}); CF.paint(); },
   quiz(p) {
     const a = CF.state(p).a, s = CF.score(p);

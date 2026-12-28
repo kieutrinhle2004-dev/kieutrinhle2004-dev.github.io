@@ -148,24 +148,25 @@ const PS = {
     if (!qs.length) return toast('Phần này chưa đủ dữ liệu cho dạng bài này');
     s.quiz = { type, qs, n: 0 }; this.paint();
   },
+  say(q) { TTS.speak(q.full || this.items[q.i].title); },
   again(Q) {
     const q = Q.qs[Q.n];
     if (!q.right) requeue(Q.qs, Q.n, this.fresh(q));
   },
   answer(k) {
     const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done) return;
-    q.done = true; q.chosen = q.opts[k]; q.right = q.chosen === this.items[q.i].title; this.again(Q); this.paint();
+    q.done = true; q.chosen = q.opts[k]; q.right = q.chosen === this.items[q.i].title; this.again(Q); this.paint(); this.say(q);
   },
   write() {
     const Q = this.state(this.id).quiz, q = Q.qs[Q.n], el = document.querySelector('#psin'); if (q.done || !el || !el.value.trim()) return;
     const clean = t => t.replace(/[\s\p{P}\p{S}]/gu, '');
-    q.typed = el.value; q.done = true; q.right = clean(q.typed) === q.ans.join(''); this.again(Q); this.paint();
+    q.typed = el.value; q.done = true; q.right = clean(q.typed) === q.ans.join(''); this.again(Q); this.paint(); this.say(q);
   },
   pick(k) { const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done || q.pick.includes(k)) return; q.pick.push(k); if (q.pick.length === q.w.length) this.check(); else this.paint(); },
   unpick(k) { const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done) return; q.pick = q.pick.filter(x => x !== k); this.paint(); },
   check() {
     const Q = this.state(this.id).quiz, q = Q.qs[Q.n]; if (q.done) return;
-    q.done = true; q.right = q.pick.map(k => q.w[k]).join('') === q.w.join(''); this.again(Q); this.paint();
+    q.done = true; q.right = q.pick.map(k => q.w[k]).join('') === q.w.join(''); this.again(Q); this.paint(); this.say(q);
   },
   next() { const Q = this.state(this.id).quiz; if (Q && Q.qs[Q.n] && Q.qs[Q.n].done) { Q.n++; this.paint(); } },
   redo() { const Q = this.state(this.id).quiz; Q.qs = Q.qs.filter(q => !q.right && !q.again).map(q => ({ ...q, queued: false, bad: false, ...this.fresh(q) })); Q.n = 0; this.paint(); },
