@@ -64,7 +64,7 @@ const PS = {
     const rows = this.items.map(x => ({ word: x.title, vi: x.vi, ex: x.ex.slice(0, 3).map((e, k) => ({ ko: e, vi: x.tr[k] || '' })), compounds: x.syn.length ? 'Đồng nghĩa: ' + x.syn.join('、') : '' }));
     if (cur) { cur.del = false; mergeDeck(did, rows); }
     else addDeck('Ngữ pháp ' + (r.no ? r.no + ' ' : '') + (String(r.tag || '').split(' · ').pop() || r.title), rows, true, did);
-    const d = ST.decks[did]; d.cat = 'Thẻ ngữ pháp'; d.solo = 1; touch(d); save();
+    const d = ST.decks[did]; if (!cur) d.cat = 'Thẻ ngữ pháp'; d.solo = 1; touch(d); save();
     toast('Đã tạo bộ flashcard ' + rows.length + ' thẻ'); go('deck/' + did);
   },
   toggle(i) { const o = this.state(this.id).open; o.has(i) ? o.delete(i) : o.add(i); this.paint(); },
