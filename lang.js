@@ -138,7 +138,8 @@ if (LANG === 'zh') {
 }
 
 /* ---------- Tiếng Anh: IPA (Mỹ/Anh), cấp CEFR, từ gốc, tra từ ---------- */
-const EN_IRR = 'went:go gone:go was:be were:be been:be am:be is:be are:be had:have has:have did:do done:do does:do made:make took:take taken:take got:get gotten:get came:come saw:see seen:see gave:give given:give found:find thought:think told:tell became:become left:leave felt:feel brought:bring began:begin begun:begin kept:keep held:hold wrote:write written:write stood:stand heard:hear meant:mean met:meet ran:run paid:pay sat:sit spoke:speak spoken:speak led:lead grew:grow grown:grow lost:lose fell:fall fallen:fall sent:send built:build understood:understand bought:buy caught:catch taught:teach sold:sell spent:spend flew:fly flown:fly drove:drive driven:drive ate:eat eaten:eat chose:choose chosen:choose broke:break broken:break forgot:forget forgotten:forget knew:know known:know said:say shown:show showed:show won:win wore:wear worn:wear woke:wake drew:draw drawn:draw drank:drink drunk:drink sang:sing swam:swim rode:ride ridden:ride rose:rise risen:rise shook:shake stole:steal threw:throw thrown:throw hid:hide lent:lend lay:lie laid:lay dealt:deal slept:sleep swept:sweep fought:fight sought:seek struck:strike hung:hang children:child men:man women:woman people:person feet:foot teeth:tooth mice:mouse better:good best:good worse:bad worst:bad'.split(' ').reduce((m, x) => { const [a, b] = x.split(':'); m[a] = b; return m; }, {});
+const EN_IRR = 'went:go gone:go was:be were:be been:be am:be is:be are:be had:have has:have did:do done:do does:do made:make took:take taken:take got:get gotten:get came:come saw:see seen:see gave:give given:give found:find thought:think told:tell became:become left:leave felt:feel brought:bring began:begin begun:begin kept:keep held:hold wrote:write written:write stood:stand heard:hear meant:mean met:meet ran:run paid:pay sat:sit spoke:speak spoken:speak led:lead grew:grow grown:grow lost:lose fell:fall fallen:fall sent:send built:build understood:understand bought:buy caught:catch taught:teach sold:sell spent:spend flew:fly flown:fly drove:drive driven:drive ate:eat eaten:eat chose:choose chosen:choose broke:break broken:break forgot:forget forgotten:forget knew:know known:know said:say shown:show showed:show won:win wore:wear worn:wear woke:wake drew:draw drawn:draw drank:drink drunk:drink sang:sing swam:swim rode:ride ridden:ride rose:rise risen:rise shook:shake stole:steal threw:throw thrown:throw hid:hide lent:lend lay:lie laid:lay dealt:deal slept:sleep swept:sweep fought:fight sought:seek struck:strike hung:hang children:child men:man women:woman people:person feet:foot teeth:tooth mice:mouse better:good best:good worse:bad worst:bad bitten:bite bit:bite blew:blow blown:blow bent:bend bled:bleed bound:bind burnt:burn crept:creep dug:dig fed:feed fled:flee froze:freeze frozen:freeze knelt:kneel leapt:leap lit:light mistook:mistake mistaken:mistake overcame:overcome proven:prove rang:ring rung:ring sewn:sew shot:shoot slid:slide spun:spin sprang:spring sprung:spring stuck:stick stung:sting swore:swear sworn:swear tore:tear torn:tear undertook:undertake undertaken:undertake wept:weep withdrew:withdraw withdrawn:withdraw wound:wind shone:shine shaken:shake stolen:steal hidden:hide sung:sing swum:swim beaten:beat bred:breed clung:cling forbade:forbid forbidden:forbid forgave:forgive forgiven:forgive learnt:learn dreamt:dream spelt:spell spoilt:spoil spilt:spill smelt:smell leant:lean misunderstood:misunderstand overslept:oversleep overtook:overtake overtaken:overtake rebuilt:rebuild rewritten:rewrite rewrote:rewrite sank:sink sunk:sink shrank:shrink shrunk:shrink slung:sling spat:spit stank:stink strode:stride strove:strive swelled:swell swollen:swell swung:swing trod:tread undid:undo undone:undo upheld:uphold wove:weave woven:weave arose:arise arisen:arise awoke:awake awoken:awake borne:bear foresaw:foresee geese:goose wives:wife knives:knife shelves:shelf wolves:wolf halves:half thieves:thief loaves:loaf scarves:scarf selves:self calves:calf criteria:criterion phenomena:phenomenon analyses:analysis crises:crisis hypotheses:hypothesis oxen:ox buses:bus dying:die lying:lie tying:tie farther:far don\'t:do doesn\'t:do didn\'t:do isn\'t:be aren\'t:be wasn\'t:be weren\'t:be hasn\'t:have haven\'t:have hadn\'t:have can\'t:can couldn\'t:could won\'t:will wouldn\'t:would shouldn\'t:should mustn\'t:must i\'m:be running:run swimming:swim used:use'.split(' ').reduce((m, x) => { const [a, b] = x.split(':'); m[a] = b; return m; }, {});
+const EN_KEEP = new Set('interesting interested boring bored exciting excited surprising surprised amazing amazed tired tiring relaxed relaxing annoying annoyed confusing confused disappointed disappointing embarrassed embarrassing frightened frightening frightening worried worrying shocked shocking satisfied satisfying pleased charming willing outstanding promising demanding challenging encouraging missing leading following according advanced aged sacred naked wicked rugged beloved experienced talented gifted qualified skilled married divorced engaged limited complicated sophisticated educated crowded dedicated determined unexpected supposed so-called building meeting feeling morning evening wedding ceiling during including regarding concerning considering nothing something anything everything king ring thing spring string wing sing bring being painting training parking shopping marketing advertising accounting engineering clothing greeting beginning ending opening warning saying drawing recording spelling housing funding earring pudding red bed hundred need speed feed seed weed bleed breed indeed exceed proceed succeed shed sled wed ted embed'.split(' '));
 const EN = {
   cefr: null, ipaM: null, _base: null, _dict: null,
   loadBase() {
@@ -154,9 +155,10 @@ const EN = {
   known(w) { return (this.cefr && this.cefr.has(w)) || (this.ipaM && this.ipaM.has(w)); },
   // Từ gốc (đoán): went → go, studies → study, planned → plan, making → make
   base(word) {
-    const w = String(word || '').toLowerCase().replace(/[’]/g, "'").replace(/'s$/, '');
+    const w = String(word || '').toLowerCase().replace(/[’]/g, "'").replace(/'(s|re|ve|ll|d)$/, '');
     if (EN_IRR[w]) return EN_IRR[w];
-    if (this.cefr && this.cefr.has(w)) return w;
+    // walking → walk, planned → plan; tính từ / danh từ đã thành từ riêng (boring, building…) thì giữ
+    if (this.cefr && this.cefr.has(w) && !(/(ing|ed)$/.test(w) && !EN_KEEP.has(w))) return w;
     const C = [];
     const dbl = x => /([bcdfgklmnprstvz])\1$/.test(x) ? x.slice(0, -1) : null;
     if (/ies$/.test(w)) C.push(w.slice(0, -3) + 'y');
@@ -169,7 +171,7 @@ const EN = {
     if (/est$/.test(w)) { const x = w.slice(0, -3); C.push(x, x + 'e'); const d = dbl(x); if (d) C.push(d); if (/i$/.test(x)) C.push(x.slice(0, -1) + 'y'); }
     if (/ly$/.test(w)) { C.push(w.slice(0, -2)); if (/ily$/.test(w)) C.push(w.slice(0, -3) + 'y'); }
     for (const c of C) if (c.length > 1 && this.cefr && this.cefr.has(c)) return c;
-    if (this.ipaM && this.ipaM.has(w)) return w;
+    if ((this.cefr && this.cefr.has(w)) || (this.ipaM && this.ipaM.has(w))) return w;
     for (const c of C) if (c.length > 1 && this.ipaM && this.ipaM.has(c)) return c;
     return w;
   },
@@ -286,10 +288,13 @@ const JA = {
     if (F) return F.map(x => ({ t: x[0], r: x[1] || '', h: x[2] || x[0], j: /[\u3040-\u30ff\u3400-\u9fff々]/.test(x[0]), p: x[3] === 1 }));
     return this.seg(text);
   },
-  END: ['ませんでした', 'ましょう', 'ません', 'ました', 'なかった', 'ています', 'ている', 'てください', 'たい', 'ます', 'ない', 'まし', 'ませ', 'て', 'た', 'で', 'だ', 'ば', 'う', 'る'],
+  // đuôi chia: đuôi dài đứng trước. PSV: bị động / sai khiến (sau cột あ của nhóm 1, sau gốc nhóm 2); TEAUX: đi sau て
+  END: ['ませんでした', 'ましょうか', 'ましょう', 'ませんか', 'ません', 'ましたら', 'ました', 'なければなりませんでした', 'なければなりません', 'なければならない', 'なければいけません', 'なければ', 'なくてもいい', 'なくてはいけません', 'なくちゃ', 'なくて', 'なかったら', 'なかった', 'ないでください', 'ないで', 'たくなかった', 'たくない', 'たかった', 'たくて', 'たければ', 'たい', 'ながら', 'なさい', 'やすい', 'にくい', 'すぎました', 'すぎます', 'すぎる', 'すぎて', 'すぎた', 'そう', 'ます', 'ない', 'まし', 'ませ', 'てから', 'ても', 'でも', 'たり', 'だり', 'たら', 'だら', 'て', 'た', 'で', 'だ', 'ば', 'う', 'る'],
+  PSV: ['せられる', 'せられます', 'せられました', 'せられた', 'せられて', 'れませんでした', 'れません', 'れました', 'れます', 'れなかった', 'れない', 'れている', 'れています', 'れていました', 'れて', 'れたら', 'れた', 'れる', 'れば', 'せませんでした', 'せません', 'せました', 'せます', 'せない', 'せてください', 'せて', 'せた', 'せる', 'ずに', 'ず'],
+  TEAUX: ['いませんでした', 'いました', 'いません', 'います', 'いなかった', 'いない', 'いたら', 'いて', 'いた', 'いる', 'しまいました', 'しまいます', 'しまった', 'しまって', 'しまう', 'おきました', 'おきます', 'おいて', 'おいた', 'おく', 'ありました', 'あります', 'あった', 'ある', 'みました', 'みませんか', 'みます', 'みたい', 'みて', 'みた', 'みる', 'くれませんか', 'くれました', 'くれます', 'くれて', 'くれた', 'くれる', 'もらいました', 'もらいます', 'もらって', 'もらった', 'もらう', 'あげました', 'あげます', 'あげて', 'あげた', 'あげる', 'いただけませんか', 'いただきました', 'いただきます', 'くださいました', 'くださいませんか', 'ください', 'きました', 'きます', 'きた', 'いきます', 'いきました', 'いく'],
   ROW: { う: 'わいうえおっ', く: 'かきくけこいっ', ぐ: 'がぎぐげごい', す: 'さしすせそ', つ: 'たちつてとっ', ぬ: 'なにぬねのん', ぶ: 'ばびぶべぼん', む: 'まみむめもん', る: 'らりるれろっ' },
   SURU: ['しませんでした', 'しましょう', 'しませんか', 'しています', 'している', 'してください', 'しません', 'しました', 'したい', 'します', 'しない', 'して', 'した', 'する', 'できます', 'できる', 'させる', 'される'],
-  PART: ['から', 'まで', 'より', 'けど', 'ので', 'でも', 'は', 'が', 'を', 'に', 'へ', 'で', 'と', 'も', 'の', 'や', 'か', 'ね', 'よ'],
+  PART: ['でした', 'でしょう', 'ほうが', 'から', 'まで', 'より', 'けど', 'ので', 'でも', 'は', 'が', 'を', 'に', 'へ', 'で', 'と', 'も', 'の', 'や', 'か', 'ね', 'よ'],
   seg(text) {
     const s = String(text || ''), out = []; let i = 0;
     const isJ = c => /[\u3040-\u30ff\u3400-\u9fff々〆ヶ]/.test(c);
@@ -311,10 +316,10 @@ const JA = {
         if (sts) for (const st of sts) {
           let j = i + L, r = st.sk; const last = st.w.slice(-1);
           if (st.c === '1') { const n = s[j] || ''; if (!(this.ROW[last] || '').includes(n) && n !== last) continue; r += n; j++; }
-          const e2 = ends(j, st.c === 'i' ? ['くなかった', 'くない', 'かった', 'くて', 'ければ', 'く', 'い', 'さ'] : st.c === '1' ? ['ませんでした', 'ましょう', 'ません', 'ました', 'ます', 'たい', 'て', 'た', 'で', 'だ', 'ない', 'なかった', 'ば', 'う', 'ください'] : this.END);
+          const e2 = ends(j, st.c === 'i' ? ['くなかった', 'くない', 'かった', 'くて', 'ければ', 'く', 'い', 'さ'] : st.c === '1' ? (/[わかがさたなばまら]$/.test(s[j - 1]) ? [...this.PSV, ...this.END] : this.END.filter(x => x !== 'る')) : [...this.PSV.map(x => (/^せ/.test(x) ? 'さ' : /^ず/.test(x) ? '' : 'ら') + x), ...this.END]);
           if (st.c === '2' && !e2) continue;
           r += e2; j += e2.length;
-          if (/[てで]$/.test(e2)) { const a2 = ends(j, ['いませんでした', 'いました', 'いません', 'います', 'いる', 'いない', 'ください']); r += a2; j += a2.length; }
+          if (/[てで]$/.test(e2)) { const a2 = ends(j, this.TEAUX); r += a2; j += a2.length; }
           if (j > i + L) { take({ t: s.slice(i, j), r, h: st.w }); break; }
         }
         if (w === '来' && /[\u3040-\u309f]/.test(s[i + 1] || '')) { const n = s[i + 1]; const rd = /[るれ]/.test(n) ? 'く' : /[なよさ]/.test(n) ? 'こ' : 'き'; const e2 = ends(i + 1, ['る', ...this.END]); if (e2) take({ t: '来' + e2, r: rd + (e2 === 'る' ? 'る' : e2), h: '来る' }); }

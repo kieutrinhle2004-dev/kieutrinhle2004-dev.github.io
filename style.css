@@ -947,3 +947,28 @@ button,a,label,summary,[onclick],[role=button]{touch-action:manipulation}
 .zh .rw,.en .rw{cursor:help}.zh .rw:hover,.en .rw:hover{background:#fde2ea;border-radius:4px;box-shadow:0 2px 0 var(--pink2)}
 .xl-go{cursor:pointer}.xl-go:hover b{text-decoration:underline}
 .wl-sub .ipa{font-size:14.5px;color:var(--muted)}
+
+/* Ngữ pháp trong khung tra từ */
+.gfbox{border-top:1px dashed var(--line);margin-top:12px;padding-top:9px}
+.gf-h{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.gf-h2{font-size:12.5px;color:var(--muted);margin:8px 0 4px}
+.gf-r{border:1px solid var(--line);border-radius:12px;margin-bottom:6px;overflow:hidden}
+.gf-t{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.gf-t .grow{min-width:0}
+.gf-t b{font-size:15px;line-height:1.35;display:block}
+.gf-t small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.gf-t i{font-style:normal;color:#4d9a6c;font-weight:700}
+.gf-t em{font-style:normal;color:var(--muted);font-size:13px}
+.gf-d{padding:2px 10px 10px;font-size:13.5px;line-height:1.5}
+.gf-f{background:var(--bg2);border-radius:9px;padding:5px 8px;margin-bottom:6px}
+.gf-ex{margin-top:6px;padding-left:9px;border-left:3px solid var(--line)}
+.gf-d .btn.block{margin-top:8px !important}
+.gf-more{width:100%;padding:7px;border:0;border-radius:10px;background:var(--bg2);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.rpop{max-height:min(74vh,560px);overflow-y:auto;overscroll-behavior:contain}
+.rpop.sheet{max-height:62vh}
+.gp-x{font-size:14.5px;line-height:1.55}
+.gp-lv{display:flex;align-items:center;gap:6px;margin-left:auto}
+.gp-lv select{width:auto;padding:6px 8px}
+.gp-p{max-height:210px;overflow:auto;margin-top:10px}
+.gp-r{display:flex;gap:9px;align-items:flex-start;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.gp-r small{display:block;color:var(--muted);font-size:12.5px}
