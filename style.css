@@ -1050,6 +1050,20 @@ html.lang-en .rnotes li{margin-bottom:20px}
 .pr-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.pr-btns .btn{min-width:170px}
 .pr-on{color:var(--pink2);font-weight:700}
 #prgo{outline:none}
+/* Sắp xếp câu */
+.qbox .oans{justify-content:center;margin-top:16px;min-height:64px}
+.qbox .oans.ok{border-style:solid;border-color:var(--green)}.qbox .oans.bad{border-style:solid;border-color:var(--red)}
+.ochip{position:relative}.ono{position:absolute;top:1px;right:5px;font:600 10px/1.2 system-ui,sans-serif;color:var(--muted);opacity:.75}
+@media(hover:none){.ono{display:none}}
+html.th .oans{background:var(--card);border-color:var(--line)}html.th .ochip{background:var(--card);border-color:var(--line)}
+html.th .ochip:hover:not(:disabled){border-color:var(--pink)}html.th .ochip.on{background:var(--pinkbg);border-color:var(--pink)}
+html.th .qfull{background:var(--pinkbg)}
+.game.gm6 .gi{background:#e2f1ef}
+/* Bảy thẻ bài tập: hàng cuối nằm giữa */
+@media(min-width:1000px){html.th .hub:has(>.game:nth-child(7):last-child){grid-template-columns:repeat(8,minmax(0,1fr))}html.th .hub:has(>.game:nth-child(7):last-child)>.game{grid-column:span 2}html.th .hub:has(>.game:nth-child(7):last-child)>.game:nth-child(5){grid-column:2/span 2}}
+@media(min-width:821px) and (max-width:999px){html.th .hub>.game:nth-child(7):last-child{grid-column:2}}
+@media(max-width:820px){html.th .hub>.game:nth-child(7):last-child{grid-column:1/-1}}
+
 /* Dấu sao và thẻ lật ngữ pháp */
 .gstar{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;flex:none;user-select:none;-webkit-user-select:none}
 .gstar.big{font-size:28px;width:40px;height:40px}
