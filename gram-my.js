@@ -20,7 +20,7 @@ const GStar = {
   page() {
     const G = this.groups(), n = G.flat().length;
     if (!n) return `<div class="empty"><div class="big">☆</div>Chưa có ngữ pháp nào.<br>Bấm ☆ trên thẻ ngữ pháp để thêm vào đây.</div>`;
-    return `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn grow" onclick="go('gcard/my')">🃏 Lật thẻ</button><button class="btn primary grow" onclick="go('gplay/my')">✏️ Luyện tập</button></div>
+    return `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn grow" onclick="go('gcard/my')">🃏 Lý thuyết</button><button class="btn primary grow" onclick="go('gplay/my')">✏️ Luyện tập</button></div>
       ${G.map((l, v) => l.length ? `<div class="section-t"><h3>${Mark.T[v]} <span class="cnt">${l.length}</span></h3></div><div class="sq-grid">${l.map(gramSquare).join('')}</div>` : '').join('')}`;
   }
 };
@@ -35,40 +35,67 @@ function gramScope(scope) {
   const g = gramById(scope); return { focus: g ? [g] : [], back: g ? 'gram/' + g.id : 'grammar' };
 }
 
-/* ---------- Thẻ lật ngữ pháp: mặt trước là cấu trúc, mặt sau là nghĩa, cách kết hợp, ví dụ ---------- */
-function GramCards(scope) {
-  const { focus, back } = gramScope(scope || 'my'); if (!focus.length) return go(back);
-  // Chưa thuộc hỏi trước; đã học hết thì ôn lại tất cả
-  const todo = focus.filter(g => Mark.get('g:' + g.id) < 2);
-  const Q = shuffle(todo.length ? todo : focus).slice(0, 20), total = Q.length;
-  let i = 0, flip = false; const bad = new Set(), seen = new Set();
-  function draw() {
-    if (i >= Q.length) {
-      app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">🎉</div><h2>Đã ôn ${total} ngữ pháp</h2><p class="muted">Nhớ ngay ${total - bad.size}/${total}</p>
-        ${bad.size ? `<div class="wlist" style="text-align:left">${[...bad].map(id => gramRow(gramById(id))).join('')}</div>` : ''}
-        <div class="row wrap" style="justify-content:center;gap:8px;margin-top:14px"><button class="btn" onclick="route()">Ôn tiếp</button><button class="btn primary" onclick="go('gplay/${esc(scope)}')">✏️ Luyện tập</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`; return;
+/* ---------- Lý thuyết: thẻ lật ngữ pháp. Mặt trước là cấu trúc, mặt sau là nghĩa, cách kết hợp, giải thích, cách chia, ví dụ ---------- */
+// hub: mở từ trang Luyện ngữ pháp thì nút lùi về lại trang đó
+function GramCards(scope, hub) {
+  scope = scope || 'my'; const { focus, back: home } = gramScope(scope); if (!focus.length) return go(home);
+  const back = hub ? 'gplay/' + scope : home, id = 'g/theory/' + scope;
+  const start = old => {
+    // Thẻ chưa nhớ lần trước, rồi thẻ chưa xem (theo thứ tự bài, đã học thì để sau), rồi thẻ xem lâu nhất
+    const C = GramQ.mem().c || {}, rank = g => { const c = C[g.id]; return c ? c.bad ? 0 : 3 : Mark.get('g:' + g.id) < 2 ? 1 : 2; };
+    const n = ST.settings.quizN ?? 10;
+    const Q = old ? old.ids.map(gramById).filter(g => g && !g.del) : focus.map((g, k) => [g, k, rank(g)]).sort((a, b) => a[2] - b[2] || (a[2] % 3 ? 0 : (C[a[0].id]?.at || 0) - (C[b[0].id]?.at || 0)) || a[1] - b[1]).slice(0, n || focus.length).map(x => x[0]);
+    if (!Q.length) return go(back);
+    const total = new Set(Q.map(g => g.id)).size, seen = new Set(old ? old.seen : []), bad = new Set(old ? old.bad : []);
+    let i = old ? Math.min(old.i, Q.length - 1) : 0, flip = false;
+    const keep = () => { if (seen.size) PR.put(id, { i, ids: Q.map(g => g.id), seen: [...seen], bad: [...bad], done: seen.size, n: total }); };
+    function backHtml(g) {
+      const conj = LANG === 'ko' ? KoConj.table(g) : '';
+      return `<div class="gk-m">${esc(g.mean)}</div>
+        ${g.form ? `<div class="comp"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
+        ${g.explain ? `<div class="gk-x">${esc(g.explain)}</div>` : ''}
+        ${conj ? `<details class="gk-c" onclick="event.stopPropagation()"><summary>Bảng cách chia</summary>${conj}</details>` : ''}
+        ${g.ex?.length ? `<div class="exs">${g.ex.slice(0, 3).map(e => exHtmlGram(e, false)).join('')}</div>` : ''}
+        ${g.syn?.length ? `<div class="gk-x"><b>Có thể thay thế:</b> <span class="ko">${g.syn.map(esc).join(' · ')}</span></div>` : ''}`;
     }
-    const g = Q[i];
-    app().innerHTML = `${topBar('Lật thẻ ngữ pháp', back, `<span class="muted">${i + 1}/${Q.length}</span>`)}
-      <div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
-      <div class="card gk" id="gk" onclick="GramCards.flip()">${GStar.html(g.id, 'corner')}
-        <span class="chip tp">${GLV(g.lv)}${g.lesson ? ' · Bài ' + g.lesson : ''}</span>
-        <h2 class="ko">${esc(g.title)}</h2>
-        ${flip ? `<div class="gk-m">${esc(g.mean)}</div>${g.form ? `<div class="comp"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}<div class="exs">${(g.ex || []).slice(0, 3).map(e => exHtmlGram(e, false)).join('')}</div>` : ''}</div>
-      <div class="row" style="gap:10px">${flip ? `<button class="btn block grow g1" onclick="GramCards.ans(0)">Chưa nhớ <span class="kbd">1</span></button><button class="btn block grow g3" onclick="GramCards.ans(1)">Nhớ rồi <span class="kbd">2</span></button>` : `<button class="btn primary block grow" onclick="GramCards.flip()">Lật thẻ <span class="kbd">Cách</span></button>`}</div>`;
-  }
-  GramCards.flip = () => { if (i >= Q.length) return; flip = !flip; draw(); };
-  GramCards.ans = ok => {
-    if (!flip || i >= Q.length) return; const g = Q[i], k = 'g:' + g.id;
-    if (!seen.has(g.id)) { seen.add(g.id); if (!ok) bad.add(g.id); if (Mark.get(k) === 0) { ST.wdraft = ST.wdraft || {}; ST.wdraft['st:' + k] = { v: 1, u: Date.now() }; save(); } }
-    if (!ok) Q.splice(Math.min(Q.length, i + 4), 0, g);
-    i++; flip = false; draw(); window.scrollTo(0, 0);
+    function draw() {
+      if (i >= Q.length) {
+        PR.del(id);
+        app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">🎉</div><h2>Đã ôn ${seen.size} ngữ pháp</h2><p class="muted">Nhớ ngay ${seen.size - bad.size}/${seen.size}</p>
+          ${bad.size ? `<div class="wlist" style="text-align:left">${[...bad].map(gramById).filter(Boolean).map(gramRow).join('')}</div>` : ''}
+          <div class="row wrap" style="justify-content:center;gap:8px;margin-top:14px"><button class="btn" onclick="route()">Ôn tiếp</button><button class="btn primary" onclick="go('gplay/${esc(scope)}')">✏️ Luyện tập</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`; return;
+      }
+      const g = Q[i];
+      app().innerHTML = `${topBar('Lý thuyết', back, `<span class="muted">${i + 1}/${Q.length}</span>`)}
+        <div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
+        <div class="card gk" id="gk" onclick="GramCards.flip()">${GStar.html(g.id, 'corner')}
+          <span class="chip tp">${GLV(g.lv)}${g.lesson ? ' · Bài ' + g.lesson : ''}</span>
+          <h2 class="ko">${esc(g.title)}</h2>
+          ${flip ? backHtml(g) : ''}</div>
+        <div class="row gk-b" style="gap:10px">${flip ? `<button class="btn block grow g1" onclick="GramCards.ans(0)">Chưa nhớ <span class="kbd">1</span></button><button class="btn block grow g3" onclick="GramCards.ans(1)">Nhớ rồi <span class="kbd">2</span></button>` : `<button class="btn primary block grow" onclick="GramCards.flip()">Lật thẻ <span class="kbd">Cách</span></button>`}</div>`;
+      qnav(i, d => { if (i + d < 0 || i + d >= Q.length) return; i += d; flip = false; draw(); window.scrollTo(0, 0); });
+      const [p, n] = $$('.qnav button'); p.textContent = '‹ Thẻ trước'; n.textContent = 'Thẻ sau ›'; if (i === Q.length - 1) n.disabled = true;
+    }
+    GramCards.flip = () => { if (i >= Q.length) return; flip = !flip; draw(); };
+    GramCards.ans = ok => {
+      if (!flip || i >= Q.length) return; const g = Q[i], k = 'g:' + g.id;
+      if (!seen.has(g.id)) {
+        seen.add(g.id); if (!ok) bad.add(g.id);
+        const o = GramQ.mem(); (o.c = o.c || {})[g.id] = { at: Date.now(), ...(ok ? {} : { bad: 1 }) }; GramQ.write(o);
+        if (Mark.get(k) === 0) { ST.wdraft = ST.wdraft || {}; ST.wdraft['st:' + k] = { v: 1, u: Date.now() }; save(); }
+      }
+      if (!ok) Q.splice(Math.min(Q.length, i + 4), 0, g);
+      i++; flip = false; if (i < Q.length) keep(); draw(); window.scrollTo(0, 0);
+    };
+    const key = e => {
+      if (Modal.isOpen() || e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.defaultPrevented || i >= Q.length || e.target.closest?.('input,textarea,summary,.star,.say')) return;
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip && e.key === 'Enter' ? GramCards.ans(1) : GramCards.flip(); }
+      else if (e.key === '1') GramCards.ans(0); else if (e.key === '2') GramCards.ans(1);
+    };
+    document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
+    draw();
   };
-  const key = e => {
-    if (Modal.isOpen() || e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.defaultPrevented || i >= Q.length || e.target.closest?.('input,textarea')) return;
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip && e.key === 'Enter' ? GramCards.ans(1) : GramCards.flip(); }
-    else if (e.key === '1') GramCards.ans(0); else if (e.key === '2') GramCards.ans(1);
-  };
-  document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
-  draw();
+  const old = PR.get(id);
+  if (old) return PR.ask('Lý thuyết', back, `${esc(gscName(scope))} · ${PR.when(old.at)}`, old, () => start(old), () => start(null));
+  start(null);
 }

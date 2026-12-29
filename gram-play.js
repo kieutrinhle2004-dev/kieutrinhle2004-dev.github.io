@@ -2,6 +2,7 @@
    #/gplay/<nhóm> = trang chọn · #/gplay/<nhóm>/<dạng> = làm bài. Câu đã hỏi, ngữ pháp vừa sai nhớ ở máy này (tv-gq-<LANG>). */
 'use strict';
 const GTYPES = {
+  theory: ['🃏', 'Lý thuyết', 'Lật thẻ xem nghĩa, cách dùng, ví dụ', 'thuyet'],
   mix: ['🎯', 'Tổng hợp', 'Trộn tất cả các dạng', 'mix'],
   conj: ['⌨️', 'Chia từ', 'Nhìn từ gốc, gõ dạng đã chia', 'type'],
   fill: ['✏️', 'Điền vào câu', 'Điền phần còn thiếu trong câu', 'quiz'],
@@ -67,8 +68,8 @@ const GramQ = {
     return bad.length ? { ...q, opts: shuffle([q.ans, ...bad]) } : null;
   },
   pool() { const all = grammarList(); return all.length >= 4 ? all : [...all, ...GRAMMAR_SEED]; },
-  types: () => Object.keys(GTYPES).filter(t => t !== 'mix' && (LANG === 'ko' || t !== 'conj' && t !== 'syn')),
-  has(focus, t) { return t === 'mix' ? focus.some(g => this.types().some(k => this.list(g, k).length)) : focus.some(g => this.list(g, t).length); },
+  types: () => Object.keys(GTYPES).filter(t => t !== 'mix' && t !== 'theory' && (LANG === 'ko' || t !== 'conj' && t !== 'syn')),
+  has(focus, t) { return t === 'theory' ? focus.length > 0 : t === 'mix' ? focus.some(g => this.types().some(k => this.list(g, k).length)) : focus.some(g => this.list(g, t).length); },
   // Một lượt n câu: ngữ pháp vừa sai (tối đa 3/10), chưa hỏi hoặc hỏi lâu nhất đi trước; mỗi ngữ pháp chọn câu lâu chưa gặp nhất
   build(focus, type, n) {
     const o = this.mem(), all = this.pool(), at = g => o.t['g|' + g.id] || 0, T = type === 'mix' ? this.types() : [type];
@@ -98,7 +99,7 @@ function GramHub(scope) {
   if (single && !focus.length) return go('grammar');
   const lvs = GLVS().filter(n => all.some(g => g.lv === n)), pills = [['all', 'Tất cả', all.length], ['my', '★ Của tôi', GStar.list().length], ...lvs.map(n => ['lv' + n, GLV(n), all.filter(g => g.lv === n).length])];
   const les = lvs.map(n => [n, [...new Set(all.filter(g => g.lv === n && g.lesson).map(g => g.lesson))]]).filter(x => x[1].length), nm = (n, L) => typeof GRAM_LESSON_NAME !== 'undefined' && GRAM_LESSON_NAME[n]?.[L] ? ' · ' + GRAM_LESSON_NAME[n][L] : '';
-  const types = ['mix', ...GramQ.types()];
+  const types = ['theory', 'mix', ...GramQ.types()];
   app().innerHTML = `${topBar('Luyện ngữ pháp', back)}
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chọn nhóm ngữ pháp</div>
       <div class="row wrap gsrc" style="gap:8px">${pills.map(([k, t, n]) => `<button class="pill ${scope === k ? 'on' : ''}" onclick="location.replace('#/gplay/${k}')">${t} <span class="muted">${n}</span></button>`).join('')}</div>
@@ -106,12 +107,13 @@ function GramHub(scope) {
     </div>
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2 class="${single ? 'ko' : ''}">${esc(gscName(scope))}${single ? '' : ` <span class="cnt">${focus.length} ngữ pháp</span>`}</h2></div>
       <label class="pr-n">Số câu <select class="inp" onchange="setS('quizN',+this.value)">${[10, 20, 30, 50, 0].map(v => `<option value="${v}" ${(ST.settings.quizN ?? 10) === v ? 'selected' : ''}>${v || 'Tất cả'}</option>`).join('')}</select></label></div>
-    <div class="hub ${types.length === 5 ? 'h5' : ''}">${types.map((k, i) => { const g = GTYPES[k], ok = GramQ.has(focus, k); return `<button class="game gm${i}" onclick="go('gplay/${esc(scope)}/${k}')" ${ok ? '' : 'disabled'}><span class="gi">${themed() ? sticker(g[3]) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note('g/' + k + '/' + scope) || (ok || !focus.length ? g[2] : 'Nhóm này chưa có')}</small></span><span class="gar">›</span></button>`; }).join('')}</div>
+    <div class="hub ${types.length === 8 ? 'h8' : ''}">${types.map((k, i) => { const g = GTYPES[k], ok = GramQ.has(focus, k); return `<button class="game gm${i}" onclick="go('${k === 'theory' ? `gcard/${esc(scope)}/t` : `gplay/${esc(scope)}/${k}`}')" ${ok ? '' : 'disabled'}><span class="gi">${themed() ? sticker(g[3]) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note('g/' + k + '/' + scope) || (ok || !focus.length ? g[2] : 'Nhóm này chưa có')}</small></span><span class="gar">›</span></button>`; }).join('')}</div>
     ${focus.length ? '' : `<p class="muted center">${scope === 'my' ? 'Chưa có ngữ pháp nào. Bấm ☆ trên thẻ ngữ pháp để thêm.' : 'Nhóm này chưa có ngữ pháp.'}</p>`}`;
 }
 
 function GramPlay(scope, type) {
   if (!type || !GTYPES[type]) return GramHub(scope);
+  if (type === 'theory') return location.replace(`#/gcard/${scope}/t`);
   const back = 'gplay/' + scope, id = 'g/' + type + '/' + scope, title = GTYPES[type][1], hash = location.hash;
   const start = old => {
     // Tiếng Nhật cần từ điển để tách từ ở bài sắp xếp câu
