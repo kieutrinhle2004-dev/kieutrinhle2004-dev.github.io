@@ -1050,3 +1050,13 @@ html.lang-en .rnotes li{margin-bottom:20px}
 .pr-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.pr-btns .btn{min-width:170px}
 .pr-on{color:var(--pink2);font-weight:700}
 #prgo{outline:none}
+/* Dấu sao và thẻ lật ngữ pháp */
+.gstar{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;flex:none;user-select:none;-webkit-user-select:none}
+.gstar.big{font-size:28px;width:40px;height:40px}
+.gsq{overflow:visible;aspect-ratio:auto;min-height:136px}.gsq .m{flex:none}.gsq .mk{margin-top:0}
+.gs-r{display:flex;align-items:center;justify-content:center;gap:2px;flex:none}
+.gk{position:relative;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;cursor:pointer;margin:12px 0}
+.gk .gstar.corner{position:absolute;top:10px;right:10px;font-size:26px}
+.gk h2{font-size:32px;margin:0}
+.gk-m{font-size:20px;font-weight:600}
+.gk .comp,.gk .exs{width:100%;text-align:left}
