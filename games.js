@@ -28,7 +28,7 @@ function srcName(src) {
 }
 const GAMES = {
   mix: ['🎯', 'Tổng hợp', 'Trộn tất cả các dạng: chọn nghĩa, chọn từ, điền chỗ trống, nghe, gõ từ, dịch câu'],
-  quiz: ['✏️', 'Trắc nghiệm', 'Chọn nghĩa, chọn từ, điền chỗ trống, nghe, gõ từ'],
+  quiz: ['✏️', 'Trắc nghiệm', 'Chọn nghĩa, chọn từ, điền chỗ trống'],
   match: ['🧩', 'Nối từ', 'Nối từ ' + LC.name + ' với nghĩa, tính giờ'],
   trans: ['💬', 'Dịch câu', 'Dịch câu ví dụ Việt → ' + LC.ab + ' hoặc ' + LC.ab + ' → Việt'],
   listen: ['🎧', 'Nghe chọn từ', 'Nghe phát âm rồi chọn từ đúng'],
@@ -197,8 +197,8 @@ function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); sa
 function Quiz(words, back, onlyType, mix, src, id, old) {
   const want = ST.settings.quizN ?? 10;
   const N = want ? want : words.length;
-  // 'blank' (điền từ vào câu) xuất hiện gấp đôi các dạng khác
-  const types = onlyType ? [onlyType] : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'trans'] : ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type'];
+  // Tổng hợp (mix) trộn mọi dạng, 'blank' gấp đôi; Trắc nghiệm chỉ có ba dạng chọn đáp án
+  const types = onlyType ? [onlyType] : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'trans'] : ['ko2vi', 'vi2ko', 'blank'];
   let qs = []; const used = new Map(), since = old ? old.since : Date.now();
   // một câu hỏi cho từ w, ưu tiên dạng từ này chưa gặp trong lượt
   const make = w => {
@@ -227,7 +227,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     else if (!onlyType) qs.push(...tough.filter(w => hardScore(w) > 0).slice(0, Math.ceil(words.length * 0.4)).map(make));
     // Luyện từ của hôm nay: thỉnh thoảng chèn một câu nối từ (5 cặp)
     const mw = words.filter(w => w.vi);
-    if (!onlyType && TODAY_SRC.includes(src) && mw.length >= 4) {
+    if (mix && TODAY_SRC.includes(src) && mw.length >= 4) {
       for (let k = 12; k <= qs.length; k += 13) qs.splice(k, 0, { t: 'match', set: missFirst(shuffle(mw)).slice(0, 5) });
     }
   }
