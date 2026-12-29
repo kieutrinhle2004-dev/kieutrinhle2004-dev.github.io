@@ -103,8 +103,8 @@ function GramHub(scope) {
   const types = ['theory', 'mix', ...GramQ.types()];
   app().innerHTML = `${topBar('Luyện ngữ pháp', back)}
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chọn nhóm ngữ pháp</div>
-      <div class="row wrap gsrc" style="gap:8px">${pills.map(([k, t, n]) => `<button class="pill ${scope === k ? 'on' : ''}" onclick="location.replace('#/gplay/${k}')">${t} <span class="muted">${n}</span></button>`).join('')}</div>
-      ${les.length ? `<select class="inp" style="margin-top:10px" onchange="if(this.value)location.replace('#/gplay/'+this.value)"><option value="">…hoặc chọn một bài</option>${les.map(([n, a]) => `<optgroup label="${GLV(n)}">${a.map(L => `<option value="les${n}-${L}" ${scope === `les${n}-${L}` ? 'selected' : ''}>Bài ${L}${esc(nm(n, L))}</option>`).join('')}</optgroup>`).join('')}</select>` : ''}
+      <div class="row wrap gsrc" style="gap:8px">${pills.map(([k, t, n]) => `<button class="pill ${scope === k ? 'on' : ''}" onclick="Nav.replace('gplay/${k}')">${t} <span class="muted">${n}</span></button>`).join('')}</div>
+      ${les.length ? `<select class="inp" style="margin-top:10px" onchange="if(this.value)Nav.replace('gplay/'+this.value)"><option value="">…hoặc chọn một bài</option>${les.map(([n, a]) => `<optgroup label="${GLV(n)}">${a.map(L => `<option value="les${n}-${L}" ${scope === `les${n}-${L}` ? 'selected' : ''}>Bài ${L}${esc(nm(n, L))}</option>`).join('')}</optgroup>`).join('')}</select>` : ''}
     </div>
     ${scope === 'my' && GStar.list().length ? `<div class="card gb-card">${GBatch.html()}</div>` : ''}
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2 class="${single ? 'ko' : ''}">${esc(gscName(scope))}${single ? '' : ` <span class="cnt">${focus.length} ngữ pháp</span>`}</h2></div>
@@ -115,7 +115,7 @@ function GramHub(scope) {
 
 function GramPlay(scope, type) {
   if (!type || !GTYPES[type]) return GramHub(scope);
-  if (type === 'theory') return location.replace(`#/gcard/${scope}/t`);
+  if (type === 'theory') return Nav.replace(`gcard/${scope}/t`);
   const back = 'gplay/' + hubOf(scope), id = 'g/' + type + '/' + scope, title = GTYPES[type][1], hash = location.hash;
   const start = old => {
     // Tiếng Nhật cần từ điển để tách từ ở bài sắp xếp câu

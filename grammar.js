@@ -285,7 +285,7 @@ const GramEdit = {
 function GramDiff(lv, id) {
   // lv 'my' = các bài phân biệt đã gắn sao
   const my = lv === 'my'; lv = my ? 'my' : +lv || 2; const dd = my ? GStar.diffs() : gramDiffs(lv), base = my ? 'grammar/my' : 'gdiff/' + lv;
-  if (my && !id) return location.replace('#/grammar/my');
+  if (my && !id) return Nav.replace('grammar/my');
   if (!id) {
     app().innerHTML = `${topBar('Phân biệt ngữ pháp', 'grammar/' + lv)}
 
