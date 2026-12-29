@@ -15,7 +15,7 @@ const Mark = {
   tap(el) {
     const key = el.dataset.mk, v = (this.get(key) + 1) % 3;
     ST.wdraft = ST.wdraft || {}; ST.wdraft['st:' + key] = { v, u: Date.now() }; save();
-    document.querySelectorAll('[data-mk]').forEach(x => { if (x.dataset.mk === key) { x.className = 'mk mk' + v; x.textContent = this.T[v]; } });
+    document.querySelectorAll('[data-mk]').forEach(x => { if (x.dataset.mk === key) { if ('dot' in x.dataset) { x.className = 'mkd mk' + v; x.title = this.T[v] + ' (bấm để đổi)'; } else { x.className = 'mk mk' + v; x.textContent = this.T[v]; } } });
   },
   // luyện đạt thì nhãn chuyển theo kết quả mới
   done(key) { const m = (ST.wdraft || {})['st:' + key]; if (m && m.v < this.auto(key)) ST.wdraft['st:' + key] = { v: -1, u: Date.now() }; }

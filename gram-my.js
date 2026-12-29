@@ -25,7 +25,7 @@ const GStar = {
     if (!n && !D.length) return `<div class="empty"><div class="big">☆</div>Chưa có ngữ pháp nào.<br>Bấm ☆ trên thẻ ngữ pháp để thêm vào đây.</div>`;
     return `${n ? `<div class="card gb-card">${GBatch.html()}<div class="row" style="gap:8px;margin-top:14px"><button class="btn grow" onclick="go('gcard/myb')">🃏 Lý thuyết</button><button class="btn primary grow" onclick="go('gplay/my')">✏️ Luyện tập</button></div></div>` : ''}
       ${D.length ? `<div class="section-t"><h3>Phân biệt ngữ pháp <span class="cnt">${D.length}</span></h3>${D.length > 1 ? `<button class="btn sm ghost" onclick="go('gdiff/my/mix')">✏️ Luyện trộn</button>` : ''}</div>${D.map(d => gramDiffCard(d, 'my')).join('')}` : ''}
-      ${G.map((l, v) => l.length ? `<div class="section-t"><h3>${Mark.T[v]} <span class="cnt">${l.length}</span></h3></div><div class="sq-grid">${l.map(gramSquare).join('')}</div>` : '').join('')}`;
+      ${G.map((l, v) => l.length ? `<div class="section-t"><h3>${Mark.T[v]} <span class="cnt">${l.length}</span></h3></div>${LANG === 'ko' ? GramList.flat(l) : `<div class="sq-grid">${l.map(gramSquare).join('')}</div>`}` : '').join('')}`;
   }
 };
 
@@ -72,6 +72,7 @@ function gramScope(scope) {
   if (scope === 'my') return { focus: GStar.list(), back: 'grammar/my' };
   if ((m = /^lv(\d)$/.exec(scope))) return { focus: all.filter(g => g.lv === +m[1]), back: 'grammar/' + m[1] };
   if ((m = /^les(\d)-(\d+)$/.exec(scope))) return { focus: all.filter(g => g.lv === +m[1] && g.lesson === +m[2]), back: 'grammar/' + m[1] };
+  if ((m = /^grp(\d)-(\d+)$/.exec(scope))) return { focus: all.filter(g => g.lv === +m[1] && !g.lesson && GramList.no(g) === +m[2]), back: 'grammar/' + m[1] };
   const g = gramById(scope); return { focus: g ? [g] : [], back: g ? 'gram/' + g.id : 'grammar' };
 }
 

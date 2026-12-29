@@ -744,3 +744,10 @@ html.th-cots .game{padding-top:40px}
 html.th.dk .rtr{background:var(--bg2);color:var(--text)}
 
 @media(max-width:860px){html.th-spring .th-art,html.th-seoul .th-art,html.th-cafe .th-art,html.th-oxford .th-art,html.th-nyc .th-art,html.th-cots .th-art{background-position:80% bottom}}@media(max-width:860px){html.th-jeju .th-art{background-position:88% bottom}html.th-oxford .th-art{background-position:93% bottom}html.th-spring .th-art{background-position:86% bottom}}
+/* 4.2.21 web tiếng Hàn: thẻ viền mảnh, mép dưới theo màu giao diện (Kiss chọn kiểu 2) */
+html.lang-ko{--cl:color-mix(in srgb,var(--pink2) 34%,#fff);--ce:color-mix(in srgb,var(--pink2) 20%,#fff);--cw:#fff}
+html.lang-ko.dk{--cl:color-mix(in srgb,var(--pink2) 34%,var(--card));--ce:color-mix(in srgb,var(--pink2) 20%,var(--card));--cw:var(--card)}
+html.lang-ko #app :is(.gl-c,.card,.tcard,.newdeck,.wsq,.witem,.mode,.gsq,.deck.sq,.diffcard,.game,.th-panel,.th-door,.kt):not(#z){border:1px solid var(--cl);box-shadow:0 3px 0 var(--ce)}
+html.lang-ko #app :is(.gl-c,.card,.tcard,.wsq,.witem,.mode):not(#z),html.th.lang-ko #app :is(.newdeck,.deck.sq,.th-panel):not(#z){background:var(--cw)}
+html.lang-ko #app .card .card:not(#z){box-shadow:none}
+html.lang-ko #app .th-pick~.card{margin-top:12px}
