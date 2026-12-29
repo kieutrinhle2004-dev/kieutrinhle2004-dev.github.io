@@ -1147,3 +1147,4 @@ header.top h1{font-size:20px;line-height:1.25;display:-webkit-box;-webkit-box-or
 @media(max-width:480px){.gfold-b{padding:0 8px 10px}}
 .gd-x{margin-left:4px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--muted);font-family:inherit;font-size:13px;font-weight:500;line-height:1.3;vertical-align:middle;cursor:pointer}.gd-x:hover{color:var(--text);border-color:var(--muted)}
 .gd-a .rw{cursor:pointer}.gd-a .rw:hover{background:#fde2ea;border-radius:4px;box-shadow:0 2px 0 var(--pink2)}html.dk .gd-a .rw:hover{background:var(--pinkbg);color:var(--text)}
+.gd-r{font-weight:500;font-size:14.5px;color:var(--muted);margin-bottom:6px}.gd-r:empty{display:none}.gd-r .ok{color:#4d9a6c}.gd-r .no{color:#c35f5f}.gd-df .diff{font-weight:500;font-size:16px;margin-top:4px}
