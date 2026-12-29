@@ -431,6 +431,8 @@ function viHtml(v) {
 }
 // Thứ tự hiện trong thẻ (chị tự sắp ở Cài đặt mặt thẻ)
 const FACE_ORDER = ['word', 'vi', 'syn', 'zh', 'en', 'topik', 'ex', 'compounds'];
+// Ghi chú chỉ là từ loại (N, V, A, V/A, adj., danh từ…) thì không hiện trên thẻ; dữ liệu vẫn giữ
+const POS_TAG = /^\s*(?:(?:n|v|a|adj|adv|noun|verb|adjective|adverb|vt|vi|danh từ|động từ|tính từ|phó từ|trạng từ|명사|동사|형용사|부사)\.?\s*(?:[\/,·&+]\s*|$))+$/i;
 function faceOrder(F) { const o = (F && F.order || []).filter(k => FACE_ORDER.includes(k)); FACE_ORDER.forEach((k, i) => { if (!o.includes(k)) o.splice(i ? o.indexOf(FACE_ORDER[i - 1]) + 1 : 0, 0, k); }); return o; }
 // "Đồng nghĩa: …" trong ô từ ghép được hiện thành mục riêng
 function splitSyn(c) { const p = String(c || '').split(/\s*;\s*/).filter(Boolean), re = /^Đồng nghĩa\s*:\s*/i; return { syn: p.filter(x => re.test(x)).map(x => x.replace(re, '')).join('、'), comp: p.filter(x => !re.test(x)).join('; ') }; }
@@ -440,7 +442,7 @@ function renderFace(w, fields, opts = {}) {
   const set = new Set(fields), F = Object.values(ST.settings.faces || {}).find(f => f.front === fields || f.back === fields);
   if (F && F.back === fields && faceHas(F, 'back', 'syn')) set.add('syn');
   const sc = splitSyn(w.compounds);
-  if (set.has('word')) put('word', `<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
+  if (set.has('word')) put('word', `<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form && !POS_TAG.test(w.form) ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
   if (set.has('vi') && w.vi) put('vi', `<div class="vi">${viHtml(w.vi)}</div>`);
   if (set.has('vi') && w.origin) put('vi', `<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
   if (set.has('zh') && w.zh) put('zh', `<div class="zh" lang="zh-CN">${LANG === 'ko' ? XL.html(w.zh, 'zh') : esc(w.zh)}</div>`);
