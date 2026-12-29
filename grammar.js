@@ -140,14 +140,21 @@ function gramSents(g) {
 }
 const gdRow = (it, k) => `<div class="gd-s"><div class="gd-vi">${k + 1}. ${esc(it.vi)}</div>
       <input class="inp ko" placeholder="Gõ câu ${LC.name}… (Enter để xem đáp án)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();gramPeek(this)}">
-      <div class="gd-a ko" hidden><span data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)}</span> <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko.split('/')[0])}">🔊</button> <button class="gd-x" onclick="gramHide(this)">Ẩn đáp án</button></div></div>`;
+      <div class="gd-a ko" hidden><div class="gd-r"></div><span data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)}</span> <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko.split('/')[0])}">🔊</button> <button class="gd-x" onclick="gramHide(this)">Ẩn đáp án</button><div class="gd-df"></div></div></div>`;
 // Ẩn đáp án, giữ câu đang gõ; Enter thì hiện lại
-function gramHide(b) { const a = b.closest('.gd-a'); a.hidden = true; window.speechSynthesis?.cancel(); a.previousElementSibling.focus({ preventScroll: true }); }
+function gramHide(b) { const a = b.closest('.gd-a'); a.hidden = true; a.previousElementSibling.style.borderColor = ''; window.speechSynthesis?.cancel(); a.previousElementSibling.focus({ preventScroll: true }); }
 const gdPart = (g, from) => { const l = gramSents(g), to = from + 10; return l.slice(from, to).map((it, k) => gdRow(it, from + k)).join('') + (l.length > to ? `<button class="btn ghost block" onclick="this.outerHTML=gdPart(gramById('${g.id}'),${to})">Xem thêm ${Math.min(10, l.length - to)} câu</button>` : ''); };
 function gramDrill(g) { const n = gramSents(g).length; return n ? gramFold(g, 'drill', 'Dịch câu', gdPart(g, 0), n) : ''; }
 function gramPeek(inp) {
-  const a = inp.nextElementSibling; if (!a.hidden) { const all = [...document.querySelectorAll('.gd-s .inp')]; all[all.indexOf(inp) + 1]?.focus(); return; }
-  a.hidden = false; TTS.speak(a.querySelector('.say').dataset.t);
+  const a = inp.nextElementSibling, mine = inp.value.trim();
+  // Đã chấm và câu không đổi thì sang câu sau; sửa câu rồi Enter thì chấm lại
+  if (!a.hidden && a.dataset.v === mine) { const all = [...document.querySelectorAll('.gd-s .inp')]; all[all.indexOf(inp) + 1]?.focus(); return; }
+  a.hidden = false; a.dataset.v = mine;
+  const ans = trAlts(a.querySelector('[data-lk]').dataset.lk).map(t => ({ t, sim: similarity(mine, t) })).sort((x, y) => y.sim - x.sim)[0], ok = ans.sim >= .9;
+  inp.style.borderColor = mine ? (ok ? 'var(--green)' : 'var(--red)') : '';
+  a.querySelector('.gd-r').innerHTML = mine ? `<b class="${ok ? 'ok' : 'no'}">${ok ? '✓ Đúng rồi' : '✗ Chưa đúng'}</b> · giống đáp án ${Math.min(ans.sim < 1 ? 99 : 100, Math.round(ans.sim * 100))}%` : '';
+  a.querySelector('.gd-df').innerHTML = mine && ans.sim < 1 ? `<div class="diff ko">${diffHtml(mine.replace(/\s+/g, ' '), ans.t)}</div>` : '';
+  TTS.speak(a.querySelector('.say').dataset.t);
 }
 
 /* ---------- Nhập ngữ pháp từ file txt ----------
