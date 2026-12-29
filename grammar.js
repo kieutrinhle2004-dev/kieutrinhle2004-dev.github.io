@@ -36,6 +36,7 @@ function exHtmlGram(e, hid) {
 let gramLv = 0;
 function GrammarPage(lv) {
   if (lv) gramLv = lv === 'my' ? 'my' : +lv || 0;
+  if (LANG === 'ko') return GramList.page();
   const my = gramLv === 'my';
   const all = grammarList();
   const list = gramLv && !my ? all.filter(g => g.lv === gramLv) : all;

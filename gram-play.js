@@ -93,13 +93,13 @@ const GramQ = {
 };
 
 const hubOf = s => s === 'myb' ? 'my' : s;
-const gscName = s => { let m; return s === 'all' ? 'Tất cả ngữ pháp' : s === 'my' || s === 'myb' ? 'Ngữ pháp của tôi' : (m = /^lv(\d)$/.exec(s)) ? GLV(+m[1]) : (m = /^les(\d)-(\d+)$/.exec(s)) ? GLV(+m[1]) + ' · Bài ' + m[2] : (gramById(s) || {}).title || ''; };
+const gscName = s => { let m; return s === 'all' ? 'Tất cả ngữ pháp' : s === 'my' || s === 'myb' ? 'Ngữ pháp của tôi' : (m = /^lv(\d)$/.exec(s)) ? GLV(+m[1]) : (m = /^les(\d)-(\d+)$/.exec(s)) ? GLV(+m[1]) + ' · Bài ' + m[2] : (m = /^grp(\d)-(\d+)$/.exec(s)) ? GLV(+m[1]) + ' · ' + GramList.name(+m[1], +m[2]) : (gramById(s) || {}).title || ''; };
 function GramHub(scope) {
   scope = hubOf(scope || 'all'); const run = scope === 'my' ? 'myb' : scope; if (LANG === 'ja') LX.loadDict();
-  GramQ._s = null; const all = grammarList(), { focus, back } = gramScope(run), single = !/^(all|my|lv\d|les\d-\d+)$/.test(scope);
+  GramQ._s = null; const all = grammarList(), { focus, back } = gramScope(run), single = !/^(all|my|lv\d|(les|grp)\d-\d+)$/.test(scope);
   if (single && !focus.length) return go('grammar');
   const lvs = GLVS().filter(n => all.some(g => g.lv === n)), pills = [['all', 'Tất cả', all.length], ['my', '★ Của tôi', GStar.list().length], ...lvs.map(n => ['lv' + n, GLV(n), all.filter(g => g.lv === n).length])];
-  const les = lvs.map(n => [n, [...new Set(all.filter(g => g.lv === n && g.lesson).map(g => g.lesson))]]).filter(x => x[1].length), nm = (n, L) => typeof GRAM_LESSON_NAME !== 'undefined' && GRAM_LESSON_NAME[n]?.[L] ? ' · ' + GRAM_LESSON_NAME[n][L] : '';
+  const les = lvs.map(n => [n, [...new Set(all.filter(g => g.lv === n && g.lesson).map(g => g.lesson))]]).filter(x => x[1].length), nm = (n, L) => LANG === 'ko' ? ' · ' + GramList.name(n, L) : typeof GRAM_LESSON_NAME !== 'undefined' && GRAM_LESSON_NAME[n]?.[L] ? ' · ' + GRAM_LESSON_NAME[n][L] : '';
   const types = ['theory', 'mix', ...GramQ.types()];
   app().innerHTML = `${topBar('Luyện ngữ pháp', back)}
     <div class="card"><div class="eyebrow" style="margin-bottom:10px">Chọn nhóm ngữ pháp</div>
