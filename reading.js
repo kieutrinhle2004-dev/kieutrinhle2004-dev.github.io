@@ -570,7 +570,10 @@ const WLook = {
     document.addEventListener('click', e => {
       const w = e.target.closest && e.target.closest('[data-lk] .rw');
       if (w) { e.stopPropagation(); e.preventDefault(); clearTimeout(hoverT); window.stopRead && stopRead(); this.show(w); return; }
-      if (!pop.hidden && !e.target.closest('#wlpop')) this.close();
+      if (pop.hidden || e.target.closest('#wlpop')) return;
+      this.close();
+      // Đang mở khung tra: cú bấm lên thẻ chỉ đóng khung, bấm lần nữa mới lật (nút trên thẻ vẫn chạy)
+      if (e.target.closest('.fc') && !e.target.closest('button,a,input,textarea,select')) { e.stopPropagation(); e.preventDefault(); }
     }, true);
     window.addEventListener('hashchange', () => this.close());
     window.addEventListener('scroll', () => { if (!pop.hidden && !pop.classList.contains('sheet')) this.close(); }, { passive: true });
