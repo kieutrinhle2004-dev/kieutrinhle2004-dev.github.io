@@ -1145,3 +1145,4 @@ header.top h1{font-size:20px;line-height:1.25;display:-webkit-box;-webkit-box-or
 .gfold-b{padding:0 16px 14px}
 .gd-s{background:var(--card)}
 @media(max-width:480px){.gfold-b{padding:0 8px 10px}}
+.gd-x{margin-left:4px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--muted);font-family:inherit;font-size:13px;font-weight:500;line-height:1.3;vertical-align:middle;cursor:pointer}.gd-x:hover{color:var(--text);border-color:var(--muted)}
