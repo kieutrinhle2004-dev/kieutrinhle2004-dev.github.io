@@ -1157,9 +1157,6 @@ header.top h1{font-size:20px;line-height:1.25;display:-webkit-box;-webkit-box-or
 .rart.paged.later>h2,.rart.paged.later>.rpre{display:none}
 .rpg-art{display:block;width:100%;height:150px;margin:0 0 18px;border-radius:14px}
 html.dk .rpg-art{filter:brightness(.75)}
-.rart.paged #rbody p{margin:0}
-.rart.paged #rbody .rln .rsent{display:block;margin:0 0 .7em}
-.rart.paged #rbody p.rdl .rln .rsent{display:inline;margin:0}
 .rpg-nw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .rpg-nw button{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;text-align:left;border:1px dashed var(--line);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.5}
 .rpg-nw b{font-size:19px;color:var(--pink2)}.rpg-nw i{font-style:normal;color:var(--muted)}

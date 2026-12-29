@@ -339,29 +339,14 @@ const RPages = {
     return `<svg class="rpg-art" viewBox="0 0 900 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="900" height="150" fill="${sky}"/><circle cx="${sun}" cy="38" r="22" fill="#e8825a"/><path d="M0 110C120 50 230 80 340 104S560 40 690 80S830 90 900 66V150H0Z" fill="#8aa59c"/><path d="M0 130C160 104 330 126 470 116S750 134 900 112V150H0Z" fill="#4f6f68"/>${scene}</svg>`;
   },
   len(el) { if (!el.matches('p')) return 0; return [...el.querySelectorAll('.rsent')].reduce((n, s) => n + (s.dataset.lk || '').length, 0); },
-  // Đoạn quá dài thì cắt ở ranh giới câu
-  cut(body, max) {
-    for (const p of [...body.querySelectorAll(':scope > p')]) {
-      const ln = p.querySelector('.rln'); if (!ln || p.querySelector('.rsp') || this.len(p) <= max * 1.4) continue;
-      let n = 0, cur = ln, last = p;
-      for (const node of [...ln.childNodes]) {
-        if (node.classList && node.classList.contains('rsent')) {
-          const l = (node.dataset.lk || '').length;
-          if (n && n + l > max) { const q = document.createElement('p'); q.className = p.className; cur = document.createElement('span'); cur.className = 'rln'; q.append(cur); last.after(q); last = q; n = 0; }
-          n += l;
-        }
-        if (cur !== ln) cur.append(node);
-      }
-    }
-  },
   init(id, r) {
     this.off(); const body = $('#rbody'), tool = $('.rtool'); if (LANG === 'ko' || !body || !tool) return;
-    const max = LANG === 'en' ? 450 : 130;
+    const max = LANG === 'en' ? 600 : 220; // mỗi trang gồm các đoạn nguyên vẹn, không cắt đoạn
     if (body.querySelectorAll('.rsent').length < 3 || [...body.children].reduce((n, el) => n + this.len(el), 0) <= max * 1.3) return;
     const all = this.whole();
     tool.insertAdjacentHTML('afterbegin', `<button class="btn sm ghost rmode" onclick="RPages.toggle()">${all ? '📄 Đọc từng trang' : '📖 Đọc liền cả bài'}</button>`);
     if (all) return;
-    this.id = id; this.cut(body, max);
+    this.id = id;
     const pages = [[]]; let n = 0;
     for (const el of [...body.children]) {
       const l = this.len(el), head = el.matches('h3,h4'), pg = pages[pages.length - 1];
