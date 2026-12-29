@@ -17,19 +17,72 @@ function route() {
   if (LANG !== 'ko' && page === 'pairs') { location.replace('#/'); return; }
   if (LANG !== 'ja' && /^(kana|kchar|kmy|kplay|kcard|kwrite|road|video|vplay)$/.test(page)) { location.replace('#/'); return; }
   if (LANG === 'ja' && /^(idiom|zmail|zspeak)$/.test(page)) { location.replace('#/'); return; }
+  Nav.enter(h);
   let tab = { '': 'home', today: 'home', vocab: 'vocab', deck: 'vocab', word: 'vocab', study: 'vocab', grammar: 'grammar', gram: 'grammar', gplay: 'grammar', gcard: 'grammar', gdiff: 'grammar', practice: 'practice', play: 'practice', read: 'read', readart: 'read', readplay: 'read', trans: 'trans', tset: 'trans', tplay: 'trans', tmy: 'trans', kvplay: 'trans', quiz: 'practice', qplay: 'practice', refv: 'vocab', idiom: 'idiom', zread: 'zread', ztrans: 'ztrans', ztset: 'ztrans', ztplay: 'ztrans', ztbai: 'ztrans', zmail: 'zmail', zspeak: 'zspeak', kana: 'kana', kchar: 'kana', kmy: 'kana', kplay: 'kana', kcard: 'kana', kwrite: 'kana', road: 'home', pairs: 'pairs', video: 'video', vplay: 'video', library: 'library', settings: 'settings' }[page || ''] || 'home';
   if (LANG !== 'ko' && (a === 'idiom' || (page === 'deck' && ST.decks[a]?.kind === 'idiom') || (page === 'word' && ST.words[a] && isIdiom(ST.words[a])))) tab = 'idiom';
   $$('.side [data-tab], .btm [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
   window.scrollTo(0, 0);
   const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gcard: () => GramCards(a, b), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, kvplay: () => KVPlay(a), quiz: () => QuizHome(), qplay: () => QuizPlay(a), refv: () => RefVocab(a), idiom: IdiomPage, zread: () => ZRead(a), ztrans: () => ZTrans(a), ztset: () => ZTSet(a), ztplay: () => ZTPlay(a), ztbai: () => ZTBai(a), zmail: () => ZMail(a), zspeak: () => ZSpeak(a), kana: () => KanaHome(a), kchar: () => KanaChar(a, b), kmy: () => KanaMy(), kplay: () => KanaPlay(a, b), kcard: () => KanaCards(a), kwrite: () => KanaWrite(a, b), road: () => RoadPage(), video: () => VideoPage(a, b), vplay: () => VideoPlay(a), library: Library, settings: Settings, pairs: () => Pairs(a) };
-  (R[page || ''] || Home)();
+  Nav.busy = true; try { (R[page || ''] || Home)(); } finally { Nav.busy = false; }
   Remember.enter(h, tab);
+  Nav.sync(); if (Nav.fresh) Nav.reset();
   const studying = page === 'study' || page === 'play' || (page === 'gplay' && b) || page === 'gcard' || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard';
   document.body.classList.toggle('studying', studying);
   // vào ôn / luyện tập = hôm nay có học (dùng cho lịch ôn)
   if (studying && !today().p) { today().p = 1; save(); }
 }
-const go = h => { location.hash = h; };
+const go = h => Nav.go(h);
+/* ---------- Nút ‹ về đúng trang vừa xem, nút nhà về Trang chủ, bấm lại mục ở menu về trang đầu của mục ----------
+   a = các trang đã mở trong thẻ trình duyệt này (sessionStorage), i = vị trí hiện tại, mỗi mốc lịch sử giữ tvi của nó. */
+const Nav = {
+  i: 0, rep: false, busy: false, fresh: false,
+  get a() { if (!this._a) { let s; try { s = JSON.parse(sessionStorage.getItem('tv-nav')); } catch (e) { } this._a = s && s.l === LANG && Array.isArray(s.a) ? s.a : []; } return this._a; },
+  n(h) { h = String(h || '').replace(/^#?\/?/, ''); try { return decodeURIComponent(h); } catch (e) { return h; } },
+  // Màn làm bài: lùi thì bỏ qua, để không tự mở lại một lượt bài mới
+  skip: h => /^(study|play|gcard|readplay|tplay|kvplay|qplay|ztplay|ztbai|kplay|kcard)(\/|$)|^gplay\/[^/]+\/.|^gdiff\/[^/]+\/mix/.test(h),
+  enter(h) {
+    h = this.n(h); const s = history.state, a = this.a;
+    if (s && s.tvi && s.tvl === LANG && a[s.tvi - 1] === h) { this.i = s.tvi; this.rep = false; return; }
+    if (!this.rep || !this.i) this.i++; this.rep = false;
+    if (this.i > a.length + 1) this.i = a.length + 1;
+    a.length = this.i - 1; a.push(h);
+    history.replaceState({ ...s, tvi: this.i, tvl: LANG }, '');
+    try { sessionStorage.setItem('tv-nav', JSON.stringify({ l: LANG, a })); } catch (e) { }
+  },
+  prev() { let k = this.i - 1; while (k > 0 && (this.skip(this.a[k - 1]) || this.a[k - 1] === this.a[this.i - 1])) k--; return k; },
+  replace(h) { if (this.n(h) === this.n(location.hash)) return route(); this.rep = true; location.replace('#/' + String(h).replace(/^#?\/?/, '')); },
+  go(h) {
+    const t = this.n(h), c = this.n(location.hash), p = t.split('/')[0]; if (t === c) return;
+    // Trang tự chuyển hướng khi đang vẽ; từ / ngữ pháp trước, sau: thay trang hiện tại, nút ‹ vẫn về danh sách
+    if (this.busy || p === c.split('/')[0] && /^(word|gram|kchar|kwrite)$/.test(p)) return this.replace(h);
+    const k = this.prev(); if (k && this.a[k - 1] === t) return this.jump(k, h);
+    location.hash = h;
+  },
+  jump(k, h) {
+    const from = location.hash; history.go(k - this.i);
+    setTimeout(() => { if (location.hash === from) this.replace(h); }, 600);   // trình duyệt không lùi được
+  },
+  find: () => [...document.querySelectorAll('#app input[type=search], #app #lq')].find(x => x.value && x.offsetParent),
+  back(parent) {
+    const s = this.find(); if (s) return this.clear(s);   // đang tìm: lùi là thoát tìm
+    const k = this.prev(); if (k) this.jump(k, this.a[k - 1]); else this.replace(parent || '');
+  },
+  clear(s) { s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); this.sync(); },
+  // Trang đầu mục chỉ hiện ‹ khi có chỗ để lùi
+  sync() { const b = document.querySelector('#app .back[data-root]'); if (b) b.hidden = !this.find() && !this.prev(); },
+  html(parent, root) {
+    return `<button class="back" ${root ? 'data-root' : ''} title="Quay lại" aria-label="Quay lại" onclick="Nav.back('${parent || ''}')">‹</button>${this.n(location.hash) ? '<button class="homebtn" title="Trang chủ" aria-label="Trang chủ" onclick="go(\'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>' : ''}`;
+  },
+  // Về trang đầu của mục như mới mở: bỏ tìm kiếm, bộ lọc, chế độ sắp xếp, lên đầu trang
+  home(h) {
+    [DeckMove, ReadMove, BookMove, SetMove].forEach(m => { if (m.on) m.quit(); });
+    if (typeof gramLv !== 'undefined') gramLv = 0; Object.assign(LIB, { q: '', deck: '', tp: '', st: '' }); if (typeof ZFind !== 'undefined') Object.assign(ZFind, { open: false, q: '' });
+    this.fresh = true; document.body.classList.remove('side-open');
+    if (this.n(h) === this.n(location.hash)) route(); else go(h);
+  },
+  reset() { this.fresh = false; Remember.stop(); for (let s, k = 0; k < 5 && (s = this.find()); k++) this.clear(s); window.scrollTo(0, 0); }
+};
+document.addEventListener('input', e => { if (e.target.matches?.('#app input[type=search], #app #lq')) Nav.sync(); });
 
 /* ---------- Nhớ chỗ đang làm dở: mỗi mục trong menu mở lại đúng trang, đúng vị trí, bản dịch đang mở ---------- */
 const Remember = {
@@ -66,14 +119,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Remem
 // Bấm mục khác trong menu → về đúng chỗ đang xem ở mục đó; bấm lại mục đang mở → về trang đầu của mục
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.side [data-tab], .btm [data-tab]');
-  if (!b || b.classList.contains('on')) return;
+  if (!b) return;
+  if (b.classList.contains('on')) { e.stopPropagation(); e.preventDefault(); return Nav.home((/go\('(.*?)'\)/.exec(b.getAttribute('onclick')) || [])[1] || ''); }
   const h = Remember.m.tab[b.dataset.tab]; if (!h) return;
   e.stopPropagation(); e.preventDefault(); go(h);
 }, true);
 function toggleSide(on) { document.body.classList.toggle('side-open', on); }
 
 function topBar(title, back, right = '') {
-  return `<header class="top"><button class="menu-btn" onclick="toggleSide(true)" aria-label="Mở menu">☰</button>${back ? `<button class="back" onclick="${back === true ? 'history.back()' : `go('${back}')`}">‹</button>` : ''}<h1>${title}</h1>${right}</header>`;
+  return `<header class="top"><button class="menu-btn" onclick="toggleSide(true)" aria-label="Mở menu">☰</button>${Nav.html(back === true ? '' : back, !back)}<h1>${title}</h1>${right}</header>`;
 }
 
 /* ---------- Ôn thêm: khen rồi cho chọn số từ ---------- */
@@ -563,7 +617,7 @@ function Study(scope) {
     const opts = [1, 2, 3, 4].map(g => curKind === 'cram' && g > 1 ? 'giữ lịch' : fmtIvl(w.srs, schedule(w.srs, g)));
     app().innerHTML = `
       <div class="study-top">
-        <button class="back" style="font-size:24px;color:var(--pink2)" onclick="go('${back}')">‹</button>
+        ${Nav.html(back)}
         <div class="grow"><b>${title}</b> ${curKind === 'cram' ? '<span class="chip lrn">ôn từ sáng nay</span>' : `<span class="kchip k-${curKind}">${{ new: 'Từ mới', learn: 'Đang học', rev: 'Cần ôn' }[curKind] || ''}</span>`}</div>
         <div class="cnt">${cntHtml()}</div>
         <button class="iconbtn" title="Đảo chiều thẻ" onclick="Study.flipDir()">⇄</button>
@@ -656,7 +710,7 @@ function Browse(deckId) {
   function render() {
     const w = ws[i]; if (!w) return go(back);
     const F = ST.settings.faces[ST.settings.dir];
-    app().innerHTML = `<div class="study-top"><button class="back" style="font-size:24px;color:var(--pink2)" onclick="go('${back}')">‹</button>
+    app().innerHTML = `<div class="study-top">${Nav.html(back)}
       <div class="grow"><b>Lật xem</b> <span class="muted small">${i + 1}/${ws.length}</span></div>
       <button class="iconbtn" onclick="Browse.shuf()" title="Xáo trộn">🔀</button>
       <button class="iconbtn" onclick="FaceEd.open(ST.settings.dir, ()=>Browse.r())" title="Cài đặt mặt thẻ">⚙︎</button>
