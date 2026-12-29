@@ -751,3 +751,18 @@ html.lang-ko #app :is(.gl-c,.card,.tcard,.newdeck,.wsq,.witem,.mode,.gsq,.deck.s
 html.lang-ko #app :is(.gl-c,.card,.tcard,.wsq,.witem,.mode):not(#z),html.th.lang-ko #app :is(.newdeck,.deck.sq,.th-panel):not(#z){background:var(--cw)}
 html.lang-ko #app .card .card:not(#z){box-shadow:none}
 html.lang-ko #app .th-pick~.card{margin-top:12px}
+
+/* Nền tối: chữ đổi sang màu sáng ở những chỗ đang đặt màu đậm cố định */
+html.th.dk .rrow{color:var(--text)}
+html.th.dk .rrow:not(.th-row){background:var(--card)}
+html.th.dk .rrow :is(.rsub,.rmeta){color:var(--muted)}
+html.th.dk .rrow .rmeta{background:var(--bg2)}
+html.th.dk .rrow .rbadge{color:#a9e0b8;background:var(--greenbg)}
+html.th.dk .rrow .rnum,html.th.dk .ric{background:var(--bg2)}
+html.th.dk :is(.origin,.vmore summary,.vhelp summary,.hvline,.vhv,.rxans,.ps-coll,.ps-syn,.ps-tr,.zclock,.roline){color:var(--muted)}
+html.th.dk :is(.face .zh,.rnw,.ps-gap,.kc .kc-r){color:var(--pink2)}
+html.th.dk :is(.nwcards,.nwrows) .nwi{background:var(--card);border-color:var(--line)}
+html.th.dk .nwi :is(.nww,.nwv){color:var(--text)}
+html.th.dk .nwi .nwd{color:var(--muted)}
+html.th.dk.lang-ko #app .deck.sq .dname,html.th.dk.lang-ko #app .deck.sq.isdone .dname{color:var(--text)}
+html.th.dk .btn .small.muted{color:inherit;opacity:.85}
