@@ -573,7 +573,7 @@ const WLook = {
       if (pop.hidden || e.target.closest('#wlpop')) return;
       this.close();
       // Đang mở khung tra: cú bấm lên thẻ chỉ đóng khung, bấm lần nữa mới lật (nút trên thẻ vẫn chạy)
-      if (e.target.closest('.fc,.gk') && !e.target.closest('button,a,input,textarea,select')) { e.stopPropagation(); e.preventDefault(); }
+      if (e.target.closest('.fc,.gk') && !e.target.closest('button,a,input,textarea,select,summary')) { e.stopPropagation(); e.preventDefault(); }
     }, true);
     window.addEventListener('hashchange', () => this.close());
     window.addEventListener('scroll', () => { if (!pop.hidden && !pop.classList.contains('sheet')) this.close(); }, { passive: true });
