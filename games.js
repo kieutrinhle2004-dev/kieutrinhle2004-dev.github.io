@@ -27,16 +27,18 @@ function srcName(src) {
   return (SOURCES[src] || SOURCES.all)[0];
 }
 const GAMES = {
-  mix: ['🎯', 'Tổng hợp', 'Trộn tất cả các dạng: chọn nghĩa, chọn từ, điền chỗ trống, nghe, gõ từ, dịch câu'],
+  mix: ['🎯', 'Tổng hợp', 'Trộn tất cả các dạng: chọn nghĩa, chọn từ, điền chỗ trống, nghe, gõ từ, sắp xếp câu, dịch câu'],
   quiz: ['✏️', 'Trắc nghiệm', 'Chọn nghĩa, chọn từ, điền chỗ trống'],
   match: ['🧩', 'Nối từ', 'Nối từ ' + LC.name + ' với nghĩa, tính giờ'],
   trans: ['💬', 'Dịch câu', 'Dịch câu ví dụ Việt → ' + LC.ab + ' hoặc ' + LC.ab + ' → Việt'],
   listen: ['🎧', 'Nghe chọn từ', 'Nghe phát âm rồi chọn từ đúng'],
-  type: ['⌨️', 'Gõ từ', 'Nhìn nghĩa, gõ lại từ ' + LC.name + '']
+  type: ['⌨️', 'Gõ từ', 'Nhìn nghĩa, gõ lại từ ' + LC.name + ''],
+  order: ['🔀', 'Sắp xếp câu', 'Xếp các từ thành câu ví dụ đúng']
 };
 
 let practiceSrc = 'hn';
 function Practice() {
+  if (LANG === 'zh' || LANG === 'ja') LX.loadDict();   // cần để tách từ ở bài sắp xếp câu
   const decks = decksSorted();
   if (!srcWords(practiceSrc).length && !Practice.picked) practiceSrc = allWords().some(w => w.srs.state !== 'new') ? 'learned' : 'all';
   const n = srcWords(practiceSrc).length;
@@ -60,7 +62,7 @@ function Play(game, src) {
     if (!old && !words.length) { app().innerHTML = `${topBar(GAMES[game]?.[1] || '', back)}<div class="empty"><div class="big">🌱</div>Chưa có từ nào trong nhóm này.</div>`; return; }
     if (game === 'match') return Match(words, back, id, old);
     if (game === 'trans') return Trans(words, back, id, old);
-    Quiz(words, back, game === 'listen' || game === 'type' ? game : null, game === 'mix', src, id, old);
+    Quiz(words, back, ['listen', 'type', 'order'].includes(game) ? game : null, game === 'mix', src, id, old);
   };
   const old = PR.get(id);
   if (old) return PR.ask(GAMES[game]?.[1] || '', back, `${esc(srcName(src))} · ${PR.when(old.at)}`, old, () => start(old), () => start(null));
@@ -181,6 +183,67 @@ window.addEventListener('keydown', e => {
   const b = btns[d < 0 ? 0 : 1]; if (!b) return;
   e.preventDefault(); e.stopPropagation(); if (!b.disabled) b.click();
 }, true);
+/* ---------- Sắp xếp câu ví dụ: tách câu thành từ, xáo trộn, chạm hoặc bấm số để xếp lại ---------- */
+const Arr = {
+  MAX: 9, pool: [], picked: [], _c: new Map(),
+  bare: t => t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''),
+  norm: t => t.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase(),
+  // Tiếng Trung: trình duyệt tách từ theo ngữ cảnh (两家|公司), rồi ghép các mảnh nằm chung một từ trong từ điển (资产负债表, thành ngữ)
+  zh(text) {
+    if (!self.Intl || !Intl.Segmenter) return ZH.seg(text);
+    const U = ZH.userWords(), has = w => (ZH.dict && ZH.dict.has(w)) || (ZH.hsk && ZH.hsk.has(w)) || U.has(w);
+    const a = [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)].map(x => x.segment), out = [];
+    for (let i = 0; i < a.length;) {
+      let n = 1; for (let k = Math.min(4, a.length - i); k > 1; k--) { const w = a.slice(i, i + k).join(''); if (/^[\u3400-\u9fff]+$/.test(w) && has(w)) { n = k; break; } }
+      out.push({ t: a.slice(i, i + n).join('') }); i += n;
+    }
+    return out;
+  },
+  // Các mảnh của câu: Hàn, Anh theo khoảng trắng; Trung, Nhật theo từ, trợ từ ghép vào từ đứng trước
+  cut(text) {
+    let a;
+    if (LANG === 'zh' || LANG === 'ja') {
+      a = []; let fresh = true;
+      for (const x of LANG === 'zh' ? this.zh(text) : JA.tokens(text)) {
+        const t = this.bare(x.t); if (!t) { fresh = true; continue; }
+        const tail = LANG === 'zh' ? /^[的了着过吗呢吧啊们地得]$/.test(t) : x.p || /^[\u3040-\u309f]{1,2}$/.test(t) || /^(でした|ました|ません|でしょう)$/.test(t);
+        if (tail && !fresh && a.length) a[a.length - 1] += t; else a.push(t);
+        fresh = t !== x.t && !x.t.endsWith(t);
+      }
+    } else a = text.split(/\s+/).map(this.bare).filter(Boolean);
+    // Câu dài: gộp hai mảnh ngắn nhất đứng cạnh nhau
+    const sp = LANG === 'zh' || LANG === 'ja' ? '' : ' ';
+    while (a.length > this.MAX) { let k = 0; for (let i = 1; i < a.length - 1; i++) if ((a[i] + a[i + 1]).length < (a[k] + a[k + 1]).length) k = i; a.splice(k, 2, a[k] + sp + a[k + 1]); }
+    // Tiếng Anh: chữ hoa đầu câu làm lộ từ đứng đầu
+    if (LANG === 'en' && a[0] && /^(The|A|An|He|She|It|We|They|You|This|That|These|Those|There|My|His|Her|Our|Their|Your|If|When|While|After|Before|As|In|On|At|For|To|Please|Do|Does|Did|Is|Are|Was|Were|Can|Could|Will|Would|Many|Most|Some|All|What|How|Why|Who|Where)\b/.test(a[0])) a[0] = a[0][0].toLowerCase() + a[0].slice(1);
+    return a;
+  },
+  fit(e) {
+    if (!e || !e.ko || !e.vi || /[\n\/()]|^\s*[A-Z가나]\s*:/.test(e.ko)) return false;
+    if (!this._c.has(e.ko)) { const a = this.cut(e.ko); this._c.set(e.ko, a.length > 2 && new Set(a).size > 2); }
+    return this._c.get(e.ko);
+  },
+  set(e) {
+    const a = this.cut(e.ko); let s = shuffle(a);
+    for (let k = 0; k < 9 && s.join() === a.join(); k++) s = shuffle(a);
+    this.pool = s; this.picked = [];
+  },
+  html: `<div id="oans" class="oans ko"></div><div id="opool" class="opool ko"></div>
+    <div class="row" style="gap:8px;margin-top:14px" id="obtns"><button class="btn ghost" onclick="Arr.reset()">↺ Xếp lại</button><button class="btn primary grow" onclick="Quiz.check()">Kiểm tra <span class="kbd">Enter</span></button></div>`,
+  get locked() { return !!$('#nextq'); },
+  draw(cls = '') {
+    const box = $('#oans'); if (!box) return; const off = cls ? 'disabled' : '';
+    box.className = 'oans ko ' + cls;
+    box.innerHTML = this.picked.map((k, j) => `<button class="ochip on" ${off} onclick="Arr.back(${j})">${esc(this.pool[k])}</button>`).join('');
+    $('#opool').innerHTML = cls ? '' : this.pool.map((t, k) => { const u = this.picked.includes(k); return `<button class="ochip ${u ? 'used' : ''}" ${u ? 'disabled' : ''} onclick="Arr.put(${k})">${esc(t)}<i class="ono">${k + 1}</i></button>`; }).join('');
+    $('#obtns').style.display = cls ? 'none' : '';
+  },
+  put(k) { if (this.locked || k >= this.pool.length || this.picked.includes(k)) return; this.picked.push(k); this.draw(); },
+  back(j = this.picked.length - 1) { if (this.locked || j < 0) return; this.picked.splice(j, 1); this.draw(); },
+  reset() { this.picked = []; this.draw(); },
+  get full() { return this.picked.length === this.pool.length; },
+  ok(e) { return this.norm(this.picked.map(k => this.pool[k]).join('')) === this.norm(e.ko); }
+};
 /* ---------- Trắc nghiệm nhiều dạng ---------- */
 const TODAY_SRC = ['hn', 'y1', 'y2', 'new', 'lrn', 'rev', 'done', 'today', 'morning'];
 // Độ cần ôn của một từ: mới học trong ngày, bấm Lại/Khó (càng nhiều lần càng cao), làm bài sai
@@ -195,10 +258,11 @@ function practiceOrder(words, n = words.length) {
 }
 function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
 function Quiz(words, back, onlyType, mix, src, id, old) {
+  if (onlyType === 'order') { words = words.filter(w => w.ex.some(e => Arr.fit(e))); if (!words.length && !old) { app().innerHTML = `${topBar('Sắp xếp câu', back)}<div class="empty">Các từ này chưa có câu ví dụ đủ dài để sắp xếp.</div>`; return; } }
   const want = ST.settings.quizN ?? 10;
   const N = want ? want : words.length;
   // Tổng hợp (mix) trộn mọi dạng, 'blank' gấp đôi; Trắc nghiệm chỉ có ba dạng chọn đáp án
-  const types = onlyType ? [onlyType] : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'trans'] : ['ko2vi', 'vi2ko', 'blank'];
+  const types = onlyType ? [onlyType] : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'order', 'trans'] : ['ko2vi', 'vi2ko', 'blank'];
   let qs = []; const used = new Map(), since = old ? old.since : Date.now();
   // một câu hỏi cho từ w, ưu tiên dạng từ này chưa gặp trong lượt
   const make = w => {
@@ -207,15 +271,16 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     let t = from[Math.random() * from.length | 0];
     if (t === 'blank' && !(w.ex[0] && w.ex.some(e => blankSentence(e.ko, w.word)))) t = had.has('ko2vi') ? 'vi2ko' : 'ko2vi';
     if (t === 'trans' && !w.ex.some(e => e.ko && e.vi)) t = 'vi2ko';
+    if (t === 'order' && !w.ex.some(e => Arr.fit(e))) t = 'vi2ko';
     had.add(t);
-    return { w, t, e: t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
+    return { w, t, e: t === 'order' ? shuffle(w.ex.filter(e => Arr.fit(e)))[0] : t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
   };
   // Làm tiếp bài dở: dựng lại đúng các câu đã lưu
   const load = ({ w: id, t, x, m, f }) => {
     if (m) { const set = m.map(k => ST.words[k]).filter(w => w && !w.del && w.vi); return set.length > 1 && { t: 'match', set, ...PR.flags(f) }; }
     const w = ST.words[id]; if (!w || w.del) return null;
     let e = x >= 0 ? w.ex[x] : null;
-    if (t === 'blank' && !(e && blankSentence(e.ko, w.word)) || t === 'trans' && !(e && e.ko && e.vi)) { t = 'ko2vi'; e = null; }
+    if (t === 'blank' && !(e && blankSentence(e.ko, w.word)) || t === 'trans' && !(e && e.ko && e.vi) || t === 'order' && !Arr.fit(e)) { t = 'ko2vi'; e = null; }
     return { w, t, e, ...PR.flags(f) };
   };
   if (!old) {
@@ -237,7 +302,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     const first = qs.filter(q => q.graded).length; if (!first) return;
     PR.put(id, { i, score, since, done: first, n: qs.length, good: score, wr: [...new Set(wrongs)].map(w => w.id), q: qs.map(q => q.t === 'match' ? { m: q.set.map(w => w.id), f: PR.pack(q) } : { w: q.w.id, t: q.t, x: q.e ? q.w.ex.indexOf(q.e) : -1, f: PR.pack(q) }) });
   };
-  const T = { match: 'Nối từ', ko2vi: 'Chọn nghĩa đúng', vi2ko: 'Chọn từ ' + LC.name + '', blank: 'Điền vào chỗ trống', listen: 'Nghe và chọn từ', type: 'Gõ từ ' + LC.name + '', trans: 'Dịch câu sang ' + LC.name + '' };
+  const T = { match: 'Nối từ', ko2vi: 'Chọn nghĩa đúng', vi2ko: 'Chọn từ ' + LC.name + '', blank: 'Điền vào chỗ trống', listen: 'Nghe và chọn từ', type: 'Gõ từ ' + LC.name + '', order: 'Sắp xếp câu', trans: 'Dịch câu sang ' + LC.name + '' };
   function render() {
     if (i >= qs.length) return finish();
     keep();
@@ -253,15 +318,17 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       opts = shuffle([w.word, ...distract(w, words, 'word')]);
     }
     if (t === 'trans') body = `<div class="qprompt s">${esc(qs[i].e.vi)}</div><div class="muted small">Gợi ý: dùng từ “${esc(w.word)}”</div>`;
+    if (t === 'order') { Arr.set(qs[i].e); body = `<div class="qprompt s">${esc(qs[i].e.vi)}</div>`; }
     if (t === 'type') body = `<div class="qprompt s">${viHtml(w.vi)}</div>`;
     app().innerHTML = `${topBar(T[t], back, `<span class="muted">${i + 1}/${qs.length}</span>`)}
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
       <div class="card qbox"><button class="qstar abs ${w.star ? 'on' : ''}" title="Đánh dấu từ này cần ôn lại" onclick="Quiz.star(this)">${w.star ? '★' : '☆'}</button>${body}
-        ${t === 'trans' ? `<textarea class="inp ko" id="ans" rows="2" autocomplete="off" autocapitalize="off" placeholder="Gõ câu ${LC.name}… (Enter để xem đáp án)" style="margin-top:16px;font-size:18px"></textarea><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra <span class="kbd">Enter</span></button>`
+        ${t === 'order' ? Arr.html : t === 'trans' ? `<textarea class="inp ko" id="ans" rows="2" autocomplete="off" autocapitalize="off" placeholder="Gõ câu ${LC.name}… (Enter để xem đáp án)" style="margin-top:16px;font-size:18px"></textarea><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra <span class="kbd">Enter</span></button>`
         : t === 'type' ? `<input class="inp ko" id="ans" autocomplete="off" autocapitalize="off" placeholder="${LANG === 'zh' ? 'Gõ chữ Hán hoặc pinyin…' : 'Gõ ' + LC.name + '…'}" ${LANG === 'en' ? 'autocorrect="off" spellcheck="false"' : ''} style="margin-top:16px;font-size:20px;text-align:center" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();Quiz.check()}"><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra</button>`
         : `<div class="opts">${opts.map(o => `<button class="opt ${t === 'ko2vi' ? '' : 'ko'}" data-v="${esc(o)}" onclick="Quiz.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="fb" style="margin-top:12px"></div></div>`;
     qnav(i, goQ);
+    if (t === 'order') Arr.draw();
     if (t === 'type' || t === 'trans') setTimeout(() => $('#ans') && $('#ans').focus(), 100);
   }
   function feedback(ok, w) {
@@ -270,9 +337,9 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); q.graded = true; keep(); }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
-      ${qs[i].t === 'blank' && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
-      ${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>` : ''}
-      <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
+      ${['blank', 'order'].includes(qs[i].t) && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
+      ${!ok && qs[i].t === 'order' ? '<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">↺ Xếp lại <span class="kbd">Cách</span></button>' : ''}${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>` : ''}
+      <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') || !ok && qs[i].t === 'order' ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
     TTS.speak(q.e ? q.e.ko : w.word);
     if ((!ok || q.t === 'trans') && $('#ans')) Rewrite.arm($('#ans'), Quiz.retry);
     else setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
@@ -286,6 +353,10 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     feedback(ok, w);
   };
   Quiz.check = () => {
+    if (qs[i] && qs[i].t === 'order') {
+      if (Arr.locked) return; if (!Arr.full) return toast('Chị xếp hết các từ trước nhé');
+      const ok = Arr.ok(qs[i].e); Arr.draw(ok ? 'ok' : 'bad'); return feedback(ok, qs[i].w);
+    }
     const inp = $('#ans'); if (!inp || inp.disabled || inp.dataset.done) return;
     const { w, t, e } = qs[i]; const norm = s => (LANG === 'en' ? s.toLowerCase().replace(/[’']/g, '').replace(/\b(sb|sth|someone|something|somebody|one's|ones)\b/g, '') : s).replace(/\(.*?\)/g, '').replace(/[\s.?!\-~,]/g, '');
     if (t === 'trans') {
@@ -302,6 +373,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   };
   // Viết lại sau khi sai: gõ lại cho nhớ (câu vẫn tính là sai lần đầu)
   Quiz.retry = keep => {
+    if (qs[i].t === 'order') { qs[i].retry = true; $('#fb').innerHTML = ''; Arr.reset(); return; }
     const inp = $('#ans'); if (!inp) return;
     qs[i].retry = true; $('#fb').innerHTML = ''; Rewrite.open(inp, keep);
   };
@@ -310,6 +382,12 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   Quiz.star = btn => { const w = qs[i].w; if (!w) return; w.star = w.star ? 0 : 1; touch(w); save(); btn.classList.toggle('on', !!w.star); btn.textContent = w.star ? '★' : '☆'; toast(w.star ? 'Đã đánh dấu ⭐ — xem lại ở Luyện tập → “Đánh dấu ôn lại”' : 'Đã bỏ đánh dấu'); };
   const qkey = e => {
     if (Modal.isOpen()) return;
+    // Sắp xếp câu: số chọn từ, ⌫ bỏ từ cuối, Enter kiểm tra
+    if (qs[i] && qs[i].t === 'order' && !$('#nextq') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (/^[1-9]$/.test(e.key)) { e.preventDefault(); return Arr.put(+e.key - 1); }
+      if (e.key === 'Backspace') { e.preventDefault(); return Arr.back(); }
+      if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); e.stopPropagation(); return Quiz.check(); }
+    }
     if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return;
     // Enter lần 1: xem đáp án · Enter lần 2: câu tiếp theo
     if ($('#nextq')) { e.preventDefault(); e.stopPropagation(); Quiz.next(); }
