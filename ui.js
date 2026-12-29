@@ -24,7 +24,7 @@ function route() {
   const R = { '': Home, today: () => TodayPage(a), vocab: VocabPage, deck: () => DeckPage(a), word: () => WordPage(a), study: () => Study(a), grammar: () => GrammarPage(a), gram: () => GramPage(a), gplay: () => GramPlay(a, b), gcard: () => GramCards(a), gdiff: () => GramDiff(a, b), practice: () => Practice(a), play: () => Play(a, b), read: () => ReadHome(a), readart: () => ReadArticle(a), readplay: () => ReadPlay(a, b), trans: () => TransHome(a), tset: () => TransSet(a), tplay: () => TransPlay(a), tmy: TransMine, kvplay: () => KVPlay(a), quiz: () => QuizHome(), qplay: () => QuizPlay(a), refv: () => RefVocab(a), idiom: IdiomPage, zread: () => ZRead(a), ztrans: () => ZTrans(a), ztset: () => ZTSet(a), ztplay: () => ZTPlay(a), ztbai: () => ZTBai(a), zmail: () => ZMail(a), zspeak: () => ZSpeak(a), kana: () => KanaHome(a), kchar: () => KanaChar(a, b), kmy: () => KanaMy(), kplay: () => KanaPlay(a, b), kcard: () => KanaCards(a), kwrite: () => KanaWrite(a, b), road: () => RoadPage(), video: () => VideoPage(a, b), vplay: () => VideoPlay(a), library: Library, settings: Settings, pairs: () => Pairs(a) };
   (R[page || ''] || Home)();
   Remember.enter(h, tab);
-  const studying = page === 'study' || page === 'play' || page === 'gplay' || page === 'gcard' || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard';
+  const studying = page === 'study' || page === 'play' || (page === 'gplay' && b) || page === 'gcard' || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard';
   document.body.classList.toggle('studying', studying);
   // vào ôn / luyện tập = hôm nay có học (dùng cho lịch ôn)
   if (studying && !today().p) { today().p = 1; save(); }
@@ -868,15 +868,7 @@ window.addEventListener('keydown', e => {
     else if (chk) run(() => chk.click());
     return;
   }
-  const g = document.getElementById('gans');   // luyện ngữ pháp: dịch câu
-  if (g && !document.querySelector('[onclick="GramPlay.next()"]')) {
-    const self = document.querySelector('[onclick="GramPlay.self(1)"]');
-    if (!self) return run(() => GramPlay.check());
-    const ans = document.querySelector('#gfb .ko')?.textContent || '';
-    return run(() => GramPlay.self(similarity(g.value, ans) >= 0.85 ? 1 : 0));
-  }
-  if (document.getElementById('gin') && !document.getElementById('nextq')) return run(() => GramPlay.input());
-  for (const q of ['#nextq', '#tnext', '[onclick="GramPlay.next()"]', '[onclick="TransPlay.check()"]', '[onclick="Trans.check()"]', '[onclick="Quiz.check()"]', '[onclick="KVPlay.check()"]']) {
+  for (const q of ['#nextq', '#tnext', '[onclick="TransPlay.check()"]', '[onclick="Trans.check()"]', '[onclick="Quiz.check()"]', '[onclick="KVPlay.check()"]']) {
     const b = document.querySelector('#app ' + q) || document.querySelector(q);
     if (b && b.offsetParent && !b.disabled) return run(() => b.click());
   }

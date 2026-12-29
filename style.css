@@ -1074,3 +1074,7 @@ html.th .qfull{background:var(--pinkbg)}
 .gk h2{font-size:32px;margin:0}
 .gk-m{font-size:20px;font-weight:600}
 .gk .comp,.gk .exs{width:100%;text-align:left}
+/* Trang luyện ngữ pháp: năm dạng (tiếng Nhật) thì hàng dưới nằm giữa */
+@media(min-width:821px){html.th .hub.h5{grid-template-columns:repeat(6,minmax(0,1fr))}html.th .hub.h5>.game{grid-column:span 2}html.th .hub.h5>.game:nth-child(4){grid-column:2/span 2}}
+@media(max-width:820px){html.th .hub.h5>.game:nth-child(5){grid-column:1/-1}}
+.game:disabled{cursor:default}
