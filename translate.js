@@ -319,7 +319,7 @@ async function TransPlay(src) {
   TransPlay.ocheck = it => {
     if (ord.pick.length < ord.pool.length) return toast('Chị xếp hết các từ trước nhé');
     const mine = ord.pick.map(k => ord.pool[k].t).join(' ');
-    const norm = x => x.replace(/[\s.,?!~"“”]/g, '');
+    const norm = x => noPunct(x).replace(/\s/g, '');
     const ok = trAlts(it.ko).some(a => norm(a) === norm(mine));
     $('#tbtns').style.display = 'none';
     $('#tfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c0504d'}">${ok ? '✓ Đúng rồi!' : '✗ Chưa đúng thứ tự'}</div>

@@ -565,8 +565,10 @@ function Trans(words, back, id, old) {
   }
   render();
 }
+// Dịch câu không tính dấu câu (Kiss 29/12), mọi tiếng. Giữ % vì đọc thành chữ
+const PUNCT = /[~～^`´]|(?![%％])\p{P}/u, noPunct = s => String(s).replace(new RegExp(PUNCT, 'gu'), '');
 function similarity(a, b) {
-  const n = s => s.replace(/[\s.,?!]/g, '');
+  const n = s => noPunct(s).replace(/\s/g, '');
   a = n(a); b = n(b); if (!a || !b) return 0;
   const d = lev(a, b); return 1 - d / Math.max(a.length, b.length);
 }
@@ -575,18 +577,22 @@ function lev(a, b) {
   for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
   return p[n];
 }
-// Tô màu khác biệt theo từng ký tự: xanh = thiếu (cần thêm), đỏ = thừa/sai
+// Tô màu khác biệt theo từng ký tự: xanh = thiếu (cần thêm), đỏ = thừa/sai. Dấu câu không so sánh: giữ nguyên dấu chị gõ, không báo dấu thiếu
 function diffHtml(mine, ans) {
-  const a = [...mine], b = [...ans], m = a.length, n = b.length;
+  // k = ký tự đem so ('' = bỏ qua): dấu câu bỏ, gạch nối tính như dấu cách, nhiều dấu cách liền nhau tính một
+  const keys = s => { let sp = true; return [...String(s)].map(t => { const w = /[\s\-–—‑]/.test(t); const k = w ? (sp ? '' : ' ') : PUNCT.test(t) ? '' : t; if (w || k) sp = w; return { t, k }; }); };
+  const A = keys(mine), a = A.map((x, p) => ({ ...x, p })).filter(x => x.k), b = keys(ans).filter(x => x.k);
+  while (a.length && a[a.length - 1].k === ' ') a.pop(); while (b.length && b[b.length - 1].k === ' ') b.pop();
+  const m = a.length, n = b.length, cjk = LANG === 'zh' || LANG === 'ja', near = p => [A[p - 1], A[p], A[p + 1]].some(x => x && PUNCT.test(x.t));
   const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-  let i = 0, j = 0, out = '';
-  while (i < m && j < n) {
-    if (a[i] === b[j]) { out += esc(a[i]); i++; j++; }
-    else if (dp[i + 1][j] >= dp[i][j + 1]) { out += `<del>${esc(a[i])}</del>`; i++; }
-    else { out += `<ins>${esc(b[j])}</ins>`; j++; }
-  }
-  while (i < m) out += `<del>${esc(a[i++])}</del>`;
-  while (j < n) out += `<ins>${esc(b[j++])}</ins>`;
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) dp[i][j] = a[i].k === b[j].k ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0, q = 0, out = '';
+  const upto = p => { while (q < p) out += esc(A[q++].t); };   // dấu câu chị gõ
+  const take = del => { const x = a[i++]; upto(x.p); q = x.p + 1; out += del && !(x.k === ' ' && (cjk || near(x.p))) ? `<del>${esc(x.t)}</del>` : esc(x.t); };
+  const add = () => { const x = b[j++]; if (x.k === ' ' && (cjk || near(q))) return; out += `<ins>${esc(x.t)}</ins>`; };
+  while (i < m && j < n) { if (a[i].k === b[j].k) { take(); j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) take(true); else add(); }
+  while (i < m) take(true);
+  while (j < n) add();
+  upto(A.length);
   return out;
 }
