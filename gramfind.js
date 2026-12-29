@@ -214,7 +214,7 @@ const GramFind = (() => {
     const ko = JAG ? 'jaw' : 'ko';
     const exh = (g.ex || []).slice(0, 2).map(e => `<div class="gf-ex"><div class="${ko}">${esc(e.ko).replace(/\[(.+?)\]/g, '<mark>$1</mark>')}</div>${e.vi ? `<div class="muted">${esc(e.vi)}</div>` : ''}</div>`).join('');
     const act = added(h) ? `<button class="btn sm block" onclick="GramFind.drop(${k})">✕ Bỏ khỏi Ngữ pháp</button>` : inBook(h) ? '' : `<button class="btn sm primary block" onclick="GramFind.add(${k})">＋ Thêm vào Ngữ pháp</button>`;
-    return `<div class="gf-r${cur.open === k ? ' on' : ''}"><button class="gf-t" onclick="GramFind.toggle(${k})"><span class="grow"><b class="${ko}">${esc(g.title)}</b><small>${esc(g.mean)}</small></span>${inBook(h) ? '<i title="Có trong Ngữ pháp">✓</i>' : ''}<em>${cur.open === k ? '⌃' : '⌄'}</em></button>
+    return `<div class="gf-r${cur.open === k ? ' on' : ''}"><button class="gf-t" onclick="GramFind.toggle(${k})"><span class="grow"><b class="${ko}">${esc(g.title)}</b><small>${esc(g.mean)}</small></span>${inBook(h) ? '<i title="Có trong Ngữ pháp">✓</i>' + GStar.html(owned(h.e).id) : ''}<em>${cur.open === k ? '⌃' : '⌄'}</em></button>
       ${cur.open === k ? `<div class="gf-d">${g.form ? `<div class="gf-f">${esc(g.form)}</div>` : ''}${g.explain ? `<div>${esc(g.explain)}</div>` : ''}${exh}${act}${inBook(h) ? `<button class="btn sm ghost block" onclick="GramFind.go(${k})">Mở trong trang Ngữ pháp</button>` : ''}</div>` : ''}</div>`;
   }
   function html() {
