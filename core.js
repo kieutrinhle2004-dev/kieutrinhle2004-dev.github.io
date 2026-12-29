@@ -298,10 +298,12 @@ function studyDays(s) {
   return [...new Set([s.first, s.last].filter(real).concat(s.okDay || [], s.hardDay || []).map(t => dayKey(t)))].sort();
 }
 function logDay(s, old = s) { s.dl = [...new Set([...studyDays(old), dayKey()])].sort().slice(-5); }
-// Từ đã học cách đây n ngày (1 = hôm qua): từ mới và từ cũ ôn trong ngày đó
+// Từ của ngày học thứ n trước hôm nay (nhóm "Học hôm qua", "Học hôm kia"): từ mới và từ cũ ôn trong ngày đó
 function studiedAgo(n) {
-  let d = dayStart(); while (n--) d = dayStart(d - 1);
-  const k = dayKey(d); return srsWords().filter(w => studyDays(w.srs).includes(k));
+  // Chỉ đếm những ngày có học (Kiss 29/12): n = 1 là ngày học gần nhất trước hôm nay, n = 2 là ngày học trước đó nữa
+  const td = dayKey(), ws = srsWords().map(w => [w, studyDays(w.srs)]);
+  const k = [...new Set(ws.flatMap(x => x[1]))].filter(d => d < td).sort().reverse()[n - 1];
+  return k ? ws.filter(x => x[1].includes(k)).map(x => x[0]) : [];
 }
 function answer(w, g) {
   const now = Date.now(), wasNew = w.srs.state === 'new';
