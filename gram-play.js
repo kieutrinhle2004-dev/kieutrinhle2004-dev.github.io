@@ -92,10 +92,11 @@ const GramQ = {
   }
 };
 
-const gscName = s => { let m; return s === 'all' ? 'Tất cả ngữ pháp' : s === 'my' ? 'Ngữ pháp của tôi' : (m = /^lv(\d)$/.exec(s)) ? GLV(+m[1]) : (m = /^les(\d)-(\d+)$/.exec(s)) ? GLV(+m[1]) + ' · Bài ' + m[2] : (gramById(s) || {}).title || ''; };
+const hubOf = s => s === 'myb' ? 'my' : s;
+const gscName = s => { let m; return s === 'all' ? 'Tất cả ngữ pháp' : s === 'my' || s === 'myb' ? 'Ngữ pháp của tôi' : (m = /^lv(\d)$/.exec(s)) ? GLV(+m[1]) : (m = /^les(\d)-(\d+)$/.exec(s)) ? GLV(+m[1]) + ' · Bài ' + m[2] : (gramById(s) || {}).title || ''; };
 function GramHub(scope) {
-  scope = scope || 'all'; if (LANG === 'ja') LX.loadDict();
-  GramQ._s = null; const all = grammarList(), { focus, back } = gramScope(scope), single = !/^(all|my|lv\d|les\d-\d+)$/.test(scope);
+  scope = hubOf(scope || 'all'); const run = scope === 'my' ? 'myb' : scope; if (LANG === 'ja') LX.loadDict();
+  GramQ._s = null; const all = grammarList(), { focus, back } = gramScope(run), single = !/^(all|my|lv\d|les\d-\d+)$/.test(scope);
   if (single && !focus.length) return go('grammar');
   const lvs = GLVS().filter(n => all.some(g => g.lv === n)), pills = [['all', 'Tất cả', all.length], ['my', '★ Của tôi', GStar.list().length], ...lvs.map(n => ['lv' + n, GLV(n), all.filter(g => g.lv === n).length])];
   const les = lvs.map(n => [n, [...new Set(all.filter(g => g.lv === n && g.lesson).map(g => g.lesson))]]).filter(x => x[1].length), nm = (n, L) => typeof GRAM_LESSON_NAME !== 'undefined' && GRAM_LESSON_NAME[n]?.[L] ? ' · ' + GRAM_LESSON_NAME[n][L] : '';
@@ -105,16 +106,17 @@ function GramHub(scope) {
       <div class="row wrap gsrc" style="gap:8px">${pills.map(([k, t, n]) => `<button class="pill ${scope === k ? 'on' : ''}" onclick="location.replace('#/gplay/${k}')">${t} <span class="muted">${n}</span></button>`).join('')}</div>
       ${les.length ? `<select class="inp" style="margin-top:10px" onchange="if(this.value)location.replace('#/gplay/'+this.value)"><option value="">…hoặc chọn một bài</option>${les.map(([n, a]) => `<optgroup label="${GLV(n)}">${a.map(L => `<option value="les${n}-${L}" ${scope === `les${n}-${L}` ? 'selected' : ''}>Bài ${L}${esc(nm(n, L))}</option>`).join('')}</optgroup>`).join('')}</select>` : ''}
     </div>
+    ${scope === 'my' && GStar.list().length ? `<div class="card gb-card">${GBatch.html()}</div>` : ''}
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2 class="${single ? 'ko' : ''}">${esc(gscName(scope))}${single ? '' : ` <span class="cnt">${focus.length} ngữ pháp</span>`}</h2></div>
       <label class="pr-n">Số câu <select class="inp" onchange="setS('quizN',+this.value)">${[10, 20, 30, 50, 0].map(v => `<option value="${v}" ${(ST.settings.quizN ?? 10) === v ? 'selected' : ''}>${v || 'Tất cả'}</option>`).join('')}</select></label></div>
-    <div class="hub ${types.length === 8 ? 'h8' : ''}">${types.map((k, i) => { const g = GTYPES[k], ok = GramQ.has(focus, k); return `<button class="game gm${i}" onclick="go('${k === 'theory' ? `gcard/${esc(scope)}/t` : `gplay/${esc(scope)}/${k}`}')" ${ok ? '' : 'disabled'}><span class="gi">${themed() ? sticker(g[3]) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note('g/' + k + '/' + scope) || (ok || !focus.length ? g[2] : 'Nhóm này chưa có')}</small></span><span class="gar">›</span></button>`; }).join('')}</div>
-    ${focus.length ? '' : `<p class="muted center">${scope === 'my' ? 'Chưa có ngữ pháp nào. Bấm ☆ trên thẻ ngữ pháp để thêm.' : 'Nhóm này chưa có ngữ pháp.'}</p>`}`;
+    <div class="hub ${types.length === 8 ? 'h8' : ''}">${types.map((k, i) => { const g = GTYPES[k], ok = GramQ.has(focus, k); return `<button class="game gm${i}" onclick="go('${k === 'theory' ? `gcard/${esc(run)}/t` : `gplay/${esc(run)}/${k}`}')" ${ok ? '' : 'disabled'}><span class="gi">${themed() ? sticker(g[3]) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note('g/' + k + '/' + run) || (ok || !focus.length ? g[2] : 'Nhóm này chưa có')}</small></span><span class="gar">›</span></button>`; }).join('')}</div>
+    ${focus.length ? '' : `<p class="muted center">${scope === 'my' && GStar.list().length ? '' : scope === 'my' ? 'Chưa có ngữ pháp nào. Bấm ☆ trên thẻ ngữ pháp để thêm.' : 'Nhóm này chưa có ngữ pháp.'}</p>`}`;
 }
 
 function GramPlay(scope, type) {
   if (!type || !GTYPES[type]) return GramHub(scope);
   if (type === 'theory') return location.replace(`#/gcard/${scope}/t`);
-  const back = 'gplay/' + scope, id = 'g/' + type + '/' + scope, title = GTYPES[type][1], hash = location.hash;
+  const back = 'gplay/' + hubOf(scope), id = 'g/' + type + '/' + scope, title = GTYPES[type][1], hash = location.hash;
   const start = old => {
     // Tiếng Nhật cần từ điển để tách từ ở bài sắp xếp câu
     if (LANG === 'ja' && !GramPlay.dict) { app().innerHTML = topBar(title, back); return Promise.resolve(LX.loadDict()).catch(() => { }).then(() => { GramPlay.dict = 1; if (location.hash === hash) start(old); }); }

@@ -10,25 +10,65 @@ const GStar = {
     const id = el.dataset.gs, on = !this.on(id), now = Date.now();
     ST.wdraft = ST.wdraft || {}; ST.wdraft['gs:' + id] = on ? { at: now, u: now } : { del: 1, u: now }; save();
     $$('[data-gs]').forEach(x => { if (x.dataset.gs === id) { x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; x.title = (on ? 'Bỏ khỏi' : 'Thêm vào') + ' Ngữ pháp của tôi'; } });
-    $$('.gmy-n').forEach(x => x.textContent = this.list().length);
+    $$('.gmy-n').forEach(x => x.textContent = this.count());
     toast(on ? 'Đã thêm vào Ngữ pháp của tôi' : 'Đã bỏ khỏi Ngữ pháp của tôi');
   },
   // mới đánh dấu đứng trước
   list() { return grammarList().filter(g => this.on(g.id)).sort((a, b) => this.at(b.id) - this.at(a.id)); },
+  // Bài phân biệt ngữ pháp đã gắn sao
+  diffs() { return gramDiffs().filter(d => this.on(d.id)).sort((a, b) => this.at(b.id) - this.at(a.id)); },
+  count() { return this.list().length + this.diffs().length; },
   // Xếp theo thứ tự hiện trên trang: chưa học, đang học, đã học
   groups() { const l = this.list(); return [0, 1, 2].map(v => l.filter(g => Mark.get('g:' + g.id) === v)); },
   page() {
-    const G = this.groups(), n = G.flat().length;
-    if (!n) return `<div class="empty"><div class="big">☆</div>Chưa có ngữ pháp nào.<br>Bấm ☆ trên thẻ ngữ pháp để thêm vào đây.</div>`;
-    return `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn grow" onclick="go('gcard/my')">🃏 Lý thuyết</button><button class="btn primary grow" onclick="go('gplay/my')">✏️ Luyện tập</button></div>
+    const G = this.groups(), n = G.flat().length, D = this.diffs();
+    if (!n && !D.length) return `<div class="empty"><div class="big">☆</div>Chưa có ngữ pháp nào.<br>Bấm ☆ trên thẻ ngữ pháp để thêm vào đây.</div>`;
+    return `${n ? `<div class="card gb-card">${GBatch.html()}<div class="row" style="gap:8px;margin-top:14px"><button class="btn grow" onclick="go('gcard/myb')">🃏 Lý thuyết</button><button class="btn primary grow" onclick="go('gplay/my')">✏️ Luyện tập</button></div></div>` : ''}
+      ${D.length ? `<div class="section-t"><h3>Phân biệt ngữ pháp <span class="cnt">${D.length}</span></h3>${D.length > 1 ? `<button class="btn sm ghost" onclick="go('gdiff/my/mix')">✏️ Luyện trộn</button>` : ''}</div>${D.map(d => gramDiffCard(d, 'my')).join('')}` : ''}
       ${G.map((l, v) => l.length ? `<div class="section-t"><h3>${Mark.T[v]} <span class="cnt">${l.length}</span></h3></div><div class="sq-grid">${l.map(gramSquare).join('')}</div>` : '').join('')}`;
   }
 };
 
-// Nhóm ngữ pháp để luyện: all · my · lv3 · les2-7 · một ngữ pháp
+/* Đợt ôn trong Ngữ pháp của tôi: lọc tất cả / chưa ôn / đã ôn, chọn số lượng. Lý thuyết và mọi dạng bài dùng chung một đợt
+   (nhóm 'myb'), giữ nguyên tới khi đổi, dù ôn xong ngữ pháp đã chuyển sang "đã ôn". Lưu theo máy: tv-gb-<LANG> = {f, n, ids}. */
+const GBatch = {
+  F: { all: 'Tất cả', new: 'Chưa ôn', old: 'Đã ôn' },
+  get key() { return 'tv-gb-' + LANG; },
+  read() { try { return JSON.parse(localStorage.getItem(this.key)) || { f: 'all', n: 0 }; } catch (e) { return { f: 'all', n: 0 }; } },
+  match(f) { return GStar.list().filter(g => f === 'all' || (Mark.get('g:' + g.id) > 0) === (f === 'old')); },
+  // Chưa ôn trước, rồi ôn lâu nhất; đợt vừa rồi xếp cuối
+  pick(f, n, last = []) {
+    const o = GramQ.mem(), at = g => Math.max(o.t['g|' + g.id] || 0, (o.c || {})[g.id]?.at || 0, gramStat(g.id).u || 0), L = new Set(last), k = g => (L.has(g.id) ? 2 : 0) + (Mark.get('g:' + g.id) > 0 ? 1 : 0);
+    const ids = this.match(f).sort((a, b) => k(a) - k(b) || at(a) - at(b)).slice(0, n || undefined).map(g => g.id);
+    localStorage.setItem(this.key, JSON.stringify({ f, n, ids }));
+    for (const t of ['theory', ...Object.keys(GTYPES)]) PR.del('g/' + t + '/myb');
+    return ids;
+  },
+  list() {
+    const s = this.read(), all = GStar.list(); if (s.f === 'all' && !s.n) return all;
+    let ids = (s.ids || []).filter(id => all.some(g => g.id === id));
+    // Chọn hết thì ngữ pháp vừa gắn sao cũng vào đợt
+    if (!s.n) ids = [...new Set([...ids, ...this.match(s.f).map(g => g.id)])];
+    if (!ids.length) ids = this.pick(s.f, s.n);
+    return ids.map(gramById).filter(Boolean);
+  },
+  set(f, n) { const s = this.read(); this.pick(f ?? s.f, n ?? s.n); route(); },
+  more() { const s = this.read(); this.pick(s.f, s.n, s.ids); route(); },
+  html() {
+    const s = this.read(), l = this.list(), m = this.match(s.f).length;
+    return `<div class="eyebrow" style="margin-bottom:10px">Chọn ngữ pháp cho đợt ôn</div>
+      <div class="row wrap gb" style="gap:8px">${Object.entries(this.F).map(([k, t]) => { const c = this.match(k).length; return `<button class="pill ${s.f === k ? 'on' : ''}" ${c || s.f === k ? '' : 'disabled'} onclick="GBatch.set('${k}')">${t} <span class="muted">${c}</span></button>`; }).join('')}
+        <label class="gb-n">Số ngữ pháp <select class="inp" onchange="GBatch.set(null,+this.value)">${[...new Set([5, 10, 15, 20, 30, s.n])].filter(Boolean).sort((a, b) => a - b).map(v => `<option value="${v}" ${s.n === v ? 'selected' : ''}>${v}</option>`).join('')}<option value="0" ${s.n ? '' : 'selected'}>Tất cả</option></select></label></div>
+      ${l.length ? `<div class="gb-l"><span class="muted small">Đợt này ${l.length} ngữ pháp</span>${s.n && (m > l.length || s.f !== 'all') && this.match(s.f).some(g => !l.includes(g)) ? `<button class="btn sm ghost" onclick="GBatch.more()">Đổi đợt khác</button>` : ''}</div>
+      ${s.f !== 'all' || s.n ? `<div class="gb-t">${l.slice(0, 30).map(g => `<button class="ko" onclick="go('gram/${g.id}')">${esc(g.title)}</button>`).join('')}${l.length > 30 ? `<span class="muted small">+${l.length - 30}</span>` : ''}</div>` : ''}` : `<p class="muted small" style="margin:12px 0 0">Không còn ngữ pháp nào ${s.f === 'new' ? 'chưa ôn' : 'đã ôn'}.</p>`}`;
+  }
+};
+
+// Nhóm ngữ pháp để luyện: all · my · myb (đợt ôn trong Ngữ pháp của tôi) · lv3 · les2-7 · một ngữ pháp
 function gramScope(scope) {
   const all = grammarList(); let m;
   if (scope === 'all') return { focus: all, back: 'grammar' };
+  if (scope === 'myb') return { focus: GBatch.list(), back: 'grammar/my' };
   if (scope === 'my') return { focus: GStar.list(), back: 'grammar/my' };
   if ((m = /^lv(\d)$/.exec(scope))) return { focus: all.filter(g => g.lv === +m[1]), back: 'grammar/' + m[1] };
   if ((m = /^les(\d)-(\d+)$/.exec(scope))) return { focus: all.filter(g => g.lv === +m[1] && g.lesson === +m[2]), back: 'grammar/' + m[1] };
@@ -39,11 +79,11 @@ function gramScope(scope) {
 // hub: mở từ trang Luyện ngữ pháp thì nút lùi về lại trang đó
 function GramCards(scope, hub) {
   scope = scope || 'my'; const { focus, back: home } = gramScope(scope); if (!focus.length) return go(home);
-  const back = hub ? 'gplay/' + scope : home, id = 'g/theory/' + scope;
+  const back = hub ? 'gplay/' + hubOf(scope) : home, id = 'g/theory/' + scope;
   const start = old => {
     // Thẻ chưa nhớ lần trước, rồi thẻ chưa xem (theo thứ tự bài, đã học thì để sau), rồi thẻ xem lâu nhất
     const C = GramQ.mem().c || {}, rank = g => { const c = C[g.id]; return c ? c.bad ? 0 : 3 : Mark.get('g:' + g.id) < 2 ? 1 : 2; };
-    const n = ST.settings.quizN ?? 10;
+    const n = scope === 'myb' ? 0 : ST.settings.quizN ?? 10;
     const Q = old ? old.ids.map(gramById).filter(g => g && !g.del) : focus.map((g, k) => [g, k, rank(g)]).sort((a, b) => a[2] - b[2] || (a[2] % 3 ? 0 : (C[a[0].id]?.at || 0) - (C[b[0].id]?.at || 0)) || a[1] - b[1]).slice(0, n || focus.length).map(x => x[0]);
     if (!Q.length) return go(back);
     const total = new Set(Q.map(g => g.id)).size, seen = new Set(old ? old.seen : []), bad = new Set(old ? old.bad : []);
@@ -63,7 +103,7 @@ function GramCards(scope, hub) {
         PR.del(id);
         app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">🎉</div><h2>Đã ôn ${seen.size} ngữ pháp</h2><p class="muted">Nhớ ngay ${seen.size - bad.size}/${seen.size}</p>
           ${bad.size ? `<div class="wlist" style="text-align:left">${[...bad].map(gramById).filter(Boolean).map(gramRow).join('')}</div>` : ''}
-          <div class="row wrap" style="justify-content:center;gap:8px;margin-top:14px"><button class="btn" onclick="route()">Ôn tiếp</button><button class="btn primary" onclick="go('gplay/${esc(scope)}')">✏️ Luyện tập</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`; return;
+          <div class="row wrap" style="justify-content:center;gap:8px;margin-top:14px"><button class="btn" onclick="route()">Ôn tiếp</button><button class="btn primary" onclick="go('gplay/${esc(hubOf(scope))}')">✏️ Luyện tập</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>`; return;
       }
       const g = Q[i];
       app().innerHTML = `${topBar('Lý thuyết', back, `<span class="muted">${i + 1}/${Q.length}</span>`)}

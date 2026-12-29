@@ -1082,3 +1082,10 @@ html.th .qfull{background:var(--pinkbg)}
 .gk-c{width:100%;text-align:left;cursor:auto}.gk-c summary{cursor:pointer;font-weight:700;color:var(--pink2);padding:6px 0}
 .gk-c .section-t{display:none}
 .gk-b{position:sticky;bottom:12px;z-index:5}
+/* Đợt ôn trong Ngữ pháp của tôi */
+.gb-card{margin:12px 0}
+.gb-n{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-weight:600;color:var(--muted)}.gb-n .inp{width:auto;padding:8px 12px}
+.gb .pill:disabled{opacity:.45;cursor:default}
+.gb-l{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin-top:10px}
+.gb-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.gb-t button{padding:5px 11px;border-radius:10px;background:var(--pinkbg);color:inherit;font-size:14px}
+@media(max-width:560px){.gb-n{margin-left:0}}
