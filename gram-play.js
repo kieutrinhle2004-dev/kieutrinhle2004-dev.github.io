@@ -51,7 +51,7 @@ const GramQ = {
   // Danh sách câu (chưa có lựa chọn sai, thêm lúc hỏi)
   list(g, t) {
     const x = typeof GRAM_EX !== 'undefined' ? GRAM_EX[g.id] : null;
-    if (t === 'conj') return x ? x.conj.map(c => ({ t, g, prompt: c.w, sub: 'Chia từ theo: ' + x.form, ans: c.a })) : [];
+    if (t === 'conj') return x ? KoConj.drill(g).map(c => ({ t, g, prompt: c.w, sub: 'Chia từ theo: ' + x.form, ans: c.a })) : [];
     if (t === 'fill') return x && x.fill.length ? x.fill.map(f => ({ t, g, prompt: f.s.replace(/\[.+?\]/, '＿＿＿'), sub: f.vi, hint: f.w, ans: f.s.match(/\[(.+?)\]/)[1], full: this.plain(f.s) }))
       : this.blanks(g).map(e => ({ t: 'blank', g, prompt: this.plain(e.ko.replace(/\[.+?\]/, '＿＿＿')), sub: e.vi, ans: e.ko.match(/\[(.+?)\]/)[1], full: this.plain(e.ko) }));
     if (t === 'mean') return g.mean ? [{ t, g, prompt: g.title, sub: 'Chọn nghĩa đúng', ans: g.mean }] : [];
