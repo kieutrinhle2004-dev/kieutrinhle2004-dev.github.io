@@ -180,7 +180,8 @@ function ZBook(id, tab) {
     <div class="center" style="margin-top:12px"><button class="btn ${isRead(id) ? 'ghost' : 'primary'}" onclick="ZReadArt.done('${id}')">${isRead(id) ? '✓ Đã đọc xong' : '☐ Đánh dấu đã đọc'}</button></div>`;
   ZReadArt.s = sents;
   if (t === 'doc' && (r.nw || []).length) { const set = new Set(r.nw.map(x => x.w)); $$('#rbody .rw').forEach(el => set.has(el.dataset.w) && el.classList.add('nwk')); }
-  ZReadArt.mark = i => { $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play'); };
+  ZReadArt.mark = i => { $$('.rsent.play').forEach(x => x.classList.remove('play')); const el = $(`.rsent[data-i="${i}"]`); el && el.classList.add('play'); el && RPages.reveal(el); };
+  if (t === 'doc') RPages.init(id, r); else RPages.off();
   ZReadArt.sent = async i => {
     rsay(i); const box = $('#rtr' + i); if (!box) return;
     box.style.display = 'block';
@@ -318,4 +319,91 @@ async function ZReadImp(f) {
     if (LANG !== 'ko' && (x.nw || []).length) zrMkDeck(id, true); nw += (x.nw || []).length;
   });
   save(); Modal.close(); toast(`Đã thêm ${j.sets.length} bài đọc và ${nw} từ vựng`); go(LANG === 'ko' ? 'read' : 'zread'); route();
+}
+
+/* Đọc từng trang: chia #rbody thành các trang ngắn (giữ nguyên câu, tra từ, bản dịch), có nút đọc liền cả bài */
+const RPages = {
+  i: 0, id: null, pages: [],
+  whole() { return localStorage.getItem('tv-rmode') === 'all'; },
+  off() { this.pages = []; this.id = null; },
+  // Tranh đầu trang (tự vẽ, không theo nội dung bài): thuyền, trúc trăng, cầu đỏ, trà và hoa
+  art(k) {
+    const ink = '#2f2a27', red = '#b5382f', paper = '#fffaf0', n = k % 4;
+    const sky = ['#f3d9b1', '#cfe0e3', '#f0cfc4', '#d9e2c8'][n], sun = [590, 310, 300, 600][n];
+    const scene = [
+      `<g transform="translate(450 108)"><path d="M-70 14q70 30 140 0z" fill="${ink}"/><path d="M-18 14q4-30 30-30t30 30z" fill="#8b5a3c"/><circle cx="-34" cy="-14" r="9" fill="${ink}"/><path d="M-44 14l4-22h14l4 22z" fill="${red}"/><path d="M-60-22l40 44" stroke="${ink}" stroke-width="3"/><path d="M-110 38h60M30 42h80" stroke="${paper}" stroke-width="3"/></g>`,
+      `<g stroke="#3f5a45" stroke-width="9" fill="none"><path d="M400 150l14-130M452 150l-4-120M510 150l18-110"/></g><g fill="#4f7256">${[[414, 40], [448, 62], [528, 70], [406, 90]].map(([x, y]) => `<path d="M${x} ${y}q34-22 64-4q-34 4-64 4zM${x} ${y}q-34-10-52 14q30 0 52-14z"/>`).join('')}</g>`,
+      `<path d="M330 132q120-96 240 0h-34q-86-62-172 0z" fill="${red}"/><g stroke="${red}" stroke-width="5">${[370, 410, 450, 490, 530].map(x => `<path d="M${x} ${x === 450 ? 84 : x === 410 || x === 490 ? 91 : 108}v-18"/>`).join('')}</g><path d="M362 90q88-52 176 0" stroke="${red}" stroke-width="5" fill="none"/>`,
+      `<g transform="translate(420 92)"><path d="M0 0h70q0 40-35 40T0 0z" fill="${paper}"/><path d="M70 6q22 2 14 16t-22 8" stroke="${paper}" stroke-width="6" fill="none"/><path d="M22-10q-10-12 2-24M44-10q-10-12 2-24" stroke="${paper}" stroke-width="3" fill="none"/><path d="M-10 44h90" stroke="${ink}" stroke-width="5"/></g><path d="M640 150q-30-70-100-96M590 92q4-30 30-44" stroke="${ink}" stroke-width="5" fill="none"/><g fill="#e8798a">${[[540, 54], [574, 74], [620, 48], [604, 108], [560, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')}</g>`
+    ][n];
+    return `<svg class="rpg-art" viewBox="0 0 900 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="900" height="150" fill="${sky}"/><circle cx="${sun}" cy="38" r="22" fill="#e8825a"/><path d="M0 110C120 50 230 80 340 104S560 40 690 80S830 90 900 66V150H0Z" fill="#8aa59c"/><path d="M0 130C160 104 330 126 470 116S750 134 900 112V150H0Z" fill="#4f6f68"/>${scene}</svg>`;
+  },
+  len(el) { if (!el.matches('p')) return 0; return [...el.querySelectorAll('.rsent')].reduce((n, s) => n + (s.dataset.lk || '').length, 0); },
+  // Đoạn quá dài thì cắt ở ranh giới câu
+  cut(body, max) {
+    for (const p of [...body.querySelectorAll(':scope > p')]) {
+      const ln = p.querySelector('.rln'); if (!ln || p.querySelector('.rsp') || this.len(p) <= max * 1.4) continue;
+      let n = 0, cur = ln, last = p;
+      for (const node of [...ln.childNodes]) {
+        if (node.classList && node.classList.contains('rsent')) {
+          const l = (node.dataset.lk || '').length;
+          if (n && n + l > max) { const q = document.createElement('p'); q.className = p.className; cur = document.createElement('span'); cur.className = 'rln'; q.append(cur); last.after(q); last = q; n = 0; }
+          n += l;
+        }
+        if (cur !== ln) cur.append(node);
+      }
+    }
+  },
+  init(id, r) {
+    this.off(); const body = $('#rbody'), tool = $('.rtool'); if (LANG === 'ko' || !body || !tool) return;
+    const max = LANG === 'en' ? 450 : 130;
+    if (body.querySelectorAll('.rsent').length < 3 || [...body.children].reduce((n, el) => n + this.len(el), 0) <= max * 1.3) return;
+    const all = this.whole();
+    tool.insertAdjacentHTML('afterbegin', `<button class="btn sm ghost rmode" onclick="RPages.toggle()">${all ? '📄 Đọc từng trang' : '📖 Đọc liền cả bài'}</button>`);
+    if (all) return;
+    this.id = id; this.cut(body, max);
+    const pages = [[]]; let n = 0;
+    for (const el of [...body.children]) {
+      const l = this.len(el), head = el.matches('h3,h4'), pg = pages[pages.length - 1];
+      if (pg.some(x => x.matches('p')) && (head || n + l > max)) { pages.push([]); n = 0; }
+      pages[pages.length - 1].push(el); n += l;
+    }
+    const words = (r.nw || []).slice().sort((a, b) => b.w.length - a.w.length);
+    this.pages = pages.map((els, k) => {
+      const d = document.createElement('div'); d.className = 'rpg';
+      d.innerHTML = this.art(k);
+      body.append(d); d.append(...els);
+      const text = els.map(e => [...e.querySelectorAll('.rsent')].map(s => s.dataset.lk).join(' ')).join(' ');
+      const has = w => LANG === 'en' ? (' ' + text.toLowerCase().replace(/[^a-z’'-]+/g, ' ') + ' ').includes(' ' + w.toLowerCase() + ' ') : text.includes(w);
+      const hit = words.filter(x => has(x.w)).slice(0, 6);
+      if (hit.length) d.insertAdjacentHTML('beforeend', `<div class="rpg-nw">${hit.map(x => `<button data-w="${esc(x.w)}" onclick="TTS.speak(this.dataset.w)"><b class="zhw">${esc(x.w)}</b>${x.py ? `<i>${esc(x.py)}</i>` : ''}<span>${esc(x.vi || '')}</span></button>`).join('')}</div>`);
+      return d;
+    });
+    const card = body.closest('.rart'); card.classList.add('paged');
+    card.insertAdjacentHTML('beforebegin', `<div class="rpg-top"><span class="small muted" id="rpg-n"></span><div class="rpg-bar"><u></u></div></div>`);
+    card.insertAdjacentHTML('afterend', `<div class="rpg-nav"><button class="btn ghost" id="rpg-prev" onclick="RPages.go(-1)">‹ Trước</button><button class="btn primary" id="rpg-next" onclick="RPages.go(1)">Tiếp ›</button></div>`);
+    this.show(Math.min(+localStorage.getItem('tv-rpg-' + id) || 0, this.pages.length - 1));
+  },
+  show(i) {
+    const n = this.pages.length; if (!n) return;
+    this.i = i = Math.max(0, Math.min(n - 1, i)); localStorage.setItem('tv-rpg-' + this.id, i);
+    this.pages.forEach((p, k) => p.classList.toggle('on', k === i));
+    $('.rart').classList.toggle('later', i > 0);
+    $('#rpg-n').textContent = i === n - 1 ? `Trang ${n}/${n} · hết bài` : `Trang ${i + 1}/${n}`;
+    $('.rpg-bar u').style.width = (i + 1) / n * 100 + '%';
+    $('#rpg-prev').disabled = i === 0; $('#rpg-next').style.visibility = i === n - 1 ? 'hidden' : '';
+    $('#app').classList.toggle('rpg-mid', i < n - 1);
+  },
+  go(step) { this.show(this.i + step); const t = $('.rpg-top'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); },
+  reveal(el) { const k = this.pages.findIndex(p => p.contains(el)); if (k >= 0 && k !== this.i) this.show(k); },
+  toggle() { localStorage.setItem('tv-rmode', this.whole() ? 'page' : 'all'); const r = ST.readings[ZBook.id]; if (r && r.blocks && decodeURIComponent(location.hash).includes(ZBook.id)) ZBook(ZBook.id); else route(); },
+  active() { return this.pages.length && this.pages[0].isConnected; }
+};
+addEventListener('keydown', e => {
+  if (!RPages.active() || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('.modal')) return;
+  if (e.key === 'ArrowRight') RPages.go(1); else if (e.key === 'ArrowLeft') RPages.go(-1);
+});
+{ let x0 = null, y0 = 0;
+  addEventListener('touchstart', e => { x0 = e.touches.length === 1 && RPages.active() && e.target.closest && e.target.closest('.rart.paged') ? e.touches[0].clientX : null; y0 = x0 === null ? 0 : e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) RPages.go(dx < 0 ? 1 : -1); }, { passive: true });
 }
