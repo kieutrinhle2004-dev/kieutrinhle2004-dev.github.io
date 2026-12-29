@@ -2,7 +2,7 @@
    #/gplay/<nhóm> = trang chọn · #/gplay/<nhóm>/<dạng> = làm bài. Câu đã hỏi, ngữ pháp vừa sai nhớ ở máy này (tv-gq-<LANG>). */
 'use strict';
 const GTYPES = {
-  theory: ['🃏', 'Lý thuyết', 'Lật thẻ xem nghĩa, cách dùng, ví dụ', 'thuyet'],
+  theory: ['🃏', 'Lý thuyết', LANG === 'ko' ? 'Nghĩa, cách dùng, cách chia, ví dụ' : 'Lật thẻ xem nghĩa, cách dùng, ví dụ', 'thuyet'],
   mix: ['🎯', 'Tổng hợp', 'Trộn tất cả các dạng', 'mix'],
   conj: ['⌨️', 'Chia từ', 'Nhìn từ gốc, gõ dạng đã chia', 'type'],
   fill: ['✏️', 'Điền vào câu', 'Điền phần còn thiếu trong câu', 'quiz'],
@@ -109,7 +109,7 @@ function GramHub(scope) {
     ${scope === 'my' && GStar.list().length ? `<div class="card gb-card">${GBatch.html()}</div>` : ''}
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2 class="${single ? 'ko' : ''}">${esc(gscName(scope))}${single ? '' : ` <span class="cnt">${focus.length} ngữ pháp</span>`}</h2></div>
       <label class="pr-n">Số câu <select class="inp" onchange="setS('quizN',+this.value)">${[10, 20, 30, 50, 0].map(v => `<option value="${v}" ${(ST.settings.quizN ?? 10) === v ? 'selected' : ''}>${v || 'Tất cả'}</option>`).join('')}</select></label></div>
-    <div class="hub ${types.length === 8 ? 'h8' : ''}">${types.map((k, i) => { const g = GTYPES[k], ok = GramQ.has(focus, k); return `<button class="game gm${i}" onclick="go('${k === 'theory' ? `gcard/${esc(run)}/t` : `gplay/${esc(run)}/${k}`}')" ${ok ? '' : 'disabled'}><span class="gi">${themed() ? sticker(g[3]) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note('g/' + k + '/' + run) || (ok || !focus.length ? g[2] : 'Nhóm này chưa có')}</small></span><span class="gar">›</span></button>`; }).join('')}</div>
+    <div class="hub ${types.length === 8 ? 'h8' : ''}">${types.map((k, i) => { const g = GTYPES[k], ok = GramQ.has(focus, k); return `<button class="game gm${i}" onclick="go('${k === 'theory' ? `gcard/${esc(run)}/t` : `gplay/${esc(run)}/${k}`}')" ${ok ? '' : 'disabled'}><span class="gi">${themed() ? sticker(g[3]) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${(k === 'theory' && LANG === 'ko' ? '' : PR.note('g/' + k + '/' + run)) || (ok || !focus.length ? g[2] : 'Nhóm này chưa có')}</small></span><span class="gar">›</span></button>`; }).join('')}</div>
     ${focus.length ? '' : `<p class="muted center">${scope === 'my' && GStar.list().length ? '' : scope === 'my' ? 'Chưa có ngữ pháp nào. Bấm ☆ trên thẻ ngữ pháp để thêm.' : 'Nhóm này chưa có ngữ pháp.'}</p>`}`;
 }
 

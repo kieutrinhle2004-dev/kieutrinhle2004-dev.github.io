@@ -93,29 +93,42 @@ function GramPage(id) {
   const g = gramById(id); if (!g) return go('grammar');
   // Mở từ Ngữ pháp của tôi thì nút trước/sau đi trong danh sách đó
   const mine = gramLv === 'my' ? GStar.groups().flat() : [], my = mine.some(x => x.id === g.id);
-  const list = my ? mine : grammarList().filter(x => x.lv === g.lv); const i = list.findIndex(x => x.id === g.id);
-  const prev = list[i - 1], next = list[i + 1]; const s = gramStat(g.id);
-  app().innerHTML = `${topBar(my ? 'Ngữ pháp của tôi' : GLV(g.lv), 'grammar/' + (my ? 'my' : g.lv), `${GStar.html(g.id, 'big')}<span class="muted small">${i + 1}/${list.length}</span>${g.sample || g.lib ? '' : `<button class="iconbtn" onclick="GramEdit.open('${g.id}')" title="Sửa">✎</button>`}`)}
+  const list = my ? mine : grammarList().filter(x => x.lv === g.lv);
+  gramView(g, list, my ? 'Ngữ pháp của tôi' : GLV(g.lv), 'grammar/' + (my ? 'my' : g.lv), x => go('gram/' + x.id));
+}
+// Trang một ngữ pháp, dùng chung cho trang Ngữ pháp và Lý thuyết (tiếng Hàn). move(g) = sang ngữ pháp khác
+let gvMove = null;
+function gramView(g, list, title, back, move) {
+  const i = list.findIndex(x => x.id === g.id), prev = list[i - 1], next = list[i + 1], s = gramStat(g.id);
+  gvMove = d => { const t = d > 0 ? next : prev; if (t) move(t); };
+  app().innerHTML = `${topBar(title, back, `${GStar.html(g.id, 'big')}<span class="muted small">${i + 1}/${list.length}</span>${g.sample || g.lib ? '' : `<button class="iconbtn" onclick="GramEdit.open('${g.id}')" title="Sửa">✎</button>`}`)}
     <div class="detail card" id="gd">
       <div class="center"><span class="chip tp">${GLV(g.lv)} · ${TOPIK_LV_NAME[g.lv]}${g.lesson ? ' · Bài ' + g.lesson : ''}</span>${g.sample ? ' <span class="chip lrn">mẫu</span>' : ''} ${Mark.html('g:' + g.id)}</div>
       <h2 class="ko center" style="font-size:30px;margin:10px 0 4px">${esc(g.title)}</h2>
       <div class="center vi" style="font-size:19px;font-weight:600">${esc(g.mean)}</div>
       ${g.form ? `<div class="comp" style="margin-top:14px"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
       ${g.explain ? `<div style="margin-top:12px;line-height:1.6;white-space:pre-line">${esc(g.explain)}</div>` : ''}
-      ${LANG === 'ko' ? KoConj.table(g) : ''}
+      ${LANG === 'ko' ? gramFold(g, 'conj', 'Cách chia', KoConj.table(g)) : ''}
       ${gramDrill(g)}
       ${g.syn?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ngữ pháp có thể thay thế</h3></div><div class="row wrap" style="gap:8px">${g.syn.map(x => `<span class="pill ko">${esc(x)}</span>`).join('')}</div>` : ''}
       ${g.ex?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ví dụ</h3><button class="btn sm ghost" onclick="setS('hideExVi',!ST.settings.hideExVi);route()">${ST.settings.hideExVi ? 'Hiện' : 'Ẩn'} bản dịch</button></div><div class="exs">${g.ex.map(e => exHtmlGram(e, ST.settings.hideExVi)).join('')}</div>` : ''}
       ${s.n ? `<p class="small muted center">Đã luyện ${s.n} lần · tốt nhất ${s.best}%</p>` : ''}
     </div>
     <div class="pager">
-      <button class="btn" ${prev ? `onclick="go('gram/${prev.id}')"` : 'disabled'}>‹ ${prev ? esc(prev.title) : ''}</button>
+      <button class="btn" ${prev ? 'onclick="gvMove(-1)"' : 'disabled'}>‹ ${prev ? esc(prev.title) : ''}</button>
       <button class="btn primary" onclick="go('gplay/${g.id}')">✏️ Luyện tập</button>
-      <button class="btn" ${next ? `onclick="go('gram/${next.id}')"` : 'disabled'}>${next ? esc(next.title) : ''} ›</button>
+      <button class="btn" ${next ? 'onclick="gvMove(1)"' : 'disabled'}>${next ? esc(next.title) : ''} ›</button>
     </div>`;
-  swipe($('#gd'), d => { const t = d > 0 ? next : prev; if (t) go('gram/' + t.id); });
-  const key = e => { if (Modal.isOpen()) return; if (e.key === 'ArrowLeft' && prev) go('gram/' + prev.id); if (e.key === 'ArrowRight' && next) go('gram/' + next.id); };
+  swipe($('#gd'), gvMove);
+  const key = e => { if (Modal.isOpen() || e.target.closest?.('input,textarea,select')) return; if (e.key === 'ArrowLeft') gvMove(-1); if (e.key === 'ArrowRight') gvMove(1); };
   document.addEventListener('keydown', key); cleanup = () => document.removeEventListener('keydown', key);
+}
+// Phần sổ xuống (Cách chia, Dịch câu): mặc định đóng, vẽ lại cùng một ngữ pháp thì giữ như đang mở
+let gfOpen = { id: null };
+function gramFold(g, k, name, html, n) {
+  if (!html) return '';
+  if (gfOpen.id !== g.id) gfOpen = { id: g.id };
+  return `<details class="gfold" ${gfOpen[k] ? 'open' : ''} ontoggle="gfOpen['${k}']=this.open"><summary><b>${name}</b>${n ? `<span class="cnt">${n}</span>` : ''}</summary><div class="gfold-b">${html}</div></details>`;
 }
 
 /* ---------- Câu luyện dịch của từng ngữ pháp (lấy từ trang Luyện dịch) ---------- */
@@ -125,16 +138,11 @@ function gramSents(g) {
   for (const s of trSets()) if (trGram(s)?.id === g.id) for (const it of s.items) if (it.vi && it.ko && !seen.has(it.vi)) { seen.add(it.vi); out.push(it); }
   return out;
 }
-let gdShow = 10, gdId = null;
-function gramDrill(g) {
-  if (gdId !== g.id) { gdId = g.id; gdShow = 10; }
-  const list = gramSents(g); if (!list.length) return '';
-  return `<div class="section-t" style="margin-top:16px"><h3>Dịch câu <span class="cnt">${list.length}</span></h3></div>
-    ${list.slice(0, gdShow).map((it, k) => `<div class="gd-s"><div class="gd-vi">${k + 1}. ${esc(it.vi)}</div>
+const gdRow = (it, k) => `<div class="gd-s"><div class="gd-vi">${k + 1}. ${esc(it.vi)}</div>
       <input class="inp ko" placeholder="Gõ câu ${LC.name}… (Enter để xem đáp án)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();gramPeek(this)}">
-      <div class="gd-a ko" hidden>${esc(it.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko.split('/')[0])}">🔊</button></div></div>`).join('')}
-    ${list.length > gdShow ? `<button class="btn ghost block" onclick="gdShow+=10;route()">Xem thêm ${Math.min(10, list.length - gdShow)} câu</button>` : ''}`;
-}
+      <div class="gd-a ko" hidden>${esc(it.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko.split('/')[0])}">🔊</button></div></div>`;
+const gdPart = (g, from) => { const l = gramSents(g), to = from + 10; return l.slice(from, to).map((it, k) => gdRow(it, from + k)).join('') + (l.length > to ? `<button class="btn ghost block" onclick="this.outerHTML=gdPart(gramById('${g.id}'),${to})">Xem thêm ${Math.min(10, l.length - to)} câu</button>` : ''); };
+function gramDrill(g) { const n = gramSents(g).length; return n ? gramFold(g, 'drill', 'Dịch câu', gdPart(g, 0), n) : ''; }
 function gramPeek(inp) {
   const a = inp.nextElementSibling; if (!a.hidden) { const all = [...document.querySelectorAll('.gd-s .inp')]; all[all.indexOf(inp) + 1]?.focus(); return; }
   a.hidden = false;

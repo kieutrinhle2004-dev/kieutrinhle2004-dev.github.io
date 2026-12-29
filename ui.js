@@ -26,7 +26,7 @@ function route() {
   Nav.busy = true; try { (R[page || ''] || Home)(); } finally { Nav.busy = false; }
   Remember.enter(h, tab);
   Nav.sync(); if (Nav.fresh) Nav.reset();
-  const studying = page === 'study' || page === 'play' || (page === 'gplay' && b) || page === 'gcard' || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard';
+  const studying = page === 'study' || page === 'play' || (page === 'gplay' && b) || (page === 'gcard' && LANG !== 'ko') || page === 'readplay' || page === 'tplay' || page === 'kvplay' || page === 'qplay' || page === 'ztplay' || page === 'ztbai' || page === 'kplay' || page === 'kcard';
   document.body.classList.toggle('studying', studying);
   // vào ôn / luyện tập = hôm nay có học (dùng cho lịch ôn)
   if (studying && !today().p) { today().p = 1; save(); }
@@ -39,7 +39,7 @@ const Nav = {
   get a() { if (!this._a) { let s; try { s = JSON.parse(sessionStorage.getItem('tv-nav')); } catch (e) { } this._a = s && s.l === LANG && Array.isArray(s.a) ? s.a : []; } return this._a; },
   n(h) { h = String(h || '').replace(/^#?\/?/, ''); try { return decodeURIComponent(h); } catch (e) { return h; } },
   // Màn làm bài: lùi thì bỏ qua, để không tự mở lại một lượt bài mới
-  skip: h => /^(study|play|gcard|readplay|tplay|kvplay|qplay|ztplay|ztbai|kplay|kcard)(\/|$)|^gplay\/[^/]+\/.|^gdiff\/[^/]+\/mix/.test(h),
+  skip: h => !(LANG === 'ko' && /^gcard\//.test(h)) && /^(study|play|gcard|readplay|tplay|kvplay|qplay|ztplay|ztbai|kplay|kcard)(\/|$)|^gplay\/[^/]+\/.|^gdiff\/[^/]+\/mix/.test(h),
   enter(h) {
     clearTimeout(this.wait); h = this.n(h); const s = history.state, a = this.a;
     if (s && s.tvi && s.tvl === LANG && a[s.tvi - 1] === h) { this.i = s.tvi; this.rep = false; return; }

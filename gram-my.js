@@ -81,6 +81,7 @@ function gramScope(scope) {
 function GramCards(scope, hub) {
   scope = scope || 'my'; const { focus, back: home } = gramScope(scope); if (!focus.length) return go(home);
   const back = hub ? 'gplay/' + hubOf(scope) : home, id = 'g/theory/' + scope;
+  if (LANG === 'ko') return GramRead(scope, focus, back);
   const start = old => {
     // Thẻ chưa nhớ lần trước, rồi thẻ chưa xem (theo thứ tự bài, đã học thì để sau), rồi thẻ xem lâu nhất
     const C = GramQ.mem().c || {}, rank = g => { const c = C[g.id]; return c ? c.bad ? 0 : 3 : Mark.get('g:' + g.id) < 2 ? 1 : 2; };
@@ -91,11 +92,9 @@ function GramCards(scope, hub) {
     let i = old ? Math.min(old.i, Q.length - 1) : 0, flip = false;
     const keep = () => { if (seen.size) PR.put(id, { i, ids: Q.map(g => g.id), seen: [...seen], bad: [...bad], done: seen.size, n: total }); };
     function backHtml(g) {
-      const conj = LANG === 'ko' ? KoConj.table(g) : '';
       return `<div class="gk-m">${esc(g.mean)}</div>
         ${g.form ? `<div class="comp"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
         ${g.explain ? `<div class="gk-x">${esc(g.explain)}</div>` : ''}
-        ${conj ? `<details class="gk-c" onclick="event.stopPropagation()"><summary>Bảng cách chia</summary>${conj}</details>` : ''}
         ${g.ex?.length ? `<div class="exs">${g.ex.slice(0, 3).map(e => exHtmlGram(e, false)).join('')}</div>` : ''}
         ${g.syn?.length ? `<div class="gk-x"><b>Có thể thay thế:</b> <span class="ko">${g.syn.map(esc).join(' · ')}</span></div>` : ''}`;
     }
@@ -140,3 +139,20 @@ function GramCards(scope, hub) {
   if (old) return PR.ask('Lý thuyết', back, `${esc(gscName(scope))} · ${PR.when(old.at)}`, old, () => start(old), () => start(null));
   start(null);
 }
+
+/* Lý thuyết tiếng Hàn (Kiss 29/12): trang đầy đủ như trang ngữ pháp, chuyển trước/sau theo thứ tự bài, không hỏi Nhớ/Quên.
+   Nhớ ngữ pháp đang xem của từng nhóm theo máy: tv-gr-<LANG> = {nhóm: id}. */
+function GramRead(scope, list, back) {
+  const K = 'tv-gr-' + LANG; let at = {}; try { at = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { }
+  const show = g => {
+    at[scope] = g.id; localStorage.setItem(K, JSON.stringify(at));
+    const o = GramQ.mem(); (o.c = o.c || {})[g.id] = { at: Date.now() }; GramQ.write(o);
+    if (cleanup) { cleanup(); cleanup = null; }
+    gramView(g, list, 'Lý thuyết', back, x => { show(x); window.scrollTo(0, 0); });
+    // Xem đủ lâu rồi rời đi thì "Chưa học" thành "Đang học" (đợt "Chưa ôn" mới tiến được); nhãn chị tự đặt thì giữ
+    const t0 = Date.now(), k = 'st:g:' + g.id, off = cleanup;
+    cleanup = () => { off(); if (Date.now() - t0 >= GramRead.MIN && Mark.get('g:' + g.id) === 0 && !(ST.wdraft || {})[k]) { ST.wdraft = ST.wdraft || {}; ST.wdraft[k] = { v: 1, u: Date.now() }; save(); } };
+  };
+  show(list.find(g => g.id === at[scope]) || list[0]);
+}
+GramRead.MIN = 5000;
