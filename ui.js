@@ -32,7 +32,7 @@ function route() {
   if (studying && !today().p) { today().p = 1; save(); }
 }
 const go = h => Nav.go(h);
-/* ---------- Nút ‹ về đúng trang vừa xem, nút nhà về Trang chủ, bấm lại mục ở menu về trang đầu của mục ----------
+/* ---------- Nút ‹ về đúng trang vừa xem, nút nhà và bấm lại mục ở menu đều về trang đầu của mục ----------
    a = các trang đã mở trong thẻ trình duyệt này (sessionStorage), i = vị trí hiện tại, mỗi mốc lịch sử giữ tvi của nó. */
 const Nav = {
   i: 0, rep: false, busy: false, fresh: false,
@@ -41,7 +41,7 @@ const Nav = {
   // Màn làm bài: lùi thì bỏ qua, để không tự mở lại một lượt bài mới
   skip: h => /^(study|play|gcard|readplay|tplay|kvplay|qplay|ztplay|ztbai|kplay|kcard)(\/|$)|^gplay\/[^/]+\/.|^gdiff\/[^/]+\/mix/.test(h),
   enter(h) {
-    h = this.n(h); const s = history.state, a = this.a;
+    clearTimeout(this.wait); h = this.n(h); const s = history.state, a = this.a;
     if (s && s.tvi && s.tvl === LANG && a[s.tvi - 1] === h) { this.i = s.tvi; this.rep = false; return; }
     if (!this.rep || !this.i) this.i++; this.rep = false;
     if (this.i > a.length + 1) this.i = a.length + 1;
@@ -59,8 +59,8 @@ const Nav = {
     location.hash = h;
   },
   jump(k, h) {
-    const from = location.hash; history.go(k - this.i);
-    setTimeout(() => { if (location.hash === from) this.replace(h); }, 600);   // trình duyệt không lùi được
+    clearTimeout(this.wait); history.go(k - this.i);
+    this.wait = setTimeout(() => this.replace(h), 600);   // trình duyệt không lùi được
   },
   find: () => [...document.querySelectorAll('#app input[type=search], #app #lq')].find(x => x.value && x.offsetParent),
   back(parent) {
@@ -70,8 +70,10 @@ const Nav = {
   clear(s) { s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); this.sync(); },
   // Trang đầu mục chỉ hiện ‹ khi có chỗ để lùi
   sync() { const b = document.querySelector('#app .back[data-root]'); if (b) b.hidden = !this.find() && !this.prev(); },
+  // Trang đầu của mục đang sáng ở menu
+  root(b = document.querySelector('.side [data-tab].on')) { return b ? (/go\('(.*?)'\)/.exec(b.getAttribute('onclick')) || [])[1] || '' : ''; },
   html(parent, root) {
-    return `<button class="back" ${root ? 'data-root' : ''} title="Quay lại" aria-label="Quay lại" onclick="Nav.back('${parent || ''}')">‹</button>${this.n(location.hash) ? '<button class="homebtn" title="Trang chủ" aria-label="Trang chủ" onclick="go(\'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>' : ''}`;
+    return `<button class="back" ${root ? 'data-root' : ''} title="Quay lại" aria-label="Quay lại" onclick="Nav.back('${parent || ''}')">‹</button>${this.n(location.hash) !== this.root() ? '<button class="homebtn" title="Về trang đầu của mục" aria-label="Về trang đầu của mục" onclick="Nav.home(Nav.root())"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>' : ''}`;
   },
   // Về trang đầu của mục như mới mở: bỏ tìm kiếm, bộ lọc, chế độ sắp xếp, lên đầu trang
   home(h) {
@@ -120,7 +122,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Remem
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.side [data-tab], .btm [data-tab]');
   if (!b) return;
-  if (b.classList.contains('on')) { e.stopPropagation(); e.preventDefault(); return Nav.home((/go\('(.*?)'\)/.exec(b.getAttribute('onclick')) || [])[1] || ''); }
+  if (b.classList.contains('on')) { e.stopPropagation(); e.preventDefault(); return Nav.home(Nav.root(b)); }
   const h = Remember.m.tab[b.dataset.tab]; if (!h) return;
   e.stopPropagation(); e.preventDefault(); go(h);
 }, true);
