@@ -299,11 +299,15 @@ function studyDays(s) {
 }
 function logDay(s, old = s) { s.dl = [...new Set([...studyDays(old), dayKey()])].sort().slice(-5); }
 // Từ của ngày học thứ n trước hôm nay (nhóm "Học hôm qua", "Học hôm kia"): từ mới và từ cũ ôn trong ngày đó
+const agoKey = n => [...new Set(srsWords().flatMap(w => studyDays(w.srs)))].filter(d => d < dayKey()).sort().reverse()[n - 1];
+// Từ này có phải học lần đầu trong ngày k không (không thì là từ cũ ôn lại)
+function newOnDay(w, k) {
+  const f = w.srs.first; if (f && (f === 1 || dayStart(f + 1) === f + 1)) return false;   // mốc do web tự đặt cho từ đã biết sẵn
+  return !f || dayKey(f) >= k;   // chưa có mốc hoặc mốc sau ngày k: học dở hôm đó rồi học lại
+}
 function studiedAgo(n) {
   // Chỉ đếm những ngày có học (Kiss 29/12): n = 1 là ngày học gần nhất trước hôm nay, n = 2 là ngày học trước đó nữa
-  const td = dayKey(), ws = srsWords().map(w => [w, studyDays(w.srs)]);
-  const k = [...new Set(ws.flatMap(x => x[1]))].filter(d => d < td).sort().reverse()[n - 1];
-  return k ? ws.filter(x => x[1].includes(k)).map(x => x[0]) : [];
+  const k = agoKey(n); return k ? srsWords().filter(w => studyDays(w.srs).includes(k)) : [];
 }
 function answer(w, g) {
   const now = Date.now(), wasNew = w.srs.state === 'new';
