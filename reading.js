@@ -193,7 +193,7 @@ function ReadArticle(id) {
   const showPop = async (el, sentIdx) => {
     const tok = cleanTok(el.textContent); if (!tok) return;
     curTok = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
-    const base = KoBase.base(tok); const sent = sents[sentIdx] || '';
+    const base = KoBase.base(tok, nextTok(el)); const sent = sents[sentIdx] || '';
     const mine = allWords().find(w => w.word === base);
     pop.hidden = false;
     pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(base)}</b><span><button class="say" onclick="TTS.speak('${esc(base).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="ReadArticle.closePop()">✕</button></span></div>
@@ -554,6 +554,8 @@ async function inSentMean(pop, tok, base, m) {
   const el = pop.querySelector('.insent .ism'); if (!el || tok === base) return;
   const v = await trVi(tok).catch(() => ''); if (v && el.isConnected && fold(v) !== fold(m || '')) el.textContent = v;
 }
+// Từ đứng ngay sau từ đang chạm (cách nhau đúng một dấu cách)
+const nextTok = el => { const s = el.nextSibling, n = el.nextElementSibling; return n && n.classList.contains('rw') && (s === n || s.nodeType === 3 && !s.data.trim()) ? n.textContent : ''; };
 const WLook = {
   init() {
     if (this.pop) return;
@@ -594,7 +596,7 @@ const WLook = {
     const pop = this.pop; const tok = cleanTok(el.textContent); if (!tok) return;
     this.cur = el; $$('.rw.on').forEach(x => x.classList.remove('on')); el.classList.add('on');
     const exEl = el.closest('[data-lk]'); const sent = exEl && exEl.dataset.lk || ''; const sentVi = exEl && exEl.dataset.lv || '';
-    const base = KoBase.base(tok); const mine = allWords().find(w => w.word === base || w.word === tok);
+    const base = KoBase.base(tok, nextTok(el)); const mine = allWords().find(w => w.word === base || w.word === tok);
     pop.hidden = false;
     pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="ko" style="font-size:22px">${esc(base)}</b><span><button class="say" onclick="TTS.speak('${esc(base).replace(/'/g, '')}')">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
       <div id="wlm">Đang tra…</div>

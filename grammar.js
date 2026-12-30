@@ -107,10 +107,10 @@ function gramView(g, list, title, back, move) {
       <h2 class="ko center" style="font-size:30px;margin:10px 0 4px">${esc(g.title)}</h2>
       <div class="center vi" style="font-size:19px;font-weight:600">${esc(g.mean)}</div>
       ${g.form ? `<div class="comp" style="margin-top:14px"><b>Cách kết hợp:</b> <span class="ko">${esc(g.form)}</span></div>` : ''}
-      ${g.explain ? `<div style="margin-top:12px;line-height:1.6;white-space:pre-line">${esc(g.explain)}</div>` : ''}
+      ${g.explain ? `<div style="margin-top:12px;line-height:1.6;white-space:pre-line">${LANG === 'ko' ? GramRel.link(g.explain, g) : esc(g.explain)}</div>` : ''}
       ${LANG === 'ko' ? gramFold(g, 'conj', 'Cách chia', KoConj.table(g)) : ''}
       ${gramDrill(g)}
-      ${g.syn?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ngữ pháp có thể thay thế</h3></div><div class="row wrap" style="gap:8px">${g.syn.map(x => `<span class="pill ko">${esc(x)}</span>`).join('')}</div>` : ''}
+      ${LANG === 'ko' ? GramRel.html(g) : g.syn?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ngữ pháp có thể thay thế</h3></div><div class="row wrap" style="gap:8px">${g.syn.map(x => `<span class="pill ko">${esc(x)}</span>`).join('')}</div>` : ''}
       ${g.ex?.length ? `<div class="section-t" style="margin-top:16px"><h3>Ví dụ</h3><button class="btn sm ghost" onclick="setS('hideExVi',!ST.settings.hideExVi);route()">${ST.settings.hideExVi ? 'Hiện' : 'Ẩn'} bản dịch</button></div><div class="exs">${g.ex.map(e => exHtmlGram(e, ST.settings.hideExVi)).join('')}</div>` : ''}
       ${s.n ? `<p class="small muted center">Đã luyện ${s.n} lần · tốt nhất ${s.best}%</p>` : ''}
     </div>
@@ -146,14 +146,14 @@ function gramHide(b) { const a = b.closest('.gd-a'); a.hidden = true; a.previous
 const gdPart = (g, from) => { const l = gramSents(g), to = from + 10; return l.slice(from, to).map((it, k) => gdRow(it, from + k)).join('') + (l.length > to ? `<button class="btn ghost block" onclick="this.outerHTML=gdPart(gramById('${g.id}'),${to})">Xem thêm ${Math.min(10, l.length - to)} câu</button>` : ''); };
 function gramDrill(g) { const n = gramSents(g).length; return n ? gramFold(g, 'drill', 'Dịch câu', gdPart(g, 0), n) : ''; }
 function gramPeek(inp) {
-  const a = inp.nextElementSibling, mine = inp.value.trim();
+  const a = inp.nextElementSibling, noSp = t => t.replace(/(^|\s)(A|B|가|나)\s*:\s*/g, '$1').trim(), mine = inp.value.trim();
   // Đã chấm và câu không đổi thì sang câu sau; sửa câu rồi Enter thì chấm lại
   if (!a.hidden && a.dataset.v === mine) { const all = [...document.querySelectorAll('.gd-s .inp')]; all[all.indexOf(inp) + 1]?.focus(); return; }
   a.hidden = false; a.dataset.v = mine;
-  const ans = trAlts(a.querySelector('[data-lk]').dataset.lk).map(t => ({ t, sim: similarity(mine, t) })).sort((x, y) => y.sim - x.sim)[0], ok = ans.sim >= .9;
+  const ans = trAlts(a.querySelector('[data-lk]').dataset.lk).map(t => ({ t: noSp(t), sim: similarity(noSp(mine), noSp(t)) })).sort((x, y) => y.sim - x.sim)[0], ok = ans.sim >= .9;
   inp.style.borderColor = mine ? (ok ? 'var(--green)' : 'var(--red)') : '';
   a.querySelector('.gd-r').innerHTML = mine ? `<b class="${ok ? 'ok' : 'no'}">${ok ? '✓ Đúng rồi' : '✗ Chưa đúng'}</b> · giống đáp án ${Math.min(ans.sim < 1 ? 99 : 100, Math.round(ans.sim * 100))}%` : '';
-  a.querySelector('.gd-df').innerHTML = mine && ans.sim < 1 ? `<div class="diff ko">${diffHtml(mine.replace(/\s+/g, ' '), ans.t)}</div>` : '';
+  a.querySelector('.gd-df').innerHTML = mine && ans.sim < 1 ? `<div class="diff ko">${diffHtml(noSp(mine).replace(/\s+/g, ' '), ans.t)}</div>` : '';
   TTS.speak(a.querySelector('.say').dataset.t);
 }
 

@@ -1162,3 +1162,13 @@ html.dk .rpg-art{filter:brightness(.75)}
 .rpg-nav{display:flex;gap:10px;margin-top:12px}.rpg-nav .btn{flex:1;padding:13px}
 .rpg-nav .btn:disabled{opacity:.4}
 #app.rpg-mid .rpg-nav~.center{display:none}
+
+/* Ngữ pháp đồng nghĩa, trái nghĩa, ngữ pháp nhắc trong phần giải thích */
+.gr-l{display:inline;padding:0;margin:0;border:0;background:none;color:var(--pink2);font:inherit;font-weight:600;cursor:pointer;text-align:left;white-space:normal;border-bottom:1px dashed currentColor;line-height:1.35}
+.gr-w{display:flex;flex-wrap:wrap;gap:8px}
+.gr-w .pill{white-space:normal;text-align:left;color:var(--text);font-family:inherit}
+.gr-w button.pill{cursor:pointer}
+.gr-w button.pill:hover{border-color:var(--pink2)}
+.gr-w .gr-n{color:var(--muted);background:none;font-weight:500}
+.gr-h{display:flex;align-items:center;gap:6px}.gr-h>b{font-size:19px;line-height:1.35;flex:1;min-width:0}
+.gr-m{font-weight:600;margin:2px 0 6px}.gr-e{margin:6px 0;white-space:pre-line}

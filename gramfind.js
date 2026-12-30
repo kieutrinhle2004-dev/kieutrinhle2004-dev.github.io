@@ -82,8 +82,13 @@ const KoBase = (() => {
   const words = s => new Set(s.split(' '));
   const NOUN2 = words('아무나 별로 기운 사자 남자 감자 피자 효자 반지 나라 바람 기름 사과 구름 빨래 모임 피해 새해 진지 도시 민지 기대 지하 놀이 단지 빨대 살림 싸움 웃음 종이 책임 크기 타자 파도 편지 피곤 화가 휴가 수고 자랑 여기 오랜만 자기소개'), NOUN1 = words('밤 발 산 돌 불 문 글 신 줄 돈 섬 절 김 운 선 점 질 품 총 판 짐 잠 말 해 살 풀 벽 반 열 칼 감'), BARE = words('만 전 밤 발 돈 김 점 짐 운 문 글 불 줄 돌 잠 반 한 세 열 잔 잘 덜 늘 참 곧 왜'), SKIP = words('해도 해는 해야 해서 감은 감을 감도');
   // → { base, kind: 'v' động/tính từ · 'n' danh từ… · '' không rõ, tail: trợ từ }
-  function parse(tok) {
+  // next: từ đứng sau (nếu có), để phân biệt 해도 돼요 (하다) với 해도 떴어요 (해 = mặt trời)
+  function parse(tok, next) {
     const t = String(tok || '').replace(/[^가-힣]/g, ''); if (!t) return { base: '', kind: '' };
+    if (/(해|기대)도$/.test(t)) {
+      const nx = String(next || '').replace(/[^가-힣]/g, ''), v = pred(t);
+      if (v && (/^(되|돼|됩|된|됐|될|괜찮|좋)/.test(nx) || t === '해도' && nx && !/^(뜨|뜬|떴|지[고는면]|졌|져|진|길|짧|높|밝|없|나[오왔]|달|별)/.test(nx))) return { base: v.w, kind: 'v' };
+    }
     const hm = t.match(/^(계|드|주무|잡수)(?=[시셔셨세십신실심])/); if (hm && !/^드세(다|고|지)/.test(t)) return { base: hm[1] + '시다', kind: 'v' };
     if (IRR[t]) return { base: IRR[t], kind: 'n', tail: '' };
     if (/^갈래(요)?$/.test(t)) return { base: '가다', kind: 'v' };
@@ -109,7 +114,7 @@ const KoBase = (() => {
     if (m && m[1]) return { base: m[1] + '다', kind: 'v' };
     return { base: t, kind: '' };
   }
-  return { parse, pred, base: t => parse(t).base || t, jamo, reset() { K = null; } };
+  return { parse, pred, base: (t, next) => parse(t, next).base || t, jamo, reset() { K = null; } };
 })();
 
 /* ===== Nhận diện ngữ pháp trong câu (Hàn, Nhật) =====
@@ -166,7 +171,7 @@ const GramFind = (() => {
     const toks = [];
     if (!JAG) { N = ''; map = []; for (let i = 0; i < T.length; i++) { const d = T[i].normalize('NFD'); for (let k = 0; k < d.length; k++) map.push(i); N += d; } map.push(T.length);
       for (const m of T.matchAll(/\S+/g)) { let a = m.index, b = a + m[0].length; while (a < b && !/[가-힣A-Za-z0-9]/.test(T[a])) a++; while (b > a && !/[가-힣A-Za-z0-9]/.test(T[b - 1])) b--; if (b > a) toks.push({ a, b }); } }
-    const at = i => toks.find(t => i >= t.a && i < t.b), P = t => t.p || (t.p = KoBase.parse(T.slice(t.a, t.b)));
+    const at = i => toks.find(t => i >= t.a && i < t.b), P = t => { if (t.p) return t.p; const n = toks[toks.indexOf(t) + 1]; return t.p = KoBase.parse(T.slice(t.a, t.b), n && !/[.,!?。]/.test(T.slice(t.b, n.a)) ? T.slice(n.a, n.b) : ''); };
     let out = [];
     for (const e of [...CAT, ...extra()]) {
       e.re.lastIndex = 0;
@@ -222,7 +227,7 @@ const GramFind = (() => {
     const exh = (g.ex || []).slice(0, 2).map(e => `<div class="gf-ex"><div class="${ko}">${esc(e.ko).replace(/\[(.+?)\]/g, '<mark>$1</mark>')}</div>${e.vi ? `<div class="muted">${esc(e.vi)}</div>` : ''}</div>`).join('');
     const act = added(h) ? `<button class="btn sm block" onclick="GramFind.drop(${k})">✕ Bỏ khỏi Ngữ pháp</button>` : inBook(h) ? '' : `<button class="btn sm primary block" onclick="GramFind.add(${k})">＋ Thêm vào Ngữ pháp</button>`;
     return `<div class="gf-r${cur.open === k ? ' on' : ''}"><button class="gf-t" onclick="GramFind.toggle(${k})"><span class="grow"><b class="${ko}">${esc(g.title)}</b><small>${esc(g.mean)}</small></span>${inBook(h) ? '<i title="Có trong Ngữ pháp">✓</i>' + GStar.html(owned(h.e).id) : ''}<em>${cur.open === k ? '⌃' : '⌄'}</em></button>
-      ${cur.open === k ? `<div class="gf-d">${g.form ? `<div class="gf-f">${esc(g.form)}</div>` : ''}${g.explain ? `<div>${esc(g.explain)}</div>` : ''}${exh}${act}${inBook(h) ? `<button class="btn sm ghost block" onclick="GramFind.go(${k})">Mở trong trang Ngữ pháp</button>` : ''}</div>` : ''}</div>`;
+      ${cur.open === k ? `<div class="gf-d">${g.form ? `<div class="gf-f">${esc(g.form)}</div>` : ''}${g.explain ? `<div>${typeof GramRel !== 'undefined' ? GramRel.link(g.explain, g.id ? g : { id: h.e.id, title: g.title }) : esc(g.explain)}</div>` : ''}${exh}${act}${inBook(h) ? `<button class="btn sm ghost block" onclick="GramFind.go(${k})">Mở trong trang Ngữ pháp</button>` : ''}</div>` : ''}</div>`;
   }
   function html() {
     const near = [], far = [];
