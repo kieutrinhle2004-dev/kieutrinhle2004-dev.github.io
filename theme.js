@@ -192,10 +192,10 @@
         ${LANG === 'zh' ? `<button class="th-sub" onclick="NewPick.open()">Từ mới lấy từ: ${esc(newPickLabel())}</button><button class="th-sub" onclick="NewPick.open(true)">Thành ngữ lấy từ: ${esc(idiomPickLabel())}</button>` : ''}
       </div>
     </section>
+    <h3 class="th-h"><span>Tiến độ của tôi</span></h3>${progress()}
     <h3 class="th-h"><span>Lộ trình</span></h3>
     <div class="th-road">${S.map(s => { const c = s.n && s.done >= s.n ? 'done' : s === cur ? 'now' : ''; return `<button class="th-st ${c}" onclick="go('${s.to}')"><u>${s.ic}</u><b>${s.name}</b><small>${c === 'done' ? 'xong' : s.n ? s.done + '/' + s.n + ' ' + s.unit : 'chưa có'}</small></button>`; }).join('')}</div>
     ${LANG === 'ja' ? `<div class="th-more"><button class="th-sub" onclick="go('road')">Xem lộ trình chi tiết</button></div>` : ''}
-    <h3 class="th-h"><span>Tiến độ của tôi</span></h3>${progress()}
     <h3 class="th-h"><span>Vào học</span></h3>
     <div class="th-doors">
       ${card('vocab', 'Từ vựng', words.length + ' từ', 'vocab', pc(learned(words), words.length))}
