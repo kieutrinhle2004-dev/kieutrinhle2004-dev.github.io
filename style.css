@@ -1190,3 +1190,8 @@ html.dk .rpg-art{filter:brightness(.75)}
 .ps-g button.on{background:var(--pink2);color:#fff}.ps-g button.on span{color:inherit;opacity:.85}
 html.dk .ps-g button.on{color:var(--bg)}
 @media(max-width:700px){.psel{grid-template-columns:1fr;gap:8px}.ps-g button{font-size:13.5px;padding:6px 4px}.ps-g button span{display:block;margin:0}.ps-k button span{display:inline;margin-left:3px}}
+
+/* Tốc độ nói ở bài nghe gõ câu */
+.drate{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:13.5px;color:var(--muted)}.drate span{margin-right:2px}
+.drate button{min-width:46px;padding:6px 9px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.drate button.on{background:var(--pinkbg);border-color:var(--pink2);color:var(--pink2)}
