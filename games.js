@@ -31,10 +31,26 @@ const GAMES = {
   quiz: ['✏️', 'Trắc nghiệm', 'Chọn nghĩa, chọn từ, điền chỗ trống'],
   match: ['🧩', 'Nối từ', 'Nối từ ' + LC.name + ' với nghĩa, tính giờ'],
   trans: ['💬', 'Dịch câu', 'Dịch câu ví dụ Việt → ' + LC.ab + ' hoặc ' + LC.ab + ' → Việt'],
-  listen: ['🎧', 'Nghe gõ từ', 'Nghe phát âm rồi gõ lại từ'],
+  listen: ['🎧', 'Nghe và gõ', 'Gõ từ, gõ câu ví dụ hoặc cả hai'],
   type: ['⌨️', 'Gõ từ', 'Nhìn nghĩa, gõ lại từ ' + LC.name + ''],
   order: ['🔀', 'Sắp xếp câu', 'Xếp các từ thành câu ví dụ đúng']
 };
+
+// Các cách làm bài Nghe và gõ (chọn ở trang #/listen/<nhóm từ>)
+const LISTEN = {
+  listen: ['🎧', 'Gõ từ', 'Nghe phát âm rồi gõ lại từ', 'listen', ['listen']],
+  dict: ['💬', 'Gõ câu', 'Nghe câu ví dụ rồi gõ lại cả câu', 'cau', ['dict']],
+  listen2: ['🎯', 'Cả hai', 'Trộn gõ từ và gõ câu ví dụ', 'mix', ['listen', 'dict']]
+};
+// Câu ví dụ nghe gõ được: một câu trọn, không có dấu / hay ngoặc
+const dictFit = e => !!(e && e.ko && !/[\n\/()（）]/.test(e.ko) && e.ko.trim().length > 1);
+function ListenHub(src) {
+  src = src || practiceSrc; const words = srcWords(src), n = words.length, m = words.filter(w => w.ex.some(dictFit)).length;
+  app().innerHTML = `${topBar('Nghe và gõ', src.startsWith('deck:') ? 'deck/' + src.slice(5) : 'practice')}
+    <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2>${esc(themed() ? srcName(src).replace(/^[^\p{L}\d]+/u, '') : srcName(src))} <span class="cnt">${n} từ</span></h2></div></div>
+    <div class="hub">${Object.entries(LISTEN).map(([k, g], i) => `<button class="game gm${i}" onclick="go('play/${k}/${src}')" ${k === 'listen' ? n ? '' : 'disabled' : m ? '' : 'disabled'}><span class="gi">${themed() ? sticker(g[3]) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note(k + '/' + src) || g[2]}</small></span><span class="gar">›</span></button>`).join('')}</div>
+    ${n && !m ? '<p class="muted center">Nhóm này chưa có câu ví dụ.</p>' : ''}`;
+}
 
 let practiceSrc = 'hn';
 function Practice() {
@@ -52,21 +68,23 @@ function Practice() {
     </div>
     <div class="pr-head"><div><div class="eyebrow">Đang luyện</div><h2>${esc(themed() ? srcName(practiceSrc).replace(/^[^\p{L}\d]+/u, '') : srcName(practiceSrc))} <span class="cnt">${n} từ</span></h2></div>
       <label class="pr-n">Số câu <select class="inp" onchange="setS('quizN',+this.value)">${[10, 20, 30, 50, 0].map(v => `<option value="${v}" ${(ST.settings.quizN ?? 10) === v ? 'selected' : ''}>${v || 'Tất cả từ'}</option>`).join('')}</select></label></div>
-    <div class="hub">${Object.entries(GAMES).map(([k, g], i) => `<button class="game gm${i}" onclick="go('play/${k}/${practiceSrc}')" ${n ? '' : 'disabled'}><span class="gi">${themed() ? sticker(k === 'trans' ? 'cau' : k) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${PR.note(k + '/' + practiceSrc) || g[2]}</small></span><span class="gar">›</span></button>`).join('')}</div>
+    <div class="hub">${Object.entries(GAMES).map(([k, g], i) => `<button class="game gm${i}" onclick="go('${k === 'listen' ? k : 'play/' + k}/${practiceSrc}')" ${n ? '' : 'disabled'}><span class="gi">${themed() ? sticker(k === 'trans' ? 'cau' : k) : g[0]}</span><span class="gtx"><b>${g[1]}</b><small>${(k === 'listen' ? Object.keys(LISTEN) : [k]).map(x => PR.note(x + '/' + practiceSrc)).find(Boolean) || g[2]}</small></span><span class="gar">›</span></button>`).join('')}</div>
     ${n ? '' : '<p class="muted center">Nhóm này chưa có từ nào.</p>'}`;
 }
 
 function Play(game, src) {
   const words = srcWords(src), id = game + '/' + src;
-  const back = src && src.startsWith('deck:') ? 'deck/' + src.slice(5) : 'practice';
+  const lis = LISTEN[game], name = lis ? 'Nghe và gõ' : GAMES[game]?.[1] || '';
+  const back = lis ? 'listen/' + src : src && src.startsWith('deck:') ? 'deck/' + src.slice(5) : 'practice';
   const start = old => {
-    if (!old && !words.length) { app().innerHTML = `${topBar(GAMES[game]?.[1] || '', back)}<div class="empty"><div class="big">🌱</div>Chưa có từ nào trong nhóm này.</div>`; return; }
+    if (!old && !words.length) { app().innerHTML = `${topBar(name, back)}<div class="empty"><div class="big">🌱</div>Chưa có từ nào trong nhóm này.</div>`; return; }
     if (game === 'match') return Match(words, back, id, old);
     if (game === 'trans') return Trans(words, back, id, old);
-    Quiz(words, back, ['listen', 'type', 'order'].includes(game) ? game : null, game === 'mix', src, id, old);
+    if (lis && (LANG === 'zh' || LANG === 'ja')) LX.loadDict();   // cần để nhận câu gõ bằng pinyin, kana
+    Quiz(words, back, lis ? lis[4] : ['type', 'order'].includes(game) ? [game] : null, game === 'mix', src, id, old);
   };
   const old = PR.get(id);
-  if (old) return PR.ask(GAMES[game]?.[1] || '', back, `${esc(srcName(src))} · ${PR.when(old.at)}`, old, () => start(old), () => start(null));
+  if (old) return PR.ask(name, back, `${lis ? lis[1] + ' · ' : ''}${esc(srcName(src))} · ${PR.when(old.at)}`, old, () => start(old), () => start(null));
   start(null);
 }
 
@@ -259,22 +277,26 @@ function practiceOrder(words, n = words.length) {
 }
 function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
 function Quiz(words, back, onlyType, mix, src, id, old) {
-  if (onlyType === 'order') { words = words.filter(w => w.ex.some(e => Arr.fit(e))); if (!words.length && !old) { app().innerHTML = `${topBar('Sắp xếp câu', back)}<div class="empty">Các từ này chưa có câu ví dụ đủ dài để sắp xếp.</div>`; return; } }
+  if (onlyType && onlyType.length === 1 && onlyType[0] === 'dict') { words = words.filter(w => w.ex.some(dictFit)); if (!words.length && !old) { app().innerHTML = `${topBar('Nghe và gõ', back)}<div class="empty">Các từ này chưa có câu ví dụ.</div>`; return; } }
+  if (onlyType && onlyType[0] === 'order') { words = words.filter(w => w.ex.some(e => Arr.fit(e))); if (!words.length && !old) { app().innerHTML = `${topBar('Sắp xếp câu', back)}<div class="empty">Các từ này chưa có câu ví dụ đủ dài để sắp xếp.</div>`; return; } }
   const want = ST.settings.quizN ?? 10;
   const N = want ? want : words.length;
   // Tổng hợp (mix) trộn mọi dạng, 'blank' gấp đôi; Trắc nghiệm chỉ có ba dạng chọn đáp án
-  const types = onlyType ? [onlyType] : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'order', 'trans'] : ['ko2vi', 'vi2ko', 'blank'];
-  let qs = []; const used = new Map(), since = old ? old.since : Date.now();
+  const types = onlyType ? onlyType : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'order', 'trans'] : ['ko2vi', 'vi2ko', 'blank'];
+  let qs = [], bal = 0; const used = new Map(), since = old ? old.since : Date.now();
   // một câu hỏi cho từ w, ưu tiên dạng từ này chưa gặp trong lượt
   const make = w => {
     const had = used.get(w) || used.set(w, new Set()).get(w);
     const free = types.filter(x => !had.has(x)), from = free.length ? free : types;
     let t = from[Math.random() * from.length | 0];
+    // Nghe và gõ, cả hai: chia đều gõ từ và gõ câu
+    if (onlyType && onlyType.length > 1) { t = bal < 0 || !bal && Math.random() < .5 ? 'dict' : 'listen'; if (t === 'dict' && !w.ex.some(dictFit)) t = 'listen'; bal += t === 'dict' ? 1 : -1; }
     if (t === 'blank' && !(w.ex[0] && w.ex.some(e => blankSentence(e.ko, w.word)))) t = had.has('ko2vi') ? 'vi2ko' : 'ko2vi';
     if (t === 'trans' && !w.ex.some(e => e.ko && e.vi)) t = 'vi2ko';
     if (t === 'order' && !w.ex.some(e => Arr.fit(e))) t = 'vi2ko';
+    if (t === 'dict' && !w.ex.some(dictFit)) t = 'listen';
     had.add(t);
-    return { w, t, e: t === 'order' ? shuffle(w.ex.filter(e => Arr.fit(e)))[0] : t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
+    return { w, t, e: t === 'dict' ? shuffle(w.ex.filter(dictFit))[0] : t === 'order' ? shuffle(w.ex.filter(e => Arr.fit(e)))[0] : t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
   };
   // Làm tiếp bài dở: dựng lại đúng các câu đã lưu
   const load = ({ w: id, t, x, m, f }) => {
@@ -282,6 +304,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     const w = ST.words[id]; if (!w || w.del) return null;
     let e = x >= 0 ? w.ex[x] : null;
     if (t === 'blank' && !(e && blankSentence(e.ko, w.word)) || t === 'trans' && !(e && e.ko && e.vi) || t === 'order' && !Arr.fit(e)) { t = 'ko2vi'; e = null; }
+    if (t === 'dict' && !dictFit(e)) { t = 'listen'; e = null; }
     return { w, t, e, ...PR.flags(f) };
   };
   if (!old) {
@@ -303,7 +326,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     const first = qs.filter(q => q.graded).length; if (!first) return;
     PR.put(id, { i, score, since, done: first, n: qs.length, good: score, wr: [...new Set(wrongs)].map(w => w.id), q: qs.map(q => q.t === 'match' ? { m: q.set.map(w => w.id), f: PR.pack(q) } : { w: q.w.id, t: q.t, x: q.e ? q.w.ex.indexOf(q.e) : -1, f: PR.pack(q) }) });
   };
-  const T = { match: 'Nối từ', ko2vi: 'Chọn nghĩa đúng', vi2ko: 'Chọn từ ' + LC.name + '', blank: 'Điền vào chỗ trống', listen: 'Nghe và gõ từ', type: 'Gõ từ ' + LC.name + '', order: 'Sắp xếp câu', trans: 'Dịch câu sang ' + LC.name + '' };
+  const T = { match: 'Nối từ', ko2vi: 'Chọn nghĩa đúng', vi2ko: 'Chọn từ ' + LC.name + '', blank: 'Điền vào chỗ trống', listen: 'Nghe và gõ từ', dict: 'Nghe và gõ câu', type: 'Gõ từ ' + LC.name + '', order: 'Sắp xếp câu', trans: 'Dịch câu sang ' + LC.name + '' };
   function render() {
     if (i >= qs.length) return finish();
     keep();
@@ -313,6 +336,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     if (t === 'ko2vi') { body = `<div class="qprompt ko">${esc(w.word)}</div>`; opts = shuffle([w.vi, ...distract(w, words, 'vi')]); }
     if (t === 'vi2ko') { body = `<div class="qprompt s">${viHtml(w.vi)}</div>`; opts = shuffle([w.word, ...distract(w, words, 'word')]); }
     if (t === 'listen') { body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}');const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại</div><div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(w.vi)}</div>`; setTimeout(() => TTS.speak(w.word), 250); }
+    if (t === 'dict') { const e = qs[i].e; body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" data-t="${esc(e.ko)}" onclick="TTS.speak(this.dataset.t);const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại</div>${e.vi ? `<div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}`; setTimeout(() => TTS.speak(e.ko), 250); }
     if (t === 'blank') {
       const e = qs[i].e; const b = blankSentence(e.ko, w.word);
       body = `<div class="qprompt s ko">${esc(b.text)}</div><div class="muted small hint-vi hid" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>`;
@@ -324,13 +348,13 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     app().innerHTML = `${topBar(T[t], back, `<span class="muted">${i + 1}/${qs.length}</span>`)}
       <div class="progress"><i style="width:${i / qs.length * 100}%"></i></div>
       <div class="card qbox"><button class="qstar abs ${w.star ? 'on' : ''}" title="Đánh dấu từ này cần ôn lại" onclick="Quiz.star(this)">${w.star ? '★' : '☆'}</button>${body}
-        ${t === 'order' ? Arr.html : t === 'trans' ? `<textarea class="inp ko" id="ans" rows="2" autocomplete="off" autocapitalize="off" placeholder="Gõ câu ${LC.name}… (Enter để xem đáp án)" style="margin-top:16px;font-size:18px"></textarea><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra <span class="kbd">Enter</span></button>`
+        ${t === 'order' ? Arr.html : t === 'trans' || t === 'dict' ? `<textarea class="inp ko" id="ans" rows="2" autocomplete="off" autocapitalize="off" placeholder="${t === 'dict' ? 'Gõ câu vừa nghe…' : `Gõ câu ${LC.name}… (Enter để xem đáp án)`}" ${LANG === 'en' ? 'autocorrect="off" spellcheck="false"' : ''} style="margin-top:16px;font-size:18px"></textarea><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra <span class="kbd">Enter</span></button>`
         : t === 'type' || t === 'listen' ? `<input class="inp ko" id="ans" autocomplete="off" autocapitalize="off" placeholder="${LANG === 'zh' ? 'Gõ chữ Hán hoặc pinyin…' : t === 'listen' ? 'Gõ từ vừa nghe…' : 'Gõ ' + LC.name + '…'}" ${LANG === 'en' ? 'autocorrect="off" spellcheck="false"' : ''} style="margin-top:16px;font-size:20px;text-align:center" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();Quiz.check()}"><button class="btn primary block" style="margin-top:10px" onclick="Quiz.check()">Kiểm tra</button>`
         : `<div class="opts">${opts.map(o => `<button class="opt ${t === 'ko2vi' ? '' : 'ko'}" data-v="${esc(o)}" onclick="Quiz.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="fb" style="margin-top:12px"></div></div>`;
     qnav(i, goQ);
     if (t === 'order') Arr.draw();
-    if (t === 'type' || t === 'listen' || t === 'trans') setTimeout(() => $('#ans') && $('#ans').focus(), 100);
+    if (['type', 'listen', 'dict', 'trans'].includes(t)) setTimeout(() => $('#ans') && $('#ans').focus(), 100);
   }
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
@@ -360,6 +384,17 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     }
     const inp = $('#ans'); if (!inp || inp.disabled || inp.dataset.done) return;
     const { w, t, e } = qs[i]; const norm = s => (LANG === 'en' ? s.toLowerCase().replace(/[’']/g, '').replace(/\b(sb|sth|someone|something|somebody|one's|ones)\b/g, '') : s).replace(/\(.*?\)/g, '').replace(/[\s.?!\-~,]/g, '');
+    if (t === 'dict') {
+      const low = s => LANG === 'en' ? s.toLowerCase() : s, a = low(inp.value), b = low(e.ko); let sim = similarity(a, b);
+      // Gõ bằng pinyin (Trung) hoặc toàn kana (Nhật) cũng được
+      if (LANG === 'zh' && ZH.dict && /[a-z]/i.test(a) && !/[\u3400-\u9fff]/.test(a)) sim = similarity(ZH.plain(a), ZH.plainOf(e.ko));
+      if (LANG === 'ja' && !JA.hasKanji(a)) sim = Math.max(sim, similarity(JA.hira(a), JA.hira(JA.tokens(e.ko).map(x => x.r || x.t).join(''))));
+      const ok = sim >= .9, pc = Math.min(sim < 1 ? 99 : 100, Math.round(sim * 100));
+      inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+      feedback(ok, w);
+      $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">Đáp án: <b>${exLookHtml(e.ko, w.word)}</b> <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button> <span class="muted small">(giống ${pc}%)</span></div>${sim < 1 && inp.value.trim() && !(LANG === 'zh' && !/[\u3400-\u9fff]/.test(a)) && !(LANG === 'ja' && !JA.hasKanji(a) && JA.hasKanji(b)) ? `<div class="ko small" style="margin-bottom:8px">${diffHtml(low(inp.value.trim()), b)}</div>` : ''}`);
+      return;
+    }
     if (t === 'trans') {
       const sim = similarity(inp.value, e.ko); const ok = sim >= 0.85;
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
