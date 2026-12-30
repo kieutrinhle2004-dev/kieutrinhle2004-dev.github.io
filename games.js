@@ -47,6 +47,17 @@ const LISTEN = {
 };
 // Câu ví dụ nghe gõ được: một câu trọn, không có dấu / hay ngoặc
 const dictFit = e => !!(e && e.ko && !/[\n\/()（）]/.test(e.ko) && e.ko.trim().length > 1);
+// Tốc độ nói riêng của bài nghe gõ câu (không đổi tốc độ đọc chung trong Cài đặt)
+const DRate = {
+  L: [.5, .7, .9, 1, 1.2],
+  get v() { return ST.settings.dictRate || this.L.reduce((a, b) => Math.abs(b - ST.settings.rate) < Math.abs(a - ST.settings.rate) ? b : a); },
+  say(t) { TTS.speak(t, this.v); },
+  html() { return `<div class="drate" role="group" aria-label="Tốc độ nói"><span>Tốc độ</span>${this.L.map(x => `<button data-r="${x}" class="${x === this.v ? 'on' : ''}" onclick="DRate.set(${x})">${String(x).replace('.', ',')}×</button>`).join('')}</div>`; },
+  set(x) {
+    setS('dictRate', x); $$('.drate button').forEach(b => b.classList.toggle('on', +b.dataset.r === x));
+    this.say($('.qbox .say').dataset.t); const a = $('#ans'); if (a && !a.disabled && !a.dataset.done) a.focus();
+  }
+};
 function ListenHub(src) {
   src = src || practiceSrc; const words = srcWords(src), n = words.length, m = words.filter(w => w.ex.some(dictFit)).length;
   app().innerHTML = `${topBar('Nghe và gõ', src.startsWith('deck:') ? 'deck/' + src.slice(5) : 'practice')}
@@ -344,7 +355,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     if (t === 'ko2vi') { body = `<div class="qprompt ko">${esc(w.word)}</div>`; opts = shuffle([w.vi, ...distract(w, words, 'vi')]); }
     if (t === 'vi2ko') { body = `<div class="qprompt s">${viHtml(w.vi)}</div>`; opts = shuffle([w.word, ...distract(w, words, 'word')]); }
     if (t === 'listen') { body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}');const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại</div><div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(w.vi)}</div>`; setTimeout(() => TTS.speak(w.word), 250); }
-    if (t === 'dict') { const e = qs[i].e; body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" data-t="${esc(e.ko)}" onclick="TTS.speak(this.dataset.t);const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại</div>${e.vi ? `<div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}`; setTimeout(() => TTS.speak(e.ko), 250); }
+    if (t === 'dict') { const e = qs[i].e; body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" data-t="${esc(e.ko)}" onclick="DRate.say(this.dataset.t);const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại</div>${DRate.html()}${e.vi ? `<div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}`; setTimeout(() => DRate.say(e.ko), 250); }
     if (t === 'blank') {
       const e = qs[i].e; const b = blankSentence(e.ko, w.word);
       body = `<div class="qprompt s ko">${esc(b.text)}</div><div class="muted small hint-vi hid" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>`;
@@ -373,7 +384,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       ${['blank', 'order'].includes(qs[i].t) && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
       ${!ok && qs[i].t === 'order' ? '<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">↺ Xếp lại <span class="kbd">Cách</span></button>' : ''}${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>` : ''}
       <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') || !ok && qs[i].t === 'order' ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
-    TTS.speak(q.e ? q.e.ko : w.word);
+    q.t === 'dict' ? DRate.say(q.e.ko) : TTS.speak(q.e ? q.e.ko : w.word);
     if ((!ok || q.t === 'trans') && $('#ans')) Rewrite.arm($('#ans'), Quiz.retry);
     else setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
   }
@@ -400,7 +411,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       const ok = sim >= .9, pc = Math.min(sim < 1 ? 99 : 100, Math.round(sim * 100));
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
       feedback(ok, w);
-      $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">Đáp án: <b>${exLookHtml(e.ko, w.word)}</b> <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button> <span class="muted small">(giống ${pc}%)</span></div>${sim < 1 && inp.value.trim() && !(LANG === 'zh' && !/[\u3400-\u9fff]/.test(a)) && !(LANG === 'ja' && !JA.hasKanji(a) && JA.hasKanji(b)) ? `<div class="ko small" style="margin-bottom:8px">${diffHtml(low(inp.value.trim()), b)}</div>` : ''}`);
+      $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">Đáp án: <b>${exLookHtml(e.ko, w.word)}</b> <button class="say" style="width:28px;height:28px;font-size:13px" onclick="DRate.say(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button> <span class="muted small">(giống ${pc}%)</span></div>${sim < 1 && inp.value.trim() && !(LANG === 'zh' && !/[\u3400-\u9fff]/.test(a)) && !(LANG === 'ja' && !JA.hasKanji(a) && JA.hasKanji(b)) ? `<div class="ko small" style="margin-bottom:8px">${diffHtml(low(inp.value.trim()), b)}</div>` : ''}`);
       return;
     }
     if (t === 'trans') {
