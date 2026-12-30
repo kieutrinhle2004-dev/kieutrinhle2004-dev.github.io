@@ -27,7 +27,7 @@ const GramList = {
   card(n, L, gs, all) {
     const ok = gs.filter(g => Mark.get('g:' + g.id) === 2).length, key = n + '-' + L, sc = L ? (this.isG5(n, L, all) ? 'grp' : 'les') + key : '';
     return `<section class="gl-c" data-gl="${key}"><div class="gl-h"><span class="gl-n c${L ? (L - 1) % 8 : 'x'}">${L || '＋'}</span>
-        <div class="gl-x"><button class="gl-nm" title="Sửa tên" onclick="GramList.edit(this)"><b>${esc(this.name(n, L))}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><div class="gl-p"><i style="width:${ok / gs.length * 100}%"></i></div></div>
+        <div class="gl-x"><button class="gl-nm" title="Sửa tên" onclick="GramList.edit(this)"><b>${esc(this.name(n, L))}</b></button><div class="gl-p"><i style="width:${ok / gs.length * 100}%"></i></div></div>
         <div class="gl-s"><small>${ok}/${gs.length}</small>${sc ? `<button onclick="go('gplay/${sc}')">Luyện</button>` : ''}</div></div>
       ${gs.map(g => this.row(g)).join('')}</section>`;
   },
