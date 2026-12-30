@@ -30,37 +30,68 @@ const GStar = {
 };
 
 /* Đợt ôn trong Ngữ pháp của tôi: lọc tất cả / chưa ôn / đã ôn, chọn số lượng. Lý thuyết và mọi dạng bài dùng chung một đợt
-   (nhóm 'myb'), giữ nguyên tới khi đổi, dù ôn xong ngữ pháp đã chuyển sang "đã ôn". Lưu theo máy: tv-gb-<LANG> = {f, n, ids}. */
+   (nhóm 'myb'), giữ nguyên tới khi đổi, dù ôn xong ngữ pháp đã chuyển sang "đã ôn". Lưu theo máy: tv-gb-<LANG> = {f, n, ids, add, out}.
+   add / out: ngữ pháp Kiss tự thêm vào hay bỏ khỏi riêng đợt này (30/12), không đụng tới dấu sao; đổi bộ lọc, số lượng hay đổi đợt thì tính lại từ đầu. */
 const GBatch = {
   F: { all: 'Tất cả', new: 'Chưa ôn', old: 'Đã ôn' },
   get key() { return 'tv-gb-' + LANG; },
   read() { try { return JSON.parse(localStorage.getItem(this.key)) || { f: 'all', n: 0 }; } catch (e) { return { f: 'all', n: 0 }; } },
+  // Đợt thay đổi thì bỏ bài đang làm dở của đợt cũ
+  write(s) { localStorage.setItem(this.key, JSON.stringify(s)); for (const t of ['theory', ...Object.keys(GTYPES)]) PR.del('g/' + t + '/myb'); },
   match(f) { return GStar.list().filter(g => f === 'all' || (Mark.get('g:' + g.id) > 0) === (f === 'old')); },
   // Chưa ôn trước, rồi ôn lâu nhất; đợt vừa rồi xếp cuối
   pick(f, n, last = []) {
     const o = GramQ.mem(), at = g => Math.max(o.t['g|' + g.id] || 0, (o.c || {})[g.id]?.at || 0, gramStat(g.id).u || 0), L = new Set(last), k = g => (L.has(g.id) ? 2 : 0) + (Mark.get('g:' + g.id) > 0 ? 1 : 0);
     const ids = this.match(f).sort((a, b) => k(a) - k(b) || at(a) - at(b)).slice(0, n || undefined).map(g => g.id);
-    localStorage.setItem(this.key, JSON.stringify({ f, n, ids }));
-    for (const t of ['theory', ...Object.keys(GTYPES)]) PR.del('g/' + t + '/myb');
-    return ids;
+    this.write({ f, n, ids }); return ids;
   },
   list() {
-    const s = this.read(), all = GStar.list(); if (s.f === 'all' && !s.n) return all;
+    const s = this.read(), out = s.out || [], base = this.base(s).filter(g => !out.includes(g.id));
+    return [...base, ...(s.add || []).filter(id => !base.some(g => g.id === id)).map(gramById).filter(g => g && !g.del)];
+  },
+  base(s) {
+    const all = GStar.list(); if (s.f === 'all' && !s.n) return all;
     let ids = (s.ids || []).filter(id => all.some(g => g.id === id));
     // Chọn hết thì ngữ pháp vừa gắn sao cũng vào đợt
     if (!s.n) ids = [...new Set([...ids, ...this.match(s.f).map(g => g.id)])];
-    if (!ids.length) ids = this.pick(s.f, s.n);
+    if (!ids.length) { ids = this.pick(s.f, s.n); if (s.add || s.out) this.write({ ...s, ids }); }
     return ids.map(gramById).filter(Boolean);
   },
   set(f, n) { const s = this.read(); this.pick(f ?? s.f, n ?? s.n); route(); },
+  // Bỏ một thẻ khỏi đợt / thêm một thẻ vào đợt
+  put(id, on) {
+    const s = this.read(), add = (s.add || []).filter(x => x !== id), out = (s.out || []).filter(x => x !== id), base = this.base(s).some(g => g.id === id);
+    if (on && !base) add.push(id); if (!on && base) out.push(id);
+    this.write({ ...this.read(), add, out });
+  },
+  drop(id) { this.put(id, false); this.redraw(); toast('Đã bỏ khỏi đợt này'); },
+  reset() { const s = this.read(); this.write({ f: s.f, n: s.n, ids: s.ids }); this.redraw(); },
+  redraw() { const y = window.scrollY; route(); window.scrollTo(0, y); },
+  open() {
+    this.dirty = false;
+    Modal.open(`<h3>Thêm ngữ pháp vào đợt ôn</h3><input class="inp" id="gbq" type="search" placeholder="🔎 Tìm bằng ${LC.name} hoặc tiếng Việt…" oninput="GBatch.find()" autocomplete="off"><div id="gbr"></div><button class="btn primary block gb-ok" onclick="Modal.close()">Xong</button>`, () => { if (this.dirty) this.redraw(); });
+    this.find(); if (matchMedia('(hover:hover)').matches) $('#gbq').focus();
+  },
+  // Chưa gõ gì: hiện thẻ vừa bỏ và ngữ pháp có sao trước, rồi tới các ngữ pháp khác
+  find() {
+    const q = $('#gbq').value.trim(), inn = new Set(this.list().map(g => g.id)), star = GStar.list(), S = new Set(star.map(g => g.id)), MAX = 60;
+    const l = q ? grammarList().map(g => [g, gramScore(g, q)]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[0].lv - b[0].lv).map(x => x[0]) : [...star, ...grammarList().filter(g => !S.has(g.id))].filter(g => !inn.has(g.id));
+    $('#gbr').innerHTML = `<div class="small muted" id="gbn" style="margin:10px 2px">Đợt này ${inn.size} ngữ pháp</div><div class="wlist">${l.slice(0, MAX).map(g => `<button class="witem" data-gb="${esc(g.id)}" onclick="GBatch.tap(this)"><span class="grow" style="min-width:0"><div class="w ko">${S.has(g.id) ? '<span class="gb-s">★</span> ' : ''}${esc(g.title)}</div><div class="m">${esc(g.mean)}</div></span><span class="chip tp">${GLV(g.lv)}</span><span class="gb-a ${inn.has(g.id) ? 'on' : ''}">${this.lab(inn.has(g.id))}</span></button>`).join('')}</div>${l.length > MAX ? '<p class="small muted center">Gõ để tìm các ngữ pháp khác.</p>' : l.length ? '' : `<p class="muted center">${q ? 'Không tìm thấy ngữ pháp nào.' : 'Mọi ngữ pháp đều đã có trong đợt.'}</p>`}`;
+  },
+  lab: on => on ? '✓ Đã thêm' : '+ Thêm',
+  tap(el) {
+    const id = el.dataset.gb, on = !this.list().some(g => g.id === id); this.put(id, on); this.dirty = true;
+    const a = el.querySelector('.gb-a'); a.classList.toggle('on', on); a.textContent = this.lab(on); $('#gbn').textContent = `Đợt này ${this.list().length} ngữ pháp`;
+  },
+  all() { this.full = !this.full; this.redraw(); },
   more() { const s = this.read(); this.pick(s.f, s.n, s.ids); route(); },
   html() {
-    const s = this.read(), l = this.list(), m = this.match(s.f).length;
+    const s = this.read(), l = this.list(), m = this.match(s.f).length, mine = s.add?.length || s.out?.length, max = this.full ? l.length : 30;
     return `<div class="eyebrow" style="margin-bottom:10px">Chọn ngữ pháp cho đợt ôn</div>
       <div class="row wrap gb" style="gap:8px">${Object.entries(this.F).map(([k, t]) => { const c = this.match(k).length; return `<button class="pill ${s.f === k ? 'on' : ''}" ${c || s.f === k ? '' : 'disabled'} onclick="GBatch.set('${k}')">${t} <span class="muted">${c}</span></button>`; }).join('')}
         <label class="gb-n">Số ngữ pháp <select class="inp" onchange="GBatch.set(null,+this.value)">${[...new Set([5, 10, 15, 20, 30, s.n])].filter(Boolean).sort((a, b) => a - b).map(v => `<option value="${v}" ${s.n === v ? 'selected' : ''}>${v}</option>`).join('')}<option value="0" ${s.n ? '' : 'selected'}>Tất cả</option></select></label></div>
-      ${l.length ? `<div class="gb-l"><span class="muted small">Đợt này ${l.length} ngữ pháp</span>${s.n && (m > l.length || s.f !== 'all') && this.match(s.f).some(g => !l.includes(g)) ? `<button class="btn sm ghost" onclick="GBatch.more()">Đổi đợt khác</button>` : ''}</div>
-      ${s.f !== 'all' || s.n ? `<div class="gb-t">${l.slice(0, 30).map(g => `<button class="ko" onclick="go('gram/${g.id}')">${esc(g.title)}</button>`).join('')}${l.length > 30 ? `<span class="muted small">+${l.length - 30}</span>` : ''}</div>` : ''}` : `<p class="muted small" style="margin:12px 0 0">Không còn ngữ pháp nào ${s.f === 'new' ? 'chưa ôn' : 'đã ôn'}.</p>`}`;
+      <div class="gb-l"><span class="muted small">${l.length || m ? `Đợt này ${l.length} ngữ pháp` : `Không còn ngữ pháp nào ${s.f === 'new' ? 'chưa ôn' : 'đã ôn'}.`}</span><span class="row" style="gap:8px">${mine ? `<button class="btn sm ghost" onclick="GBatch.reset()">Đặt lại</button>` : ''}${s.n && (m > l.length || s.f !== 'all') && this.match(s.f).some(g => !l.includes(g)) ? `<button class="btn sm ghost" onclick="GBatch.more()">Đổi đợt khác</button>` : ''}</span></div>
+      <div class="gb-t">${l.slice(0, max).map(g => `<span class="gb-c"><button class="ko" onclick="go('gram/${g.id}')">${esc(g.title)}</button><button class="gb-x" data-id="${esc(g.id)}" title="Bỏ khỏi đợt này" aria-label="Bỏ ${esc(g.title)} khỏi đợt này" onclick="GBatch.drop(this.dataset.id)">×</button></span>`).join('')}${l.length > 30 ? `<button class="gb-m" onclick="GBatch.all()">${this.full ? 'Thu gọn' : `Xem thêm ${l.length - 30}`}</button>` : ''}<button class="gb-m gb-add" onclick="GBatch.open()">+ Thêm ngữ pháp</button></div>`;
   }
 };
 

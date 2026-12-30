@@ -1085,7 +1085,8 @@ html.th .qfull{background:var(--pinkbg)}
 .gb-n{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;font-weight:600;color:var(--muted)}.gb-n .inp{width:auto;padding:8px 12px}
 .gb .pill:disabled{opacity:.45;cursor:default}
 .gb-l{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin-top:10px}
-.gb-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.gb-t button{padding:5px 11px;border-radius:10px;background:var(--pinkbg);color:inherit;font-size:14px}
+.gb-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.gb-t button{padding:5px 11px;color:inherit;font-size:14px}.gb-c{display:inline-flex;align-items:stretch;border-radius:10px;background:var(--pinkbg);max-width:100%}.gb-c .ko{padding-right:4px;text-align:left}.gb-t .gb-x{padding:0 10px 1px 6px;font-size:18px;line-height:1;opacity:.55;border-radius:0 10px 10px 0}.gb-x:hover,.gb-x:focus-visible{opacity:1!important}.gb-t .gb-m{border-radius:10px;font-weight:600;color:var(--pink2)}.gb-t .gb-add{border:1.5px dashed var(--pink2)}
+.gb-a{flex:none;font-size:13.5px;font-weight:700;color:var(--pink2);white-space:nowrap}.gb-a.on{color:var(--muted)}.gb-s{color:#d9a227}.gb-ok{position:sticky;bottom:0;margin-top:12px}
 @media(max-width:560px){.gb-n{margin-left:0}}
 /* Nút quay lại và nút về Trang chủ ở đầu mọi trang */
 header.top .back,.study-top .back,.homebtn{flex:none;width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:var(--pink2)}

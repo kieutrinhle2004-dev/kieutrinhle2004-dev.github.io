@@ -66,18 +66,20 @@ function GrammarPage(lv) {
 function gramGo(v) { gramLv = v; const h = 'grammar' + (v ? '/' + v : ''); if (location.hash.slice(1).replace(/^\//, '') === h) GrammarPage(); else go(h); }
 const gramRow = g => `<button class="witem" onclick="go('gram/${g.id}')"><span class="grow" style="min-width:0"><div class="w ko">${esc(g.title)}</div><div class="m">${esc(g.mean)}</div></span><span class="chip tp">${GLV(g.lv)}${g.lesson ? ' · Bài ' + g.lesson : ''}</span>${GStar.html(g.id)}</button>`;
 let GQ = '';
+// Độ khớp của một ngữ pháp với chữ đang tìm, 0 là không khớp
+function gramScore(g, raw) {
+  const qk = foldKo(raw), T = foldKo(g.title), isKo = /[가-힣ㄱ-ㅎ]/.test(qk); if (isKo && T === qk) return 100; if (isKo && T.includes(qk)) return 80;
+  const hm = viHit(g.mean, raw); if (hm) return 50 + hm * 10;
+  if (qk && /[가-힣]/.test(qk) && foldKo(g.form).includes(qk)) return 40;
+  if (viHit(g.explain, raw) === 2) return 30;
+  if ((g.ex || []).some(e => (qk && /[가-힣]/.test(qk) && foldKo(e.ko).includes(qk)) || viHit(e.vi, raw) === 2)) return 20; return 0;
+}
 function gramSearch() {
   const box = $('#gres'), main = $('#gmain'); if (!box) return;
   const q = fold(GQ.trim()), qk = foldKo(GQ);
   if (!q) { box.innerHTML = ''; main.hidden = false; return; }
   main.hidden = true;
-  const score = g => { const T = foldKo(g.title);
-    const isKo = /[가-힣ㄱ-ㅎ]/.test(qk); if (isKo && T === qk) return 100; if (isKo && T.includes(qk)) return 80;
-    const raw = GQ.trim(); const hm = viHit(g.mean, raw); if (hm) return 50 + hm * 10;
-    if (qk && /[가-힣]/.test(qk) && foldKo(g.form).includes(qk)) return 40;
-    if (viHit(g.explain, raw) === 2) return 30;
-    if ((g.ex || []).some(e => (qk && /[가-힣]/.test(qk) && foldKo(e.ko).includes(qk)) || viHit(e.vi, raw) === 2)) return 20; return 0; };
-  const res = grammarList().map(g => [g, score(g)]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[0].lv - b[0].lv);
+  const res = grammarList().map(g => [g, gramScore(g, GQ.trim())]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[0].lv - b[0].lv);
   const dd = gramDiffs().filter(d => (/[가-힣ㄱ-ㅎ]/.test(qk) && foldKo(d.title).includes(qk)) || viHit(d.sub, GQ) === 2);
   box.innerHTML = `<div class="small muted" style="margin:8px 2px 10px">${res.length || dd.length ? `Tìm thấy <b>${res.length}</b> ngữ pháp${dd.length ? ` và <b>${dd.length}</b> bài phân biệt` : ''}` : 'Không tìm thấy ngữ pháp nào'} cho “${esc(GQ.trim())}”</div>
     ${dd.map(d => gramDiffCard(d, d.lv)).join('')}
