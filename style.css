@@ -1173,3 +1173,11 @@ html.dk .rpg-art{filter:brightness(.75)}
 .gr-w .gr-n{color:var(--muted);background:none;font-weight:500}
 .gr-h{display:flex;align-items:center;gap:6px}.gr-h>b{font-size:19px;line-height:1.35;flex:1;min-width:0}
 .gr-m{font-weight:600;margin:2px 0 6px}.gr-e{margin:6px 0;white-space:pre-line}
+/* Đợt ôn: nút xoá là chấm tròn nhỏ ở góc trên bên phải ô, nút thêm là ô vuông dấu cộng */
+.gb-t{gap:12px 12px;margin-top:12px}
+.gb-t .gb-c{position:relative}.gb-t .gb-c .ko{padding:7px 14px;line-height:20px}
+.gb-t .gb-x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;padding:0;margin:0;display:grid;place-items:center;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:0;line-height:1;opacity:1}
+.gb-t .gb-x::before{content:'';position:absolute;inset:0;margin:auto;width:7px;height:7px;background:linear-gradient(45deg,transparent calc(50% - .8px),currentColor calc(50% - .8px) calc(50% + .8px),transparent calc(50% + .8px)),linear-gradient(-45deg,transparent calc(50% - .8px),currentColor calc(50% - .8px) calc(50% + .8px),transparent calc(50% + .8px))}
+.gb-t .gb-x::after{content:'';position:absolute;inset:-7px}
+.gb-t .gb-x:hover{color:var(--pink2);border-color:var(--pink2)}
+.gb-t .gb-add{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;border:1.5px dashed var(--pink2);background:none;color:var(--pink2);font-size:20px;font-weight:600;line-height:1}
