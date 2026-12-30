@@ -1181,3 +1181,12 @@ html.dk .rpg-art{filter:brightness(.75)}
 .gb-t .gb-x::after{content:'';position:absolute;inset:-7px}
 .gb-t .gb-x:hover{color:var(--pink2);border-color:var(--pink2)}
 .gb-t .gb-add{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px;border:1.5px dashed var(--pink2);background:none;color:var(--pink2);font-size:20px;font-weight:600;line-height:1}
+
+/* Luyện tập: chọn nhóm từ. Hàng 1 = cả kho từ; hàng 2 = ngày học + lọc từ mới / ôn lại */
+.psel{display:grid;grid-template-columns:3fr 2fr;gap:10px}.ps-a{grid-column:1/-1}
+.ps-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--pinkbg) 50%,var(--card))}
+.ps-g button{min-height:42px;padding:6px 8px;border-radius:10px;border:0;background:none;color:var(--text);font:inherit;font-size:14.5px;font-weight:600;line-height:1.25;cursor:pointer}
+.ps-g button span{color:var(--muted);font-weight:700;margin-left:3px}
+.ps-g button.on{background:var(--pink2);color:#fff}.ps-g button.on span{color:inherit;opacity:.85}
+html.dk .ps-g button.on{color:var(--bg)}
+@media(max-width:700px){.psel{grid-template-columns:1fr;gap:8px}.ps-g button{font-size:13.5px;padding:6px 4px}.ps-g button span{display:block;margin:0}.ps-k button span{display:inline;margin-left:3px}}
