@@ -200,6 +200,8 @@ const Rewrite = {
   off() { const el = this.el; if (!el) return; el.removeEventListener('input', this.on); el.removeEventListener('focus', this.pick); delete el.dataset.done; this.el = null; },
   open(el, keep) { this.off(); el.disabled = false; el.readOnly = false; el.style.borderColor = ''; if (!keep) el.value = ''; el.focus(); }
 };
+// Safari 27: gợi ý viết tiếp của máy chen vào lúc bộ gõ tiếng Hàn đang ghép chữ làm mất phụ âm (WebKit bug 316230) → tắt ở ô gõ tiếng Hàn
+document.addEventListener('focusin', e => { if (LANG === 'ko' && e.target.matches?.('input.ko,textarea.ko')) { e.target.setAttribute('writingsuggestions', 'false'); e.target.setAttribute('autocorrect', 'off'); } });
 document.addEventListener('click', e => { if (Rewrite.el && e.target.closest && e.target.closest('#app .say')) setTimeout(() => Rewrite.focus(), 0); });
 // Nút câu trước / câu sau (dùng được cả phím ← →); phím cách = Viết lại
 const QNav = { go: null };
