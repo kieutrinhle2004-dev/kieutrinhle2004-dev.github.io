@@ -311,8 +311,8 @@ async function TransPlay(src) {
     // Chấm tự động (giống ≥ 90% là đúng); lần viết lại không đổi kết quả lần đầu
     if (it.again) { if (!it.retry && !it.graded) it.miss = !auto; } else if (!it.retry && !it.graded) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
     $('#tfb').innerHTML = `<div style="font-weight:700;color:${auto ? '#4d9a6c' : '#c35f5f'}">${auto ? '✓ Đúng rồi' : `✗ Chưa đúng · giống đáp án ${Math.round(sim * 100)}%`}${it.retry ? ' <span class="small muted">(lần viết lại, không tính điểm)</span>' : ''}</div>
-      <div class="small muted" style="margin-top:8px">Đáp án sách (rê chuột hoặc chạm vào từ để tra nghĩa):</div><div class="ko tansr" data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
-      ${auto && sim === 1 ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = thừa/sai, xanh = thiếu):</div><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div>`}
+      ${auto && sim === 1 ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div></div>`}
+      <div class="ansb"><small>Đáp án</small><div class="ko tansr" data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div></div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
     Rewrite.arm($('#tans'), TransPlay.retry); TTS.speak(it.ko);
   };
@@ -323,8 +323,8 @@ async function TransPlay(src) {
     const ok = trAlts(it.ko).some(a => norm(a) === norm(mine));
     $('#tbtns').style.display = 'none';
     $('#tfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c0504d'}">${ok ? '✓ Đúng rồi!' : '✗ Chưa đúng thứ tự'}</div>
-      <div class="small muted" style="margin-top:8px">Đáp án sách:</div><div class="ko tansr" data-lk="${esc(ord.ans)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(ord.ans)}">🔊</button></div>
-      ${ok ? '' : `<div class="small muted" style="margin-top:8px">So sánh (đỏ gạch = sai chỗ, xanh = đúng phải là):</div><div class="ko diff">${diffHtml(mine, ord.ans)}</div>`}
+      ${ok ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(mine, ord.ans)}</div></div>`}
+      <div class="ansb"><small>Đáp án</small><div class="ko tansr" data-lk="${esc(ord.ans)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(ord.ans)}">🔊</button></div></div>
       ${ok || ord.retry ? `<button class="btn primary block" id="tnext" style="margin-top:12px" onclick="TransPlay.mark()">Tiếp tục</button>`
         : `<div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.oretry()">↺ Xếp lại</button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục</button></div>`}`;
     if (it.again) { if (!ord.retry && !it.graded) it.miss = !ok; } else if (!ord.retry && !it.graded) log.push({ it, mine, sim: ok ? 1 : 0, ok: ok ? 1 : 0 });

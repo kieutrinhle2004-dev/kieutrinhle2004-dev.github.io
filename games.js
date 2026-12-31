@@ -448,14 +448,14 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       const ok = sim >= .9, pc = Math.min(sim < 1 ? 99 : 100, Math.round(sim * 100));
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
       feedback(ok, w);
-      $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">Đáp án: <b>${exLookHtml(e.ko, w.word)}</b> <button class="say" style="width:28px;height:28px;font-size:13px" onclick="DRate.say(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button> <span class="muted small">(giống ${pc}%)</span></div>${sim < 1 && inp.value.trim() && !(LANG === 'zh' && !/[\u3400-\u9fff]/.test(a)) && !(LANG === 'ja' && !JA.hasKanji(a) && JA.hasKanji(b)) ? `<div class="ko small" style="margin-bottom:8px">${diffHtml(low(inp.value.trim()), b)}</div>` : ''}`);
+      $('#fb').insertAdjacentHTML('afterbegin', `${sim < 1 && inp.value.trim() && !(LANG === 'zh' && !/[\u3400-\u9fff]/.test(a)) && !(LANG === 'ja' && !JA.hasKanji(a) && JA.hasKanji(b)) ? `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(low(inp.value.trim()), b)}</div></div>` : ''}<div class="ansb"><small>Đáp án · giống ${pc}%</small><div class="ex-ans ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="DRate.say(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div></div>`);
       return;
     }
     if (t === 'trans') {
       const sim = similarity(inp.value, e.ko); const ok = sim >= 0.85;
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
       feedback(ok, w);
-      $('#fb').insertAdjacentHTML('afterbegin', `<div class="ko" style="margin-bottom:8px;font-size:17px" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">Đáp án: <b>${exLookHtml(e.ko, w.word)}</b> <span class="muted small">(giống ${Math.round(sim * 100)}%)</span></div>${ok ? '' : `<div class="ko small" style="margin-bottom:8px">${diffHtml(inp.value, e.ko)}</div>`}`);
+      $('#fb').insertAdjacentHTML('afterbegin', `${ok ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(inp.value, e.ko)}</div></div>`}<div class="ansb"><small>Đáp án · giống ${Math.round(sim * 100)}%</small><div class="ex-ans ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko, w.word)}</div></div>`);
       return;
     }
     // Bản tiếng Trung: gõ chữ Hán hoặc pinyin (không cần dấu thanh)
@@ -640,10 +640,10 @@ function Trans(words, back, id, old) {
     shown = true;
     const b = $('#tchk'); if (b) b.style.display = 'none';
     $('#tfb').innerHTML = `<hr class="sep"><div class="tres ${ok ? 'ok' : 'bad'}">${!mine ? 'Bạn chưa gõ câu trả lời' : ok ? `Đúng rồi! (${Math.round(sim * 100)}% giống)` : `Chưa đúng (${Math.round(sim * 100)}% giống)`}</div>
-      <div class="small muted">Đáp án (rê chuột hoặc chạm vào từ để tra nghĩa)</div>
-      <div class="ex-ans ${vk ? 'ko' : ''}" ${vk ? '' : ''} data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="font-size:18px;font-weight:600;margin:4px 0">${vk ? exLookHtml(e.ko, w.word) : esc(ans)} ${`<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button>`}</div>
-      ${vk ? '' : `<div class="ko small" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="margin:2px 0 4px">${exLookHtml(e.ko, w.word)}</div>`}
-      ${mine ? `<div class="small muted" style="margin-top:6px">So sánh câu của bạn:</div><div class="diff ${vk ? 'ko' : ''}" style="font-size:17px">${diffHtml(mine, ans)}</div>` : ''}
+      ${mine ? `<div class="cmpb"><small>Câu của chị</small><div class="diff ${vk ? 'ko' : ''}">${diffHtml(mine, ans)}</div></div>` : ''}
+      <div class="ansb"><small>Đáp án</small>
+      <div class="ex-ans ${vk ? 'ko' : ''}" ${vk ? '' : ''} data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}">${vk ? exLookHtml(e.ko, w.word) : esc(ans)} ${`<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button>`}</div>
+      ${vk ? '' : `<div class="ko small" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="margin-top:4px">${exLookHtml(e.ko, w.word)}</div>`}</div>
       <div class="row" style="margin-top:12px"><button class="btn block grow ghost" onclick="Trans.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn block grow primary" onclick="Trans.next()">Câu tiếp theo <span class="kbd">Enter</span></button></div>`;
     Rewrite.arm($('#tans'), Trans.retry); TTS.speak(e.ko);
   };
