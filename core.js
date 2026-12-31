@@ -336,7 +336,7 @@ function dueOf(s, now = Date.now()) {
   for (let d = Math.max(dayStart(Math.max(s.last || 0, s.since || 0)) + DAY, dayStart(SKIP_FROM)); d < td; d += DAY) if (!studiedOn(dayKey(d))) k++;
   return dayStart(s.due) + k * DAY;   // hạn ôn tính từ 0 giờ của ngày đó (lịch cũ đặt lúc 4 giờ cũng vậy)
 }
-// Thứ tự ôn từ cũ. Nhóm ưu tiên (buổi gần nhất đứng trước): đã bấm Lại, đã bấm Khó, từ mới vừa học. Sau đó là các từ còn lại theo hạn ôn
+// Thứ tự ôn từ cũ: nhóm ưu tiên (đã bấm Lại, đã bấm Khó, từ mới vừa học) rồi đến các từ còn lại. Trong mỗi nhóm, từ học ở buổi gần nhất đứng trước; cùng buổi thì theo hạn ôn (Kiss 31/12)
 function prioRank(s) {
   if (s.hard) return s.hard;
   // từ mới mới học một buổi (chưa ôn lại lần nào); !v: chấm bằng bản cũ nên lấy mọi từ còn ở khoảng 1–2 ngày
@@ -345,7 +345,7 @@ function prioRank(s) {
 }
 function byRevPriority(a, b) {
   const ra = prioRank(a.srs), rb = prioRank(b.srs);
-  return (ra === 4) - (rb === 4) || (ra < 4 ? dayStart(b.srs.last || 0) - dayStart(a.srs.last || 0) || ra - rb : 0) || dueOf(a.srs) - dueOf(b.srs);
+  return (ra === 4) - (rb === 4) || dayStart(b.srs.last || 0) - dayStart(a.srs.last || 0) || ra - rb || dueOf(a.srs) - dueOf(b.srs);
 }
 function counts(words) {
   const now = Date.now(); const c = { new: 0, lrn: 0, rev: 0, total: words.length, done: 0, learning: 0 };
