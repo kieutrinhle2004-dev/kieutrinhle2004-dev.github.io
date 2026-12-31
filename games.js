@@ -297,6 +297,41 @@ function practiceOrder(words, n = words.length) {
   return [...miss, ...list.filter(w => !miss.has(w)).sort((a, b) => at(a) - at(b) || practiceScore(b) - practiceScore(a))];
 }
 function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
+/* ---------- Dịch câu lấy lại câu vừa làm ở Sắp xếp câu (Kiss 31/12). Nhớ trên máy này: o = lần sắp xếp gần nhất, t = lần dịch gần nhất ---------- */
+const Sent = {
+  MAX: 1000, _m: null,
+  k: (w, e) => w.id + '|' + e.ko,
+  get m() { if (!this._m) { try { this._m = JSON.parse(localStorage.getItem('tv-sent-' + LANG)); } catch (e) { } this._m = { o: {}, t: {}, ...this._m }; } return this._m; },
+  log(kind, w, e, at = Date.now()) {
+    if (!w || !w.id || !e) return; const m = this.m, k = this.k(w, e); m[kind][k] = at;
+    const ks = Object.keys(m[kind]); if (ks.length > this.MAX) ks.sort((a, b) => m[kind][a] - m[kind][b]).slice(0, ks.length - this.MAX).forEach(x => delete m[kind][x]);
+    try { localStorage.setItem('tv-sent-' + LANG, JSON.stringify(m)); } catch (e) { }
+  },
+  // Câu đã sắp xếp mà sau đó chưa dịch, lượt sắp xếp gần nhất trước (log ghi giờ bắt đầu lượt), mỗi từ một câu
+  waiting(words) {
+    const { o, t } = this.m, out = [];
+    for (const w of words) {
+      const e = w.ex.filter(e => e.ko && e.vi && o[this.k(w, e)] > (t[this.k(w, e)] || 0) && Date.now() - o[this.k(w, e)] < 14 * DAY).sort((a, b) => o[this.k(w, b)] - o[this.k(w, a)])[0];
+      if (e) out.push({ w, e, at: o[this.k(w, e)] });
+    }
+    return shuffle(out).sort((a, b) => b.at - a.at || practiceScore(b.w) - practiceScore(a.w));
+  },
+  // Câu của một từ: câu chưa dịch hoặc dịch lâu nhất; thỉnh thoảng (15%) lấy bất kỳ, kể cả câu cũ
+  pick(w) {
+    const ex = shuffle(w.ex.filter(e => e.ko && e.vi)), t = this.m.t;
+    return Math.random() < .15 ? ex[0] : ex.sort((a, b) => (t[this.k(w, a)] || 0) - (t[this.k(w, b)] || 0))[0];
+  },
+  // Một đợt n câu: tối đa nửa đợt từ bài Sắp xếp câu, 3/10 từ chưa thuộc hoặc hay sai (từ lâu chưa hỏi trước), còn lại theo thứ tự luyện chung
+  batch(words, n) {
+    words = words.filter(w => w.ex.some(e => e.ko && e.vi));
+    const got = new Map(), add = (list, max) => { for (const x of list) { if (max <= 0 || got.size >= n) return; if (!got.has(x.w)) { got.set(x.w, x.e || this.pick(x.w)); max--; } } };
+    const wait = this.waiting(words);
+    add(wait, Math.ceil(n / 2));
+    add(shuffle(words.filter(w => w.miss > 0 || hardScore(w) > 0)).sort((a, b) => (a.qz || 0) - (b.qz || 0) || practiceScore(b) - practiceScore(a)).map(w => ({ w })), Math.round(n * .3));
+    add(practiceOrder(words.filter(w => !got.has(w)), n).map(w => ({ w })), n);
+    return [...got].map(([w, e]) => ({ w, e }));
+  }
+};
 function Quiz(words, back, onlyType, mix, src, id, old) {
   if (onlyType && onlyType.length === 1 && onlyType[0] === 'dict') { words = words.filter(w => w.ex.some(dictFit)); if (!words.length && !old) { app().innerHTML = `${topBar('Nghe và gõ', back)}<div class="empty">Các từ này chưa có câu ví dụ.</div>`; return; } }
   if (onlyType && onlyType[0] === 'order') { words = words.filter(w => w.ex.some(e => Arr.fit(e))); if (!words.length && !old) { app().innerHTML = `${topBar('Sắp xếp câu', back)}<div class="empty">Các từ này chưa có câu ví dụ đủ dài để sắp xếp.</div>`; return; } }
@@ -380,7 +415,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
     const q = qs[i];
-    if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); q.graded = true; keep(); }
+    if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); if (q.t === 'order') Sent.log('o', w, q.e, since); if (q.t === 'trans') Sent.log('t', w, q.e); q.graded = true; keep(); }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${['blank', 'order'].includes(qs[i].t) && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
@@ -549,8 +584,8 @@ function Match(words, back, id, old) {
 let transDir = 'vk';
 function Trans(words, back, id, old) {
   const since = old ? old.since : Date.now();
-  // mỗi từ một câu, từ cần ôn nhất trước
-  let items = old ? [] : missFirst(shuffle(practiceOrder(words.filter(w => w.ex.some(e => e.ko && e.vi)), 10).slice(0, 10).map(w => ({ w, e: shuffle(w.ex.filter(e => e.ko && e.vi))[0] }))), x => x.w);
+  // mỗi từ một câu
+  let items = old ? [] : missFirst(shuffle(Sent.batch(words, 10)), x => x.w);
   items.forEach(x => markAsked(x.w));
   let i = 0, good = 0;
   if (old) {
@@ -600,7 +635,7 @@ function Trans(words, back, id, old) {
     const sim = mine ? similarity(mine, ans) : 0;
     const ok = mine && sim >= (vk ? .85 : .6);
     const cur = items[i];
-    if (!graded && !cur.graded) { graded = true; if (!ok) requeue(items, i); if (!cur.again) { if (ok) { good++; markRight(w, since); } else markWrong(w); } cur.graded = true; keep(); }
+    if (!graded && !cur.graded) { graded = true; Sent.log('t', w, e); if (!ok) requeue(items, i); if (!cur.again) { if (ok) { good++; markRight(w, since); } else markWrong(w); } cur.graded = true; keep(); }
     $('#tans').readOnly = true;
     shown = true;
     const b = $('#tchk'); if (b) b.style.display = 'none';
