@@ -185,7 +185,7 @@ function GramRun(scope, type, back, id, old) {
     if (q.t === 'order') { if (!Arr.full) return toast('Chị xếp hết các từ trước nhé'); const ok = Arr.ok({ ko: q.ans }); Arr.draw(ok ? 'ok' : 'bad'); return fb(ok); }
     const el = $('#gin'), mine = el.value.trim();
     if (q.t === 'trans') { const sim = similarity(mine, q.ans), ok = sim >= .85; return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${ok ? '' : `<div class="diff ko small">${diffHtml(mine, q.ans)}</div>`}` : ''); }
-    const n = x => String(x).replace(/[\s\p{P}]/gu, '');
+    const n = x => String(x).normalize('NFC').replace(/[\s\p{P}]/gu, '');
     fb(q.ans.split('/').some(a => n(a) === n(mine)) || !!q.full && n(q.full) === n(mine));
   };
   GramPlay.next = () => { i++; render(); };

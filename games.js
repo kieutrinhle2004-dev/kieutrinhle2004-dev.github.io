@@ -402,7 +402,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       const ok = Arr.ok(qs[i].e); Arr.draw(ok ? 'ok' : 'bad'); return feedback(ok, qs[i].w);
     }
     const inp = $('#ans'); if (!inp || inp.disabled || inp.dataset.done) return;
-    const { w, t, e } = qs[i]; const norm = s => (LANG === 'en' ? s.toLowerCase().replace(/[’']/g, '').replace(/\b(sb|sth|someone|something|somebody|one's|ones)\b/g, '') : s).replace(/\(.*?\)/g, '').replace(/[\s.?!\-~,]/g, '');
+    const { w, t, e } = qs[i]; const norm = s => (LANG === 'en' ? s.toLowerCase().replace(/[’']/g, '').replace(/\b(sb|sth|someone|something|somebody|one's|ones)\b/g, '') : s).normalize('NFC').replace(/\(.*?\)/g, '').replace(/[\s.?!\-~,]/g, '');
     if (t === 'dict') {
       const low = s => LANG === 'en' ? s.toLowerCase() : s, a = low(inp.value), b = low(e.ko); let sim = similarity(a, b);
       // Gõ bằng pinyin (Trung) hoặc toàn kana (Nhật) cũng được
@@ -619,8 +619,8 @@ function Trans(words, back, id, old) {
   }
   render();
 }
-// Dịch câu không tính dấu câu (Kiss 29/12), mọi tiếng. Giữ % vì đọc thành chữ
-const PUNCT = /[~～^`´]|(?![%％])\p{P}/u, noPunct = s => String(s).replace(new RegExp(PUNCT, 'gu'), '');
+// Dịch câu không tính dấu câu (Kiss 29/12), mọi tiếng. Giữ % vì đọc thành chữ. NFC: chữ Hàn trong tệp từ Mac có khi bị tách rời ㄱ+ㅏ, nhìn giống mà so không khớp
+const PUNCT = /[~～^`´]|(?![%％])\p{P}/u, noPunct = s => String(s).normalize('NFC').replace(new RegExp(PUNCT, 'gu'), '');
 function similarity(a, b) {
   const n = s => noPunct(s).replace(/\s/g, '');
   a = n(a); b = n(b); if (!a || !b) return 0;
@@ -634,7 +634,7 @@ function lev(a, b) {
 // Tô màu khác biệt theo từng ký tự: xanh = thiếu (cần thêm), đỏ = thừa/sai. Dấu câu không so sánh: giữ nguyên dấu chị gõ, không báo dấu thiếu
 function diffHtml(mine, ans) {
   // k = ký tự đem so ('' = bỏ qua): dấu câu bỏ, gạch nối tính như dấu cách, nhiều dấu cách liền nhau tính một
-  const keys = s => { let sp = true; return [...String(s)].map(t => { const w = /[\s\-–—‑]/.test(t); const k = w ? (sp ? '' : ' ') : PUNCT.test(t) ? '' : t; if (w || k) sp = w; return { t, k }; }); };
+  const keys = s => { let sp = true; return [...String(s).normalize('NFC')].map(t => { const w = /[\s\-–—‑]/.test(t); const k = w ? (sp ? '' : ' ') : PUNCT.test(t) ? '' : t; if (w || k) sp = w; return { t, k }; }); };
   const A = keys(mine), a = A.map((x, p) => ({ ...x, p })).filter(x => x.k), b = keys(ans).filter(x => x.k);
   while (a.length && a[a.length - 1].k === ' ') a.pop(); while (b.length && b[b.length - 1].k === ' ') b.pop();
   const m = a.length, n = b.length, cjk = LANG === 'zh' || LANG === 'ja', near = p => [A[p - 1], A[p], A[p + 1]].some(x => x && PUNCT.test(x.t));
