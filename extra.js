@@ -256,7 +256,7 @@ function ZTSet(id) {
   app().innerHTML = `${topBar(esc(s.title), ztBack(s), `<button class="iconbtn" onclick="ZTImport.edit('${id}')" title="Sửa">⋯</button>`)}
     ${s.mt ? `<div class="note small">Đáp án tiếng Việt của bài này là bản dịch máy, chỉ để tham khảo.</div>` : ''}
     <div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary grow" onclick="ztDir='vz';go('ztplay/${id}')">Việt → ${LC.ab}</button><button class="btn primary grow" onclick="ztDir='zv';go('ztplay/${id}')">${LC.ab} → Việt</button></div>
-    <div class="card">${s.items.map(it => `<div class="ztrow"><button class="star ${zOn(id + ':' + it.n) ? 'on' : ''}" onclick="ztStar('${id}',${it.n},this)">${zOn(id + ':' + it.n) ? '★' : '☆'}</button><div class="grow"><div class="zhw">${ZX.lookMulti(it.ko)}</div><div class="small muted" style="white-space:pre-line">${esc(it.vi)}</div></div></div>`).join('')}</div>`;
+    <div class="card">${s.items.map(it => `<div class="ztrow"><button class="star ${zOn(id + ':' + it.n) ? 'on' : ''}" onclick="ztStar('${id}',${it.n},this)">${zOn(id + ':' + it.n) ? '★' : '☆'}</button><div class="grow"><div class="zhw">${ZX.lookMulti(it.ko)}</div><div class="small muted" style="white-space:pre-line">${esc(it.vi)}</div></div></div>`).join('')}</div></div>`;
 }
 // Dấu sao: bỏ sao thì ghi {del} chứ không xoá, để đồng bộ không đưa sao cũ về
 function zOn(k) { const v = (ST.tstar || {})[k]; return !!v && !v.del; }
@@ -422,9 +422,9 @@ function ZTPlay(src) {
     const it = items[i]; const mine = $('#zans').value.trim(); const ans = vz() ? it.ko : it.vi;
     const p = Math.round(ZX.sim(mine, ans) * 100); shown = true; if (it.score === undefined) it.score = p;
     $('#zans').readOnly = true; TTS.speak(it.ko);
-    $('#zfb').innerHTML = `<div class="small muted" style="margin-top:12px">Đáp án ${mine ? `· giống <b style="color:${p >= 85 ? 'var(--green)' : p >= 60 ? '#c08a2b' : 'var(--red)'}">${p}%</b>` : ''}</div>
-      <div class="ex-ans ${vz() ? 'zhw' : ''}" style="font-size:18px;font-weight:600;margin:4px 0;white-space:pre-line">${vz() ? ZX.lookMulti(it.ko) : esc(it.vi)} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>
-      ${mine && vz() ? `<div class="small muted" style="margin-top:6px">So sánh câu của chị:</div><div class="diff zhw" style="font-size:17px">${diffHtml(mine, it.ko)}</div>` : ''}`;
+    $('#zfb').innerHTML = `${mine && vz() ? `<div class="cmpb"><small>Câu của chị</small><div class="diff zhw">${diffHtml(mine, it.ko)}</div></div>` : ''}
+      <div class="ansb"><small>Đáp án ${mine ? `· giống <b style="color:${p >= 85 ? 'var(--green)' : p >= 60 ? '#c08a2b' : 'var(--red)'}">${p}%</b>` : ''}</small>
+      <div class="ex-ans ${vz() ? 'zhw' : ''}" style="white-space:pre-line">${vz() ? ZX.lookMulti(it.ko) : esc(it.vi)} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div>`;
     $('#zbtn').innerHTML = `<button class="btn block grow ghost" onclick="ZTPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn block grow primary" onclick="ZTPlay.next()">${i + 1 < items.length || p < 60 ? 'Câu tiếp theo' : 'Xem kết quả'} <span class="kbd">Enter</span></button>`;
     Rewrite.arm($('#zans'), ZTPlay.retry);
   };

@@ -167,7 +167,7 @@ function GramRun(scope, type, back, id, old) {
     if (typed) typed.style.borderColor = ok ? 'var(--green)' : 'var(--red)'; if ($('#gchk')) $('#gchk').style.display = 'none';
     $('#gfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>${extra}
       ${q.t === 'conj' ? `<div class="qfull"><div class="ko" style="font-weight:600">${esc(q.ans.split('/').join(' · '))} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(saying)}">🔊</button></div></div>`
-      : e ? `<div class="qfull"><div class="ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div><div class="small muted">${esc(e.vi || '')}</div></div>` : ''}
+      : e ? `<div class="qfull ${q.t === 'trans' ? 'ansb' : ''}">${q.t === 'trans' ? '<small>Đáp án</small>' : ''}<div class="ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div><div class="small muted">${esc(e.vi || '')}</div></div>` : ''}
       <div class="small" style="margin-top:6px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)} ${GStar.html(q.g.id)}</div>
       ${again ? `<button class="btn block" style="margin-top:12px" onclick="GramPlay.retry()">${typed ? '✏️ Viết lại' : '↺ Xếp lại'} <span class="kbd">Cách</span></button>` : ''}
       <button class="btn primary block" style="margin-top:${again ? 8 : 12}px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
@@ -184,7 +184,7 @@ function GramRun(scope, type, back, id, old) {
     const q = Q[i]; if (!q || $('#nextq')) return;
     if (q.t === 'order') { if (!Arr.full) return toast('Chị xếp hết các từ trước nhé'); const ok = Arr.ok({ ko: q.ans }); Arr.draw(ok ? 'ok' : 'bad'); return fb(ok); }
     const el = $('#gin'), mine = el.value.trim();
-    if (q.t === 'trans') { const sim = similarity(mine, q.ans), ok = sim >= .85; return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${ok ? '' : `<div class="diff ko small">${diffHtml(mine, q.ans)}</div>`}` : ''); }
+    if (q.t === 'trans') { const sim = similarity(mine, q.ans), ok = sim >= .85; return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${ok ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="diff ko">${diffHtml(mine, q.ans)}</div></div>`}` : ''); }
     const n = x => String(x).normalize('NFC').replace(/[\s\p{P}]/gu, '');
     fb(q.ans.split('/').some(a => n(a) === n(mine)) || !!q.full && n(q.full) === n(mine));
   };
