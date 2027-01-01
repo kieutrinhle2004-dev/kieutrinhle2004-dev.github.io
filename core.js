@@ -213,6 +213,7 @@ function isEvening() { return new Date().getHours() >= ST.settings.eveningHour |
 
 /* ---------- SRS kiểu Anki ---------- */
 const STEPS = [1, 10];         // phút
+const HARD_MIN = 6;            // phút, nút Khó khi đang học
 // "Đã thuộc" (Kiss 27/12): nhớ được (Được/Dễ) đủ KNOW_DAYS ngày, không cần liền nhau; bấm Khó/Lại thì về đang học, đếm lại.
 // Chỉ là nhãn, không đụng tới lịch ôn. kn: 1 thuộc, 0 chưa; chưa có kn (dữ liệu trước đó) thì theo cách cũ: khoảng ôn từ 21 ngày
 const KNOW_DAYS = 3;
@@ -266,7 +267,8 @@ function schedule(s, g, now = Date.now()) {
     n.state = 'learning'; n.step = 0; n.ivl = 0; n.due = now + STEPS[0] * MIN;
   } else if (learning) {
     const step = s.state === 'new' || again ? 0 : s.step;
-    if (g === 2) { n.state = 'learning'; n.step = step; n.due = now + (step === 0 ? Math.round((STEPS[0] + STEPS[1]) / 2) : STEPS[step]) * MIN; }
+    // Khó: luôn 6 phút, và qua bước sau như bấm Được (Kiss 1/1): lần hiện kế tiếp Được = 1 ngày. Chỉ bấm Lại mới về bước đầu
+    if (g === 2) { n.state = 'learning'; n.step = STEPS.length - 1; n.due = now + HARD_MIN * MIN; }
     else if (g === 3) {
       if (step + 1 >= STEPS.length) { n.state = 'review'; n.ivl = 1; n.due = dayStart(now) + DAY; }
       else { n.state = 'learning'; n.step = step + 1; n.due = now + STEPS[step + 1] * MIN; }
