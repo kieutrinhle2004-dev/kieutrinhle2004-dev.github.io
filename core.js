@@ -212,7 +212,7 @@ function today() { const k = dayKey(); return ST.daily[k] || (ST.daily[k] = { n:
 function isEvening() { return new Date().getHours() >= ST.settings.eveningHour || new Date().getHours() < 4; }
 
 /* ---------- SRS kiểu Anki ---------- */
-const STEPS = [1, 10];         // phút
+const STEPS = [2, 10];         // phút
 const HARD_MIN = 6;            // phút, nút Khó khi đang học
 // "Đã thuộc" (Kiss 27/12): nhớ được (Được/Dễ) đủ KNOW_DAYS ngày, không cần liền nhau; bấm Khó/Lại thì về đang học, đếm lại.
 // Chỉ là nhãn, không đụng tới lịch ôn. kn: 1 thuộc, 0 chưa; chưa có kn (dữ liệu trước đó) thì theo cách cũ: khoảng ôn từ 21 ngày
