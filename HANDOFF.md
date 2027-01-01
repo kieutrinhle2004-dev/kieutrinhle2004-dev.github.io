@@ -6,7 +6,7 @@ Cập nhật: 01/01/2027, web đang ở bản **4.2.47**. Đọc hết file này
 
 ## 1. Tóm tắt trong một phút
 
-- Người dùng: **Kiss**. Nói tiếng Việt, gọi là "chị", múi giờ Asia/Saigon (UTC+7).
+- Người dùng: **Kiều Trinh**. Nói tiếng Việt, gọi là "chị", múi giờ Asia/Saigon (UTC+7).
 - Có hai sản phẩm đang dùng hằng ngày:
   1. **Web flashcard (PWA) 4 tiếng** Hàn, Trung, Nhật, Anh: chính là repo này, chạy ở <https://kieutrinhle2004-dev.github.io>.
   2. **App luyện nghe** chạy riêng trên máy Mac của Kiss (`http://localhost:8765`). Mã **không** nằm trong repo này.
