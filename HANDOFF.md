@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 01/01/2027, web đang ở bản **4.2.47**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 01/01/2027, web đang ở bản **4.2.48**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -57,7 +57,7 @@ Cập nhật: 01/01/2027, web đang ở bản **4.2.47**. Đọc hết file này
 - Thoát giữa chừng rồi mở lại thì hỏi làm tiếp hay làm mới. Từ sai được nhắc lại ở bài khác, nhưng lượt mới vẫn phải đổi từ.
 
 ### Lịch ôn (SRS kiểu Anki)
-- Từ mới: Lại 1 phút, Khó 6 phút, Được 10 phút, Dễ 1 ngày. Sau đó giãn dần (Được ×2,2; Dễ ×3,5).
+- Từ mới, lần hiện đầu: Lại 1 phút, Khó 6 phút, Được 10 phút, Dễ 1 ngày. Bấm Lại thì lần sau giữ nguyên các mức này. Bấm Khó hoặc Được thì lần sau là Lại 1 phút, Khó 6 phút, Được 1 ngày, Dễ 1 ngày (chị chốt 01/01/2027, bản 4.2.48). Sau đó giãn dần (Được ×2,2; Dễ ×3,5).
 - **Khoảng cách ôn chỉ tính ngày có học.** Code so hạn ôn phải dùng `dueOf()` / `revDue()`, không dùng thẳng `s.due`.
 - Ngày mới bắt đầu lúc 0h00. Mỗi tiếng có giới hạn từ mới/từ ôn và dữ liệu riêng.
 - Thứ tự ôn từ cũ: từ bấm Lại, Khó và từ mới học trước, rồi từ của buổi học gần nhất.
