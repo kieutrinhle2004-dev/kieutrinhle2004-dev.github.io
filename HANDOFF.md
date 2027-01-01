@@ -225,3 +225,35 @@ Kiss đã dặn:
 ### Repo khác của Kiss
 - `luyen-nghe` (riêng tư): app luyện nghe.
 - `hoc-tieng-trung` (riêng tư): web dạy HSK 1–4 cho học sinh, có bàn giao riêng. Dự án Firebase khác.
+
+## 11. Bổ sung sau khi đối chiếu toàn bộ ghi nhớ (01/01/2027)
+
+### Chưa xác nhận, chưa thử
+- Đồng bộ iPad và Mac sau bản 4.1.64, 4.1.83: mới thử bằng máy giả lập. Kiss chưa xác nhận đã hết lệch.
+- Đăng nhập Google trên iPhone: chưa thử trên máy thật.
+- Gõ phím bất kỳ để viết lại (4.2.10): chưa thử trên Safari.
+- Từ vựng và ngữ pháp Minna 1–50, vở tập viết: chờ Kiss góp ý.
+
+### Còn thiếu
+- "Làm tiếp hay làm mới" chưa có ở Ngữ pháp, Luyện dịch, Đọc hiểu.
+- Gói Firebase miễn phí: 10 GiB tải xuống mỗi tháng. Từ 4.1.83 chỉ tải phần thay đổi, đừng đổi lại thành tải hết.
+- Tài liệu chưa rõ đã dùng hay chưa: Korean Grammar in Use 1, từ vựng TC3.
+
+### Lựa chọn Kiss đã chốt
+- Trắc nghiệm chỉ 3 dạng (chọn nghĩa, chọn từ, điền chỗ trống). Trộn mọi dạng là thẻ Tổng hợp. Từ sai cũ tối đa 3/10 câu.
+- "Học hôm qua", "Học hôm kia" là hai ngày học gần nhất, không phải ngày theo lịch.
+- Tiếng Nhật: romaji và furigana đều có nút bật/tắt. Ngữ pháp theo Minna đã thay danh sách N5 cũ; 20 bộ từ theo chủ đề vẫn giữ.
+- Tiếng Trung: bài học hôm nay lấy từ đúng bộ Kiss đã chọn, không trộn bộ khác.
+- Luyện viết tiếng Trung: thêm loại bài thành thẻ trong trang Luyện viết, không làm trang mới.
+- Trang chủ không có các ô lớn dẫn vào từng mục; vào mục bằng menu.
+
+### App luyện nghe
+- Trang Nghe: ← nghe lại câu vừa nói, → câu sau, không tua 10 giây. Bấm ▶ ở một câu thì phát liên tục từ câu đó.
+- Sổ từ: chia Từ vựng / Ngữ pháp, mỗi mục có Chưa xuất / Đã xuất. Mỗi từ một ví dụ là câu trong video. Xuất đúng 3 cột từ, nghĩa, ví dụ; từ lưu lâu nhất trước.
+- Không hiện lại dòng "Mở trên iPad" ở Tổng quan.
+- Tải video từ link (Xiaohongshu, Bilibili, Douyin) và chấm phát âm Azure: chưa có ghi nhận đã chạy thật trên Mac.
+
+### Tệp trên Mac
+- Tiếng Trung chia hai thư mục: "Tôi học (HSK 6-9)" và "Tôi dạy (HSK 1-4)".
+- "Học ngoại ngữ/_Trùng chờ xoá": chờ Kiss tự quyết, không tự xoá. "Documents/Sách" là của Kiss, để nguyên.
+- Kiss nhắn "sắp xếp thư mục" nghĩa là dọn tệp rời mới trong Documents và Tải về.
