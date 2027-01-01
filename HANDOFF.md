@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 01/01/2027, web đang ở bản **4.2.50**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 01/01/2027, web đang ở bản **4.2.51**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -51,6 +51,7 @@ Cập nhật: 01/01/2027, web đang ở bản **4.2.50**. Đọc hết file này
 ### Bài tập (cả 4 tiếng)
 - Hiện đáp án thì **luôn đọc đáp án hoặc cả câu**, dù đúng hay sai.
 - Câu nghe (loa lớn `.say-main`): phím Tab = nghe lại từ đầu, con trỏ giữ nguyên ở ô gõ (bản 4.2.50).
+- Câu trắc nghiệm: phím 1 2 3 4 chọn đáp án, Enter = câu tiếp, ← → = câu trước / câu sau (bản 4.2.51).
 - Enter = xem đáp án, Enter lần nữa = câu tiếp. Dù đúng hay sai: phím cách = xoá để viết lại, gõ phím bất kỳ = viết câu mới, bấm chuột vào câu = sửa trực tiếp tại chỗ (chị chốt 01/01/2027). Lần viết lại không đổi điểm.
 - Không chấm dấu câu. Dịch câu giống từ 85–90% là đúng (tuỳ trang). Bài dịch cả đoạn không chấm điểm.
 - Kết quả: "Câu của chị" ở trên, "Đáp án" (khung xanh dương, chữ to) ở dưới.
