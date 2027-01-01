@@ -1205,3 +1205,9 @@ html.dk .ps-g button.on{color:var(--bg)}
 .ansb mark,html.th.dk .ansb mark{padding:0;border-radius:0;background:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--muted)}
 html.th .qfull.ansb,.qfull.ansb{max-width:none;border-radius:12px;background:var(--bluebg)}
 html.th.dk .diff del{background:var(--redbg);color:#f0a3a3}html.th.dk .diff ins{background:var(--greenbg);color:#9ad8b0}
+/* Câu trắc nghiệm: số ở đầu đáp án = phím cần bấm; chỉ hiện trên máy có chuột, bàn phím */
+@media (hover:hover) and (pointer:fine){
+.opts,.ps-opts,.kopts{counter-reset:opt}
+.opts .opt,.ps-opts button,.kopts .kopt{counter-increment:opt;position:relative;padding-left:46px;padding-right:46px}
+.opts .opt::before,.ps-opts button::before,.kopts .kopt::before{content:counter(opt);position:absolute;left:14px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;line-height:20px;box-sizing:border-box;border:1px solid currentColor;border-radius:6px;font:600 12px/20px system-ui,sans-serif;text-align:center;opacity:.5}
+}

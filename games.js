@@ -220,6 +220,15 @@ window.addEventListener('keydown', e => {
   TTS.cur = ''; b.click();   // xoá câu đang đọc để luôn đọc lại, không thành bấm loa lần 2 = tắt tiếng
   setTimeout(() => { if (f && f.isConnected && f.matches('input,textarea') && !f.disabled && document.activeElement !== f) f.focus(); }, 0);
 }, true);
+// Câu trắc nghiệm: phím 1 2 3 4 chọn đáp án theo thứ tự từ trên xuống (số hiện ở đầu mỗi đáp án, xem .opt::before trong style.css)
+window.addEventListener('keydown', e => {
+  if (!/^[1-9]$/.test(e.key) || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.isComposing || Modal.isOpen()) return;
+  if (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable=true]')) return;
+  const box = [...document.querySelectorAll('#app .opts, #app .ps-opts')].find(x => x.offsetParent); if (!box) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (box.querySelector('.ok,.bad,.right,.wrong')) return;   // đã trả lời
+  const b = box.querySelectorAll('button')[+e.key - 1]; if (b && !b.disabled) b.click();
+}, true);
 // Nút câu trước / câu sau (dùng được cả phím ← →); phím cách = Viết lại
 const QNav = { go: null };
 const qnavHtml = i => `<div class="qnav"><button class="btn ghost" ${i ? '' : 'disabled'} onclick="QNav.go(-1)">‹ Câu trước</button><button class="btn ghost" onclick="QNav.go(1)">Câu sau ›</button></div>`;

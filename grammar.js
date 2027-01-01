@@ -344,7 +344,7 @@ function GramDiff(lv, id) {
     const full = q.q.replace('( )', q.o[q.a]).replace(/^A: .*? B: /, '');
     $('#gfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="small" style="margin-top:6px;line-height:1.6">${esc(q.expl)}</div>
-      <button class="btn primary block" style="margin-top:12px" onclick="GramDiff.next()">Tiếp tục</button>`;
+      <button class="btn primary block" style="margin-top:12px" id="nextq" onclick="GramDiff.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
     TTS.speak(full);
   };
   GramDiff.next = () => { i++; render(); };

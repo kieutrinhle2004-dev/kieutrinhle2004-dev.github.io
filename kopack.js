@@ -51,7 +51,7 @@ function QuizPlay(id) {
       <div class="card qbox">
         <div class="small muted">Câu ${q.n}</div>
         <div class="qprompt s ko">${esc(q.q)}</div>
-        <div class="opts">${q.o.map((o, k) => `<button class="opt ko" onclick="QuizPlay.pick(${k})">${k + 1}. ${esc(o)}</button>`).join('')}</div>
+        <div class="opts">${q.o.map((o, k) => `<button class="opt ko" onclick="QuizPlay.pick(${k})">${esc(o)}</button>`).join('')}</div>
         <div id="qfb" style="margin-top:12px"></div></div>
       <div class="center" style="margin-top:12px">${i ? `<button class="btn ghost sm" onclick="QuizPlay.restart()">↺ Làm lại từ đầu</button>` : ''}</div>`;
     qnav(i, d => { if (i + d >= 0) { i += d; keep(); render(); } });

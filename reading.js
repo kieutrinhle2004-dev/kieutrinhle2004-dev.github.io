@@ -442,7 +442,7 @@ function ReadPlay(id, kind) {
     if (!ok) $(`.opt[data-k="${k}"]`).classList.add('bad');
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       ${q.t === 'cloze' ? `<div class="ko" style="margin-top:6px">${esc(q.full)} <button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(q.full)}">🔊</button></div>` : q.expl ? `<div class="small" style="margin-top:6px">${esc(q.expl)}</div>` : ''}
-      <button class="btn primary block" style="margin-top:12px" id="nextq" onclick="ReadPlay.next()">Tiếp tục</button>`;
+      <button class="btn primary block" style="margin-top:12px" id="nextq" onclick="ReadPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
     if (q.t === 'cloze') TTS.speak(q.full); else sayAnswer(q.o[right], q.q);
   };
   ReadPlay.next = () => { i++; render(); };
