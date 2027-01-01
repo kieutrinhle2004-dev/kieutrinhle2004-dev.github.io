@@ -137,7 +137,7 @@ Mã và hướng dẫn cài: repo riêng tư `kieutrinhle2004-dev/luyen-nghe`, �
 
 ## 7. Những thứ không có trong repo
 
-Ở kho tệp dự án của tài khoản Claude cũ. Tài khoản mới cần thì nhờ Kiss tải lên, hoặc nhờ Claude bên kia làm phần đó:
+Ở kho tệp dự án của tài khoản Claude cũ. Đã đóng gói ngày 01/01/2027 cho Kiss tải về: `ban-giao-1-ma-va-du-lieu_2027-01-01.zip` và `ban-giao-2-bai-doc-sach_2027-01-01.zip` (giải nén chồng lên nhau).
 - `tu-vung-pwa/du-lieu/`: file nhập và mã soạn bài từ sách (成功之路, 顶石中文, 中国文化, Yonsei, Atomic Habits, báo 人民日报, luyện dịch SC1/SC2, ngữ pháp TOPIK 3–5, Minna…), mã vẽ tranh giao diện (`theme/`).
 - `tu-vung-pwa/tools/`: bài thử cũ và `sync-src.js` (nguồn của `sync.js`).
 - `tu-vung-pwa/app/` là **bản cũ**, đừng chép ngược lên repo.
@@ -169,3 +169,59 @@ Theo ghi chú đến 01/01/2027. Hỏi lại Kiss trước khi coi là còn hi�
 - Bài tập trong sách chưa tự đọc đáp án, vì một nút chấm nhiều câu.
 - Safari trên iPhone chỉ cho web dùng vài giọng đọc cơ bản.
 - Pinyin tự tạo có thể sai ở chữ đa âm.
+
+## 9. Trang Video tiếng Nhật
+
+Mã: cuối `ja/ja.js` (`VideoPage`, `VideoPlay`, `VAdd`, `VFold`, `VEdit`), đường dẫn `#/video/<tab>` và `#/vplay/<id>`. Dữ liệu `ST.vids`, `ST.vf`, có đồng bộ.
+
+Kiss đã dặn:
+- Video bài giảng **tiếng Việt** (thầy cô dạy tiếng Nhật): chỉ lưu link và xem ngay trong trang, không cần phụ đề.
+- Xếp theo Gần đây, Theo kênh, Thư mục bài học. Thư mục do Kiss tự tạo, đổi tên, sắp xếp.
+- Video **tiếng Nhật** vào mục Luyện nghe, có nút mở trong app luyện nghe trên Mac (`http://localhost:8765/?lang=ja&yt=<link>`), vì web này không lấy được phụ đề YouTube.
+
+Đã đăng từ bản 3.3.0. Mỗi video có ô ghi chú tự lưu. **Chưa thử với video YouTube thật**, Kiss cũng chưa phản hồi. Nút mở app luyện nghe chỉ chạy trên Mac, khi app đang mở.
+
+## 10. Ghi chú chi tiết
+
+### Thói quen học
+- Học khoảng 30 phút buổi sáng, 15 phút buổi tối. Dùng Mac (Safari và Chrome), iPhone, iPad kèm Apple Pencil.
+- iPad không nhập file sách, chỉ nghe bằng giọng máy đọc.
+- Trên Mac đã có giọng tiếng Hàn cao cấp. Nếu tiếng bị ngắt khi bấm thẻ trên Chrome: `core.js` đã có phần tự đọc lại, nghi do tiện ích Chrome.
+
+### File từ vựng
+- txt như Anki, cách nhau bằng Tab: từ | nghĩa (Việt -- Trung -- Anh) | 3 ví dụ | từ ghép | TOPIK. Cũng nhận `.xlsx`, `.csv`.
+- Kiss gửi file thì Claude bổ sung ví dụ, từ ghép, cấp TOPIK rồi trả lại file nhập.
+- "Từ vựng mới" có hai mục Chưa xuất, Đã xuất; xuất 3 cột: từ, nghĩa Việt, một ví dụ.
+- Nhập lại file cùng `id` là ghi đè nội dung, giữ tiến độ.
+
+### Bài đọc từ sách
+- Theo sách: mỗi bài đọc có bài tập riêng, từ vựng chia theo bài. Mỗi từ 3 ví dụ: có trong sách thì lấy của sách, không thì tự đặt câu tự nhiên, **không lấy câu trong bài đọc**.
+- Lấy đủ phần bài tập, nhóm theo dạng, bỏ bài tìm lỗi sai. Sách thường không có đáp án: Claude soạn và ghi là tham khảo.
+- Cuốn 成功之路 成功篇 2, bài 8–12: dùng ảnh trang sách cộng phần tự soạn (Kiss chọn).
+- Trang đọc Trung, Nhật, Anh: lật từng trang, có nút đọc liền cả bài. Câu trong một đoạn viết liền, không cắt một đoạn thành hai trang.
+- Báo 人民日报: viết lại 450–500 chữ, khoảng 16 từ mới, 4 mẫu câu, 5–6 mục bài tập, ghi nguồn. Bài Kiss tự gửi thì giữ nguyên văn trong file nhập riêng. Bài tiếp theo đánh số từ 11.
+
+### Ngữ pháp và phân biệt từ tiếng Hàn
+- Trang Ngữ pháp: mỗi bài một thẻ, tên nhóm sửa được. Lý thuyết là trang đầy đủ, không lật thẻ; "Cách chia" và "Dịch câu" mặc định đóng. Tiếng Nhật vẫn là thẻ lật.
+- Ẩn ghi chú từ loại N, V, A ở mọi thẻ.
+- Cặp phân biệt: nghĩa + cách dùng, phân biệt nhanh, có thay thế được không, cách kết hợp, 3 ví dụ mỗi từ. Kiss nhắn 2 từ thì Claude soạn. Bản Kiss tự sửa luôn được ưu tiên.
+
+### Gu thiết kế
+- Trung: cổ phong, cố cung, nhẹ nhàng. Nhật: hoa anh đào. Tranh chi tiết, đúng đặc trưng địa phương, bố cục thoáng.
+- Đã bị chê, đừng làm lại: bìa Cố cung chói, tháp Seoul và đá Jeju vẽ sơ sài, núi nhọn đều như răng cưa, mái ngói và viền trên ô từ vựng, mưa rơi nhanh.
+- Ô Day tiếng Hàn: nền trắng ngà, viền mảnh, số lớn. Hai cuốn 成功篇 cùng bìa tím.
+
+### Chỗ nội dung còn thiếu
+- Bài dịch "终身教育" thiếu trang 2–6 của tài liệu gốc.
+- Bài đọc có sẵn `rl2-1` (khách gọi nước lệch câu hỏi) và `rl2-5` câu 1 chưa chỉnh.
+- 2.195/2.500 câu trắc nghiệm TOPIK II đã nạp, phần còn lại quét không đọc được.
+
+### Repo
+- **PR #44** không bị mất việc: nhánh bị đặt lại trước khi merge nên PR tự đóng, nội dung đăng lại nguyên vẹn ở PR #45 (4.2.40).
+- **35 file `.png` ở gốc repo** là ảnh chụp thử, lọt vào từ PR #16, không file nào dùng đến. Xoá được. Không xoá `icons/` và `art/`.
+- Các nhánh `claude/*` còn lại đều đã vào `main`, hoặc là bản cũ đã đăng theo cách khác.
+- Dự án này không có tác vụ hẹn giờ nào và không có thread nào đang làm dở.
+
+### Repo khác của Kiss
+- `luyen-nghe` (riêng tư): app luyện nghe.
+- `hoc-tieng-trung` (riêng tư): web dạy HSK 1–4 cho học sinh, có bàn giao riêng. Dự án Firebase khác.
