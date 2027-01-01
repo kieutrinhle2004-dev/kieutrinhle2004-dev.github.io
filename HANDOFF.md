@@ -9,7 +9,7 @@ Cập nhật: 01/01/2027, web đang ở bản **4.2.47**. Đọc hết file này
 - Người dùng: **Kiều Trinh**. Nói tiếng Việt, gọi là "chị", múi giờ Asia/Saigon (UTC+7).
 - Có hai sản phẩm đang dùng hằng ngày:
   1. **Web flashcard (PWA) 4 tiếng** Hàn, Trung, Nhật, Anh: chính là repo này, chạy ở <https://kieutrinhle2004-dev.github.io>.
-  2. **App luyện nghe** chạy riêng trên máy Mac của Kiss (`http://localhost:8765`). Mã **không** nằm trong repo này.
+  2. **App luyện nghe** chạy riêng trên máy Mac của Kiss (`http://localhost:8765`). Mã nằm ở repo riêng tư `kieutrinhle2004-dev/luyen-nghe`.
 - **Nhánh `main` là bản đang chạy.** Merge vào `main` là web đổi ngay.
 - Quy trình: kéo `main` mới nhất → sửa trên nhánh riêng → tăng số phiên bản ở **2 chỗ** → thử → mở PR → merge → báo Kiss "chị tải lại trang".
 - Việc Kiss đã yêu cầu trên web flashcard: làm xong, thử đạt thì **tự đăng, không hỏi lại**.
@@ -126,6 +126,8 @@ Sửa riêng tài liệu như file này thì không cần tăng phiên bản.
 
 ## 6. App luyện nghe (chỉ trên Mac)
 
+Mã và hướng dẫn cài: repo riêng tư `kieutrinhle2004-dev/luyen-nghe`, đọc `HANDOFF.md` ở đó trước khi sửa. Đẩy mã lên repo không làm app đổi, phải chép vào Mac.
+
 - Nằm ở `Documents/HocTiengHan/LuyenNghe`, mở bằng "Mo Luyen Nghe.command". Server Python, giao diện `static/index.html` và `static/study.js`. **Phải chạy được trên Python 3.9.**
 - Có: 4 tiếng, video YouTube / file tải lên / link Xiaohongshu, Bilibili, Douyin; phụ đề song ngữ, tự tạo phụ đề bằng Whisper hoặc từ bản chép lời PDF; tra từ và cụm từ; Nghe, Dictation, Shadowing (chấm bằng Azure nếu có khoá); Sổ từ xuất Anki/CSV; dùng trên iPad cùng Wi-Fi qua https cổng 8766.
 - Ôn từ và Bài tập **đã ẩn** theo ý Kiss để web gọn. Đừng bật lại.
@@ -139,7 +141,6 @@ Sửa riêng tài liệu như file này thì không cần tăng phiên bản.
 - `tu-vung-pwa/du-lieu/`: file nhập và mã soạn bài từ sách (成功之路, 顶石中文, 中国文化, Yonsei, Atomic Habits, báo 人民日报, luyện dịch SC1/SC2, ngữ pháp TOPIK 3–5, Minna…), mã vẽ tranh giao diện (`theme/`).
 - `tu-vung-pwa/tools/`: bài thử cũ và `sync-src.js` (nguồn của `sync.js`).
 - `tu-vung-pwa/app/` là **bản cũ**, đừng chép ngược lên repo.
-- `luyen-nghe/`: mã app luyện nghe.
 - `hoc-tieng-han/`: web học tiếng Hàn đời đầu (một file HTML). Một phần tài liệu chưa chuyển sang PWA; Kiss bảo khi cần sẽ nói rõ phần nào.
 
 Tệp học trên Mac: `Documents/Học ngoại ngữ/` chia theo tiếng rồi theo loại. Tệp mới nên để đúng chỗ đó.
