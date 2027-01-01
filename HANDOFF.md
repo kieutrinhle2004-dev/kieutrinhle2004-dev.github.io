@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 01/01/2027, web đang ở bản **4.2.49**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 01/01/2027, web đang ở bản **4.2.50**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -50,7 +50,8 @@ Cập nhật: 01/01/2027, web đang ở bản **4.2.49**. Đọc hết file này
 
 ### Bài tập (cả 4 tiếng)
 - Hiện đáp án thì **luôn đọc đáp án hoặc cả câu**, dù đúng hay sai.
-- Enter = xem đáp án, Enter lần nữa = câu tiếp. Viết sai thì gõ phím bất kỳ là viết lại ngay.
+- Câu nghe (loa lớn `.say-main`): phím Tab = nghe lại từ đầu, con trỏ giữ nguyên ở ô gõ (bản 4.2.50).
+- Enter = xem đáp án, Enter lần nữa = câu tiếp. Dù đúng hay sai: phím cách = xoá để viết lại, gõ phím bất kỳ = viết câu mới, bấm chuột vào câu = sửa trực tiếp tại chỗ (chị chốt 01/01/2027). Lần viết lại không đổi điểm.
 - Không chấm dấu câu. Dịch câu giống từ 85–90% là đúng (tuỳ trang). Bài dịch cả đoạn không chấm điểm.
 - Kết quả: "Câu của chị" ở trên, "Đáp án" (khung xanh dương, chữ to) ở dưới.
 - Chữ trong đáp án, câu ví dụ phải bấm tra nghĩa được và thêm được vào "Từ vựng mới".
@@ -148,6 +149,7 @@ Tệp học trên Mac: `Documents/Học ngoại ngữ/` chia theo tiếng rồi 
 Cấu trúc file nhập: xem phần đọc file trong `parser.js` (từ vựng), `translate.js` (`tuvung-dich`), `kopack.js` (`tuvung-ko-pack`), `book.js` (`tuvung-zh-doc`, `tuvung-zh-viet`), `extra.js` (`tuvung-zh-bai`).
 
 ## 8. Việc đang chờ
+- Bảng chữ cái tiếng Nhật: dạng câu gõ romaji (`type` trong `kQuestions`, ja/ja.js) không bao giờ hiện vì `(Q.length + k)` luôn lẻ. Chưa sửa, đã báo chị 01/01/2027.
 
 Theo ghi chú đến 01/01/2027. Hỏi lại Kiss trước khi coi là còn hiệu lực.
 

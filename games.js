@@ -185,24 +185,41 @@ function redoBar(list, restart) {
 /* Viết lại sau khi hiện đáp án: gõ phím chữ bất kỳ là câu cũ được thay bằng câu mới, phím cách thì xoá trống.
    Ô gõ vẫn mở và chọn sẵn câu cũ, nên bộ gõ tiếng Hàn, Trung, Nhật ghép chữ bình thường ngay từ phím đầu. */
 const Rewrite = {
-  el: null,
+  el: null, at: false,   // at: chị đã bấm chuột vào giữa câu để sửa trực tiếp
   // retry(true): bỏ phần đáp án nhưng giữ chữ vừa gõ
   arm(el, retry) {
     this.off(); el.blur(); el.disabled = false; el.readOnly = false; el.dataset.done = 1; this.el = el;
     const had = el.value;
     this.on = () => { if (el.value !== had) retry(true); };
-    el.addEventListener('input', this.on); el.addEventListener('focus', this.pick);
+    el.addEventListener('input', this.on); el.addEventListener('focus', this.pick); el.addEventListener('click', this.hit);
     setTimeout(() => this.focus(), 50);
   },
-  pick: e => e.target.select(),
+  pick: e => { Rewrite.at = false; e.target.select(); },
+  hit: () => { Rewrite.at = true; },
+  // Đang đặt con trỏ trong câu: phím cách và ← → dùng để sửa câu như bình thường
+  editing(el) { return !!el.dataset.done && this.at && this.el === el && !!el.value && el.selectionStart === el.selectionEnd; },
   // Máy có chuột, bàn phím thì đưa con trỏ vào sẵn; điện thoại thì không, để bàn phím không che đáp án
   focus() { if (this.el && this.el.isConnected && !Modal.isOpen() && matchMedia('(pointer:fine)').matches) this.el.focus({ preventScroll: true }); },
-  off() { const el = this.el; if (!el) return; el.removeEventListener('input', this.on); el.removeEventListener('focus', this.pick); delete el.dataset.done; this.el = null; },
+  off() { const el = this.el; if (!el) return; el.removeEventListener('input', this.on); el.removeEventListener('focus', this.pick); el.removeEventListener('click', this.hit); this.at = false; delete el.dataset.done; this.el = null; },
   open(el, keep) { this.off(); el.disabled = false; el.readOnly = false; el.style.borderColor = ''; if (!keep) el.value = ''; el.focus(); }
 };
 // Safari 27: gợi ý viết tiếp của máy chen vào lúc bộ gõ tiếng Hàn đang ghép chữ làm mất phụ âm (WebKit bug 316230) → tắt ở ô gõ tiếng Hàn
 document.addEventListener('focusin', e => { if (LANG === 'ko' && e.target.matches?.('input.ko,textarea.ko')) { e.target.setAttribute('writingsuggestions', 'false'); e.target.setAttribute('autocorrect', 'off'); } });
 document.addEventListener('click', e => { if (Rewrite.el && e.target.closest && e.target.closest('#app .say')) setTimeout(() => Rewrite.focus(), 0); });
+// Phím Tab ở câu nghe = nghe lại từ đầu, con trỏ vẫn ở ô gõ. Chỉ áp dụng khi màn hình có loa lớn .say-main
+let tabAt = 0;
+window.addEventListener('keydown', e => {
+  if ((e.key !== 'Tab' && e.code !== 'Tab') || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || Modal.isOpen()) return;
+  const b = document.querySelector('#app .say-main'); if (!b || !b.offsetParent) return;
+  // Đang chọn chữ bằng bộ gõ Trung / Nhật: Tab là phím của bộ gõ. Tiếng Hàn: đang gõ dở một chữ vẫn nghe lại được
+  if ((e.isComposing || e.keyCode === 229) && LANG !== 'ko') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const now = Date.now(); if (e.repeat || now - tabAt < 150) return;   // bộ gõ có thể gửi phím Tab hai lần
+  tabAt = now;
+  const f = document.activeElement;
+  TTS.cur = ''; b.click();   // xoá câu đang đọc để luôn đọc lại, không thành bấm loa lần 2 = tắt tiếng
+  setTimeout(() => { if (f && f.isConnected && f.matches('input,textarea') && !f.disabled && document.activeElement !== f) f.focus(); }, 0);
+}, true);
 // Nút câu trước / câu sau (dùng được cả phím ← →); phím cách = Viết lại
 const QNav = { go: null };
 const qnavHtml = i => `<div class="qnav"><button class="btn ghost" ${i ? '' : 'disabled'} onclick="QNav.go(-1)">‹ Câu trước</button><button class="btn ghost" onclick="QNav.go(1)">Câu sau ›</button></div>`;
@@ -212,7 +229,7 @@ window.addEventListener('keydown', e => {
   const space = e.key === ' ', d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
   if (!space && !d) return;
   const t = e.target instanceof Element ? e.target : document.body;
-  const field = t.matches('input,textarea') && !t.readOnly && !t.disabled && !t.dataset.done;
+  const field = t.matches('input,textarea') && !t.readOnly && !t.disabled && (!t.dataset.done || Rewrite.editing(t));
   if (space) {
     const b = [...document.querySelectorAll('#app [onclick$="retry()"], #app [onclick="kRetry()"]')].find(x => x.offsetParent);
     if (!b || field) return;
@@ -391,8 +408,8 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     let body = '', opts = [];
     if (t === 'ko2vi') { body = `<div class="qprompt ko">${esc(w.word)}</div>`; opts = shuffle([w.vi, ...distract(w, words, 'vi')]); }
     if (t === 'vi2ko') { body = `<div class="qprompt s">${viHtml(w.vi)}</div>`; opts = shuffle([w.word, ...distract(w, words, 'word')]); }
-    if (t === 'listen') { body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}');const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại</div><div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(w.vi)}</div>`; setTimeout(() => TTS.speak(w.word), 250); }
-    if (t === 'dict') { const e = qs[i].e; body = `<button class="say" style="width:80px;height:80px;font-size:36px;margin:10px auto" data-t="${esc(e.ko)}" onclick="DRate.say(this.dataset.t);const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại</div>${DRate.html()}${e.vi ? `<div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}`; setTimeout(() => DRate.say(e.ko), 250); }
+    if (t === 'listen') { body = `<button class="say say-main" style="width:80px;height:80px;font-size:36px;margin:10px auto" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}');const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại <span class="kbd">Tab</span></div><div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(w.vi)}</div>`; setTimeout(() => TTS.speak(w.word), 250); }
+    if (t === 'dict') { const e = qs[i].e; body = `<button class="say say-main" style="width:80px;height:80px;font-size:36px;margin:10px auto" data-t="${esc(e.ko)}" onclick="DRate.say(this.dataset.t);const a=$('#ans');a&&!a.disabled&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại <span class="kbd">Tab</span></div>${DRate.html()}${e.vi ? `<div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>` : ''}`; setTimeout(() => DRate.say(e.ko), 250); }
     if (t === 'blank') {
       const e = qs[i].e; const b = blankSentence(e.ko, w.word);
       body = `<div class="qprompt s ko">${esc(b.text)}</div><div class="muted small hint-vi hid" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(e.vi)}</div>`;
@@ -419,10 +436,10 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${['blank', 'order'].includes(qs[i].t) && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
-      ${!ok && qs[i].t === 'order' ? '<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">↺ Xếp lại <span class="kbd">Cách</span></button>' : ''}${(!ok || qs[i].t === 'trans') && $('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>` : ''}
-      <button class="btn primary block" style="margin-top:${(!ok || qs[i].t === 'trans') && $('#ans') || !ok && qs[i].t === 'order' ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
+      ${!ok && qs[i].t === 'order' ? '<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">↺ Xếp lại <span class="kbd">Cách</span></button>' : ''}${$('#ans') ? `<button class="btn block" style="margin-top:12px" onclick="Quiz.retry()">✏️ Viết lại <span class="kbd">Cách</span></button>` : ''}
+      <button class="btn primary block" style="margin-top:${$('#ans') || !ok && qs[i].t === 'order' ? 8 : 12}px" id="nextq" onclick="Quiz.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
     q.t === 'dict' ? DRate.say(q.e.ko) : TTS.speak(q.e ? q.e.ko : w.word);
-    if ((!ok || q.t === 'trans') && $('#ans')) Rewrite.arm($('#ans'), Quiz.retry);
+    if ($('#ans')) Rewrite.arm($('#ans'), Quiz.retry);
     else setTimeout(() => $('#nextq') && $('#nextq').focus(), 50);
   }
   Quiz.pick = el => {
