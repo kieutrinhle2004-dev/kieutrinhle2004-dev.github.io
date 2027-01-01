@@ -238,7 +238,7 @@ function KanaPlay(sc) {
     }
     app().innerHTML = `${head}<div class="card center">
       <div class="qsub">${esc(q.sub)}</div>
-      ${q.t === 'hear' ? `<button class="say" style="width:72px;height:72px;font-size:30px;margin:10px auto" onclick="TTS.speak('${q.say}')">🔊</button>` : `<div class="kq jaw ${q.big ? 'sm' : ''}">${esc(q.prompt)}</div>`}
+      ${q.t === 'hear' ? `<button class="say say-main" style="width:72px;height:72px;font-size:30px;margin:10px auto" onclick="TTS.speak('${q.say}')">🔊</button><div class="muted small">Chạm loa để nghe lại <span class="kbd">Tab</span></div>` : `<div class="kq jaw ${q.big ? 'sm' : ''}">${esc(q.prompt)}</div>`}
       ${q.t === 'type' ? `<input class="inp" id="kans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vd: ka, shi, tsu…" style="text-align:center;font-size:20px;max-width:260px;margin:8px auto" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();event.stopPropagation();document.querySelector('#kfb button')?kNext():kCheck(this.value)}"><div><button class="btn primary" onclick="kCheck($('#kans').value)">Kiểm tra</button></div>`
         : `<div class="kopts">${q.opts.map(o => `<button class="btn kopt ${q.t === 'hear' || q.t === 'kanji' || q.t === 'read' ? 'jaw' : ''}" onclick="kCheck(this.dataset.v,this)" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
       <div id="kfb" class="kfb"></div></div>`;
@@ -254,8 +254,8 @@ function KanaPlay(sc) {
     const inp = $('#kans'); if (inp) inp.readOnly = true;
     $$('.kopt').forEach(b => { if (b.dataset.v === q.ans) b.classList.add('right'); else if (b === btn) b.classList.add('wrong'); b.disabled = true; });
     const it = q.it;
-    $('#kfb').innerHTML = `<div class="${ok ? 'okc' : 'badc'}">${ok ? '✓ Đúng rồi!' : '✗ Đáp án: ' + esc(q.ans)}</div><div class="jaw" style="font-size:18px;margin-top:4px">${esc(it.ch)} · ${esc(it.type === 'j' ? it.k.hv + ' – ' + it.k.m : it.ro)} ${it.type !== 'j' ? `· ${it.exk ? JA.rubyHtml(it.exk, JA.hira(it.ex)) : esc(it.ex)} (${esc(it.vi)})` : ''}</div>${!ok && inp ? '<button class="btn" style="margin-top:10px;margin-right:8px" onclick="kRetry()">✏️ Viết lại</button>' : ''}<button class="btn primary" style="margin-top:10px" onclick="kNext()">Tiếp ›</button>`;
-    if (!ok && inp) Rewrite.arm(inp, kRetry); JK.say(it.ch);
+    $('#kfb').innerHTML = `<div class="${ok ? 'okc' : 'badc'}">${ok ? '✓ Đúng rồi!' : '✗ Đáp án: ' + esc(q.ans)}</div><div class="jaw" style="font-size:18px;margin-top:4px">${esc(it.ch)} · ${esc(it.type === 'j' ? it.k.hv + ' – ' + it.k.m : it.ro)} ${it.type !== 'j' ? `· ${it.exk ? JA.rubyHtml(it.exk, JA.hira(it.ex)) : esc(it.ex)} (${esc(it.vi)})` : ''}</div>${inp ? '<button class="btn" style="margin-top:10px;margin-right:8px" onclick="kRetry()">✏️ Viết lại <span class="kbd">Cách</span></button>' : ''}<button class="btn primary" style="margin-top:10px" onclick="kNext()">Tiếp ›</button>`;
+    if (inp) Rewrite.arm(inp, kRetry); JK.say(it.ch);
   };
   window.kNext = () => { S.i++; draw(); };
   window.kRetry = keep => { S.done = false; $('#kfb').innerHTML = ''; Rewrite.open($('#kans'), keep); };

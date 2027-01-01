@@ -155,7 +155,7 @@ function GramRun(scope, type, back, id, old) {
     $('#gin')?.focus({ preventScroll: true });
   }
   function fb(ok, extra = '') {
-    const q = Q[i], typed = $('#gin'), again = !ok && (typed || q.t === 'order');
+    const q = Q[i], typed = $('#gin'), again = typed || !ok && q.t === 'order';
     if (!q.graded) {
       if (!ok) requeue(Q, i);
       if (!q.again && !q.retry) { if (ok) score++; const r = res[q.g.id] = res[q.g.id] || { n: 0, ok: 0 }; r.n++; if (ok) r.ok++; GramQ.asked(q, ok, since); }
@@ -172,7 +172,7 @@ function GramRun(scope, type, back, id, old) {
       ${again ? `<button class="btn block" style="margin-top:12px" onclick="GramPlay.retry()">${typed ? '✏️ Viết lại' : '↺ Xếp lại'} <span class="kbd">Cách</span></button>` : ''}
       <button class="btn primary block" style="margin-top:${again ? 8 : 12}px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
     TTS.speak(saying);
-    if (!ok && typed) Rewrite.arm(typed, GramPlay.retry); else { if (typed) typed.readOnly = true; setTimeout(() => $('#nextq')?.focus({ preventScroll: true }), 50); }
+    if (typed) Rewrite.arm(typed, GramPlay.retry); else setTimeout(() => $('#nextq')?.focus({ preventScroll: true }), 50);
   }
   GramPlay.pick = el => {
     if ($('.opt.ok,.opt.bad')) return;
