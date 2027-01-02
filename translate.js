@@ -306,12 +306,12 @@ async function TransPlay(src) {
     if (kind === 'order') return TransPlay.ocheck(it);
     const mine = $('#tans').value.trim();   // ô trống vẫn xem được đáp án
     const noSp = t => t.replace(/(^|\s)(A|B|가|나)\s*:\s*/g, '$1');
-    const sim = Math.max(...trAlts(it.ko).map(a => similarity(noSp(mine), noSp(a)))); const auto = sim >= 0.9;
+    const best = trAlts(it.ko).map(a => fairTrans(noSp(mine), noSp(a))).sort((a, b) => b.sim - a.sim)[0], sim = best.sim, auto = sim >= 0.9;
     $('#tbtns').style.display = 'none'; $('#tans').readOnly = true; $('#tans').style.borderColor = auto ? 'var(--green)' : 'var(--red)';
     // Chấm tự động (giống ≥ 90% là đúng); lần viết lại không đổi kết quả lần đầu
     if (it.again) { if (!it.retry && !it.graded) it.miss = !auto; } else if (!it.retry && !it.graded) log.push({ it, mine, sim, ok: auto ? 1 : 0 });
     $('#tfb').innerHTML = `<div style="font-weight:700;color:${auto ? '#4d9a6c' : '#c35f5f'}">${auto ? '✓ Đúng rồi' : `✗ Chưa đúng · giống đáp án ${Math.round(sim * 100)}%`}${it.retry ? ' <span class="small muted">(lần viết lại, không tính điểm)</span>' : ''}</div>
-      ${auto && sim === 1 ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(mine.replace(/\s+/g, ' '), it.ko)}</div></div>`}
+      ${auto && sim === 1 ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(noSp(mine).replace(/\s+/g, ' '), best.ans)}</div></div>`}
       <div class="ansb"><small>Đáp án</small><div class="ko tansr" data-lk="${esc(it.ko)}" data-lv="${esc(it.vi)}">${exLookHtml(it.ko)} <button class="say exsay" onclick="TTS.speak(this.dataset.t)" data-t="${esc(it.ko)}">🔊</button></div></div>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn grow" onclick="TransPlay.retry()">✏️ Viết lại <span class="kbd">Cách</span></button><button class="btn primary grow" id="tnext" onclick="TransPlay.mark()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
     Rewrite.arm($('#tans'), TransPlay.retry); TTS.speak(it.ko);
@@ -355,7 +355,7 @@ async function TransPlay(src) {
     app().innerHTML = `${topBar('Kết quả', back)}<div class="card done-box"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'}</div><h2>${score}/${total} câu đúng</h2>
       ${moved ? `<div class="small" style="color:#3f8a55">Đã chuyển ${moved} thẻ sang "Đã ôn".</div>` : ''}
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" onclick="route()">Làm lại</button><button class="btn ghost" onclick="go('${back}')">Quay lại</button></div></div>
-      ${wrong.length ? `<div class="section-t"><h3>Câu cần xem lại <span class="cnt">${wrong.length}</span></h3></div><div class="wlist">${wrong.map(l => `<div class="witem" style="display:block"><div class="m" style="color:var(--text);white-space:normal">${esc(l.it.vi)}</div><div class="ko diff" style="margin-top:4px">${diffHtml(l.mine.replace(/\s+/g, ' '), l.it.ko)}</div><div class="ko" style="margin-top:4px;font-weight:600">${esc(l.it.ko)}</div></div>`).join('')}</div>` : ''}`;
+      ${wrong.length ? `<div class="section-t"><h3>Câu cần xem lại <span class="cnt">${wrong.length}</span></h3></div><div class="wlist">${wrong.map(l => `<div class="witem" style="display:block"><div class="m" style="color:var(--text);white-space:normal">${esc(l.it.vi)}</div><div class="ko diff" style="margin-top:4px">${diffHtml(l.mine.replace(/\s+/g, ' '), fairTrans(l.mine, l.it.ko).ans)}</div><div class="ko" style="margin-top:4px;font-weight:600">${esc(l.it.ko)}</div></div>`).join('')}</div>` : ''}`;
     redoBar(items, () => { i = 0; score = 0; log.length = 0; render(); });
   };
   render();

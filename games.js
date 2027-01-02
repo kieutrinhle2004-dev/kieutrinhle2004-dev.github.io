@@ -492,10 +492,10 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       return;
     }
     if (t === 'trans') {
-      const sim = similarity(inp.value, e.ko); const ok = sim >= 0.85;
+      const { sim, ans } = fairTrans(inp.value, e.ko), ok = sim >= 0.85;
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
       feedback(ok, w);
-      $('#fb').insertAdjacentHTML('afterbegin', `${sim === 1 || !inp.value.trim() ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(inp.value, e.ko)}</div></div>`}<div class="ansb"><small>Đáp án · giống ${Math.round(sim * 100)}%</small><div class="ex-ans ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko, w.word)}</div></div>`);
+      $('#fb').insertAdjacentHTML('afterbegin', `${sim === 1 || !inp.value.trim() ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(inp.value, ans)}</div></div>`}<div class="ansb"><small>Đáp án · giống ${Math.round(sim * 100)}%</small><div class="ex-ans ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko, w.word)}</div></div>`);
       return;
     }
     // Bản tiếng Trung: gõ chữ Hán hoặc pinyin (không cần dấu thanh)
@@ -672,7 +672,7 @@ function Trans(words, back, id, old) {
   Trans.check = () => {
     const { w, e } = items[i]; const vk = transDir === 'vk';
     const mine = $('#tans').value.trim(); const ans = vk ? e.ko : e.vi;
-    const sim = mine ? similarity(mine, ans) : 0;
+    const fair = vk && mine ? fairTrans(mine, ans) : { sim: mine ? similarity(mine, ans) : 0, ans }, sim = fair.sim;
     const ok = mine && sim >= (vk ? .85 : .6);
     const cur = items[i];
     if (!graded && !cur.graded) { graded = true; Sent.log('t', w, e); if (!ok) requeue(items, i); if (!cur.again) { if (ok) { good++; markRight(w, since); } else markWrong(w); } cur.graded = true; keep(); }
@@ -680,7 +680,7 @@ function Trans(words, back, id, old) {
     shown = true;
     const b = $('#tchk'); if (b) b.style.display = 'none';
     $('#tfb').innerHTML = `<hr class="sep"><div class="tres ${ok ? 'ok' : 'bad'}">${!mine ? 'Bạn chưa gõ câu trả lời' : ok ? `Đúng rồi! (${Math.round(sim * 100)}% giống)` : `Chưa đúng (${Math.round(sim * 100)}% giống)`}</div>
-      ${mine ? `<div class="cmpb"><small>Câu của chị</small><div class="diff ${vk ? 'ko' : ''}">${diffHtml(mine, ans)}</div></div>` : ''}
+      ${mine ? `<div class="cmpb"><small>Câu của chị</small><div class="diff ${vk ? 'ko' : ''}">${diffHtml(mine, fair.ans)}</div></div>` : ''}
       <div class="ansb"><small>Đáp án</small>
       <div class="ex-ans ${vk ? 'ko' : ''}" ${vk ? '' : ''} data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}">${vk ? exLookHtml(e.ko, w.word) : esc(ans)} ${`<button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button>`}</div>
       ${vk ? '' : `<div class="ko small" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi)}" style="margin-top:4px">${exLookHtml(e.ko, w.word)}</div>`}</div>
@@ -698,6 +698,21 @@ function Trans(words, back, id, old) {
 }
 // Dịch câu không tính dấu câu (Kiss 29/12), mọi tiếng. Giữ % vì đọc thành chữ. NFC: chữ Hàn trong tệp từ Mac có khi bị tách rời ㄱ+ㅏ, nhìn giống mà so không khớp
 const PUNCT = /[~～^`´]|(?![%％])\p{P}/u, noPunct = s => String(s).normalize('NFC').replace(new RegExp(PUNCT, 'gu'), '');
+// Chấm dịch câu: dư hay thiếu chủ ngữ "tôi" (저는, 나는 đầu câu; tiếng Nhật 私は) hoặc đặt ở chỗ khác đều không tính lỗi (chị chốt 02/01/2027).
+// Trả về độ giống và câu đáp án để so chữ: có 저는 ở đúng chỗ chị gõ, không có nếu chị không gõ. Không dùng cho bài nghe viết.
+function fairTrans(mine, ans) {
+  mine = String(mine).normalize('NFC').trim(); ans = String(ans).normalize('NFC').trim(); const sim = similarity(mine, ans);
+  if (LANG !== 'ko' && LANG !== 'ja' || !mine || sim === 1) return { sim, ans };
+  let bare, out;
+  if (LANG === 'ja') {
+    const re = /(私|わたし)は、?/g; bare = s => s.replace(re, ''); out = bare(ans);
+    const h = mine.match(/^(私|わたし)は、?/); if (h) out = h[0] + out;
+  } else {
+    const me = (t, k) => /^저는[,.]?$/.test(t) || k === 0 && /^나는[,.]?$/.test(t), T = s => s.split(/\s+/); bare = s => T(s).filter((t, k) => !me(t, k)).join(' ');
+    const a = T(bare(ans)); T(mine).forEach((t, k) => { if (me(t, k)) a.splice(Math.min(k, a.length), 0, t); }); out = a.join(' ');
+  }
+  const s = similarity(bare(mine), bare(ans)); return s > sim ? { sim: s, ans: out } : { sim, ans };
+}
 function similarity(a, b) {
   const n = s => noPunct(s).replace(/\s/g, '');
   a = n(a); b = n(b); if (!a || !b) return 0;

@@ -152,7 +152,7 @@ function gramPeek(inp) {
   // Đã chấm và câu không đổi thì sang câu sau; sửa câu rồi Enter thì chấm lại
   if (!a.hidden && a.dataset.v === mine) { const all = [...document.querySelectorAll('.gd-s .inp')]; all[all.indexOf(inp) + 1]?.focus(); return; }
   a.hidden = false; a.dataset.v = mine;
-  const ans = trAlts(a.querySelector('[data-lk]').dataset.lk).map(t => ({ t: noSp(t), sim: similarity(noSp(mine), noSp(t)) })).sort((x, y) => y.sim - x.sim)[0], ok = ans.sim >= .9;
+  const ans = trAlts(a.querySelector('[data-lk]').dataset.lk).map(t => { const f = fairTrans(noSp(mine), noSp(t)); return { t: f.ans, sim: f.sim }; }).sort((x, y) => y.sim - x.sim)[0], ok = ans.sim >= .9;
   inp.style.borderColor = mine ? (ok ? 'var(--green)' : 'var(--red)') : '';
   a.querySelector('.gd-r').innerHTML = mine ? `<b class="${ok ? 'ok' : 'no'}">${ok ? '✓ Đúng rồi' : '✗ Chưa đúng'}</b> · giống đáp án ${Math.min(ans.sim < 1 ? 99 : 100, Math.round(ans.sim * 100))}%` : '';
   a.querySelector('.gd-df').innerHTML = mine && ans.sim < 1 ? `<div class="diff ko">${diffHtml(noSp(mine).replace(/\s+/g, ' '), ans.t)}</div>` : '';
