@@ -11,6 +11,7 @@ Tiếng Trung: 预订
 Tiếng Anh: to reserve
 Ví dụ: 식당을 예약했어요. = Tôi đã đặt bàn ở nhà hàng.
 Ví dụ: 표를 미리 예약하세요. = Hãy đặt vé trước nhé.
+Ví dụ: 호텔을 예약하고 싶어요. = Tôi muốn đặt khách sạn.
 Từ ghép: 예약 취소 (huỷ đặt trước)
 Đồng nghĩa: 예매하다
 Cấp: 3`,
@@ -20,6 +21,7 @@ Nghĩa: đặt trước
 Tiếng Anh: to reserve
 Ví dụ: 我预订了两张机票。 = Tôi đã đặt hai vé máy bay.
 Ví dụ: 请提前预订房间。 = Vui lòng đặt phòng trước.
+Ví dụ: 这家餐厅需要预订。 = Nhà hàng này cần đặt chỗ trước.
 Từ ghép: 预订酒店 (đặt khách sạn)
 Đồng nghĩa: 预约
 Cấp: 5`,
@@ -28,6 +30,7 @@ Cách đọc: よやく
 Nghĩa: sự đặt trước
 Ví dụ: ホテルを予約しました。 = Tôi đã đặt khách sạn.
 Ví dụ: 予約をお願いします。 = Cho tôi đặt chỗ.
+Ví dụ: レストランの予約を忘れました。 = Tôi đã quên đặt chỗ nhà hàng.
 Từ ghép: 予約席 (chỗ đã đặt)
 Cấp: N4`,
     en: `Từ: reserve
@@ -35,6 +38,7 @@ IPA: /rɪˈzɜːrv/
 Nghĩa: đặt trước
 Ví dụ: I reserved a table for two. = Tôi đã đặt bàn cho hai người.
 Ví dụ: Please reserve a room in advance. = Vui lòng đặt phòng trước.
+Ví dụ: Can I reserve a seat online? = Tôi có thể đặt chỗ qua mạng không?
 Từ ghép: reserve a seat (đặt chỗ)
 Đồng nghĩa: book
 Cấp: B1`
@@ -117,7 +121,7 @@ Cấp: B1`
     const opt = d => `<option value="${d.id}" ${d.id === this.dest ? 'selected' : ''}>${esc(d.name)}</option>`;
     Modal.open(`<h3>Thêm từ vựng</h3>
       <div class="field"><label>Dán hoặc gõ theo mẫu, thêm nhiều từ thì cách nhau một dòng trống</label>
-        <textarea class="inp ko gp-x" id="va_x" rows="9" placeholder="${esc(this.sample)}" oninput="VocabAdd.show()"></textarea></div>
+        <textarea class="inp ko gp-x" id="va_x" rows="11" placeholder="${esc(this.sample)}" oninput="VocabAdd.show()"></textarea></div>
       <div class="row wrap" style="gap:8px"><button class="btn sm" onclick="VocabAdd.tpl()">Điền mẫu</button><button class="btn sm" onclick="VocabAdd.copy()">Chép mẫu</button><button class="btn sm" onclick="Importer.pick()">📄 Chọn file</button></div>
       <div class="field" style="margin-top:12px"><label>Thêm vào</label><select class="inp" id="va_d" onchange="VocabAdd.show()"><option value="+" ${this.dest ? '' : 'selected'}>＋ ${LC.Unit} mới…</option><option value="${NEW_DECK}" ${this.dest === NEW_DECK ? 'selected' : ''}>Từ vựng mới (chỉ lưu, không vào lịch học)</option>${G.map(([n, ds]) => n ? `<optgroup label="${esc(n)}">${ds.map(opt).join('')}</optgroup>` : ds.filter(d => d.id !== NEW_DECK).map(opt).join('')).join('')}</select>
         <input class="inp" id="va_n" style="margin-top:6px" placeholder="Tên ${LC.unit} mới" value="${esc(this.newName())}"></div>
