@@ -191,7 +191,7 @@ function GramRun(scope, type, back, id, old) {
     if (t === 'order') Arr.draw();
     $('#gin')?.focus({ preventScroll: true }); if (t === 'trans') GHint.fill();
   }
-  function fb(ok, extra = '') {
+  function fb(ok, extra = '', head = '') {
     const q = Q[i], typed = $('#gin'), again = typed || !ok && q.t === 'order';
     if (!q.graded) {
       if (!ok) requeue(Q, i);
@@ -202,7 +202,7 @@ function GramRun(scope, type, back, id, old) {
     const e = q.t === 'mean' || q.t === 'syn' ? GramQ.ownEx(q.g)[0] : q.t === 'conj' ? null : { ko: q.full || q.ans, vi: q.t === 'trans' || q.t === 'order' ? q.prompt : q.sub };
     const saying = q.t === 'conj' ? q.ans.split('/')[0] : e ? e.ko : q.t === 'syn' ? q.ans : q.g.title;
     if (typed) typed.style.borderColor = ok ? 'var(--green)' : 'var(--red)'; if ($('#gchk')) $('#gchk').style.display = 'none';
-    $('#gfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>${extra}
+    $('#gfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${head || (ok ? '✓ Chính xác!' : '✗ Chưa đúng')}</div>${extra}
       ${q.t === 'conj' ? `<div class="qfull"><div class="ko" style="font-weight:600">${esc(q.ans.split('/').join(' · '))} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(saying)}">🔊</button></div></div>`
       : e ? `<div class="qfull ${q.t === 'trans' ? 'ansb' : ''}">${q.t === 'trans' ? '<small>Đáp án</small>' : ''}<div class="ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div><div class="small muted">${esc(e.vi || '')}</div></div>` : ''}
       <div class="small" style="margin-top:6px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)} ${GStar.html(q.g.id)}</div>
@@ -221,7 +221,11 @@ function GramRun(scope, type, back, id, old) {
     const q = Q[i]; if (!q || $('#nextq')) return;
     if (q.t === 'order') { if (!Arr.full) return toast('Chị xếp hết các từ trước nhé'); const ok = Arr.ok({ ko: q.ans }); Arr.draw(ok ? 'ok' : 'bad'); return fb(ok); }
     const el = $('#gin'), mine = el.value.trim();
-    if (q.t === 'trans') { const sim = similarity(mine, q.ans), ok = sim >= .85; return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${ok ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="diff ko">${diffHtml(mine, q.ans)}</div></div>`}` : ''); }
+    if (q.t === 'trans') {
+      // Câu có nhiều cách nói: so với cách gần câu của chị nhất. Tính đúng mà còn lệch chữ vẫn chỉ ra chỗ lệch
+      const best = trAlts(q.ans).map(t => ({ t, s: similarity(mine, t) })).sort((a, b) => b.s - a.s)[0] || { t: q.ans, s: similarity(mine, q.ans) }, sim = best.s, ok = sim >= .85;
+      return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${sim === 1 ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="diff ko">${diffHtml(mine.replace(/\s+/g, ' '), best.t)}</div></div>`}` : '', ok && sim < 1 ? '✓ Đúng, còn lệch vài chữ' : '');
+    }
     const n = x => String(x).normalize('NFC').replace(/[\s\p{P}]/gu, '');
     fb(q.ans.split('/').some(a => n(a) === n(mine)) || !!q.full && n(q.full) === n(mine));
   };

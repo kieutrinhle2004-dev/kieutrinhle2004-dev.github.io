@@ -481,7 +481,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
       const sim = similarity(inp.value, e.ko); const ok = sim >= 0.85;
       inp.disabled = true; inp.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
       feedback(ok, w);
-      $('#fb').insertAdjacentHTML('afterbegin', `${ok ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(inp.value, e.ko)}</div></div>`}<div class="ansb"><small>Đáp án · giống ${Math.round(sim * 100)}%</small><div class="ex-ans ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko, w.word)}</div></div>`);
+      $('#fb').insertAdjacentHTML('afterbegin', `${sim === 1 || !inp.value.trim() ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="ko diff">${diffHtml(inp.value, e.ko)}</div></div>`}<div class="ansb"><small>Đáp án · giống ${Math.round(sim * 100)}%</small><div class="ex-ans ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko, w.word)}</div></div>`);
       return;
     }
     // Bản tiếng Trung: gõ chữ Hán hoặc pinyin (không cần dấu thanh)
