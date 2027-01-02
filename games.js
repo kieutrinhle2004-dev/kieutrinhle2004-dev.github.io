@@ -323,11 +323,14 @@ function practiceOrder(words, n = words.length) {
   return [...miss, ...list.filter(w => !miss.has(w)).sort((a, b) => at(a) - at(b) || practiceScore(b) - practiceScore(a))];
 }
 function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
-/* ---------- Dịch câu lấy lại câu vừa làm ở Sắp xếp câu (Kiss 31/12). Nhớ trên máy này: o = lần sắp xếp gần nhất, t = lần dịch gần nhất ---------- */
+/* Dịch câu, sắp xếp câu, nghe viết lại câu: mỗi dạng tối đa 15 câu một lượt, kể cả khi chọn "Tất cả" (chị chốt 02/01/2027).
+   Câu làm sai hỏi lại trong lượt không tính. */
+const CAP = { max: 15, types: ['trans', 'order', 'dict'], of: (t, n) => CAP.types.includes(t) ? Math.min(n || CAP.max, CAP.max) : n, full: (t, cnt) => CAP.types.includes(t) && (cnt[t] || 0) >= CAP.max };
+/* ---------- Dịch câu lấy lại câu vừa làm ở Sắp xếp câu (Kiss 31/12). Nhớ trên máy này: o = lần sắp xếp gần nhất, t = lần dịch gần nhất, d = lần nghe gõ gần nhất ---------- */
 const Sent = {
   MAX: 1000, _m: null,
   k: (w, e) => w.id + '|' + e.ko,
-  get m() { if (!this._m) { try { this._m = JSON.parse(localStorage.getItem('tv-sent-' + LANG)); } catch (e) { } this._m = { o: {}, t: {}, ...this._m }; } return this._m; },
+  get m() { if (!this._m) { try { this._m = JSON.parse(localStorage.getItem('tv-sent-' + LANG)); } catch (e) { } this._m = { o: {}, t: {}, d: {}, ...this._m }; } return this._m; },
   log(kind, w, e, at = Date.now()) {
     if (!w || !w.id || !e) return; const m = this.m, k = this.k(w, e); m[kind][k] = at;
     const ks = Object.keys(m[kind]); if (ks.length > this.MAX) ks.sort((a, b) => m[kind][a] - m[kind][b]).slice(0, ks.length - this.MAX).forEach(x => delete m[kind][x]);
@@ -342,6 +345,8 @@ const Sent = {
     }
     return shuffle(out).sort((a, b) => b.at - a.at || practiceScore(b.w) - practiceScore(a.w));
   },
+  // Câu chưa làm ở dạng này (hoặc làm lâu nhất) đi trước
+  fresh(w, list, kind) { const m = this.m[kind]; return shuffle(list).sort((a, b) => (m[this.k(w, a)] || 0) - (m[this.k(w, b)] || 0))[0]; },
   // Câu của một từ: câu chưa dịch hoặc dịch lâu nhất; thỉnh thoảng (15%) lấy bất kỳ, kể cả câu cũ
   pick(w) {
     const ex = shuffle(w.ex.filter(e => e.ko && e.vi)), t = this.m.t;
@@ -362,23 +367,23 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   if (onlyType && onlyType.length === 1 && onlyType[0] === 'dict') { words = words.filter(w => w.ex.some(dictFit)); if (!words.length && !old) { app().innerHTML = `${topBar('Nghe và gõ', back)}<div class="empty">Các từ này chưa có câu ví dụ.</div>`; return; } }
   if (onlyType && onlyType[0] === 'order') { words = words.filter(w => w.ex.some(e => Arr.fit(e))); if (!words.length && !old) { app().innerHTML = `${topBar('Sắp xếp câu', back)}<div class="empty">Các từ này chưa có câu ví dụ đủ dài để sắp xếp.</div>`; return; } }
   const want = ST.settings.quizN ?? 10;
-  const N = want ? want : words.length;
+  const N = onlyType && onlyType.length === 1 ? Math.min(want || words.length, CAP.of(onlyType[0], want || words.length)) : want || words.length;
   // Tổng hợp (mix) trộn mọi dạng, 'blank' gấp đôi; Trắc nghiệm chỉ có ba dạng chọn đáp án
   const types = onlyType ? onlyType : mix ? ['ko2vi', 'vi2ko', 'blank', 'blank', 'listen', 'type', 'order', 'trans'] : ['ko2vi', 'vi2ko', 'blank'];
-  let qs = [], bal = 0; const used = new Map(), since = old ? old.since : Date.now();
+  let qs = [], bal = 0; const cnt = {}; const used = new Map(), since = old ? old.since : Date.now();
   // một câu hỏi cho từ w, ưu tiên dạng từ này chưa gặp trong lượt
   const make = w => {
     const had = used.get(w) || used.set(w, new Set()).get(w);
-    const free = types.filter(x => !had.has(x)), from = free.length ? free : types;
+    const can = types.filter(x => !CAP.full(x, cnt)), free = can.filter(x => !had.has(x)), from = free.length ? free : can.length ? can : types;
     let t = from[Math.random() * from.length | 0];
     // Nghe và gõ, cả hai: chia đều gõ từ và gõ câu
-    if (onlyType && onlyType.length > 1) { t = bal < 0 || !bal && Math.random() < .5 ? 'dict' : 'listen'; if (t === 'dict' && !w.ex.some(dictFit)) t = 'listen'; bal += t === 'dict' ? 1 : -1; }
+    if (onlyType && onlyType.length > 1) { t = bal < 0 || !bal && Math.random() < .5 ? 'dict' : 'listen'; if (t === 'dict' && (CAP.full(t, cnt) || !w.ex.some(dictFit))) t = 'listen'; bal += t === 'dict' ? 1 : -1; }
     if (t === 'blank' && !(w.ex[0] && w.ex.some(e => blankSentence(e.ko, w.word)))) t = had.has('ko2vi') ? 'vi2ko' : 'ko2vi';
     if (t === 'trans' && !w.ex.some(e => e.ko && e.vi)) t = 'vi2ko';
     if (t === 'order' && !w.ex.some(e => Arr.fit(e))) t = 'vi2ko';
     if (t === 'dict' && !w.ex.some(dictFit)) t = 'listen';
-    had.add(t);
-    return { w, t, e: t === 'dict' ? shuffle(w.ex.filter(dictFit))[0] : t === 'order' ? shuffle(w.ex.filter(e => Arr.fit(e)))[0] : t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
+    had.add(t); cnt[t] = (cnt[t] || 0) + 1;
+    return { w, t, e: t === 'dict' ? Sent.fresh(w, w.ex.filter(dictFit), 'd') : t === 'order' ? Sent.fresh(w, w.ex.filter(e => Arr.fit(e)), 'o') : t === 'trans' ? shuffle(w.ex.filter(e => e.ko && e.vi))[0] : t === 'blank' ? shuffle(w.ex.filter(e => blankSentence(e.ko, w.word)))[0] : null };
   };
   // Làm tiếp bài dở: dựng lại đúng các câu đã lưu
   const load = ({ w: id, t, x, m, f }) => {
@@ -391,7 +396,14 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   };
   if (!old) {
     // Lượt đầu: mỗi từ một câu (hỏi được nhiều từ nhất). Còn chỗ thì từ hay sai, bấm Khó được hỏi thêm dạng khác
-    const order = practiceOrder(words, N);
+    let order = practiceOrder(words, N);
+    // Sắp xếp câu, nghe viết lại câu: sau các từ vừa sai là từ còn câu chưa làm bao giờ, rồi tới câu làm lâu nhất, để mỗi lượt là câu mới
+    const K = onlyType && onlyType.length === 1 && { order: 'o', dict: 'd' }[onlyType[0]];
+    if (K) {
+      const ok = K === 'o' ? e => Arr.fit(e) : dictFit, m = Sent.m[K], at = new Map(words.map(w => [w, Math.min(...w.ex.filter(ok).map(e => m[Sent.k(w, e)] || 0))]));
+      const h = Math.min(order.filter(w => w.miss > 0).length, Math.max(1, Math.round(N * .3)));
+      order = [...order.slice(0, h), ...order.slice(h).sort((a, b) => at.get(a) - at.get(b))];
+    }
     qs.push(...missFirst(shuffle(order.slice(0, N))).map(make));
     const tough = [...order].sort((a, b) => practiceScore(b) - practiceScore(a));
     if (want) while (qs.length < N && order.length) for (const w of tough) { if (qs.length >= N) break; qs.push(make(w)); }
@@ -441,7 +453,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
     const q = qs[i];
-    if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); if (q.t === 'order') Sent.log('o', w, q.e, since); if (q.t === 'trans') Sent.log('t', w, q.e); q.graded = true; keep(); }
+    if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); if (q.t === 'order') Sent.log('o', w, q.e, since); if (q.t === 'trans') Sent.log('t', w, q.e); if (q.t === 'dict') Sent.log('d', w, q.e); q.graded = true; keep(); }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${['blank', 'order'].includes(qs[i].t) && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}
