@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 01/01/2027, web đang ở bản **4.2.55**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 02/01/2027, web đang ở bản **4.2.57**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -59,6 +59,7 @@ Cập nhật: 01/01/2027, web đang ở bản **4.2.55**. Đọc hết file này
 - Câu trắc nghiệm: phím 1 2 3 4 chọn đáp án, Enter = câu tiếp, ← → = câu trước / câu sau (bản 4.2.51).
 - Enter = xem đáp án, Enter lần nữa = câu tiếp. Dù đúng hay sai: phím cách = xoá để viết lại, gõ phím bất kỳ = viết câu mới, bấm chuột vào câu = sửa trực tiếp tại chỗ (chị chốt 01/01/2027). Lần viết lại không đổi điểm.
 - Không chấm dấu câu. Dịch câu giống từ 85–90% là đúng (tuỳ trang). Bài dịch cả đoạn không chấm điểm.
+- Dịch câu ở trang Ngữ pháp có nút "Gợi ý từ vựng: Bật/Tắt" (`GHint` trong `gram-play.js`, máy nhớ lựa chọn ở `settings.gHint`): chỉ hiện danh từ, động từ, tính từ chính ở dạng gốc kèm nghĩa (tối đa 5), không theo thứ tự trong câu, không nhắc từ thuộc mẫu ngữ pháp đang hỏi. Nghĩa lấy từ `ko-gloss.js`, `ja/ja-gloss.js`; thêm từ mới thì thêm vào đó, không đưa câu của sách vào.
 - Kết quả: "Câu của chị" ở trên, "Đáp án" (khung xanh dương, chữ to) ở dưới.
 - Chữ trong đáp án, câu ví dụ phải bấm tra nghĩa được và thêm được vào "Từ vựng mới".
 - Thoát giữa chừng rồi mở lại thì hỏi làm tiếp hay làm mới. Từ sai được nhắc lại ở bài khác, nhưng lượt mới vẫn phải đổi từ.
