@@ -72,6 +72,22 @@ const KT = {
     const ro = /^[っッ]$/.test(q.t) ? 'tsu nhỏ (âm ngắt)' : q.t === 'ー' ? 'Dấu kéo dài' : it.ro;
     return `${tag('Viết chữ ' + kind)}<div class="ktq">${esc(ro)}</div>${twin && r && !/-sp$/.test(r.id) ? `<div class="muted">hàng ${esc(r.ro)}</div>` : ''}`;
   },
+  /* Từ trong đáp án: rê chuột / chạm để tra, thêm được vào Từ vựng mới. Gắn sẵn đúng chữ Kanji, cách đọc và nghĩa,
+     vì chỉ có kana thì từ điển dễ lấy nhầm từ đồng âm (しょうせつ: 小説 – 勝絶). Câu ví dụ lấy từ bộ từ nếu có. */
+  look(w, read, vi, show) {
+    const own = allWords().find(x => !x.del && x.word === w && (!x.kana || x.kana === read)), e = own && own.ex && own.ex[0];
+    return `<span class="jaw" data-lk="${esc(e ? e.ko : '')}" data-lv="${esc(e ? e.vi : '')}"><span class="rw" data-w="${esc(w)}" data-r="${esc(read)}" data-vi="${esc(vi)}">${esc(show || w)}</span></span>`;
+  },
+  // Dòng dưới đáp án: nghĩa, chữ Kanji của từ (cụm nhiều từ thì tra được từng từ), chữ cái thì kèm một từ ví dụ
+  note(q) {
+    if (!q.c) {
+      if (!q.w) return esc(q.vi);
+      const many = JA.dict && JA.tokens(q.w).filter(x => x.j).length > 1;
+      return `${many ? `<span class="jaw ktmany" data-lk="${esc(q.w)}" data-lv="${esc(q.vi)}">${JA.lookHtml(q.w)}</span>` : this.look(q.w, q.say, q.vi)} · ${esc(q.vi)}`;
+    }
+    const it = JK.item(q.t), e = it.type === 'j' ? it.k.ex[0] : [it.exk || it.ex, it.ex, it.vi];
+    return `${it.type === 'j' ? `${esc(it.k.hv)} – ${esc(it.k.m)}` : esc(it.ro)}${e ? ` · ${this.look(e[0], e[1], e[2])}${e[0] !== e[1] ? ` (<span class="jaw">${esc(e[1])}</span>)` : ''} ${esc(e[2])}` : ''}`;
+  },
   say(q) { if (!q.c) TTS.speak(q.say); else if (!/^[っッー]$/.test(q.t)) JK.say(q.t); },
 };
 
@@ -94,6 +110,7 @@ function KanaTest(sc) {
   KanaTest.start = () => start(null); $('#ktgo').focus({ preventScroll: true });
 }
 KanaTest.run = (sc, id, back, Q, old) => {
+  LX.loadDict();   // tra từ ở đáp án
   KanaTest.now = () => Q[i];
   let i = old ? old.i : 0, score = old ? old.score : 0, bad = old ? old.bad : [], cells = [], hist = [], done = false, demo = 0;
   const keep = () => { const g = Q.filter(q => q.graded).length; if (g && !Q.redo) PR.put(id, { i, score, bad, done: g, n: Q.length, good: score, q: Q }); };
@@ -131,9 +148,8 @@ KanaTest.run = (sc, id, back, Q, old) => {
       keep();
     }
     if (!today().p) today().p = 1; save();
-    const it = q.c && JK.item(q.t), info = it ? (it.type === 'j' ? `${esc(it.k.hv)} – ${esc(it.k.m)}` : esc(it.ro)) : `${q.w ? `<span class="jaw">${esc(q.w)}</span> · ` : ''}${esc(q.vi)}`;
     $('#ktbtn').hidden = true;
-    $('#fb').innerHTML = `<div class="ansb"><small>Đáp án</small><div class="ktans"><div class="ktst">${[...q.t].map(c => strokeSvg(KT.SM[c] || c)).join('')}</div><div><div class="ex-ans jaw" data-lk="${esc(q.t)}" data-lv="${esc(q.vi || '')}">${q.c ? esc(q.t) : bkLook(q.t)}</div><div class="small">${info}</div></div></div></div>
+    $('#fb').innerHTML = `<div class="ansb"><small>Đáp án</small><div class="ktans"><div class="ktst">${[...q.t].map(c => strokeSvg(KT.SM[c] || c)).join('')}</div><div><div class="ex-ans jaw">${q.c ? esc(q.t) : KT.look(q.w || q.t, q.say, q.vi, q.t)}</div>${q.c ? '' : `<div class="small muted ro-only">${esc(JA.romaji(q.say))}</div>`}<div class="ktnote">${KT.note(q)}</div></div></div></div>
       <div class="center ktres ${ok ? 'okc' : 'badc'}">${ok ? (q.hint ? '✓ Đúng, có dùng gợi ý' : '✓ Viết đúng') : '✗ Chưa đúng'}</div>
       <div class="row wrap ktbtn"><button class="btn" onclick="KanaTest.retry()">Viết lại <span class="kbd">Cách</span></button><button class="btn primary ktok" id="nextq" onclick="KanaTest.next()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
     KT.say(q);
