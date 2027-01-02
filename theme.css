@@ -766,3 +766,94 @@ html.th.dk .nwi :is(.nww,.nwv){color:var(--text)}
 html.th.dk .nwi .nwd{color:var(--muted)}
 html.th.dk.lang-ko #app .deck.sq .dname,html.th.dk.lang-ko #app .deck.sq.isdone .dname{color:var(--text)}
 html.th.dk .btn .small.muted{color:inherit;opacity:.85}
+
+/* ===== Tiếng Nhật: 4 mẫu có tranh phong cảnh (html.jn): Kyoto lá đỏ, Hiên nhà mùa hè, Làng tuyết, Đêm hội đèn lồng ===== */
+html.th-momiji{--bg:#fff6f0;--bg2:#f9e3d8;--card:#ffffff;--line:#f3d5c5;--pink:#d98a6c;--pink2:#b4472f;--pinkbg:#fbe0d3;--text:#4b2f2a;--muted:#84655b;--gold:#e6b48a;--bar:#fbe7dc;--bartx:#4b2f2a;--baron:#b4472f;--barontx:#fff;--prim:linear-gradient(#b4472f,#b4472f);--jr:14px;--pap:#fff}
+html.th-momiji.dk{--bg:#171a2b;--bg2:#2a2c41;--card:#22253a;--line:#454660;--pink2:#f0a184;--pinkbg:#46302f;--text:#f6e6dc;--muted:#b7a49f;--bar:#12152a;--bartx:#f6e6dc;--gold:#7d5a4c;--pap:var(--card)}
+html.th-momiji .kbig .kcardb:nth-child(1){--ka:url(art/momiji-kh.svg) right bottom/auto 92% no-repeat;--c:#fbe0d3!important}
+html.th-momiji .kbig .kcardb:nth-child(2){--ka:url(art/momiji-kk.svg) right bottom/auto 92% no-repeat;--c:#fbecc8!important}
+html.th-momiji .kbig .kcardb:nth-child(3){--ka:url(art/momiji-kj.svg) right bottom/auto 92% no-repeat;--c:#e0eeee!important}
+html.th-momiji .zb.c0{--cv:#f3c3ae!important}
+html.th-momiji .zb.c1{--cv:#f6dfae!important}
+html.th-momiji .zb.c2{--cv:#cfe2e2!important}
+html.th-momiji .zb.c3{--cv:#eecfc2!important}
+html.th-momiji .zb.c4{--cv:#dfe0bd!important}
+html.th-natsu{--bg:#f2fafd;--bg2:#dcedf5;--card:#ffffff;--line:#cbe5ef;--pink:#6fb0cc;--pink2:#1f7199;--pinkbg:#d8eef7;--text:#1f4255;--muted:#52727f;--gold:#9fcfe2;--bar:#dff1f8;--bartx:#1f4255;--baron:#1f7199;--barontx:#fff;--prim:linear-gradient(#1f7199,#1f7199);--jr:18px;--pap:#fff}
+html.th-natsu.dk{--bg:#101d30;--bg2:#1f3450;--card:#182a42;--line:#34506e;--pink2:#86c8e6;--pinkbg:#1f4560;--text:#e4f1f8;--muted:#9db6c6;--bar:#0c1728;--bartx:#e4f1f8;--gold:#3f6a88;--pap:var(--card)}
+html.th-natsu .kbig .kcardb:nth-child(1){--ka:url(art/natsu-kh.svg) right bottom/auto 82% no-repeat;--c:#fbe1ea!important}
+html.th-natsu .kbig .kcardb:nth-child(2){--ka:url(art/natsu-kk.svg) right bottom/auto 82% no-repeat;--c:#d9ebfa!important}
+html.th-natsu .kbig .kcardb:nth-child(3){--ka:url(art/natsu-kj.svg) right bottom/auto 82% no-repeat;--c:#dcf1ea!important}
+html.th-natsu .zb.c0{--cv:#bfe0ee!important}
+html.th-natsu .zb.c1{--cv:#f6d0dd!important}
+html.th-natsu .zb.c2{--cv:#c8e6d6!important}
+html.th-natsu .zb.c3{--cv:#f3e3bd!important}
+html.th-natsu .zb.c4{--cv:#c9d9f0!important}
+html.th-yuki{--bg:#f4f8fd;--bg2:#e1eaf5;--card:#ffffff;--line:#d3e0ef;--pink:#86a5cc;--pink2:#3f679b;--pinkbg:#dfeaf7;--text:#2c405c;--muted:#5b6f8b;--gold:#b4c9e2;--bar:#e3ecf7;--bartx:#2c405c;--baron:#3f679b;--barontx:#fff;--prim:linear-gradient(#3f679b,#3f679b);--jr:14px;--pap:#fff}
+html.th-yuki.dk{--bg:#121b2e;--bg2:#233350;--card:#1b2944;--line:#3a4d70;--pink2:#9dbdea;--pinkbg:#28426b;--text:#e6edf8;--muted:#a3b2ca;--bar:#0e1626;--bartx:#e6edf8;--gold:#48618a;--pap:var(--card)}
+html.th-yuki .kbig .kcardb:nth-child(1){--ka:url(art/yuki-kh.svg) right 16px bottom/84px auto no-repeat,url(art/yuki-th.svg) top/100% 100% no-repeat;--c:#e0ebf8!important}
+html.th-yuki .kbig .kcardb:nth-child(2){--ka:url(art/yuki-kk.svg) right 16px bottom/84px auto no-repeat,url(art/yuki-th.svg) top/100% 100% no-repeat;--c:#fdedd0!important}
+html.th-yuki .kbig .kcardb:nth-child(3){--ka:url(art/yuki-kj.svg) right 16px bottom/84px auto no-repeat,url(art/yuki-th.svg) top/100% 100% no-repeat;--c:#f8e3e1!important}
+html.th-yuki .zb.c0{--cv:#c6d8ee!important}
+html.th-yuki .zb.c1{--cv:#f4cfcb!important}
+html.th-yuki .zb.c2{--cv:#f5e1b8!important}
+html.th-yuki .zb.c3{--cv:#cfe0dc!important}
+html.th-yuki .zb.c4{--cv:#d6dde9!important}
+html.th-matsuri{--bg:#fff8f0;--bg2:#f8e7d4;--card:#ffffff;--line:#f2dcc2;--pink:#e0826c;--pink2:#c04a35;--pinkbg:#fde3d6;--text:#3a3346;--muted:#75687a;--gold:#ecc08a;--bar:#fdebd9;--bartx:#3a3346;--baron:#c04a35;--barontx:#fff;--prim:linear-gradient(#c04a35,#c04a35);--jr:10px;--pap:#fff}
+html.th-matsuri.dk{--bg:#141830;--bg2:#272c4a;--card:#1f2440;--line:#414768;--pink2:#f5a083;--pinkbg:#4a2c30;--text:#fbeedd;--muted:#b5acb8;--bar:#0f1228;--bartx:#fbeedd;--gold:#8a6440;--pap:var(--card)}
+html.th-matsuri .kbig .kcardb:nth-child(1){--ka:url(art/matsuri-kh.svg) right 12px bottom 12px/104px auto no-repeat,url(art/matsuri-th.svg) top/100% 30px no-repeat;--c:#fbd9ce!important}
+html.th-matsuri .kbig .kcardb:nth-child(2){--ka:url(art/matsuri-kk.svg) right 12px bottom 12px/104px auto no-repeat,url(art/matsuri-tk.svg) top/100% 30px no-repeat;--c:#d8e5f2!important}
+html.th-matsuri .kbig .kcardb:nth-child(3){--ka:url(art/matsuri-kj.svg) right 12px bottom 12px/104px auto no-repeat,url(art/matsuri-tj.svg) top/100% 30px no-repeat;--c:#fdebc4!important}
+html.th-matsuri .zb.c0{--cv:#f5bba9!important}
+html.th-matsuri .zb.c1{--cv:#bdd2e6!important}
+html.th-matsuri .zb.c2{--cv:#f8dc9c!important}
+html.th-matsuri .zb.c3{--cv:#c9e0cf!important}
+html.th-matsuri .zb.c4{--cv:#f0cbb0!important}
+/* khung, menu */
+html.jn .side .seal{border-radius:50%;background:var(--baron);border-color:var(--baron);color:#fff}
+html.jn.dk{--barontx:#fff}
+html.th.jn:not(.mtop) .side{border-right:0}html.jn.mtop .side{border-bottom-width:1px}
+html.jn .side button{border-radius:var(--jr)}
+html.th-natsu{--cjk:Klee,"Hiragino Maru Gothic ProN","Noto Serif CJK JP",serif;--serif:ui-rounded,"SF Pro Rounded",Quicksand,"Segoe UI",sans-serif}
+html.th-yuki{--cjk:"Hiragino Maru Gothic ProN","Noto Sans CJK JP",sans-serif}
+html.th-momiji,html.th-matsuri{--cjk:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
+/* trang chủ */
+html.jn .th-hero{border:0;border-radius:26px;box-shadow:none}html.th-matsuri .th-hero{border-radius:18px}
+html.jn .th-go{border:0;box-shadow:none}html.th-matsuri .th-go{border-radius:14px}
+html.jn .th-h::after{display:none}
+html.jn :is(.th-st,.th-door,.th-panel,.deck.th-card,.rrow.th-row,.game){border:1px solid var(--line);border-radius:calc(var(--jr) + 4px);box-shadow:none}
+html.jn .th-st.now{border-color:transparent}
+html.jn :is(.th-door .art,.th-card .art){border-radius:var(--jr)}
+html.jn.dk .th-today button{background:#1b2440e6;border-color:#ffffff26}
+@media(min-width:861px){
+  html.jn .th-hero{min-height:500px}
+  html.jn .th-txt{align-self:flex-start;padding:26px 32px;color:var(--text)}
+  html.jn .th-txt :is(.th-vi,.th-ro){color:inherit}
+  html.th-matsuri .th-txt,html.jn.dk .th-txt{color:#fff}
+  html.th-matsuri .th-txt :is(.th-today button,.th-sub){color:var(--text)}
+}
+@media(max-width:860px){html.jn .th-art{height:clamp(220px,42vw,350px);background-position:88% bottom}html.th-yuki .th-art{background-position:78% bottom}html.th-matsuri .th-art{background-position:72% bottom}}
+/* bảng chữ cái */
+html.jn .kbig{gap:16px}
+html.jn .kbig .kcardb{min-height:184px;border:0;border-radius:calc(var(--jr) + 6px);box-shadow:none;background:var(--ka),var(--c);padding:18px 20px}
+html.jn .kbig .kcardb>*{max-width:min(215px,62%)}html.jn .kbig .kcardb b{font-family:var(--serif)}
+html.jn .kbig .kcardb .small{color:inherit}
+html.th-yuki .kbig .kcardb,html.th-matsuri .kbig .kcardb{padding-top:36px}
+html.jn.dk .kbig .kcardb{color:#2f3244}
+html.jn .khub{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+html.jn .khub .game{flex-direction:row;align-items:center;text-align:left;gap:12px;padding:14px;min-height:0}
+html.jn .khub .game .gi{width:48px;height:48px;border-radius:50%;background:var(--pinkbg)}html.th-matsuri .khub .game .gi{border-radius:12px}
+html.jn .khub .game .gi .kico{width:26px;height:26px;fill:none;stroke:var(--pink2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.jn .khub .game .gtx{flex:1}html.jn .khub .game .gtx b{font-size:16px}html.jn .khub .game .gtx small{font-size:13px}
+@media(max-width:1180px){html.jn .khub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){html.jn .khub{grid-template-columns:1fr}}
+/* luyện tập, sách, dịch */
+html.jn .game .gi{border-radius:58% 42% 52% 48%/48% 56% 44% 52%;background:var(--pinkbg)}html.jn .game .gi svg>rect:first-child{fill:none}
+html.jn .zb{padding:18px 18px 16px;border-radius:calc(var(--jr) + 2px);box-shadow:0 8px 18px #0000001a}
+html.jn .zb .bk-stitch{display:none}html.jn .zb .bk-art{border:0;border-radius:var(--jr)}
+html.jn .zb .bk-label{margin:0 -18px;min-height:82px;background:#fffdfb;border:0;outline:0;border-radius:0;box-shadow:none}
+html.jn .zb .bk-label b{color:#3a3340;font-size:20px}html.jn .zb small{color:#4f4650}
+html.jn .zk-dich .zk-in{flex:1;padding:22px 20px;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--jr) + 4px)}
+html.jn .zk-dich .zk-art{aspect-ratio:1;border-radius:50%;background:var(--pinkbg)}html.jn .zk-dich .zk-tx{flex:1;min-height:64px}html.jn .zk-dich :is(.zk-a,.zk-z){display:none}html.jn .zk-dich .zk-a{display:none}
+html.jn .th-quote :is(rt,small,span,i){color:inherit}
+@media(min-width:861px){html.th-natsu .th-txt{padding-top:38px}}
+@media(min-width:561px) and (max-width:1000px){html:is(.th-natsu,.th-momiji) .kbig .kcardb{padding-bottom:84px;background-size:auto 118px}}

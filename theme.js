@@ -6,7 +6,7 @@
     ko: [['classic', 'Hiện tại'], ['hanok', 'Hanok'], ['jeju', 'Đảo Jeju'], ['spring', 'Xuân hoa đào'], ['seoul', 'Seoul hoàng hôn'], ['cafe', 'Quán cà phê']],
     en: [['classic', 'Hiện tại'], ['london', 'London'], ['oxford', 'Thư viện Oxford'], ['nyc', 'New York'], ['cots', 'Đồng quê Anh']],
     zh: [['cung', 'Cố cung'], ['mac', 'Thuỷ mặc'], ['son', 'Sơn thuỷ']],
-    ja: [['anhdao', 'Hoa anh đào'], ['washi', 'Washi kimono']],
+    ja: [['anhdao', 'Hoa anh đào'], ['washi', 'Washi kimono'], ['momiji', 'Kyoto lá đỏ'], ['natsu', 'Hiên nhà mùa hè'], ['yuki', 'Làng tuyết'], ['matsuri', 'Đêm hội đèn lồng']],
   }[LANG];
   const MODES = [['light', 'Sáng'], ['dark', 'Tối'], ['auto', 'Theo máy']];
   const INFO = {
@@ -24,6 +24,10 @@
     hanok: { brand: 'Hanok', seal: '한', fx: 'leaf', fxc: '#d7191f' },
     london: { brand: 'London', seal: 'A', fx: 'petal', fxc: '#ee9ab0' },
     washi: { brand: 'Wagokoro', seal: '和', fx: 'petal', fxc: '#ee8da6', round: true },
+    momiji: { brand: 'Momiji', seal: '紅', fx: 'leaf', fxc: '#d9533c', scene: true },
+    natsu: { brand: 'Natsu', seal: '夏', fx: 'petal', fxc: '#8fb8e6', scene: true },
+    yuki: { brand: 'Yuki', seal: '雪', fx: 'snow', fxc: '#ffffff', scene: true },
+    matsuri: { brand: 'Matsuri', seal: '祭', fx: 'petal', fxc: '#ffb45e', scene: true },
   };
   const NAVCH = LANG === 'ko' ? { home: '집', vocab: '말', grammar: '문', read: '읽', trans: '역', practice: '연', library: '책', settings: '설', pairs: '비' }
     : LANG === 'en' ? { home: 'H', vocab: 'V', idiom: 'P', zread: 'R', ztrans: 'T', zmail: 'W', zspeak: 'S', practice: 'Q', library: 'L', settings: 'O' }
@@ -57,7 +61,7 @@
     if (typeof ST !== 'undefined' && ST) try { localStorage.setItem(KEY, JSON.stringify({ theme: id, mode: modeId(), menu: menuId(), fx: pref().fx })); } catch (e) { }
     if (k === shown) return; shown = k;
     THEMES.forEach(t => root.classList.toggle('th-' + t[0], th && t[0] === id));
-    root.classList.toggle('th', th); root.classList.toggle('dk', dk);
+    root.classList.toggle('th', th); root.classList.toggle('jn', th && !!INFO[id].scene); root.classList.toggle('dk', dk);
     if (meta) meta.content = th ? getComputedStyle(root).getPropertyValue('--bar').trim() || meta0 : meta0;
     const brand = document.querySelector('.side .brand');
     if (brand && th) {

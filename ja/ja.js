@@ -61,6 +61,14 @@ const JK = {
 const KBOX = [0, 1, 2, 4, 8, 16, 32];   // số ngày tới lần ôn sau theo hộp
 
 /* ---------- Trang Bảng chữ cái ---------- */
+// Bốn mẫu có tranh phong cảnh (html.jn) dùng biểu tượng nét mảnh; mẫu khác giữ hình đồ dùng
+const KICO = {
+  write: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+  test: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16" stroke-dasharray="2 2.4"/><path d="M8.5 13.5l2.5 2.5l5-6"/>',
+  my: '<path d="M12 4l2.4 5l5.6.7l-4.1 3.8l1.1 5.5L12 16.3L7 19l1.1-5.5L4 9.7L9.6 9z"/>',
+  due: '<rect x="7" y="4" width="12" height="15" rx="2"/><path d="M5 7.5v11A2.5 2.5 0 0 0 7.5 21H15"/>',
+};
+const kIco = (k, emo, stk) => document.documentElement.classList.contains('jn') ? `<svg class="kico" viewBox="0 0 24 24" aria-hidden="true">${KICO[k]}</svg>` : themed() ? sticker(stk) : emo;
 function KanaHome(t) {
   if (!t) {
     const due = JK.due().length; const my = JK.my().length;
@@ -68,11 +76,11 @@ function KanaHome(t) {
 
       <div class="kbig">${['h', 'k', 'j'].map(x => { const T = JK.T[x], all = JK.ofType(x), rows = JK.rows(x); const done = rows.filter(r => JK.rowDone(r.id)).length;
         return `<button class="kcardb" style="--c:${T.c}" onclick="go('kana/${x}')"><span class="kic jaw">${T.ic}</span><b>${T.name}</b><span class="small">${T.sub}</span><span class="small muted">${all.length} chữ · ${JK.learned(all)} đã nhớ · ${done}/${rows.length} ${x === 'j' ? 'nhóm' : 'hàng'} đạt 90%</span></button>`; }).join('')}</div>
-      <div class="hub" style="margin-top:14px">
-        <button class="game gm2" onclick="go('kwrite/t:h')"><span class="gi">${themed() ? sticker('but') : '✍️'}</span><span class="gtx"><b>Tập viết theo nét</b><small>Hiragana · Katakana · Kanji</small></span><span class="gar">›</span></button>
-        <button class="game gm3" onclick="go('ktest/t:h')"><span class="gi">${themed() ? sticker('but') : '📝'}</span><span class="gtx"><b>Kiểm tra viết</b><small>Viết chữ và từ vào ô trống, web chấm</small></span><span class="gar">›</span></button>
-        <button class="game gm0" onclick="go('kmy')"><span class="gi">${themed() ? sticker('bang') : '⭐'}</span><span class="gtx"><b>Bảng của tôi</b><small>${my ? my + ' chữ chị đã chọn để ôn riêng' : 'Bấm ＋ ở đầu hàng hoặc trên chữ để thêm vào đây'}</small></span><span class="gar">›</span></button>
-        <button class="game gm1" onclick="go('kcard/due')" ${due ? '' : 'disabled'}><span class="gi">${themed() ? sticker('bai3') : '🃏'}</span><span class="gtx"><b>Ôn chữ đến hạn</b><small>${due ? due + ' chữ cần ôn hôm nay' : 'Chưa có chữ nào đến hạn'}</small></span><span class="gar">›</span></button>
+      <div class="hub khub" style="margin-top:14px">
+        <button class="game gm2" onclick="go('kwrite/t:h')"><span class="gi">${kIco('write', '✍️', 'but')}</span><span class="gtx"><b>Tập viết theo nét</b><small>Hiragana · Katakana · Kanji</small></span><span class="gar">›</span></button>
+        <button class="game gm3" onclick="go('ktest/t:h')"><span class="gi">${kIco('test', '📝', 'but')}</span><span class="gtx"><b>Kiểm tra viết</b><small>Viết chữ và từ vào ô trống, web chấm</small></span><span class="gar">›</span></button>
+        <button class="game gm0" onclick="go('kmy')"><span class="gi">${kIco('my', '⭐', 'bang')}</span><span class="gtx"><b>Bảng của tôi</b><small>${my ? my + ' chữ chị đã chọn để ôn riêng' : 'Bấm ＋ ở đầu hàng hoặc trên chữ để thêm vào đây'}</small></span><span class="gar">›</span></button>
+        <button class="game gm1" onclick="go('kcard/due')" ${due ? '' : 'disabled'}><span class="gi">${kIco('due', '🃏', 'bai3')}</span><span class="gtx"><b>Ôn chữ đến hạn</b><small>${due ? due + ' chữ cần ôn hôm nay' : 'Chưa có chữ nào đến hạn'}</small></span><span class="gar">›</span></button>
       </div>`;
     return;
   }
