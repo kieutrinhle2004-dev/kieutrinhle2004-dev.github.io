@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 02/01/2027, web đang ở bản **4.2.66**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 02/01/2027, web đang ở bản **4.2.67**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -65,6 +65,7 @@ Cập nhật: 02/01/2027, web đang ở bản **4.2.66**. Đọc hết file này
 - Dịch câu, sắp xếp câu, nghe viết lại câu: mỗi dạng tối đa 10 câu một lượt dù chọn "Tất cả" (`CAP` trong `games.js`, dùng chung cho Luyện tập và Ngữ pháp, tính cả trong bài Tổng hợp); câu chưa làm đi trước, câu sai hỏi lại không tính. Trang Luyện dịch (`TransPlay`) và các dạng khác vẫn theo số chị chọn.
 - Dịch câu ở Luyện tập: tối đa 8/10 số câu lấy từ câu đã làm ở Sắp xếp câu và Nghe viết lại câu mà chưa dịch (`Sent` trong `games.js`, chị chốt 02/01/2027). Dịch câu ở Ngữ pháp: câu đã sắp xếp hoặc nghe viết đi trước. Ngữ pháp có bài "Nghe viết lại câu" (`dict` trong `GTYPES`), chấm và tốc độ nói giống bài Gõ câu của từ vựng.
 - Tiếng Trung: âm Hán Việt của từ vựng và thành ngữ luôn ẩn, bấm nút "Hán Việt" mới hiện (`hvBtn`, `viSplit` trong `ui.js`), sang từ khác lại ẩn. Danh sách, trắc nghiệm, nối từ chỉ hiện nghĩa. Tìm kiếm bằng âm Hán Việt vẫn được (chị chốt 02/01/2027).
+- Cài đặt mặt thẻ có nút bật, tắt hẳn bản dịch tiếng Việt của câu ví dụ (`settings.exVi`, mặc định bật); khi bật có thêm nút làm mờ (`hideExVi`). Áp dụng cho thẻ từ vựng và flashcard, không áp dụng cho ví dụ ngữ pháp (chị chốt 02/01/2027).
 - Dịch câu ở trang Ngữ pháp có nút "Gợi ý từ vựng: Bật/Tắt" (`GHint` trong `gram-play.js`, máy nhớ lựa chọn ở `settings.gHint`): chỉ hiện danh từ, động từ, tính từ chính ở dạng gốc kèm nghĩa (tối đa 5), không theo thứ tự trong câu, không nhắc từ thuộc mẫu ngữ pháp đang hỏi. Nghĩa lấy từ `ko-gloss.js`, `ja/ja-gloss.js`; thêm từ mới thì thêm vào đó, không đưa câu của sách vào.
 - Kết quả: "Câu của chị" ở trên, "Đáp án" (khung xanh dương, chữ to) ở dưới.
 - Chữ trong đáp án, câu ví dụ phải bấm tra nghĩa được và thêm được vào "Từ vựng mới".
