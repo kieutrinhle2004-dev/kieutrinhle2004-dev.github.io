@@ -1,13 +1,13 @@
 // Tập viết theo nét: chị viết bằng chuột / ngón tay / bút, chấm từng nét (thứ tự, chiều, hình dáng).
 const KW = {
-  sc: '', i: 0, list: [], n: 0, paths: [], miss: 0,
+  sc: '', i: 0, list: [], n: 0, paths: [], miss: 0, demo: 0,
   guide() { return localStorage.getItem('tv-kwguide') !== '0'; },
   chars(sc) { return [...new Set(JK.scope(sc).flatMap(c => [...c]))].filter(c => self.JA_STROKES[c]); },
   url: (sc, ch) => 'kwrite/' + sc + '/' + encodeURIComponent(ch),
   written: ch => !!((ST.wdraft || {})['kw:' + ch] || {}).v,
   go(d) { const c = this.list[this.i + d]; if (c) location.replace('#/' + this.url(this.sc, c)); },
   setGuide(on) { localStorage.setItem('tv-kwguide', on ? '1' : '0'); $('#kwpad').classList.toggle('free', !on); $$('.kwseg button').forEach((b, i) => b.classList.toggle('on', i === (on ? 0 : 1))); this.retry(); },
-  retry() { this.n = 0; this.miss = 0; $('#kwink').innerHTML = ''; $('#kwuser').setAttribute('points', ''); $('#kwhint').innerHTML = ''; this.msg(''); this.draw(); },
+  retry() { this.stopDemo(); this.n = 0; this.miss = 0; $('#kwink').innerHTML = ''; $('#kwuser').setAttribute('points', ''); $('#kwhint').innerHTML = ''; this.msg(''); this.draw(); },
   msg(t, ok) { const e = $('#kwmsg'); e.textContent = t; e.className = 'kwmsg ' + (ok ? 'okc' : 'badc'); },
   draw() {
     const d = this.paths[this.n], dot = $('#kwdot');
@@ -16,8 +16,13 @@ const KW = {
     const p = this.sample(d, 2)[0];
     dot.innerHTML = `<circle cx="${p[0]}" cy="${p[1]}" r="4.2"/><text x="${p[0]}" y="${p[1] + 2}">${this.n + 1}</text>`;
   },
-  anim(ds) { $('#kwhint').innerHTML = ''; void $('#kwpad').getBoundingClientRect(); $('#kwhint').innerHTML = ds.map((d, i) => `<path pathLength="1" style="animation-delay:${(i * 0.6).toFixed(1)}s" d="${d}"/>`).join(''); },
-  show() { this.anim(this.paths); },
+  anim(ds) { this.stopDemo(); $('#kwhint').innerHTML = ''; void $('#kwpad').getBoundingClientRect(); $('#kwhint').innerHTML = ds.map((d, i) => `<path pathLength="1" style="animation-delay:${(i * 0.6).toFixed(1)}s" d="${d}"/>`).join(''); },
+  // Nét mẫu chạy một lượt rồi mờ dần, để trống chỗ cho chị viết; đặt bút xuống lúc đang chạy thì mẫu tắt ngay
+  show() {
+    this.anim(this.paths); const g = $('#kwhint');
+    this.demo = setTimeout(() => { g.classList.add('fade'); this.demo = setTimeout(() => this.stopDemo(), 900); }, this.paths.length * 600 + 500);
+  },
+  stopDemo() { if (!this.demo) return; clearTimeout(this.demo); this.demo = 0; const g = $('#kwhint'); if (g) { g.innerHTML = ''; g.classList.remove('fade'); } },
   hint() { if (this.paths[this.n]) this.anim([this.paths[this.n]]); },
   sample: (d, k) => Ink.sample(d, k),
   match(user, d) { return Ink.match(user, Ink.sample(d, 32), this.guide() ? 1 : 1.3); },
@@ -63,6 +68,10 @@ function KanaWrite(sc, ch) {
         <button class="btn sm" onclick="KW.show()">▶ Xem nét viết</button><button class="btn sm" onclick="KW.hint()">💡 Gợi ý nét</button><button class="btn sm" onclick="KW.retry()">✏️ Viết lại <span class="kbd">Cách</span></button></div>
       <div class="snav"><button class="btn ghost" ${KW.i ? '' : 'disabled'} onclick="KW.go(-1)">‹ Chữ trước</button><button class="btn ghost" ${KW.i < list.length - 1 ? '' : 'disabled'} onclick="KW.go(1)">Chữ sau ›</button></div>
     </div><div id="wnote"></div>`;
-  KW.n = 0; KW.miss = 0; KW.draw(); Ink.pad($('#kwpad'), a => KW.stroke(a));
+  const pad = $('#kwpad'); clearTimeout(KW.demo); KW.demo = 0;
+  KW.n = 0; KW.miss = 0; KW.draw(); Ink.pad(pad, a => KW.stroke(a));
+  pad.addEventListener('pointerdown', e => { if (!(Ink.penOnly() && e.pointerType === 'touch')) KW.stopDemo(); });
+  // Mở một chữ: tự đọc chữ đó và chạy nét mẫu một lần
+  setTimeout(() => { if (pad.isConnected) JK.say(c); }, 150); KW.show();
   Note.mount($('#wnote'), c);
 }
