@@ -2,10 +2,11 @@
 (function (g) {
   const ZHM = typeof LANG !== 'undefined' && LANG === 'zh';   // bản tiếng Trung: "chữ đích" là chữ Hán
   const ENM = typeof LANG !== 'undefined' && LANG === 'en';   // bản tiếng Anh: chữ Latin không dấu tiếng Việt
+  const JAM = typeof LANG !== 'undefined' && LANG === 'ja';   // bản tiếng Nhật: kana và Kanji
   const VIETD = /[À-ỹđĐ]/;
-  const HANGUL = ZHM ? /[\u3400-\u9fff]/ : ENM ? { test: t => /[A-Za-z]/.test(t) && !VIETD.test(t) && !/[\u3400-\u9fff가-힣]/.test(t) } : /[ㄱ-ㆎ가-힣]/;
-  const LVRE = ZHM ? /^((topik|hsk)\s*)?[1-9]$/i : ENM ? /^(cefr\s*)?[abc][12]$/i : /^(topik\s*)?[1-6]$/i;
-  const lvNum = t => ENM ? (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf((String(t).match(/[abc][12]/i) || [''])[0].toUpperCase()) + 1) : Math.min(ZHM ? 7 : 6, +(String(t).match(ZHM ? /[1-9]/ : /[1-6]/) || [0])[0]);
+  const HANGUL = ZHM ? /[\u3400-\u9fff]/ : ENM ? { test: t => /[A-Za-z]/.test(t) && !VIETD.test(t) && !/[\u3400-\u9fff가-힣]/.test(t) } : JAM ? /[\u3040-\u30ff\u3400-\u9fff]/ : /[ㄱ-ㆎ가-힣]/;
+  const LVRE = ZHM ? /^((topik|hsk)\s*)?[1-9]$/i : ENM ? /^(cefr\s*)?[abc][12]$/i : JAM ? /^(jlpt\s*)?n[1-5]$/i : /^(topik\s*)?[1-6]$/i;
+  const lvNum = t => JAM ? 6 - +((String(t).match(/[1-5]/) || [6])[0]) : ENM ? (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf((String(t).match(/[abc][12]/i) || [''])[0].toUpperCase()) + 1) : Math.min(ZHM ? 7 : 6, +(String(t).match(ZHM ? /[1-9]/ : /[1-6]/) || [0])[0]);
   const IPARE = /^\/[^/]+\/$|^\[[^\]]+\]$/;
   const PYRE = /^[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüê\s'’·-]+$/;
   const LATIN = /[A-Za-zÀ-ỹ]/;
@@ -32,7 +33,7 @@
     if (!s) return null;
     if (ENM) return splitExEn(s);
     // Kiểu "(bản dịch)" ở cuối
-    const p = s.match(ZHM ? /^(.*[\u3400-\u9fff][^()]*?)\s*\(([^()]*[A-Za-zÀ-ỹ][^()]*)\)\s*\.?$/ : /^(.*[가-힣][^()]*?)\s*\(([^()]*[A-Za-zÀ-ỹ][^()]*)\)\s*\.?$/);
+    const p = s.match(ZHM || JAM ? /^(.*[\u3040-\u30ff\u3400-\u9fff][^()]*?)\s*\(([^()]*[A-Za-zÀ-ỹ][^()]*)\)\s*\.?$/ : /^(.*[가-힣][^()]*?)\s*\(([^()]*[A-Za-zÀ-ỹ][^()]*)\)\s*\.?$/);
     if (p && !HANGUL.test(p[2])) return { ko: p[1].trim(), vi: p[2].trim() };
     // Tìm chữ Hàn cuối cùng
     let last = -1;
@@ -70,7 +71,7 @@
   const HAN = /[一-鿿]/, VIET = /[À-ỹđĐ]/;
   // Nhận diện hàng tiêu đề (nếu có) để biết cột nào là gì
   const HEAD = [
-    ['py', /pinyin|phiên âm|拼音/i], ['compounds', /ghép|cụm|compound|합성|搭配|词组/i], ['topik', /topik|hsk|cấp|level|급|等级/i], ['image', /ảnh|hình|image|picture/i],
+    ['py', /pinyin|phiên âm|拼音|cách đọc|kana|furigana/i], ['compounds', /ghép|cụm|compound|합성|搭配|词组/i], ['topik', /topik|hsk|cấp|level|급|等级/i], ['image', /ảnh|hình|image|picture/i],
     ['exvi', /dịch|translation|nghĩa câu|nghĩa ví dụ|번역|翻译/i], ['ex', /ví dụ|vi du|example|예문|câu|例句/i],
     ['ipa', /^ipa$|phát âm|pronunciation/i],
     ['zh', ZHM ? /^\b$/ : /trung|chinese|中|hoa/i], ['en', ENM ? /định nghĩa|definition/i : /anh|english|영어|英/i], ['vi', /việt|nghĩa|meaning|vietnam|뜻|意思|释义/i],
@@ -166,6 +167,7 @@
       const r = map ? rowFromHeader(map, cells) : (cells.length >= 2 ? rowGuess(cells) : null);
       if (!r || !r.word || !HANGUL.test(r.word)) continue;
       if (ZHM && r.form && PYRE.test(r.form) && !r.py) { r.py = r.form; r.form = ''; }   // 贸易 (màoyì) → pinyin
+      if (JAM) { const k = r.py || r.form; if (k && /^[\u3040-\u30ff・\s]+$/.test(k)) { r.kana = k; if (k === r.form) r.form = ''; } delete r.py; }   // 予約 (よやく) → cách đọc
       rows.push(r);
     }
     return rows;
