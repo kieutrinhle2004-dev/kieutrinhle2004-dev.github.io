@@ -732,10 +732,10 @@ html.lang-zh .ex .v{font-size:16px}
 html.lang-zh .face .ex .k{font-size:25px}
 @media(max-width:480px){html.lang-zh .ex .k,html.lang-zh .face .ex .k{font-size:22px}}
 
-/* Thành ngữ: âm Hán Việt và nghĩa tiếng Việt nằm ở hai dòng riêng */
-.vhv,.vmean{display:block}
-.vhv{font-size:.82em;font-weight:500;color:#a0662e;line-height:1.4}
-.vmean{font-weight:inherit;margin-top:3px}
+/* Tiếng Trung: âm Hán Việt ẩn, bấm mới hiện */
+.hvbtn{font:inherit;font-size:13px;line-height:1.3;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-top:4px;cursor:pointer}
+.hvbtn.on{color:#a0662e;border-color:transparent;font-size:14px;letter-spacing:.3px}
+.wlpop .hvbtn{margin-top:0}
 
 #ttsstop{position:fixed;right:16px;bottom:calc(76px + var(--safe-b));z-index:60;background:var(--pink2);color:#fff;border-radius:999px;padding:11px 18px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #ttsstop[hidden]{display:none}

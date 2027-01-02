@@ -759,7 +759,7 @@ html.th.dk .rrow :is(.rsub,.rmeta){color:var(--muted)}
 html.th.dk .rrow .rmeta{background:var(--bg2)}
 html.th.dk .rrow .rbadge{color:#a9e0b8;background:var(--greenbg)}
 html.th.dk .rrow .rnum,html.th.dk .ric{background:var(--bg2)}
-html.th.dk :is(.origin,.vmore summary,.vhelp summary,.hvline,.vhv,.rxans,.ps-coll,.ps-syn,.ps-tr,.zclock,.roline){color:var(--muted)}
+html.th.dk :is(.origin,.vmore summary,.vhelp summary,.hvline,.hvbtn,.rxans,.ps-coll,.ps-syn,.ps-tr,.zclock,.roline){color:var(--muted)}
 html.th.dk :is(.face .zh,.rnw,.ps-gap,.kc .kc-r){color:var(--pink2)}
 html.th.dk :is(.nwcards,.nwrows) .nwi{background:var(--card);border-color:var(--line)}
 html.th.dk .nwi :is(.nww,.nwv){color:var(--text)}
