@@ -55,7 +55,7 @@ const DRate = {
   html() { return `<div class="drate" role="group" aria-label="Tốc độ nói"><span>Tốc độ</span>${this.L.map(x => `<button data-r="${x}" class="${x === this.v ? 'on' : ''}" onclick="DRate.set(${x})">${String(x).replace('.', ',')}×</button>`).join('')}</div>`; },
   set(x) {
     setS('dictRate', x); $$('.drate button').forEach(b => b.classList.toggle('on', +b.dataset.r === x));
-    this.say($('.qbox .say').dataset.t); const a = $('#ans'); if (a && !a.disabled && !a.dataset.done) a.focus();
+    this.say($('.qbox .say').dataset.t); const a = $('#ans') || $('#gin'); if (a && !a.disabled && !a.dataset.done) a.focus();
   }
 };
 function ListenHub(src) {
@@ -326,7 +326,7 @@ function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); sa
 /* Dịch câu, sắp xếp câu, nghe viết lại câu: mỗi dạng tối đa 15 câu một lượt, kể cả khi chọn "Tất cả" (chị chốt 02/01/2027).
    Câu làm sai hỏi lại trong lượt không tính. */
 const CAP = { max: 15, types: ['trans', 'order', 'dict'], of: (t, n) => CAP.types.includes(t) ? Math.min(n || CAP.max, CAP.max) : n, full: (t, cnt) => CAP.types.includes(t) && (cnt[t] || 0) >= CAP.max };
-/* ---------- Dịch câu lấy lại câu vừa làm ở Sắp xếp câu (Kiss 31/12). Nhớ trên máy này: o = lần sắp xếp gần nhất, t = lần dịch gần nhất, d = lần nghe gõ gần nhất ---------- */
+/* ---------- Dịch câu lấy lại câu vừa làm ở Sắp xếp câu và Nghe viết lại câu (Kiss 31/12, 02/01). Nhớ trên máy này: o = lần sắp xếp gần nhất, t = lần dịch gần nhất, d = lần nghe gõ gần nhất ---------- */
 const Sent = {
   MAX: 1000, _m: null,
   k: (w, e) => w.id + '|' + e.ko,
@@ -336,12 +336,14 @@ const Sent = {
     const ks = Object.keys(m[kind]); if (ks.length > this.MAX) ks.sort((a, b) => m[kind][a] - m[kind][b]).slice(0, ks.length - this.MAX).forEach(x => delete m[kind][x]);
     try { localStorage.setItem('tv-sent-' + LANG, JSON.stringify(m)); } catch (e) { }
   },
-  // Câu đã sắp xếp mà sau đó chưa dịch, lượt sắp xếp gần nhất trước (log ghi giờ bắt đầu lượt), mỗi từ một câu
+  // Lần gần nhất gặp câu ở bài sắp xếp hoặc nghe viết; 0 nếu chưa gặp, đã dịch sau đó, hoặc quá 14 ngày
+  met(w, e) { const { o, t, d } = this.m, k = this.k(w, e), at = Math.max(o[k] || 0, d[k] || 0); return at > (t[k] || 0) && Date.now() - at < 14 * DAY ? at : 0; },
+  // Câu đã sắp xếp hoặc nghe viết mà sau đó chưa dịch, lượt gần nhất trước (log ghi giờ bắt đầu lượt), mỗi từ một câu
   waiting(words) {
-    const { o, t } = this.m, out = [];
+    const out = [];
     for (const w of words) {
-      const e = w.ex.filter(e => e.ko && e.vi && o[this.k(w, e)] > (t[this.k(w, e)] || 0) && Date.now() - o[this.k(w, e)] < 14 * DAY).sort((a, b) => o[this.k(w, b)] - o[this.k(w, a)])[0];
-      if (e) out.push({ w, e, at: o[this.k(w, e)] });
+      const e = w.ex.filter(e => e.ko && e.vi && this.met(w, e)).sort((a, b) => this.met(w, b) - this.met(w, a))[0];
+      if (e) out.push({ w, e, at: this.met(w, e) });
     }
     return shuffle(out).sort((a, b) => b.at - a.at || practiceScore(b.w) - practiceScore(a.w));
   },
@@ -352,12 +354,12 @@ const Sent = {
     const ex = shuffle(w.ex.filter(e => e.ko && e.vi)), t = this.m.t;
     return Math.random() < .15 ? ex[0] : ex.sort((a, b) => (t[this.k(w, a)] || 0) - (t[this.k(w, b)] || 0))[0];
   },
-  // Một đợt n câu: tối đa nửa đợt từ bài Sắp xếp câu, 3/10 từ chưa thuộc hoặc hay sai (từ lâu chưa hỏi trước), còn lại theo thứ tự luyện chung
+  // Một đợt n câu: tối đa 8/10 từ bài Sắp xếp câu và Nghe viết lại câu, rồi từ chưa thuộc hoặc hay sai (từ lâu chưa hỏi trước, tối đa 3/10), còn lại theo thứ tự luyện chung
   batch(words, n) {
     words = words.filter(w => w.ex.some(e => e.ko && e.vi));
     const got = new Map(), add = (list, max) => { for (const x of list) { if (max <= 0 || got.size >= n) return; if (!got.has(x.w)) { got.set(x.w, x.e || this.pick(x.w)); max--; } } };
     const wait = this.waiting(words);
-    add(wait, Math.ceil(n / 2));
+    add(wait, Math.ceil(n * .8));
     add(shuffle(words.filter(w => w.miss > 0 || hardScore(w) > 0)).sort((a, b) => (a.qz || 0) - (b.qz || 0) || practiceScore(b) - practiceScore(a)).map(w => ({ w })), Math.round(n * .3));
     add(practiceOrder(words.filter(w => !got.has(w)), n).map(w => ({ w })), n);
     return [...got].map(([w, e]) => ({ w, e }));
@@ -453,7 +455,7 @@ function Quiz(words, back, onlyType, mix, src, id, old) {
   function feedback(ok, w) {
     $$('.hint-vi.hid').forEach(x => x.classList.remove('hid'));
     const q = qs[i];
-    if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); if (q.t === 'order') Sent.log('o', w, q.e, since); if (q.t === 'trans') Sent.log('t', w, q.e); if (q.t === 'dict') Sent.log('d', w, q.e); q.graded = true; keep(); }
+    if (!q.graded) { if (!q.retry && !q.again) { if (ok) { score++; markRight(w, since); } else { wrongs.push(w); markWrong(w); } } if (!ok) requeue(qs, i, onlyType ? {} : make(q.w)); markAsked(q.w); if (q.t === 'order') Sent.log('o', w, q.e, since); if (q.t === 'trans') Sent.log('t', w, q.e); if (q.t === 'dict') Sent.log('d', w, q.e, since); q.graded = true; keep(); }
     $('#fb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${ok ? '✓ Chính xác!' : '✗ Chưa đúng'}</div>
       <div class="ko" style="margin-top:4px"><b>${esc(w.word)}</b>${LANG === 'zh' && w.py ? ` <span class="muted">${esc(w.py)}</span>` : LANG === 'en' && EN.ipaOf(w) ? ` <span class="muted ipa">${esc(EN.ipaOf(w))}</span>` : ''} — ${esc(w.vi)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>
       ${['blank', 'order'].includes(qs[i].t) && qs[i].e ? `<div class="qfull"><div class="ko" data-lk="${esc(qs[i].e.ko)}" data-lv="${esc(qs[i].e.vi || '')}">${exLookHtml(qs[i].e.ko, w.word)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(qs[i].e.ko)}">🔊</button></div><div class="small muted">${esc(qs[i].e.vi || '')}</div></div>` : ''}

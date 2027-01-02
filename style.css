@@ -1077,7 +1077,7 @@ html.th .qfull{background:var(--pinkbg)}
 .gk .comp,.gk .exs{width:100%;text-align:left}
 /* Trang luyện ngữ pháp: tám thẻ (tiếng Hàn) thành hai hàng bốn */
 @media(min-width:821px){html.th .hub.h8{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.game.gm7 .gi{background:#fbe6ef}
+.game.gm7 .gi{background:#fbe6ef}.game.gm8 .gi{background:#e6eefb}
 .game:disabled{cursor:default}
 .gk-x{width:100%;text-align:left;line-height:1.6;white-space:pre-line}
 .gk-b{position:sticky;bottom:12px;z-index:5}
