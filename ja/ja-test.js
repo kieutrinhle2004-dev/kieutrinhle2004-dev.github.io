@@ -88,6 +88,10 @@ const KT = {
     const it = JK.item(q.t), e = it.type === 'j' ? it.k.ex[0] : [it.exk || it.ex, it.ex, it.vi];
     return `${it.type === 'j' ? `${esc(it.k.hv)} – ${esc(it.k.m)}` : esc(it.ro)}${e ? ` · ${this.look(e[0], e[1], e[2])}${e[0] !== e[1] ? ` (<span class="jaw">${esc(e[1])}</span>)` : ''} ${esc(e[2])}` : ''}`;
   },
+  // Hai nút ký hiệu hai bên ô viết (chị chốt 02/01/2027): trái = viết lại, phải = ✓ kiểm tra, chấm xong thành › sang câu sau
+  ICO: { re: '<path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5"/>', ok: '<path d="M5 12.5l4.6 4.6L19 7.5"/>', go: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>' },
+  side(k, t) { return `<button class="ktside ${k}" title="${t}" aria-label="${t}" onclick="KanaTest.side('${k}')"><svg viewBox="0 0 24 24">${this.ICO[k]}</svg></button>`; },
+  sideOk(done) { const b = $('.ktside.ok'); if (!b) return; b.firstChild.innerHTML = this.ICO[done ? 'go' : 'ok']; b.title = done ? 'Tiếp tục' : 'Kiểm tra'; b.setAttribute('aria-label', b.title); },
   say(q) { if (!q.c) TTS.speak(q.say); else if (!/^[っッー]$/.test(q.t)) JK.say(q.t); },
 };
 
@@ -112,7 +116,7 @@ function KanaTest(sc) {
 KanaTest.run = (sc, id, back, Q, old) => {
   LX.loadDict();   // tra từ ở đáp án
   KanaTest.now = () => Q[i];
-  let i = old ? old.i : 0, score = old ? old.score : 0, bad = old ? old.bad : [], cells = [], hist = [], done = false, demo = 0;
+  let i = old ? old.i : 0, score = old ? old.score : 0, bad = old ? old.bad : [], cells = [], hist = [], done = false, demo = 0, busy = 0;
   const keep = () => { const g = Q.filter(q => q.graded).length; if (g && !Q.redo) PR.put(id, { i, score, bad, done: g, n: Q.length, good: score, q: Q }); };
   const stopDemo = () => { clearTimeout(demo); demo = 0; $$('.ktc .hint').forEach(g => { g.innerHTML = ''; g.classList.remove('fade'); }); };
   const draw = () => {
@@ -121,15 +125,20 @@ KanaTest.run = (sc, id, back, Q, old) => {
     const q = Q[i], T = [...q.t]; done = false; hist = []; q.hint = false;
     app().innerHTML = `${topBar('Kiểm tra viết', back, `<span class="muted">${i + 1}/${Q.length}</span>`)}<div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
       <div class="card kttest"><div class="ktask"><div>${KT.ask(q)}</div><button class="say say-main" title="Nghe lại (Tab)" onclick="KanaTest.say()">🔊</button></div>
-        <div class="ktcells" style="--n:${T.length}">${T.map(() => `<div class="ktbox"><svg class="wcell ktc" viewBox="0 0 109 109"><path class="grid" d="M54.5 2V107M2 54.5H107"/><g class="ink"></g><g class="hint"></g><polyline class="user" points=""/></svg><small></small></div>`).join('')}</div>
+        <div class="ktrow ${T.length > 1 ? 'many' : ''}" style="--n:${T.length}">${KT.side('re', 'Viết lại')}<div class="ktcells" style="--n:${T.length}">${T.map(() => `<div class="ktbox"><svg class="wcell ktc" viewBox="0 0 109 109"><path class="grid" d="M54.5 2V107M2 54.5H107"/><g class="ink"></g><g class="hint"></g><polyline class="user" points=""/></svg><small></small></div>`).join('')}</div>${KT.side('ok', 'Kiểm tra')}</div>
         <div id="ktbtn" class="row wrap ktbtn"><button class="btn sm ghost" onclick="KanaTest.hint()">Gợi ý</button><button class="btn sm ghost" onclick="KanaTest.undo()">Xoá nét cuối</button><button class="btn sm ghost" onclick="KanaTest.wipe()">Xoá hết</button><button class="btn primary ktok" onclick="KanaTest.check()">Kiểm tra <span class="kbd">Enter</span></button></div>
         <div id="fb"></div></div>`;
     qnav(i, d => { if (i + d >= 0) { i += d; keep(); draw(); } });
-    cells = $$('.ktc').map((svg, k) => { const c = { svg, ch: T[k], s: [] }; svg.addEventListener('pointerdown', () => demo && stopDemo()); Ink.pad(svg, p => { if (done || Ink.len(p) < 1) return; c.s.push(p); hist.push(c); ink(c); }); return c; });
+    cells = $$('.ktc').map((svg, k) => { const c = { svg, ch: T[k], s: [] }; svg.addEventListener('pointerdown', () => { busy = Date.now() + 5000; demo && stopDemo(); }); ['pointerup', 'pointercancel'].forEach(n => svg.addEventListener(n, () => { busy = Date.now() + 250; })); Ink.pad(svg, p => { if (done || Ink.len(p) < 1) return; c.s.push(p); hist.push(c); ink(c); }); return c; });
     setTimeout(() => { if (cells[0] && cells[0].svg.isConnected) KT.say(q); }, 200);
   };
   const ink = c => { c.svg.querySelector('.ink').innerHTML = c.s.map(p => `<polyline points="${p.map(a => a[0].toFixed(1) + ',' + a[1].toFixed(1)).join(' ')}"/>`).join(''); };
   KanaTest.say = () => KT.say(Q[i]);
+  // Đang viết (tay tì vào nút) hoặc chạm đúp thì bỏ qua
+  KanaTest.side = k => {
+    if (Date.now() < busy) return; busy = Date.now() + 350;
+    if (k === 're') done ? KanaTest.retry() : KanaTest.wipe(); else done ? KanaTest.next() : KanaTest.check();
+  };
   KanaTest.undo = () => { const c = hist.pop(); if (c) { c.s.pop(); ink(c); } };
   KanaTest.wipe = () => { hist = []; cells.forEach(c => { c.s = []; ink(c); }); };
   // Gợi ý: chạy nét mẫu một lần ở ô đang viết rồi mờ đi; câu có dùng gợi ý thì không tính là đúng ngay
@@ -148,14 +157,14 @@ KanaTest.run = (sc, id, back, Q, old) => {
       keep();
     }
     if (!today().p) today().p = 1; save();
-    $('#ktbtn').hidden = true;
+    $('#ktbtn').hidden = true; KT.sideOk(true);
     $('#fb').innerHTML = `<div class="ansb"><small>Đáp án</small><div class="ktans"><div class="ktst">${[...q.t].map(c => strokeSvg(KT.SM[c] || c)).join('')}</div><div><div class="ex-ans jaw">${q.c ? esc(q.t) : KT.look(q.w || q.t, q.say, q.vi, q.t)}</div>${q.c ? '' : `<div class="small muted ro-only">${esc(JA.romaji(q.say))}</div>`}<div class="ktnote">${KT.note(q)}</div></div></div></div>
       <div class="center ktres ${ok ? 'okc' : 'badc'}">${ok ? (q.hint ? '✓ Đúng, có dùng gợi ý' : '✓ Viết đúng') : '✗ Chưa đúng'}</div>
       <div class="row wrap ktbtn"><button class="btn" onclick="KanaTest.retry()">Viết lại <span class="kbd">Cách</span></button><button class="btn primary ktok" id="nextq" onclick="KanaTest.next()">Tiếp tục <span class="kbd">Enter</span></button></div>`;
     KT.say(q);
   };
   // Viết lại không đổi điểm của lần đầu
-  KanaTest.retry = () => { done = false; KanaTest.wipe(); cells.forEach(c => { c.svg.classList.remove('no', 'done'); c.svg.nextElementSibling.textContent = ''; }); $('#fb').innerHTML = ''; $('#ktbtn').hidden = false; };
+  KanaTest.retry = () => { done = false; KT.sideOk(false); KanaTest.wipe(); cells.forEach(c => { c.svg.classList.remove('no', 'done'); c.svg.nextElementSibling.textContent = ''; }); $('#fb').innerHTML = ''; $('#ktbtn').hidden = false; };
   KanaTest.next = () => { i++; keep(); draw(); };
   const finish = () => {
     if (!Q.redo) PR.del(id); const total = Q.filter(q => !q.again).length, pct = Math.round(score / total * 100), B = [...new Set(bad)];
