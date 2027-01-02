@@ -97,7 +97,9 @@ JavaScript thuần, **không có bước build**: sửa file là chạy. `index.
 | `theme.js`, `theme.css`, `style.css`, `covers.js`, `cover-art.js`, `spring-art.js`, `art/` | Giao diện, tranh bìa |
 | `zh/`, `en/`, `ja/` | Từ điển và nội dung từng tiếng (giấy phép nguồn xem `NGUON.txt`) |
 
-**Giao diện đang có** (Cài đặt → Giao diện): Hàn `classic, hanok, jeju, spring, seoul, cafe`; Anh `classic, london, oxford, nyc, cots`; Trung `cung, mac, son`; Nhật `anhdao, washi`. Mỗi mẫu có sáng/tối và hiệu ứng rơi.
+**Giao diện đang có** (Cài đặt → Giao diện): Hàn `classic, hanok, jeju, spring, seoul, cafe`; Anh `classic, london, oxford, nyc, cots`; Trung `cung, mac, son`; Nhật `anhdao, washi, momiji, natsu, yuki, matsuri`. Mỗi mẫu có sáng/tối và hiệu ứng rơi.
+
+**Bốn mẫu Nhật có tranh phong cảnh** (chị chốt 02/01/2027, bản 4.2.56): `momiji` Kyoto lá đỏ, `natsu` Hiên nhà mùa hè, `yuki` Làng tuyết, `matsuri` Đêm hội đèn lồng. Trong `theme.js` có `scene: true`, khi chọn thì `html` có thêm class `jn`; CSS chung nằm cuối `theme.css`. Ngoài 6 tranh như mẫu khác còn có `art/<mẫu>-kh|kk|kj.svg` (hình trên 3 thẻ ở Bảng chữ cái) và `-t*.svg` (viền trên thẻ của `yuki`, `matsuri`). Tranh bìa máy tính canh theo khung cao 500px, chữ nằm ở trên bên trái để không che người và tuần lộc phía dưới.
 
 ### Dữ liệu và đồng bộ
 - Tất cả nằm trong `ST`, lưu IndexedDB theo tiếng (`state`, `state-zh`, `state-ja`, `state-en`), đồng bộ lên Firestore (dự án `tu-vung-trinh`, gói miễn phí) khi đăng nhập Google. Phần của mỗi tiếng có tiền tố `zh~`, `ja~`, `en~`.
