@@ -518,7 +518,7 @@ function pronHtml(word) { const p = LANG === 'ko' ? KoPron.of(word) : ''; return
 function exHtml(w) {
   const hid = ST.settings.hideExVi;
   return `<div class="exs">${w.ex.map(e => `<div class="ex" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}" onclick="event.stopPropagation();const v=this.querySelector('.v');v&&v.classList.toggle('hid')"><div class="row" style="align-items:flex-start"><div class="k ko grow">${typeof exLookHtml === 'function' ? exLookHtml(e.ko, w.word) : highlight(e.ko, w.word)}</div><button class="say exsay" onclick="event.stopPropagation();TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div>
-    ${e.vi ? `<div class="v ${hid ? 'hid' : ''}">${esc(e.vi)}</div>` : ''}</div>`).join('')}</div>`;
+    ${e.vi && ST.settings.exVi !== false ? `<div class="v ${hid ? 'hid' : ''}">${esc(e.vi)}</div>` : ''}</div>`).join('')}</div>`;
 }
 
 /* ---------- Flashcard SRS ---------- */

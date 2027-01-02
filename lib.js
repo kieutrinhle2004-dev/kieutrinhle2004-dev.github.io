@@ -160,7 +160,7 @@ function Settings() {
     <div class="section-t"><h3>Mặt thẻ</h3></div>
     <div class="card"><div id="faceed">${FaceEd.html()}</div>
       <hr class="sep">
-      <label class="switch"><span>Ẩn bản dịch tiếng Việt của câu ví dụ<br><span class="small muted">Chạm vào câu để hiện</span></span><input type="checkbox" class="tog" ${S.hideExVi ? 'checked' : ''} onchange="setS('hideExVi',this.checked)"></label>
+      <div id="fexvi">${FaceEd.exVi()}</div>
       <label class="switch"><span>Tự phát âm khi hiện thẻ</span><input type="checkbox" class="tog" ${S.autoplay ? 'checked' : ''} onchange="setS('autoplay',this.checked)"></label>
     </div>
     <div class="section-t"><h3>Giọng đọc</h3></div>
@@ -227,11 +227,17 @@ const FaceEd = {
     const i = all.indexOf(k), j = all.indexOf(other); [all[i], all[j]] = [all[j], all[i]];
     F.order = all; touch(ST.settings); save(); this.refresh(); if (this.after) this.after();
   },
+  // Bản dịch tiếng Việt của câu ví dụ: bật / tắt hẳn; khi bật thì chọn thêm làm mờ hay không (chị chốt 02/01/2027)
+  exVi() {
+    const S = ST.settings, on = S.exVi !== false, sw = (t, k, v) => `<label class="switch"><span>${t}</span><input type="checkbox" class="tog" ${v ? 'checked' : ''} onchange="FaceEd.setEx('${k}',this.checked)"></label>`;
+    return sw('Hiện bản dịch tiếng Việt của câu ví dụ', 'exVi', on) + (on ? sw('Làm mờ bản dịch (chạm vào câu để hiện)', 'hideExVi', S.hideExVi) : '');
+  },
+  setEx(k, v) { setS(k, v); const b = $('#fexvi'); if (b && k === 'exVi') b.innerHTML = this.exVi(); if (this.after) this.after(); },
   refresh() { const b = $('#faceed'); if (b) b.innerHTML = this.html(); },
   open(which, after) {
     this.cur = which; this.after = after;
     Modal.open(`<h3>Cài đặt mặt thẻ</h3><div id="faceed">${this.html()}</div>
-      <label class="switch"><span>Ẩn bản dịch câu ví dụ (chạm để hiện)</span><input type="checkbox" class="tog" ${ST.settings.hideExVi ? 'checked' : ''} onchange="setS('hideExVi',this.checked);FaceEd.after&&FaceEd.after()"></label>
+      <div id="fexvi">${FaceEd.exVi()}</div>
       <button class="btn primary block" style="margin-top:12px" onclick="Modal.close()">Xong</button>`, () => { this.after = null; });
   }
 };
