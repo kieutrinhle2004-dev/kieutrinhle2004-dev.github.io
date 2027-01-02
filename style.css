@@ -1231,3 +1231,5 @@ html.th.dk .diff del{background:var(--redbg);color:#f0a3a3}html.th.dk .diff ins{
 .kselinfo{min-height:32px;display:flex;align-items:center;gap:8px}.kselbtn{display:flex;flex-wrap:wrap;gap:6px}.kselbtn button:disabled{opacity:.45}
 @media(max-width:860px){.kselbar{bottom:calc(70px + var(--safe-b))}}
 .ktnote{font-size:15px}.ktnote .rw{font-size:18px}.ktmany .roline{display:none}
+/* Gợi ý từ vựng ở bài Dịch câu (trang Ngữ pháp) */
+.ghint{margin-top:12px}.ghint .pill{font-size:13px;padding:5px 12px}#ghl{margin-top:6px}#ghl[hidden]{display:none}#ghl .hchip{font-size:15px;color:#3d4a5c}#ghl .hchip i{font-style:normal;font-size:13.5px;margin-left:4px;opacity:.85}#ghl .hchip small{font-size:12px;opacity:.7}

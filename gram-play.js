@@ -92,6 +92,43 @@ const GramQ = {
   }
 };
 
+// Gợi ý từ vựng chính cho bài Dịch câu: từ gốc = nghĩa, không theo thứ tự trong câu, không nhắc từ thuộc mẫu ngữ pháp đang hỏi
+const GHint = {
+  on: () => ST.settings.gHint !== false,
+  words(q) {
+    const vi = q.prompt, title = q.g.title; let L = [];
+    if (LANG === 'ko') L = KoGloss.words(q.ans, vi, title).map(x => ({ w: x.w, vi: x.vi, v: x.pri > 1 }));
+    else if (LANG === 'ja') {
+      const M = new Map(); allWords().forEach(w => { if (w.vi && !M.has(w.word)) M.set(w.word, w.vi); });
+      const G = JaGloss, plain = title.replace(/[NVA～~]/g, '');
+      for (const t of JA.tokens(q.ans)) {
+        if (!t.j || t.p) continue; const kana = !/[\u30a0-\u30ff\u3400-\u9fff]/.test(t.t);
+        let w = kana ? t.t : t.h, m = ''; if (kana && w.length < 3) continue;
+        m = M.get(w) || G.W.get(w) || ''; if (!m && /.する$/.test(w)) { const n = w.slice(0, -2); m = M.get(n) || G.W.get(n) || ''; if (m) w = n; }
+        if (!m || G.STOP.has(w) || /^[一二三四五六七八九十百千万億]+.{0,3}$/.test(w) || w.length > 1 && plain.includes(w)) continue;
+        const k = JA.hasKanji(w) ? (allWords().find(x => x.word === w) || {}).kana || (JA.dict && JA.dict.get(w) || {}).k || '' : '';
+        w = w.replace('御飯', 'ご飯').replace('受け付け', '受付');
+        L.push({ w, k, vi: m, v: /[うくぐすつぬぶむるい]$/.test(w) && JA.hasKanji(w) });
+      }
+      L = L.filter((x, i) => L.findIndex(y => y.w === x.w) === i); if (L.length > 5) L = [...L.filter(x => x.v), ...L.filter(x => !x.v)].slice(0, 5);
+    }
+    // Từ nhiều nghĩa: nghĩa nào có trong câu thì chỉ hiện nghĩa đó
+    const low = ' ' + vi.toLowerCase().replace(/[^\p{L}\d]+/gu, ' ') + ' ';
+    L.forEach(x => { const a = x.vi.split(/[,;]\s*(?![^(]*\))/), hit = a.filter(y => low.includes(' ' + y.replace(/\(.*?\)/g, '').trim().toLowerCase() + ' ')); if (a.length > 1 && hit.length) x.vi = hit[0].trim(); });
+    return L.sort((a, b) => a.v - b.v || a.w.localeCompare(b.w));
+  },
+  html(q) {
+    const L = q.hw || (q.hw = this.words(q)); if (!L.length) return '';
+    return `<div class="ghint"><button class="pill ${this.on() ? 'on' : ''}" id="ghb" aria-pressed="${this.on()}" onmousedown="event.preventDefault()" onclick="GHint.toggle()">Gợi ý từ vựng: ${this.on() ? 'Bật' : 'Tắt'}</button><div id="ghl" ${this.on() ? '' : 'hidden'}>${L.map(x => `<span class="hchip"><b class="ko">${esc(x.w)}</b>${x.k ? ` <small>${esc(x.k)}</small>` : ''} <i data-hw="${esc(x.w)}">${esc(x.vi)}</i></span>`).join('')}</div></div>`;
+  },
+  toggle() { setS('gHint', !this.on()); const b = $('#ghb'); if (!b) return; b.classList.toggle('on', this.on()); b.setAttribute('aria-pressed', this.on()); b.textContent = 'Gợi ý từ vựng: ' + (this.on() ? 'Bật' : 'Tắt'); $('#ghl').hidden = !this.on(); this.fill(); },
+  // Từ chưa có nghĩa trong máy thì dịch lúc hiện; không có mạng thì bỏ từ đó
+  fill() {
+    if (!this.on()) return;
+    $$('#ghl i').forEach(async el => { if (el.textContent) return; const w = el.dataset.hw; let v = ''; el.textContent = '…'; try { v = await trVi(w); } catch (e) { } if (v) el.textContent = String(v).toLowerCase(); else el.parentNode.remove(); });
+  }
+};
+
 const hubOf = s => s === 'myb' ? 'my' : s;
 const gscName = s => { let m; return s === 'all' ? 'Tất cả ngữ pháp' : s === 'my' || s === 'myb' ? 'Ngữ pháp của tôi' : (m = /^lv(\d)$/.exec(s)) ? GLV(+m[1]) : (m = /^les(\d)-(\d+)$/.exec(s)) ? GLV(+m[1]) + ' · Bài ' + m[2] : (m = /^grp(\d)-(\d+)$/.exec(s)) ? GLV(+m[1]) + ' · ' + GramList.name(+m[1], +m[2]) : (gramById(s) || {}).title || ''; };
 function GramHub(scope) {
@@ -147,12 +184,12 @@ function GramRun(scope, type, back, id, old) {
         <div class="qprompt s ${t === 'trans' || t === 'order' ? '' : 'ko'}">${esc(q.prompt)}</div>
         ${t === 'order' ? Arr.html.replace('Quiz.check()', 'GramPlay.check()')
         : t === 'conj' || t === 'fill' ? `${q.hint ? `<div class="small muted">Từ cho sẵn: <b class="ko">${esc(q.hint)}</b></div>` : ''}<input class="inp ko" id="gin" autocomplete="off" autocapitalize="off" placeholder="Gõ đáp án…" style="margin-top:12px;font-size:19px;text-align:center">${chk}`
-        : t === 'trans' ? `<textarea class="inp ko" id="gin" rows="2" autocomplete="off" autocapitalize="off" style="margin-top:12px;font-size:18px" placeholder="Gõ câu ${LC.name}…"></textarea>${chk}`
+        : t === 'trans' ? `${GHint.html(q)}<textarea class="inp ko" id="gin" rows="2" autocomplete="off" autocapitalize="off" style="margin-top:12px;font-size:18px" placeholder="Gõ câu ${LC.name}…"></textarea>${chk}`
         : `<div class="opts">${q.opts.map(o => `<button class="opt ${t === 'mean' ? '' : 'ko'}" data-v="${esc(o)}" onclick="GramPlay.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="gfb" style="margin-top:12px"></div></div>`;
     qnav(i, d => { if (i + d >= 0) { i += d; render(); } });
     if (t === 'order') Arr.draw();
-    $('#gin')?.focus({ preventScroll: true });
+    $('#gin')?.focus({ preventScroll: true }); if (t === 'trans') GHint.fill();
   }
   function fb(ok, extra = '') {
     const q = Q[i], typed = $('#gin'), again = typed || !ok && q.t === 'order';
