@@ -323,9 +323,9 @@ function practiceOrder(words, n = words.length) {
   return [...miss, ...list.filter(w => !miss.has(w)).sort((a, b) => at(a) - at(b) || practiceScore(b) - practiceScore(a))];
 }
 function markAsked(w) { if (w && w.id && ST.words[w.id]) { w.qz = Date.now(); save({ noSync: true }); } }
-/* Dịch câu, sắp xếp câu, nghe viết lại câu: mỗi dạng tối đa 15 câu một lượt, kể cả khi chọn "Tất cả" (chị chốt 02/01/2027).
+/* Dịch câu, sắp xếp câu, nghe viết lại câu: mỗi dạng tối đa 10 câu một lượt, kể cả khi chọn "Tất cả" (chị chốt 02/01/2027).
    Câu làm sai hỏi lại trong lượt không tính. */
-const CAP = { max: 15, types: ['trans', 'order', 'dict'], of: (t, n) => CAP.types.includes(t) ? Math.min(n || CAP.max, CAP.max) : n, full: (t, cnt) => CAP.types.includes(t) && (cnt[t] || 0) >= CAP.max };
+const CAP = { max: 10, types: ['trans', 'order', 'dict'], of: (t, n) => CAP.types.includes(t) ? Math.min(n || CAP.max, CAP.max) : n, full: (t, cnt) => CAP.types.includes(t) && (cnt[t] || 0) >= CAP.max };
 /* ---------- Dịch câu lấy lại câu vừa làm ở Sắp xếp câu và Nghe viết lại câu (Kiss 31/12, 02/01). Nhớ trên máy này: o = lần sắp xếp gần nhất, t = lần dịch gần nhất, d = lần nghe gõ gần nhất ---------- */
 const Sent = {
   MAX: 1000, _m: null,

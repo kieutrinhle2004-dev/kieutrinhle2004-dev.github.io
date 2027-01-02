@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 02/01/2027, web đang ở bản **4.2.61**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 02/01/2027, web đang ở bản **4.2.62**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -60,7 +60,7 @@ Cập nhật: 02/01/2027, web đang ở bản **4.2.61**. Đọc hết file này
 - Enter = xem đáp án, Enter lần nữa = câu tiếp. Dù đúng hay sai: phím cách = xoá để viết lại, gõ phím bất kỳ = viết câu mới, bấm chuột vào câu = sửa trực tiếp tại chỗ (chị chốt 01/01/2027). Lần viết lại không đổi điểm.
 - Không chấm dấu câu. Dịch câu giống từ 85–90% là đúng (tuỳ trang). Bài dịch cả đoạn không chấm điểm. Câu được tính đúng nhưng còn lệch chữ vẫn hiện "Câu của chị" chỉ rõ chỗ lệch.
 - Chấm dịch câu (mọi nơi, `fairTrans` trong `games.js`): dư, thiếu hay đặt khác chỗ 저는 (tiếng Nhật 私は) không trừ điểm, không tô lỗi. Bài nghe viết vẫn tính vì phải gõ đúng câu nghe được.
-- Dịch câu, sắp xếp câu, nghe viết lại câu: mỗi dạng tối đa 15 câu một lượt dù chọn "Tất cả" (`CAP` trong `games.js`, dùng chung cho Luyện tập và Ngữ pháp, tính cả trong bài Tổng hợp); câu chưa làm đi trước, câu sai hỏi lại không tính. Trang Luyện dịch (`TransPlay`) và các dạng khác vẫn theo số chị chọn.
+- Dịch câu, sắp xếp câu, nghe viết lại câu: mỗi dạng tối đa 10 câu một lượt dù chọn "Tất cả" (`CAP` trong `games.js`, dùng chung cho Luyện tập và Ngữ pháp, tính cả trong bài Tổng hợp); câu chưa làm đi trước, câu sai hỏi lại không tính. Trang Luyện dịch (`TransPlay`) và các dạng khác vẫn theo số chị chọn.
 - Dịch câu ở Luyện tập: tối đa 8/10 số câu lấy từ câu đã làm ở Sắp xếp câu và Nghe viết lại câu mà chưa dịch (`Sent` trong `games.js`, chị chốt 02/01/2027). Dịch câu ở Ngữ pháp: câu đã sắp xếp hoặc nghe viết đi trước. Ngữ pháp có bài "Nghe viết lại câu" (`dict` trong `GTYPES`), chấm và tốc độ nói giống bài Gõ câu của từ vựng.
 - Dịch câu ở trang Ngữ pháp có nút "Gợi ý từ vựng: Bật/Tắt" (`GHint` trong `gram-play.js`, máy nhớ lựa chọn ở `settings.gHint`): chỉ hiện danh từ, động từ, tính từ chính ở dạng gốc kèm nghĩa (tối đa 5), không theo thứ tự trong câu, không nhắc từ thuộc mẫu ngữ pháp đang hỏi. Nghĩa lấy từ `ko-gloss.js`, `ja/ja-gloss.js`; thêm từ mới thì thêm vào đó, không đưa câu của sách vào.
 - Kết quả: "Câu của chị" ở trên, "Đáp án" (khung xanh dương, chữ to) ở dưới.
