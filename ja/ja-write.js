@@ -25,16 +25,15 @@ const KW = {
   stopDemo() { if (!this.demo) return; clearTimeout(this.demo); this.demo = 0; const g = $('#kwhint'); if (g) { g.innerHTML = ''; g.classList.remove('fade'); } },
   hint() { if (this.paths[this.n]) this.anim([this.paths[this.n]]); },
   sample: (d, k) => Ink.sample(d, k),
-  match(user, d) { return Ink.match(user, Ink.sample(d, 32), this.guide() ? 1 : 1.3); },
   stroke(user) {
     const d = this.paths[this.n]; if (!d || Ink.len(user) < 1) return;
-    if (this.match(user, d) != null) {
+    const r = Ink.judge(user, this.paths.map(x => Ink.sample(x, 32)), this.n);
+    if (r === 'ok') {
       $('#kwink').insertAdjacentHTML('beforeend', `<path d="${d}"/>`); $('#kwhint').innerHTML = ''; this.n++; this.miss = 0; this.msg(''); this.draw();
       if (this.n === this.paths.length) this.done();
       return;
     }
-    const why = this.match([...user].reverse(), d) != null ? 'Ngược chiều nét' : this.paths.slice(this.n + 1).some(x => this.match(user, x) != null) ? 'Sai thứ tự nét' : 'Chưa đúng, thử lại';
-    this.msg(why); if (++this.miss >= 2) this.hint();
+    this.msg(r === 'reverse' ? 'Ngược chiều nét' : r === 'order' ? 'Sai thứ tự nét' : 'Chưa đúng, thử lại'); if (++this.miss >= 2) this.hint();
   },
   done() {
     const ch = this.list[this.i]; ST.wdraft = ST.wdraft || {};
