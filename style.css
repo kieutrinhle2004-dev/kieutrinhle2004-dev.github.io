@@ -1233,3 +1233,9 @@ html.th.dk .diff del{background:var(--redbg);color:#f0a3a3}html.th.dk .diff ins{
 .ktnote{font-size:15px}.ktnote .rw{font-size:18px}.ktmany .roline{display:none}
 /* Gợi ý từ vựng ở bài Dịch câu (trang Ngữ pháp) */
 .ghint{margin-top:12px}.ghint .pill{font-size:13px;padding:5px 12px}#ghl{margin-top:6px}#ghl[hidden]{display:none}#ghl .hchip{font-size:15px;color:#3d4a5c}#ghl .hchip i{font-style:normal;font-size:13.5px;margin-left:4px;opacity:.85}#ghl .hchip small{font-size:12px;opacity:.7}
+/* Hai nút ký hiệu hai bên ô viết ở Kiểm tra viết */
+.ktrow{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:28px;align-items:center;width:min(100%,calc(var(--n)*200px + 184px));margin:0 auto}
+.ktside{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;padding:0;border:1.5px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;margin-bottom:22px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ktside svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ktside:active{transform:scale(.94)}
+.ktside.ok{background:#4d9a6c;border-color:#4d9a6c;color:#fff}
+@media(max-width:600px){.ktrow{grid-template-columns:52px minmax(0,1fr) 52px;gap:12px}.ktside{width:52px;height:52px}.ktrow.many{display:block;width:100%}.ktrow.many .ktside{display:none}}
