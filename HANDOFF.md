@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 02/01/2027, web đang ở bản **4.2.68**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 02/01/2027, web đang ở bản **4.2.69**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -210,7 +210,7 @@ Kiss đã dặn:
 ### File từ vựng
 - txt như Anki, cách nhau bằng Tab: từ | nghĩa (Việt -- Trung -- Anh) | 3 ví dụ | từ ghép | TOPIK. Cũng nhận `.xlsx`, `.csv`.
 - Kiss gửi file thì Claude bổ sung ví dụ, từ ghép, cấp TOPIK rồi trả lại file nhập.
-- Thêm từ riêng lẻ (`VocabAdd` trong `vocab-add.js`, chị chốt 02/01/2027): nút ＋ ở trang Từ vựng và "＋ Thêm từ" trong từng bộ mở khung gõ theo mẫu, giống Thêm ngữ pháp. Thêm vào bộ đã có thì giữ tiến độ, chỉ thay phần có ghi; bộ đã đánh dấu xong thì bỏ dấu để từ mới được học. Từ lưu trước, phần thiếu (nghĩa, bản dịch ví dụ) Google điền sau, không đè chỗ đã có chữ.
+- Thêm từ riêng lẻ (`VocabAdd` trong `vocab-add.js`, chị chốt 02/01/2027): nút ＋ ở trang Từ vựng và "＋ Thêm từ" trong từng bộ mở khung gõ theo mẫu, giống Thêm ngữ pháp; mẫu có 3 câu ví dụ mỗi từ. Thêm vào bộ đã có thì giữ tiến độ, chỉ thay phần có ghi; bộ đã đánh dấu xong thì bỏ dấu để từ mới được học. Từ lưu trước, phần thiếu (nghĩa, bản dịch ví dụ) Google điền sau, không đè chỗ đã có chữ.
 - "Từ vựng mới" có hai mục Chưa xuất, Đã xuất; xuất 3 cột: từ, nghĩa Việt, một ví dụ.
 - Nhập lại file cùng `id` là ghi đè nội dung, giữ tiến độ.
 
