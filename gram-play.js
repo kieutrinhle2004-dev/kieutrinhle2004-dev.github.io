@@ -229,8 +229,8 @@ function GramRun(scope, type, back, id, old) {
     const el = $('#gin'), mine = el.value.trim();
     if (q.t === 'trans') {
       // Câu có nhiều cách nói: so với cách gần câu của chị nhất. Tính đúng mà còn lệch chữ vẫn chỉ ra chỗ lệch
-      const best = trAlts(q.ans).map(t => ({ t, s: similarity(mine, t) })).sort((a, b) => b.s - a.s)[0] || { t: q.ans, s: similarity(mine, q.ans) }, sim = best.s, ok = sim >= .85;
-      return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${sim === 1 ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="diff ko">${diffHtml(mine.replace(/\s+/g, ' '), best.t)}</div></div>`}` : '', ok && sim < 1 ? '✓ Đúng, còn lệch vài chữ' : '');
+      const best = trAlts(q.ans).map(t => fairTrans(mine, t)).sort((a, b) => b.sim - a.sim)[0], sim = best.sim, ok = sim >= .85;
+      return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${sim === 1 ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="diff ko">${diffHtml(mine.replace(/\s+/g, ' '), best.ans)}</div></div>`}` : '', ok && sim < 1 ? '✓ Đúng, còn lệch vài chữ' : '');
     }
     if (q.t === 'dict') {
       let sim = similarity(mine, q.ans); const kana = LANG === 'ja' && !JA.hasKanji(mine);   // tiếng Nhật: gõ toàn kana cũng được
