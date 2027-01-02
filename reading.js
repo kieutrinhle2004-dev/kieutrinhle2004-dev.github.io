@@ -643,19 +643,21 @@ const WLook = {
     const exEl = el.closest('[data-lk]'); const sent = exEl && exEl.dataset.lk || ''; const sentVi = exEl && exEl.dataset.lv || '';
     const t0 = el;
     if (!JA.dict) { pop.hidden = false; pop.innerHTML = '<div class="muted">Đang tải từ điển…</div>'; this.place(el); await JA.loadDict(); if (this.cur !== t0) return; }
-    const I = JA.info(tok); const mine = allWords().find(w => w.word === tok || (w.kana && w.kana === tok));
+    const own = el.dataset.vi || '';   // đáp án đã biết chắc từ nào: dùng cách đọc và nghĩa của đáp án
+    const I = JA.info(tok, own && el.dataset.r); const mine = allWords().find(w => w.word === tok || (w.kana && w.kana === tok));
     pop.hidden = false;
     pop.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><b class="jaw" style="font-size:26px">${esc(tok)}</b><span><button class="say" onclick="TTS.speak(this.dataset.t)" data-t="${esc(tok)}">🔊</button> <button class="iconbtn" style="width:32px;height:32px" onclick="WLook.close()">✕</button></span></div>
       <div style="font-size:16px">${I.kana ? `<span class="jaw">${esc(I.kana)}</span> · ` : ''}<span class="muted">${esc(I.ro)}</span>${I.lv ? ` <span class="chip tp">${lvLabel(I.lv)}</span>` : ''}</div>
       ${I.cls || I.hv ? `<div class="small muted" style="margin-top:2px">${esc(I.cls)}${I.cls && I.hv ? ' · ' : ''}${I.hv ? `<span class="hvline" style="display:inline">${esc(I.hv)}</span>` : ''}</div>` : ''}
-      <div id="wlm" style="margin-top:6px">Đang tra…</div>
+      <div id="wlm" style="margin-top:6px">${own ? esc(own) : 'Đang tra…'}</div>
       ${I.def ? `<div class="small muted" style="margin-top:2px">EN: ${esc(I.def)}</div>` : ''}
       ${I.chars.length ? `<div class="small zhchars" style="margin-top:6px">${I.chars.map(c => `<div><b class="jaw">${esc(c.c)}</b> ${c.hv ? esc(c.hv.split(',')[0].toUpperCase()) : ''}${c.on ? ' · On: ' + esc(c.on.split(',').slice(0, 2).join('、')) : ''}${c.kun ? ' · Kun: ' + esc(c.kun.split(',').slice(0, 2).join('、')) : ''}</div>`).join('')}</div>` : ''}
       ${surf && surf !== tok ? `<div class="small muted" style="margin-top:4px">Trong câu: ${esc(surf)}</div>` : ''}
       ${artBtn(tok, mine, '<button class="btn sm primary block" style="margin-top:10px" onclick="WLook.add()">＋ Thêm vào Từ vựng mới</button>')}`;
     this.artWire(pop); GramFind.attach(pop, el, sentVi, () => this.place(el));
-    this._cur = { tok, base: tok, sent, sentVi, mean: '' };
+    this._cur = { tok, base: tok, sent, sentVi, mean: own };
     this.place(el);
+    if (own) return;
     const m = await trVi(tok).catch(() => '');
     if (this.cur !== t0) return; const mm = $('#wlm'); if (mm) mm.textContent = m || (I.def ? '' : '(không tra được, cần mạng)');
     this._cur.mean = m || I.def;
@@ -695,7 +697,7 @@ const WLook = {
   close() { if (!this.pop) return; this.pop.hidden = true; this.cur = null; $$('.rw.on').forEach(x => x.classList.remove('on')); },
   async add() {
     const c = this._cur; if (!c) return; this.close();
-    const exvi = c.sentVi || await trVi(c.sent).catch(() => '');
+    const exvi = c.sentVi || (c.sent ? await trVi(c.sent).catch(() => '') : '');
     ReadAdd.open({ word: c.base, vi: c.mean || '', ex: { ko: c.sent, vi: exvi }, src: '' });
   }
 };

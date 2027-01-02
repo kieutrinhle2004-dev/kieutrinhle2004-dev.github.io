@@ -1230,3 +1230,4 @@ html.th.dk .diff del{background:var(--redbg);color:#f0a3a3}html.th.dk .diff ins{
 .kselbar{position:sticky;bottom:calc(12px + var(--safe-b));z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:12px 14px;margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 8px 26px rgba(0,0,0,.14)}
 .kselinfo{min-height:32px;display:flex;align-items:center;gap:8px}.kselbtn{display:flex;flex-wrap:wrap;gap:6px}.kselbtn button:disabled{opacity:.45}
 @media(max-width:860px){.kselbar{bottom:calc(70px + var(--safe-b))}}
+.ktnote{font-size:15px}.ktnote .rw{font-size:18px}.ktmany .roline{display:none}
