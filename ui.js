@@ -234,7 +234,7 @@ function vocabSearch() {
   main.hidden = true;
   const res = allWords().map(w => [w, wordMatch(w, q, qk)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 200);
   box.innerHTML = `<div class="small muted" style="margin:8px 2px 10px">${res.length ? `Tìm thấy <b>${res.length}${res.length === 200 ? '+' : ''}</b> từ` : 'Không tìm thấy từ nào'} cho “${esc(VQ.trim())}”</div>
-    <div class="wlist">${res.map(([w]) => `<button class="witem" onclick="go('word/${w.id}')"><span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${viHtml(w.vi)}</div></span><span class="chip new">${esc((ST.decks[w.deck] || {}).name || '')}</span></button>`).join('')}</div>`;
+    <div class="wlist">${res.map(([w]) => `<button class="witem" onclick="go('word/${w.id}')"><span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div><div class="m">${viHtml(w)}</div></span><span class="chip new">${esc((ST.decks[w.deck] || {}).name || '')}</span></button>`).join('')}</div>`;
 }
 // Chọn nhiều ngày để tải xuống
 const ExportPick = {
@@ -298,7 +298,7 @@ function NewWordsPage() {
         ${NWTab === 'done' ? `<button class="btn sm ghost" onclick="NW.back()">↩ Đưa về Chưa xuất</button>` : ''}<button class="btn sm ghost" onclick="NW.del()">🗑 Xoá</button></div>
       <div class="small muted" style="margin-top:6px">File gồm 3 cột: Từ tiếng Hàn · Nghĩa tiếng Việt · Câu ví dụ tiếng Hàn.</div></div>
       ${listSearch('new')}
-      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" data-q="${wordQ(w)}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`; }).join('')}</div>`
+      <div class="sq-grid words selecting">${ws.map(w => { const on = NWSel.has(w.id); return `<button class="wsq ${on ? 'picked' : ''}" data-q="${wordQ(w)}" onclick="NW.one(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span><span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w)}</span></button>`; }).join('')}</div>`
     : NWTab === 'done' ? `<div class="card empty2"><b>Chưa xuất từ nào</b></div>`
     : `<div class="card empty2"><b>${done.length ? 'Đã xuất hết các từ' : 'Chưa có từ nào'}</b><p>Vào trang Luyện đọc, chạm vào một từ để tra nghĩa, rồi bấm <b style="display:inline;font-size:inherit;white-space:nowrap">＋ Thêm vào Từ vựng mới</b>.</p><button class="btn primary" onclick="go('read')">Đi tới Luyện đọc</button></div>`}`;
   listFilter();
@@ -356,7 +356,7 @@ function DeckPage(id) {
 function selSquare(w) {
   const on = deckSel.has(w.id);
   return `<button class="wsq ${on ? 'picked' : ''}" data-q="${wordQ(w)}" onclick="deckSelOne(this,'${w.id}')"><span class="tick">${on ? '✓' : ''}</span>${status(w) === 'done' ? '<span class="chip done knownchip">đã thuộc</span>' : ''}
-    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`;
+    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w)}</span></button>`;
 }
 function deckSelToggle(id) { deckSel = deckSel ? null : Object.assign(new Set(), { deck: id }); DeckPage(id); }
 function deckSelAll(id, on) { deckSel.clear(); if (on) wordsOf(id).forEach(w => deckSel.add(w.id)); DeckPage(id); }
@@ -390,12 +390,12 @@ const wordQ = w => qKey(w.word, w.form, w.vi, w.py, w.kana);
 function wordSquare(w) {
   const st = status(w);
   return `<button class="wsq" data-q="${wordQ(w)}" onclick="go('word/${w.id}')"><span class="dot ${st}" title="${STATUS_TXT[st]}"></span>
-    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w.vi)}</span></button>`;
+    <span class="w ko">${esc(w.word)}</span>${pronHtml(w.word)}<span class="m">${viHtml(w)}</span></button>`;
 }
 function wordRow(w) {
   const st = status(w);
   return `<button class="witem" onclick="go('word/${w.id}')">
-    <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div>${pronHtml(w.word)}<div class="m">${viHtml(w.vi)}</div></span>
+    <span class="grow" style="min-width:0"><div class="w ko">${esc(w.word)}</div>${pronHtml(w.word)}<div class="m">${viHtml(w)}</div></span>
     <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
       <span class="chip ${st}">${STATUS_TXT[st]}</span>${w.topik ? `<span class="chip tp">${lvLabel(w.topik)}</span>` : ''}
     </span></button>`;
@@ -480,11 +480,15 @@ if (LANG === 'en') FIELD_NAMES.en = 'Định nghĩa tiếng Anh';
 function picHtml(w) {
   return `<div class="pic" data-pic="${w.id}">${w.image ? `<img src="${esc(w.image)}" alt="" onerror="this.parentNode.textContent='${esc(w.emoji || '🖼️')}'">` : esc(w.emoji || '🖼️')}</div>`;
 }
-// Thành ngữ tiếng Trung: "Hán Việt — nghĩa" hiện thành hai dòng riêng
-function viHtml(v) {
-  const s = String(v || ''), i = LANG === 'zh' ? s.indexOf(' — ') : -1;
-  return i < 0 ? esc(s) : `<small class="vhv">${esc(s.slice(0, i))}</small><b class="vmean">${esc(s.slice(i + 3))}</b>`;
+/* Tiếng Trung: âm Hán Việt luôn ẩn, chỉ hiện khi chị bấm nút "Hán Việt" (chị chốt 02/01/2027).
+   Nghĩa của thành ngữ lưu dạng "Hán Việt — nghĩa": tách ra, chỉ hiện nghĩa. Phần trước " — " chỉ là Hán Việt khi số âm bằng số chữ Hán của từ. */
+function viSplit(w) {
+  const s = String(w.vi || ''), i = LANG === 'zh' ? s.indexOf(' — ') : -1, n = (String(w.word || '').match(/[\u3400-\u9fff]/g) || []).length;
+  return i > 0 && s.slice(0, i).split(/[\s,，;·-]+/).filter(Boolean).length === n ? [s.slice(0, i).trim(), s.slice(i + 3).trim()] : ['', s];
 }
+const viHtml = w => esc(viSplit(w)[1]);
+const hvBtn = hv => hv ? `<button type="button" class="hvbtn" data-hv="${esc(hv)}" title="Hiện, ẩn âm Hán Việt" onclick="event.stopPropagation();hvTog(this)">Hán Việt</button>` : '';
+function hvTog(b) { b.textContent = b.classList.toggle('on') ? b.dataset.hv : 'Hán Việt'; b.blur(); }
 // Thứ tự hiện trong thẻ (chị tự sắp ở Cài đặt mặt thẻ)
 const FACE_ORDER = ['word', 'vi', 'syn', 'zh', 'en', 'topik', 'ex', 'compounds'];
 // Ghi chú chỉ là từ loại (N, V, A, V/A, adj., danh từ…) thì không hiện trên thẻ; dữ liệu vẫn giữ
@@ -498,8 +502,8 @@ function renderFace(w, fields, opts = {}) {
   const set = new Set(fields), F = Object.values(ST.settings.faces || {}).find(f => f.front === fields || f.back === fields);
   if (F && F.back === fields && faceHas(F, 'back', 'syn')) set.add('syn');
   const sc = splitSyn(w.compounds);
-  if (set.has('word')) put('word', `<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(set.has('vi') && viHtml(w.vi).includes('vhv') ? Object.assign({}, w, { hv: '' }) : w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form && !POS_TAG.test(w.form) ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
-  if (set.has('vi') && w.vi) put('vi', `<div class="vi">${viHtml(w.vi)}</div>`);
+  if (set.has('word')) put('word', `<div class="row" style="justify-content:center"><div class="bigword ko">${esc(w.word)}</div><button class="say" onclick="event.stopPropagation();TTS.speak('${esc(w.word).replace(/'/g, '')}')">🔊</button></div>${LANG !== 'ko' ? zhSub(w) : ''}<div class="wsub">${pronHtml(w.word)}${w.form && !POS_TAG.test(w.form) ? `<div class="form ko">${esc(w.form)}</div>` : ''}</div>`);
+  if (set.has('vi') && w.vi) put('vi', `<div class="vi">${viHtml(w)}</div>`);
   if (set.has('vi') && w.origin) put('vi', `<div class="origin"><b>Xuất xứ:</b> ${esc(w.origin)}</div>`);
   if (set.has('zh') && w.zh) put('zh', `<div class="zh" lang="zh-CN">${LANG === 'ko' ? XL.html(w.zh, 'zh') : esc(w.zh)}</div>`);
   if (set.has('en') && w.en && !(LANG === 'zh' && isIdiom(w))) put('en', `<div class="en">${LANG === 'ko' ? XL.html(w.en, 'en') : esc(w.en)}</div>`);
@@ -839,7 +843,7 @@ function vocabDecks() { return decksSorted().filter(d => d.id !== NEW_DECK && d.
 function zhSub(w) {
   if (LANG === 'ja') { const ro = JA.roOf(w); return `${w.kana && JA.hasKanji(w.word) ? `<div class="pyline jaw">${esc(w.kana)}</div>` : ''}${ro ? `<div class="pyline roline">${esc(ro)}</div>` : ''}${w.hv ? `<div class="hvline">${esc(w.hv)}</div>` : ''}`; }
   if (LANG === 'en') { const ip = EN.ipaOf(w); return ip ? `<div class="pyline ipa">${esc(ip)}</div>` : ''; }
-  return `${w.py ? `<div class="pyline">${esc(w.py)}</div>` : ''}${w.hv ? `<div class="hvline">${esc(w.hv)}</div>` : ''}`;
+  return `${w.py ? `<div class="pyline">${esc(w.py)}</div>` : ''}${hvBtn(w.hv || viSplit(w)[0])}`;
 }
 // Tiếng Trung: trang Từ vựng chia nhóm (giống thẻ Lộ trình ở trang chủ)
 const VGROUPS = [['seed', '壹', 'Chuyên ngành'], ['read', '贰', 'Từ bài đọc'], ['new', '叁', 'Sổ từ mới'], ['mine', '肆', 'Kho của tôi'], ['idiom', '伍', 'Thành ngữ']];
