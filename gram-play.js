@@ -9,7 +9,8 @@ const GTYPES = {
   mean: ['📖', 'Chọn nghĩa', 'Nhìn ngữ pháp, chọn nghĩa đúng', 'doan'],
   order: ['🔀', 'Sắp xếp câu', 'Xếp các từ thành câu đúng', 'order'],
   syn: ['🧩', 'Ngữ pháp thay thế', 'Chọn ngữ pháp cùng nghĩa', 'match'],
-  trans: ['💬', 'Dịch câu', 'Dịch câu Việt → ' + LC.ab, 'cau']
+  trans: ['💬', 'Dịch câu', 'Dịch câu Việt → ' + LC.ab, 'cau'],
+  dict: ['🎧', 'Nghe viết lại câu', 'Nghe câu rồi gõ lại cả câu', 'listen']
 };
 const GramQ = {
   // ---- nhớ câu đã hỏi (t:) và ngữ pháp vừa sai (m:) ----
@@ -57,6 +58,7 @@ const GramQ = {
     if (t === 'mean') return g.mean ? [{ t, g, prompt: g.title, sub: 'Chọn nghĩa đúng', ans: g.mean }] : [];
     if (t === 'syn') return (g.syn || []).map(s => ({ t, g, prompt: g.title, sub: 'Ngữ pháp nào có thể thay thế?', ans: s }));
     if (t === 'order') return [...this.ownEx(g), ...this.sents(g)].filter(e => Arr.fit(e)).map(e => ({ t, g, prompt: e.vi, sub: 'Sắp xếp câu', ans: e.ko }));
+    if (t === 'dict') return [...this.ownEx(g), ...this.sents(g)].filter(e => dictFit(e) && !/(^|\s)[A-Z가나]\s*:/.test(e.ko)).map(e => ({ t, g, prompt: e.vi, sub: 'Nghe viết lại câu', ans: e.ko.trim() }));
     const s = this.sents(g); return (s.length ? s : this.ownEx(g)).map(e => ({ t: 'trans', g, prompt: e.vi, sub: 'Dịch sang ' + LC.name + ', dùng ngữ pháp ' + g.title, ans: this.plain(e.ko) }));
   },
   finish(q, all) {
@@ -73,7 +75,9 @@ const GramQ = {
   // Một lượt n câu: ngữ pháp vừa sai (tối đa 3/10), chưa hỏi hoặc hỏi lâu nhất đi trước; mỗi ngữ pháp chọn câu lâu chưa gặp nhất
   build(focus, type, n) {
     const o = this.mem(), all = this.pool(), at = g => o.t['g|' + g.id] || 0, T = type === 'mix' ? this.types() : [type];
-    const L = new Map(), of = (g, t) => { const k = g.id + t; if (!L.has(k)) L.set(k, shuffle(this.list(g, t)).sort((a, b) => (o.t[this.id(a)] || 0) - (o.t[this.id(b)] || 0))); return L.get(k); };
+    // Dịch câu: câu đã sắp xếp hoặc nghe viết mà chưa dịch lại đi trước
+    const met = q => Math.max(...['order', 'dict'].map(t => o.t[this.id({ ...q, t })] || 0)) > (o.t[this.id(q)] || 0) ? 1 : 0;
+    const L = new Map(), of = (g, t) => { const k = g.id + t; if (!L.has(k)) L.set(k, shuffle(this.list(g, t)).sort((a, b) => (t === 'trans' ? met(b) - met(a) : 0) || (o.t[this.id(a)] || 0) - (o.t[this.id(b)] || 0))); return L.get(k); };
     const gs = shuffle(focus).filter(g => T.some(t => of(g, t).length)), N = CAP.of(type, n || (gs.length === 1 ? 999 : gs.length));
     const miss = new Set(gs.filter(g => o.m[g.id]).sort((a, b) => at(a) - at(b)).slice(0, Math.max(1, Math.round(N * .3))));
     const line = [...miss, ...gs.filter(g => !miss.has(g)).sort((a, b) => at(a) - at(b))], cnt = {}, had = {}, out = [];
@@ -172,7 +176,7 @@ function GramRun(scope, type, back, id, old) {
     const done = Q.filter(q => q.graded).length; if (!done || Q.redo) return;
     PR.put(id, { i, score, since, res, done, n: Q.length, good: score, q: Q.map(q => ({ t: q.t, g: q.g.id, prompt: q.prompt, sub: q.sub, ans: q.ans, hint: q.hint, full: q.full, opts: q.opts, f: PR.pack(q) })) });
   };
-  const T = { conj: 'Chia từ', fill: 'Điền vào câu', blank: 'Điền vào câu', mean: 'Chọn nghĩa', order: 'Sắp xếp câu', syn: 'Ngữ pháp thay thế', trans: 'Dịch câu' };
+  const T = { conj: 'Chia từ', fill: 'Điền vào câu', blank: 'Điền vào câu', mean: 'Chọn nghĩa', order: 'Sắp xếp câu', syn: 'Ngữ pháp thay thế', trans: 'Dịch câu', dict: 'Nghe viết lại câu' };
   const chk = '<button class="btn primary block" style="margin-top:10px" id="gchk" onclick="GramPlay.check()">Kiểm tra <span class="kbd">Enter</span></button>';
   function render() {
     if (i >= Q.length) return finish();
@@ -180,16 +184,18 @@ function GramRun(scope, type, back, id, old) {
     if (t === 'order') Arr.set({ ko: q.ans });
     app().innerHTML = `${topBar(T[t], back, `<span class="muted">${i + 1}/${Q.length}</span>`)}
       <div class="progress"><i style="width:${i / Q.length * 100}%"></i></div>
-      <div class="card qbox">${t === 'order' ? '' : `<div class="small muted">${esc(q.sub)}</div>`}
-        <div class="qprompt s ${t === 'trans' || t === 'order' ? '' : 'ko'}">${esc(q.prompt)}</div>
+      <div class="card qbox">${t === 'order' || t === 'dict' ? '' : `<div class="small muted">${esc(q.sub)}</div>`}
+        ${t === 'dict' ? `<button class="say say-main" style="width:80px;height:80px;font-size:36px;margin:10px auto" data-t="${esc(q.ans)}" onclick="DRate.say(this.dataset.t);const a=$('#gin');a&&!a.dataset.done&&a.focus()">🔊</button><div class="muted small">Chạm loa để nghe lại <span class="kbd">Tab</span></div>${DRate.html()}${q.prompt ? `<div class="muted small hint-vi hid" style="margin-top:8px" title="Chạm để xem nghĩa" onclick="this.classList.toggle('hid')">${esc(q.prompt)}</div>` : ''}`
+        : `<div class="qprompt s ${t === 'trans' || t === 'order' ? '' : 'ko'}">${esc(q.prompt)}</div>`}
         ${t === 'order' ? Arr.html.replace('Quiz.check()', 'GramPlay.check()')
         : t === 'conj' || t === 'fill' ? `${q.hint ? `<div class="small muted">Từ cho sẵn: <b class="ko">${esc(q.hint)}</b></div>` : ''}<input class="inp ko" id="gin" autocomplete="off" autocapitalize="off" placeholder="Gõ đáp án…" style="margin-top:12px;font-size:19px;text-align:center">${chk}`
-        : t === 'trans' ? `${GHint.html(q)}<textarea class="inp ko" id="gin" rows="2" autocomplete="off" autocapitalize="off" style="margin-top:12px;font-size:18px" placeholder="Gõ câu ${LC.name}…"></textarea>${chk}`
+        : t === 'trans' || t === 'dict' ? `${t === 'trans' ? GHint.html(q) : ''}<textarea class="inp ko" id="gin" rows="2" autocomplete="off" autocapitalize="off" style="margin-top:12px;font-size:18px" placeholder="${t === 'dict' ? 'Gõ câu vừa nghe…' : `Gõ câu ${LC.name}…`}"></textarea>${chk}`
         : `<div class="opts">${q.opts.map(o => `<button class="opt ${t === 'mean' ? '' : 'ko'}" data-v="${esc(o)}" onclick="GramPlay.pick(this)">${esc(o)}</button>`).join('')}</div>`}
         <div id="gfb" style="margin-top:12px"></div></div>`;
     qnav(i, d => { if (i + d >= 0) { i += d; render(); } });
     if (t === 'order') Arr.draw();
     $('#gin')?.focus({ preventScroll: true }); if (t === 'trans') GHint.fill();
+    if (t === 'dict') setTimeout(() => { if (Q[i] === q && $('.say-main') && !$('#nextq')) DRate.say(q.ans); }, 250);
   }
   function fb(ok, extra = '', head = '') {
     const q = Q[i], typed = $('#gin'), again = typed || !ok && q.t === 'order';
@@ -199,16 +205,16 @@ function GramRun(scope, type, back, id, old) {
       q.graded = true; keep();
     }
     // Câu đầy đủ (hoặc một câu ví dụ với bài chọn nghĩa, ngữ pháp thay thế)
-    const e = q.t === 'mean' || q.t === 'syn' ? GramQ.ownEx(q.g)[0] : q.t === 'conj' ? null : { ko: q.full || q.ans, vi: q.t === 'trans' || q.t === 'order' ? q.prompt : q.sub };
+    const e = q.t === 'mean' || q.t === 'syn' ? GramQ.ownEx(q.g)[0] : q.t === 'conj' ? null : { ko: q.full || q.ans, vi: ['trans', 'order', 'dict'].includes(q.t) ? q.prompt : q.sub };
     const saying = q.t === 'conj' ? q.ans.split('/')[0] : e ? e.ko : q.t === 'syn' ? q.ans : q.g.title;
     if (typed) typed.style.borderColor = ok ? 'var(--green)' : 'var(--red)'; if ($('#gchk')) $('#gchk').style.display = 'none';
     $('#gfb').innerHTML = `<div style="font-weight:700;color:${ok ? '#4d9a6c' : '#c35f5f'}">${head || (ok ? '✓ Chính xác!' : '✗ Chưa đúng')}</div>${extra}
       ${q.t === 'conj' ? `<div class="qfull"><div class="ko" style="font-weight:600">${esc(q.ans.split('/').join(' · '))} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(saying)}">🔊</button></div></div>`
-      : e ? `<div class="qfull ${q.t === 'trans' ? 'ansb' : ''}">${q.t === 'trans' ? '<small>Đáp án</small>' : ''}<div class="ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div><div class="small muted">${esc(e.vi || '')}</div></div>` : ''}
+      : e ? `<div class="qfull ${q.t === 'trans' || q.t === 'dict' ? 'ansb' : ''}">${q.t === 'trans' || q.t === 'dict' ? '<small>Đáp án</small>' : ''}<div class="ko" data-lk="${esc(e.ko)}" data-lv="${esc(e.vi || '')}">${exLookHtml(e.ko)} <button class="say" style="width:28px;height:28px;font-size:13px" onclick="TTS.speak(this.dataset.t)" data-t="${esc(e.ko)}">🔊</button></div><div class="small muted">${esc(e.vi || '')}</div></div>` : ''}
       <div class="small" style="margin-top:6px"><b class="ko">${esc(q.g.title)}</b>: ${esc(q.g.mean)} ${GStar.html(q.g.id)}</div>
       ${again ? `<button class="btn block" style="margin-top:12px" onclick="GramPlay.retry()">${typed ? '✏️ Viết lại' : '↺ Xếp lại'} <span class="kbd">Cách</span></button>` : ''}
       <button class="btn primary block" style="margin-top:${again ? 8 : 12}px" id="nextq" onclick="GramPlay.next()">Tiếp tục <span class="kbd">Enter</span></button>`;
-    TTS.speak(saying);
+    q.t === 'dict' ? DRate.say(saying) : TTS.speak(saying);
     if (typed) Rewrite.arm(typed, GramPlay.retry); else setTimeout(() => $('#nextq')?.focus({ preventScroll: true }), 50);
   }
   GramPlay.pick = el => {
@@ -225,6 +231,12 @@ function GramRun(scope, type, back, id, old) {
       // Câu có nhiều cách nói: so với cách gần câu của chị nhất. Tính đúng mà còn lệch chữ vẫn chỉ ra chỗ lệch
       const best = trAlts(q.ans).map(t => ({ t, s: similarity(mine, t) })).sort((a, b) => b.s - a.s)[0] || { t: q.ans, s: similarity(mine, q.ans) }, sim = best.s, ok = sim >= .85;
       return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.round(sim * 100)}%</div>${sim === 1 ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="diff ko">${diffHtml(mine.replace(/\s+/g, ' '), best.t)}</div></div>`}` : '', ok && sim < 1 ? '✓ Đúng, còn lệch vài chữ' : '');
+    }
+    if (q.t === 'dict') {
+      let sim = similarity(mine, q.ans); const kana = LANG === 'ja' && !JA.hasKanji(mine);   // tiếng Nhật: gõ toàn kana cũng được
+      if (kana) sim = Math.max(sim, similarity(JA.hira(mine), JA.hira(JA.tokens(q.ans).map(x => x.r || x.t).join(''))));
+      const ok = sim >= .9;
+      return fb(ok, mine ? `<div class="small muted" style="margin-top:4px">Giống ${Math.min(sim < 1 ? 99 : 100, Math.round(sim * 100))}%</div>${sim === 1 || kana && JA.hasKanji(q.ans) ? '' : `<div class="cmpb"><small>Câu của chị</small><div class="diff ko">${diffHtml(mine.replace(/\s+/g, ' '), q.ans)}</div></div>`}` : '', ok && sim < 1 ? '✓ Đúng, còn lệch vài chữ' : '');
     }
     const n = x => String(x).normalize('NFC').replace(/[\s\p{P}]/gu, '');
     fb(q.ans.split('/').some(a => n(a) === n(mine)) || !!q.full && n(q.full) === n(mine));
