@@ -74,7 +74,7 @@ const GramQ = {
   build(focus, type, n) {
     const o = this.mem(), all = this.pool(), at = g => o.t['g|' + g.id] || 0, T = type === 'mix' ? this.types() : [type];
     const L = new Map(), of = (g, t) => { const k = g.id + t; if (!L.has(k)) L.set(k, shuffle(this.list(g, t)).sort((a, b) => (o.t[this.id(a)] || 0) - (o.t[this.id(b)] || 0))); return L.get(k); };
-    const gs = shuffle(focus).filter(g => T.some(t => of(g, t).length)), N = n || (gs.length === 1 ? 999 : gs.length);
+    const gs = shuffle(focus).filter(g => T.some(t => of(g, t).length)), N = CAP.of(type, n || (gs.length === 1 ? 999 : gs.length));
     const miss = new Set(gs.filter(g => o.m[g.id]).sort((a, b) => at(a) - at(b)).slice(0, Math.max(1, Math.round(N * .3))));
     const line = [...miss, ...gs.filter(g => !miss.has(g)).sort((a, b) => at(a) - at(b))], cnt = {}, had = {}, out = [];
     for (let more = true; more && out.length < N;) {
@@ -82,7 +82,7 @@ const GramQ = {
       for (const g of line) {
         if (out.length >= N) break;
         // Tổng hợp: chia đều các dạng, ngữ pháp hỏi lại thì đổi dạng
-        const h = had[g.id] = had[g.id] || {}, ts = shuffle(T.filter(t => of(g, t).length)).sort((a, b) => (h[a] || 0) - (h[b] || 0) || (cnt[a] || 0) - (cnt[b] || 0));
+        const h = had[g.id] = had[g.id] || {}, ts = shuffle(T.filter(t => of(g, t).length && !CAP.full(t, cnt))).sort((a, b) => (h[a] || 0) - (h[b] || 0) || (cnt[a] || 0) - (cnt[b] || 0));
         for (const t of ts) { const q = this.finish(of(g, t).shift(), all); if (!q) continue; cnt[t] = (cnt[t] || 0) + 1; h[t] = (h[t] || 0) + 1; out.push(q); more = true; break; }
       }
     }
