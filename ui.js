@@ -190,7 +190,7 @@ function VocabPage() {
   if (LANG !== 'ko') return VocabPageZh();
   const F = DeckMove.F(DeckMove.g = ''), mv = DeckMove.on, decks = F.flatMap(f => f[1]), words = allWords();
   const nd = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? wordsOf(NEW_DECK) : [];
-  app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
+  app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="VocabAdd.open()" title="Thêm từ vựng (gõ theo mẫu hoặc chọn file)">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
     <div class="search" ${mv ? 'hidden' : ''}><input class="inp" id="vq" type="search" placeholder="🔎 Tìm từ vựng bằng ${LC.name} hoặc tiếng Việt…" value="${esc(VQ)}" oninput="VQ=this.value;vocabSearch()" autocomplete="off"></div>
     <div id="vres"></div>
     <div id="vmain">
@@ -199,8 +199,8 @@ function VocabPage() {
     <button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ lưu khi luyện đọc' : 'Từ chị lưu khi luyện đọc sẽ nằm ở đây'}</span></button>
     <button class="newdeck" onclick="go('refv')"><span class="dname">Từ vựng tham khảo</span><span class="dsub">${refGroups().length ? refGroups().reduce((a, g) => a + g.words.length, 0) + ' từ Hán Hàn' : 'Từ Hán Hàn'}</span></button>
     </div>
-    ${mv ? DeckMove.html(F, '') : F.map(([c, ds]) => `${F.length > 1 || c !== NOCAT ? `<div class="cat-h">${DeckMove.head(c)}<span class="small muted">${ds.length} ngày</span></div>` : ''}<div class="sq-grid">${ds.map(deckCard).join('')}</div>`).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.</div>`}
-    ${mv ? '' : '<div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div>'}</div>`;
+    ${mv ? DeckMove.html(F, '') : F.map(([c, ds]) => `${F.length > 1 || c !== NOCAT ? `<div class="cat-h">${DeckMove.head(c)}<span class="small muted">${ds.length} ngày</span></div>` : ''}<div class="sq-grid">${ds.map(deckCard).join('')}</div>`).join('') || `<div class="empty"><div class="big">📂</div>Chưa có bộ từ. Bấm ＋ để thêm từ hoặc nhập file.</div>`}
+    ${mv ? '' : '<div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="VocabAdd.open()">＋ Thêm từ</button> <button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div>'}</div>`;
   if (mv) DeckMove.wire();
   if (VQ) vocabSearch();
 }
@@ -344,7 +344,7 @@ function DeckPage(id) {
       <button class="mode" onclick="go('play/match/deck:${id}')"><span class="i">🧩</span>Nối từ</button>
       <button class="mode" onclick="go('play/trans/deck:${id}')"><span class="i">💬</span>Dịch câu</button>
     </div>` : ''}
-    <div class="section-t"><h3>Danh sách từ <span class="cnt">${ws.length}</span></h3><span class="row" style="gap:6px">${ws.length ? `<button class="btn sm ghost" onclick="deckSelToggle('${id}')">${deckSel ? '✕ Thôi chọn' : '☑ Chọn từ'}</button><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button>` : ''}</span></div>
+    <div class="section-t"><h3>Danh sách từ <span class="cnt">${ws.length}</span></h3><span class="row wrap" style="gap:6px;justify-content:flex-end;white-space:nowrap"><button class="btn sm ghost" onclick="VocabAdd.open('${id}')">＋ Thêm từ</button>${ws.length ? `<button class="btn sm ghost" onclick="deckSelToggle('${id}')">${deckSel ? '✕ Thôi chọn' : '☑ Chọn từ'}</button><button class="btn sm ghost" onclick="go('study/browse:${id}')">👀 Lật xem tất cả</button>` : ''}</span></div>
     ${deckSel ? `<div class="card selbar"><label class="row small" style="gap:6px"><input type="checkbox" ${deckSel.size === ws.length ? 'checked' : ''} onchange="deckSelAll('${id}',this.checked)"> Chọn tất cả</label><span class="small grow">Đã chọn <b id="selN">${deckSel.size}</b> từ</span>
       <button class="btn sm primary" id="selK" onclick="deckSelKnown()" ${deckSel.size ? '' : 'disabled'}>${selKnownLabel()}</button><span class="small muted">Tải về:</span>
       <button class="btn sm ghost" onclick="deckSelGo('xlsx')">Excel</button><button class="btn sm ghost" onclick="deckSelGo('csv')">CSV</button><button class="btn sm ghost" onclick="deckSelGo('txt')">txt</button></div>` : ''}
@@ -867,7 +867,7 @@ function VocabPageZh() {
   const decks = zh ? vGroupDecks(g) : vocabDecks(); const words = decks.flatMap(d => wordsOf(d.id));
   const nd = ST.decks[NEW_DECK] && !ST.decks[NEW_DECK].del ? wordsOf(NEW_DECK) : [];
   const cats = deckFolders(decks, g), mv = DeckMove.on; DeckMove.g = g;
-  app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="Importer.pick()" title="Nhập file">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
+  app().innerHTML = `${topBar('Từ vựng', '', `<button class="iconbtn" onclick="VocabAdd.open()" title="Thêm từ vựng (gõ theo mẫu hoặc chọn file)">＋</button><button class="iconbtn" onclick="ExportPick.open()" title="Tải xuống">⬇</button>`)}
     <div class="search" ${mv ? 'hidden' : ''}><input class="inp" id="vq" type="search" placeholder="🔎 ${LANG === 'ja' ? 'Tìm bằng chữ Nhật, romaji hoặc tiếng Việt…' : LANG === 'en' ? 'Tìm bằng tiếng Anh hoặc tiếng Việt…' : 'Tìm bằng chữ Hán, pinyin hoặc tiếng Việt…'}" value="${esc(VQ)}" oninput="VQ=this.value;vocabSearch()" autocomplete="off"></div>
     <div id="vres"></div>
     <div id="vmain">
@@ -875,8 +875,8 @@ function VocabPageZh() {
     <div class="row wrap small muted" style="margin:4px 2px 12px">${zh ? '' : cats.length + ' chủ đề · '}${decks.length} bộ · ${words.length} ${g === 'idiom' ? 'câu' : 'từ'} <span class="grow"></span>${mv ? '' : phonTog() + (decks.length ? DeckMove.btn() : '')}</div>
     ${mv ? '' : zh ? (g === 'idiom' ? `<div class="vg-more"><button class="btn sm ghost" onclick="go('idiom')">Học và luyện thành ngữ</button></div>` : '') : `<button class="newdeck" onclick="go('deck/${NEW_DECK}')"><span class="dname">Từ vựng mới</span><span class="dsub">${nd.length ? nd.length + ' từ chị lưu khi tra từ' : 'Từ chị lưu khi tra từ sẽ nằm ở đây'}</span></button>`}
     ${mv ? DeckMove.html(cats, g) : cats.map(([c, ds]) => `<div class="cat-h">${DeckMove.head(c)}<span class="small muted">${ds.length} bộ · ${ds.reduce((a, d) => a + wordsOf(d.id).length, 0)} từ</span><span class="grow"></span><button class="btn sm ghost" data-c="${esc(c)}" onclick="Importer.pick(null, ${g === 'idiom' ? "null, 'idiom'" : 'this.dataset.c'})">＋ Thêm bộ</button></div>
-      <div class="sq-grid">${ds.map(deckCard).join('')}</div>`).join('') || `<div class="empty"><div class="big">📂</div>${g === 'read' ? 'Chưa có từ từ bài đọc.' : 'Chưa có bộ từ. Bấm ＋ để nhập file txt, Excel hoặc CSV.'}</div>`}
-    ${mv ? '' : '<div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div>'}</div>`;
+      <div class="sq-grid">${ds.map(deckCard).join('')}</div>`).join('') || `<div class="empty"><div class="big">📂</div>${g === 'read' ? 'Chưa có từ từ bài đọc.' : 'Chưa có bộ từ. Bấm ＋ để thêm từ hoặc nhập file.'}</div>`}
+    ${mv ? '' : '<div style="margin-top:16px" class="center"><button class="btn ghost sm" onclick="VocabAdd.open()">＋ Thêm từ</button> <button class="btn ghost sm" onclick="Importer.pick()">＋ Nhập file</button> <button class="btn ghost sm" onclick="ExportPick.open()">⬇ Tải xuống</button></div>'}</div>`;
   if (mv) DeckMove.wire();
   if (VQ) vocabSearch();
 }
