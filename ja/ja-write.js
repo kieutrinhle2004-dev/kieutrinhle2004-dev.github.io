@@ -52,7 +52,7 @@ function KanaWrite(sc, ch) {
   KW.paths = self.JA_STROKES[c];
   const back = it ? 'kana/' + it.type : 'kana';
   const name = !it ? '' : it.type === 'j' ? `${esc(it.k.hv)} · ${esc(it.k.m)}` : `<span class="ro-only">${esc(it.ro)}</span>`;
-  app().innerHTML = `${topBar('Tập viết', back, `<span class="muted small">${KW.i + 1}/${list.length}</span>`)}
+  app().innerHTML = `${topBar('Tập viết', back, `<span class="muted small">${KW.i + 1}/${list.length}</span>`)}${KT.seg(KW.sc, 0)}
     <div class="card kwrite">
       <div class="kwhead"><span class="kwch jaw">${esc(c)}</span><span class="kwname">${name}</span><button class="say" onclick="JK.say('${c}')">🔊</button><span id="kwok" class="okc">${KW.written(c) ? '✓' : ''}</span></div>
       <div class="seg kwseg"><button class="${on ? 'on' : ''}" onclick="KW.setGuide(true)">Tô theo mẫu</button><button class="${on ? '' : 'on'}" onclick="KW.setGuide(false)">Tự viết</button></div>

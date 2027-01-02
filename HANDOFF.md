@@ -1,6 +1,6 @@
 # HANDOFF: bàn giao cho Claude mới
 
-Cập nhật: 01/01/2027, web đang ở bản **4.2.53**. Đọc hết file này trước khi sửa bất cứ gì.
+Cập nhật: 01/01/2027, web đang ở bản **4.2.54**. Đọc hết file này trước khi sửa bất cứ gì.
 
 > **Repo này công khai**, và file ở gốc repo cũng mở được trên web. Không ghi vào đây (hay vào bất kỳ file nào trong repo) mật khoá, email, thông tin riêng tư, hoặc nội dung sách có bản quyền.
 
@@ -54,6 +54,8 @@ Cập nhật: 01/01/2027, web đang ở bản **4.2.53**. Đọc hết file này
 - Tập viết chữ cái tiếng Nhật: mở mỗi chữ thì tự đọc và chạy nét mẫu một lần rồi mờ đi; đặt bút xuống thì mẫu tắt ngay (bản 4.2.52).
 - Chấm nét viết tay (`Ink.judge`, write.js, cả 3 tiếng): chỉ cần đúng thứ tự, đúng chiều, đúng kiểu nét; to nhỏ, dài ngắn, lệch chỗ vẫn đúng, không chấm theo biên độ (chị chốt 02/01/2027, bản 4.2.53).
 - Ô tập viết: một ngón / bút = viết, hai ngón = phóng to thu nhỏ trang. Không đặt lại `touch-action:none`, không `preventDefault` ngón tay.
+- Tiếng Nhật, luyện viết có 2 phần (chị chốt 02/01/2027, bản 4.2.54): **Tập viết** (`#/kwrite`, có mẫu, ô vở) và **Kiểm tra viết** (`#/ktest`, ja/ja-test.js: ô trống, mỗi chữ một ô, bấm mới có gợi ý, viết xong mới chấm). Câu dùng gợi ý không tính là đúng và được hỏi lại.
+- Bảng chữ cái: nút Chọn nhiều hàng (`KSel`), phạm vi `rows:h-a,k-ka`; `chs:あか` = danh sách chữ.
 - Câu trắc nghiệm: phím 1 2 3 4 chọn đáp án, Enter = câu tiếp, ← → = câu trước / câu sau (bản 4.2.51).
 - Enter = xem đáp án, Enter lần nữa = câu tiếp. Dù đúng hay sai: phím cách = xoá để viết lại, gõ phím bất kỳ = viết câu mới, bấm chuột vào câu = sửa trực tiếp tại chỗ (chị chốt 01/01/2027). Lần viết lại không đổi điểm.
 - Không chấm dấu câu. Dịch câu giống từ 85–90% là đúng (tuỳ trang). Bài dịch cả đoạn không chấm điểm.

@@ -26,12 +26,14 @@ const JK = {
   row(id) { for (const t of ['h', 'k', 'j']) { const r = this.rows(t).find(x => x.id === id); if (r) return r; } return null; },
   chars(row) { return row.t === 'kj' ? row.c.map(k => k.c) : row.c.map(c => c[0]); },
   ofType(t) { return this.rows(t).flatMap(r => this.chars(r)); },
-  // Phạm vi luyện tập: my | t:h | row:h-ka | due
+  // Phạm vi luyện tập: my | t:h | row:h-ka | rows:h-ka,k-sa (nhiều hàng) | chs:あか (từng chữ) | due
   scope(sc) {
     sc = String(sc || 'my');
     if (sc === 'my') return this.my();
     if (sc.startsWith('t:')) return this.ofType(sc.slice(2));
     if (sc.startsWith('row:')) { const r = this.row(sc.slice(4)); return r ? this.chars(r) : []; }
+    if (sc.startsWith('rows:')) return [...new Set(sc.slice(5).split(',').map(x => this.row(x)).filter(Boolean).flatMap(r => this.chars(r)))];
+    if (sc.startsWith('chs:')) return [...sc.slice(4)];
     if (sc === 'due') return this.due();
     return [];
   },
@@ -41,6 +43,8 @@ const JK = {
     if (sc === 'due') return 'Chữ cần ôn';
     if (sc.startsWith('t:')) return this.T[sc.slice(2)].name;
     if (sc.startsWith('row:')) { const r = this.row(sc.slice(4)); return r ? (r.t === 'kj' ? 'Kanji · ' + r.name : this.T[r.id[0]].name + ' · hàng ' + r.name) : ''; }
+    if (sc.startsWith('rows:')) { const R = sc.slice(5).split(',').map(x => this.row(x)).filter(Boolean); return R.length > 5 ? `${R.length} hàng đã chọn` : 'Hàng ' + R.map(r => r.name).join(', '); }
+    if (sc.startsWith('chs:')) return 'Chữ cần tập lại';
     return '';
   },
   my() { return Object.entries(ST.kmy || {}).filter(([, v]) => v.on).sort((a, b) => a[1].u - b[1].u).map(([k]) => k).filter(c => this.item(c)); },
@@ -66,26 +70,28 @@ function KanaHome(t) {
         return `<button class="kcardb" style="--c:${T.c}" onclick="go('kana/${x}')"><span class="kic jaw">${T.ic}</span><b>${T.name}</b><span class="small">${T.sub}</span><span class="small muted">${all.length} chữ · ${JK.learned(all)} đã nhớ · ${done}/${rows.length} ${x === 'j' ? 'nhóm' : 'hàng'} đạt 90%</span></button>`; }).join('')}</div>
       <div class="hub" style="margin-top:14px">
         <button class="game gm2" onclick="go('kwrite/t:h')"><span class="gi">${themed() ? sticker('but') : '✍️'}</span><span class="gtx"><b>Tập viết theo nét</b><small>Hiragana · Katakana · Kanji</small></span><span class="gar">›</span></button>
+        <button class="game gm3" onclick="go('ktest/t:h')"><span class="gi">${themed() ? sticker('but') : '📝'}</span><span class="gtx"><b>Kiểm tra viết</b><small>Viết chữ và từ vào ô trống, web chấm</small></span><span class="gar">›</span></button>
         <button class="game gm0" onclick="go('kmy')"><span class="gi">${themed() ? sticker('bang') : '⭐'}</span><span class="gtx"><b>Bảng của tôi</b><small>${my ? my + ' chữ chị đã chọn để ôn riêng' : 'Bấm ＋ ở đầu hàng hoặc trên chữ để thêm vào đây'}</small></span><span class="gar">›</span></button>
         <button class="game gm1" onclick="go('kcard/due')" ${due ? '' : 'disabled'}><span class="gi">${themed() ? sticker('bai3') : '🃏'}</span><span class="gtx"><b>Ôn chữ đến hạn</b><small>${due ? due + ' chữ cần ôn hôm nay' : 'Chưa có chữ nào đến hạn'}</small></span><span class="gar">›</span></button>
       </div>`;
     return;
   }
   if (!JK.T[t]) return go('kana');
-  const T = JK.T[t]; const rows = JK.rows(t);
+  const T = JK.T[t]; const rows = JK.rows(t), sel = KSel.on;
   const groups = {}; rows.forEach(r => (groups[r.t] = groups[r.t] || []).push(r));
   const tile = ch => { const it = JK.item(ch); const s = JK.srs(ch); const my = JK.isMy(ch);
-    return `<div class="ktile ${s && s.box >= 2 ? 'kn' : ''}" onclick="go('kchar/${t}/${encodeURIComponent(ch)}')"><button class="kplus ${my ? 'on' : ''}" title="${my ? 'Bỏ khỏi' : 'Thêm vào'} Bảng của tôi" onclick="event.stopPropagation();kTogMy(['${ch}'],this)">${my ? '✓' : '＋'}</button>
+    return `<div class="ktile ${s && s.box >= 2 ? 'kn' : ''}" ${sel ? '' : `onclick="go('kchar/${t}/${encodeURIComponent(ch)}')"`}><button class="kplus ${my ? 'on' : ''}" title="${my ? 'Bỏ khỏi' : 'Thêm vào'} Bảng của tôi" onclick="event.stopPropagation();kTogMy(['${ch}'],this)">${my ? '✓' : '＋'}</button>
       <span class="kch jaw">${esc(ch)}</span>${t === 'j' ? `<span class="khv">${esc(it.k.hv)}</span><span class="kvi">${esc(it.k.m)}</span>` : `<span class="kro ro-only">${esc(it.ro)}</span>`}</div>`; };
   app().innerHTML = `${topBar(T.name, 'kana', `<button class="iconbtn" onclick="go('kmy')" title="Bảng của tôi">⭐</button>`)}
     <div class="seg" style="margin-bottom:10px">${['h', 'k', 'j'].map(x => `<button class="${x === t ? 'on' : ''}" onclick="go('kana/${x}')">${JK.T[x].ic} ${JK.T[x].name}</button>`).join('')}</div>
-    <div class="row wrap" style="gap:8px;margin-bottom:10px"><button class="btn sm primary" onclick="go('kplay/t:${t}')">✏️ Luyện tập cả bảng</button><button class="btn sm" onclick="go('kcard/t:${t}')">🃏 Flashcard cả bảng</button><button class="btn sm" onclick="go('kwrite/t:${t}')">✍️ Tập viết</button><span class="grow"></span>${phonTog()}</div>
-    ${Object.entries(groups).map(([gt, rs]) => `${JK.GT[gt] ? `<div class="cat-h"><h3>${JK.GT[gt]}</h3></div>` : ''}
+    <div class="row wrap" style="gap:8px;margin-bottom:10px"><button class="btn sm primary" onclick="go('kplay/t:${t}')">✏️ Luyện tập cả bảng</button><button class="btn sm" onclick="go('kcard/t:${t}')">🃏 Flashcard cả bảng</button><button class="btn sm" onclick="go('kwrite/t:${t}')">✍️ Tập viết</button><button class="btn sm" onclick="go('ktest/t:${t}')">📝 Kiểm tra viết</button><button class="btn sm ${sel ? 'primary' : 'ghost'}" onclick="KSel.toggleMode('${t}')">${sel ? 'Xong' : 'Chọn nhiều hàng'}</button><span class="grow"></span>${phonTog()}</div>
+    ${Object.entries(groups).map(([gt, rs]) => `${JK.GT[gt] ? `<div class="cat-h"><h3>${JK.GT[gt]}</h3>${sel ? `<span class="grow"></span><button class="btn sm ghost kgsel" data-t="${t}" data-g="${gt}" onclick="KSel.group('${t}','${gt}')"></button>` : ''}</div>` : ''}
       ${rs.map(r => { const chs = JK.chars(r); const allMy = chs.every(c => JK.isMy(c)); const b = JK.best(r.id);
-        return `<div class="krow"><div class="krh"><button class="kplus big ${allMy ? 'on' : ''}" title="Thêm cả hàng vào Bảng của tôi" onclick="kTogMy(${esc(JSON.stringify(chs))},this,1)">${allMy ? '✓' : '＋'}</button>
+        return `<div class="krow ${sel ? 'pick' : ''}" data-r="${r.id}" ${sel ? `onclick="KSel.row('${r.id}')"` : ''}><div class="krh">${sel ? '<button class="kchk" role="checkbox"></button>' : ''}<button class="kplus big ${allMy ? 'on' : ''}" title="Thêm cả hàng vào Bảng của tôi" onclick="kTogMy(${esc(JSON.stringify(chs))},this,1)">${allMy ? '✓' : '＋'}</button>
           <div class="grow"><b class="jaw">${t === 'j' ? esc(r.name) : 'Hàng ' + esc(r.name) + ' <span class="muted ro-only">(' + esc(r.ro) + ')</span>'}</b>${r.note ? `<div class="small muted">${esc(r.note)}</div>` : ''}</div>
           <span class="krbtn"><button class="btn sm ${b >= 90 ? 'okb' : ''}" onclick="go('kplay/row:${r.id}')">${b ? (b >= 90 ? '✓ ' : '') + b + '%' : '✏️ Luyện'}</button><button class="btn sm ghost" onclick="go('kcard/row:${r.id}')">🃏</button><button class="btn sm ghost" title="Tập viết" onclick="go('kwrite/row:${r.id}')">✍️</button></span></div>
-          <div class="kgrid ${t === 'j' ? 'kj' : ''}">${chs.map(tile).join('')}</div></div>`; }).join('')}`).join('')}`;
+          <div class="kgrid ${t === 'j' ? 'kj' : ''}">${chs.map(tile).join('')}</div></div>`; }).join('')}`).join('')}${sel ? KSel.bar() : ''}`;
+  if (sel) KSel.paint();
 }
 function kTogMy(chs, btn, row) {
   const on = !chs.every(c => JK.isMy(c)); JK.setMy(chs, on);
@@ -137,7 +143,7 @@ function KanaMy() {
   const L = JK.my(); const by = { h: [], k: [], j: [] }; L.forEach(c => by[JK.item(c).type].push(c));
   const due = L.filter(c => { const s = JK.srs(c); return !s || s.due <= Date.now(); }).length;
   app().innerHTML = `${topBar('Bảng của tôi', 'kana')}
-    ${L.length ? `<div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary" onclick="go('kcard/my')">🃏 Ôn flashcard${due ? ' (' + due + ' chữ đến hạn)' : ''}</button><button class="btn" onclick="go('kwrite/my')">✍️ Tập viết</button><button class="btn" onclick="go('kplay/my')">✏️ Luyện tập</button><span class="grow"></span>${phonTog()}</div>
+    ${L.length ? `<div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn primary" onclick="go('kcard/my')">🃏 Ôn flashcard${due ? ' (' + due + ' chữ đến hạn)' : ''}</button><button class="btn" onclick="go('kwrite/my')">✍️ Tập viết</button><button class="btn" onclick="go('ktest/my')">📝 Kiểm tra viết</button><button class="btn" onclick="go('kplay/my')">✏️ Luyện tập</button><span class="grow"></span>${phonTog()}</div>
       ${Object.entries(by).filter(([, a]) => a.length).map(([t, a]) => `<div class="cat-h"><h3>${JK.T[t].name}</h3><span class="small muted">${a.length} chữ</span><span class="grow"></span><button class="btn sm ghost" onclick="if(confirm('Bỏ ${a.length} chữ ${JK.T[t].name} khỏi Bảng của tôi?'))kTogMy(${esc(JSON.stringify(a))})">Bỏ hết</button></div>
         <div class="kgrid ${t === 'j' ? 'kj' : ''}">${a.map(ch => { const it = JK.item(ch); const s = JK.srs(ch);
           return `<div class="ktile ${s && s.box >= 2 ? 'kn' : ''}" onclick="go('kchar/${t}/${encodeURIComponent(ch)}')"><button class="kplus on" title="Bỏ khỏi Bảng của tôi" onclick="event.stopPropagation();kTogMy(['${ch}'])">✕</button><span class="kch jaw">${esc(ch)}</span>${t === 'j' ? `<span class="khv">${esc(it.k.hv)}</span>` : `<span class="kro ro-only">${esc(it.ro)}</span>`}${s ? `<span class="kdue">${s.due <= Date.now() ? 'cần ôn' : 'ôn ' + kDays(s.due)}</span>` : '<span class="kdue">mới</span>'}</div>`; }).join('')}</div>`).join('')}`
@@ -169,7 +175,7 @@ function KanaCards(sc) {
   const extra = !queue.length && pool.length; if (extra) queue = shuffle(pool).slice(0, 20); else queue = shuffle(queue);
   if (!pool.length) { app().innerHTML = `${topBar('Flashcard', 'kana')}<div class="empty"><div class="big">🃏</div>${sc === 'my' ? 'Bảng của tôi đang trống. Bấm ＋ trên bảng chữ cái để thêm chữ.' : 'Không có chữ nào cần ôn.'}</div>`; return; }
   const S = { q: queue, i: 0, flip: false, ok: 0, bad: 0, again: [] };
-  const back = sc === 'my' ? 'kmy' : sc.startsWith('row:') ? 'kana/' + (JK.item(JK.scope(sc)[0]).type) : sc.startsWith('t:') ? 'kana/' + sc.slice(2) : 'kana';
+  const back = sc === 'my' ? 'kmy' : /^rows?:/.test(sc) && pool.length ? 'kana/' + JK.item(pool[0]).type : sc.startsWith('t:') ? 'kana/' + sc.slice(2) : 'kana';
   const draw = () => {
     if (S.i >= S.q.length) {
       app().innerHTML = `${topBar('Xong', back)}<div class="card done-box"><div class="big">🎉</div><h2>Đã ôn ${S.ok + S.bad} lượt</h2><p class="muted">${S.ok} lần nhớ · ${S.bad} lần chưa nhớ</p>
@@ -189,15 +195,15 @@ function KanaCards(sc) {
 }
 
 /* ---------- Luyện tập chữ cái: nhìn chữ chọn cách đọc, nghe chọn chữ, gõ romaji, nối chữ ---------- */
-function kQuestions(chs) {
+function kQuestions(chs, all) {   // all: nhiều hàng, hỏi đủ mọi chữ
   const items = chs.map(c => JK.item(c)).filter(Boolean); if (!items.length) return [];
   const sameType = it => [...JK.map().values()].filter(x => x.type === it.type && x.ch !== it.ch && (it.type === 'j' || x.ch.length === it.ch.length || items.length < 4));
   const opts = (it, key, n = 4) => { const pool = shuffle([...items.filter(x => x !== it), ...sameType(it)]); const o = [it[key]]; for (const x of pool) { if (o.length >= n) break; if (x[key] && !o.includes(x[key])) o.push(x[key]); } return shuffle(o); };
-  const N = Math.min(20, Math.max(10, items.length * 2)); const Q = []; let k = 0;
+  const N = Math.max(all ? Math.ceil(items.length * 1.25) : 0, Math.min(20, Math.max(10, items.length * 2))); const Q = []; let k = 0;
   const order = shuffle(items);
   while (Q.length < N) {
     const it = order[k++ % order.length];
-    if (Q.length && Q.length % 6 === 5 && items.length >= 4) { const four = shuffle(items).slice(0, 4); Q.push({ t: 'match', set: four }); continue; }
+    if (Q.length && Q.length % 6 === 5 && items.length >= 4) { if (all) k--; const four = shuffle(items).slice(0, 4); Q.push({ t: 'match', set: four }); continue; }
     const types = it.type === 'j' ? ['mean', 'kanji', 'read'] : ['see', 'hear', 'type', 'see'];
     const t = types[(Q.length + k) % types.length];
     if (t === 'see') Q.push({ t, it, prompt: it.ch, sub: 'Chữ này đọc là gì?', ans: it.ro, opts: opts(it, 'ro') });
@@ -211,9 +217,9 @@ function kQuestions(chs) {
 }
 function KanaPlay(sc) {
   sc = sc || 'my'; const chs = JK.scope(sc);
-  const back = sc === 'my' ? 'kmy' : sc.startsWith('row:') || sc.startsWith('t:') ? 'kana/' + (chs.length ? JK.item(chs[0]).type : 'h') : 'kana';
+  const back = sc === 'my' ? 'kmy' : /^(rows?|t):/.test(sc) ? 'kana/' + (chs.length ? JK.item(chs[0]).type : 'h') : 'kana';
   if (!chs.length) { app().innerHTML = `${topBar('Luyện tập', 'kana')}<div class="empty"><div class="big">✏️</div>Chưa có chữ nào để luyện. Bấm ＋ trên bảng chữ cái để thêm vào Bảng của tôi.</div>`; return; }
-  const Q = kQuestions(chs); const S = { i: 0, score: 0, done: false, wrong: [] };
+  const Q = kQuestions(chs, sc.startsWith('rows:')); const S = { i: 0, score: 0, done: false, wrong: [] };
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
   const draw = () => {
     if (S.i >= Q.length) {
