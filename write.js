@@ -16,34 +16,72 @@ const Ink = {
     const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d);
     const L = e.getTotalLength(); return Array.from({ length: k }, (_, i) => { const p = e.getPointAtLength(L * i / (k - 1)); return [p.x, p.y]; });
   },
-  // Độ lệch của nét chị viết so với nét mẫu (khung 109×109); null = chưa đạt. lax > 1 = chấm thoáng hơn.
-  match(user, model, lax = 1) {
-    user = user.filter((p, i) => !i || i === user.length - 1 || Math.hypot(p[0] - user[i - 1][0], p[1] - user[i - 1][1]) > 0.3).map((p, i, a) => i && i < a.length - 1 ? [(a[i - 1][0] + p[0] + a[i + 1][0]) / 3, (a[i - 1][1] + p[1] + a[i + 1][1]) / 3] : p);
+  // Chấm một nét (Kiss 2/1): chỉ cần đúng thứ tự, đúng chiều, đúng kiểu nét; to nhỏ, dài ngắn, lệch chỗ một chút vẫn đúng.
+  // Trả về { shape: lệch dáng (0 = y hệt, đã bỏ qua vị trí và cỡ), pos: lệch vị trí so với mẫu } hoặc null nếu không phải kiểu nét đó.
+  fit(user, model) {
+    user = user.filter((p, i) => !i || i === user.length - 1 || Math.hypot(p[0] - user[i - 1][0], p[1] - user[i - 1][1]) > 0.3);
     if (user.length < 2) return null;
-    const k = 32, m = this.resample(model, k), ml = this.len(model), ul = this.len(user), u = this.resample(user, k);
-    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    const ratio = ul / ml, short = ml < 18;
-    if (ratio < (short ? 0.3 : 0.6) || ratio > (short ? 3 : 1.6)) return null;
-    const avg = u.reduce((s, p, i) => s + dist(p, m[i]), 0) / k;
-    return dist(u[0], m[0]) < 17 * lax && dist(u[k - 1], m[k - 1]) < 19 * lax && avg < 11 * lax ? avg : null;
+    const k = 32, ml = this.len(model), smooth = a => a.map((p, i) => i && i < a.length - 1 ? [(a[i - 1][0] + p[0] + a[i + 1][0]) / 3, (a[i - 1][1] + p[1] + a[i + 1][1]) / 3] : p);
+    const m = this.resample(model, k); let u = smooth(smooth(this.resample(user, k)));
+    const ul = this.len(u), ratio = ul / ml, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (ul < 2.5 || ratio < (ml < 18 ? 0.25 : 0.4) || ratio > (ml < 18 ? 4 : 2.3)) return null;
+    const norm = a => { const c = [0, 1].map(d => a.reduce((s, p) => s + p[d], 0) / k), r = Math.sqrt(a.reduce((s, p) => s + (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2, 0) / k) || 1; return { c, a: a.map(p => [(p[0] - c[0]) / r, (p[1] - c[1]) / r]) }; };
+    const M = norm(m), U = norm(u), diff = a => a.reduce((s, p, i) => s + dist(p, M.a[i]), 0) / k;
+    let shape = diff(U.a);
+    // nét khép vòng (ㅇ): bắt đầu từ đâu trên vòng cũng được, miễn đúng chiều
+    if (dist(m[0], m[k - 1]) < ml * 0.08 && dist(u[0], u[k - 1]) < ul * 0.25) for (let s = 1; s < k; s++) shape = Math.min(shape, diff(U.a.map((_, i) => U.a[(i + s) % k])));
+    else {
+      // nét gập, nét cong: phải gập / cong về đúng phía, kéo một đường thẳng thì chưa đúng kiểu nét
+      const bend = a => { const [x, y] = a[0], dx = a[k - 1][0] - x, dy = a[k - 1][1] - y, c = Math.hypot(dx, dy) || 1, L = this.len(a), v = a.map(p => ((p[0] - x) * dy - (p[1] - y) * dx) / c / L); return [Math.max(...v), -Math.min(...v), c / L]; };
+      const bm = bend(m), bu = bend(u);
+      if (bm[2] > 0.15 && [0, 1].some(d => bm[d] > 0.12 && bu[d] < bm[d] * 0.35)) return null;
+    }
+    return { shape, pos: dist(U.c, M.c) };
+  },
+  OK: { shape: 0.5, pos: 30 },
+  // Nét chị viết ứng với nét nào: 'ok', 'order' (giống một nét phía sau hơn), 'reverse' (ngược chiều), 'no'
+  judge(user, models, n) {
+    const good = f => f && f.shape <= this.OK.shape && f.pos <= this.OK.pos, cost = f => f.shape * 40 + f.pos;
+    const me = this.fit(user, models[n]), later = models.slice(n + 1).map(m => this.fit(user, m)).filter(good).map(cost);
+    if (good(me)) return later.some(c => c + 5 < cost(me) * 0.7) ? 'order' : 'ok';
+    if (good(this.fit([...user].reverse(), models[n]))) return 'reverse';
+    return later.length ? 'order' : 'no';
   },
   // Cài đặt "Chỉ viết bằng Apple Pencil" (nhớ riêng từng máy): ngón tay, lòng bàn tay không vẽ được, vẫn cuộn trang được
   penOnly: () => localStorage.getItem('tv-penonly') === '1',
   setPenOnly(on) { localStorage.setItem('tv-penonly', on ? '1' : '0'); document.documentElement.classList.toggle('penonly', on); },
+  // Các nét đang vẽ dở (live), bút đang chạm (pen), đang có từ hai ngón tay (multi)
+  live: new Set(), pen: false, multi: false,
+  drop() { for (const f of [...this.live]) f(); },
   // Vẽ tay trên một ô SVG: done(điểm) khi nhấc bút
   pad(svg, done) {
     const at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 109 / r.width, (e.clientY - r.top) * 109 / r.height]; };
-    const line = svg.querySelector('polyline'); let pts = null;
-    const clear = () => { pts = null; line.setAttribute('points', ''); };
-    // Apple Pencil: không cho "Viết tay" (Scribble) của iPad giành mất nét vẽ
-    for (const ev of ['touchstart', 'touchmove']) svg.addEventListener(ev, e => { if (!this.penOnly() || e.changedTouches[0].touchType === 'stylus') e.preventDefault(); }, { passive: false });
-    svg.addEventListener('pointerdown', e => { if (e.button > 0 || (this.penOnly() && e.pointerType === 'touch')) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (x) { } pts = [at(e)]; });
-    svg.addEventListener('pointermove', e => { if (!pts) return; e.preventDefault(); pts.push(at(e)); line.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); });
-    svg.addEventListener('pointerup', () => { const a = pts; clear(); if (a) done(a); }); svg.addEventListener('pointercancel', clear);
+    const line = svg.querySelector('polyline'); let pts = null, id = null;
+    const clear = () => { pts = null; id = null; line.setAttribute('points', ''); this.live.delete(clear); };
+    // Apple Pencil: không cho "Viết tay" (Scribble) của iPad giành mất nét vẽ; đang viết bằng bút thì lòng bàn tay không phóng / cuộn trang.
+    // Ngón tay thì KHÔNG chặn: một ngón = viết (touch-action trong style.css), hai ngón = iPad tự phóng to, thu nhỏ trang.
+    for (const ev of ['touchstart', 'touchmove']) svg.addEventListener(ev, e => { if ((this.pen || e.changedTouches[0].touchType === 'stylus') && e.cancelable) e.preventDefault(); }, { passive: false });
+    svg.addEventListener('pointerdown', e => {
+      const finger = e.pointerType === 'touch';
+      if (e.button > 0 || (finger && (this.penOnly() || this.pen || this.multi))) return;
+      if (!finger) this.drop();   // bút chạm xuống: bỏ nét do lòng bàn tay vạch ra
+      e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (x) { }
+      pts = [at(e)]; id = e.pointerId; this.pen = e.pointerType === 'pen'; this.live.add(clear);
+    });
+    svg.addEventListener('pointermove', e => { if (!pts || e.pointerId !== id) return; e.preventDefault(); pts.push(at(e)); line.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); });
+    svg.addEventListener('pointerup', e => { if (e.pointerId !== id) return; const a = pts; this.pen = false; clear(); if (a) done(a); });
+    svg.addEventListener('pointercancel', e => { if (e.pointerId === id) { this.pen = false; clear(); } });
   },
 };
 
 document.documentElement.classList.toggle('penonly', Ink.penOnly());
+
+// Ngón thứ hai chạm xuống = đang phóng to / thu nhỏ: bỏ nét ngón đầu vừa vạch, không chấm nét đó
+addEventListener('touchstart', e => {
+  const n = [...e.touches].filter(t => t.touchType !== 'stylus').length;
+  if (n > 1 && !Ink.pen) { Ink.multi = true; Ink.drop(); }
+}, { capture: true, passive: true });
+for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, e => { if (!e.touches.length) { Ink.multi = false; if (ev === 'touchcancel') Ink.pen = false; } }, { capture: true, passive: true });
 
 const Note = {
   cache: {}, chars: [], cells: [], word: '',
@@ -83,7 +121,7 @@ const Note = {
   stroke(s, pts) {
     if (s.n >= s.ch.n || Ink.len(pts) < 1) return;
     const g = s.svg.querySelector('.hint');
-    if (Ink.match(pts, s.ch.model(s.n), 1.15) != null) {
+    if (Ink.judge(pts, s.ch.all = s.ch.all || Array.from({ length: s.ch.n }, (_, i) => s.ch.model(i)), s.n) === 'ok') {
       s.svg.querySelector('.ink').insertAdjacentHTML('beforeend', s.ch.art(s.n)); g.innerHTML = ''; s.n++; s.miss = 0;
       if (s.n === s.ch.n) { s.svg.classList.add('done'); if (!today().p) { today().p = 1; save(); } this.count(); }
       return;
